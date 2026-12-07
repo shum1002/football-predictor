@@ -119,7 +119,7 @@
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">场次与胜平负/让球 SP 来自中国竞彩网官网 2026-12-07 18:34 最新固定奖金核对（21:58 截止）；今日 5 场胜平负与让球胜平负均仅支持过关，比分 / 总进球 / 半全场可单关。猜比分 / 总进球 / 半全场的赔率请点「编辑赔率」填入，或等系统抓取后自动预填。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。胜平负与让球胜平负是否可单关以当日官方规则为准（2026-12-07 的 5 场均为仅过关）。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   <div class="bottombar">
     <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
@@ -152,16 +152,53 @@
     function combosIdx(arr, k) { const r = []; (function rec(s, cur){ if (cur.length === k) { r.push(cur.slice()); return; } for (let i = s; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); } })(0, []); return r; }
 
     function blankExtra() { return { score: {}, tg: {}, htft: {} }; }
-    let matches = TODAY.map(m => ({ ...m, picks: [], sel: blankExtra(), oddsX: blankExtra() }));
+    let META = { dateLabel: '2026-12-07 周一', updatedAt: '2026-12-07 18:34', source: '中国竞彩网官网' };
+    function buildMatches(list) {
+      return list.map(m => ({ ...m, picks: [], sel: blankExtra(),
+        oddsX: { score: { ...(m.score || {}) }, tg: { ...(m.tg || {}) }, htft: { ...(m.htft || {}) } } }));
+    }
+    let matches = buildMatches(TODAY);
     let play = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1;
 
-    function save() { try { localStorage.setItem('jc-calc-v4', JSON.stringify({ matches, play, passSel, freeN, mult })); } catch (e) {} }
-    function load() {
+    function save() {
       try {
-        const raw = localStorage.getItem('jc-calc-v4');
-        if (raw) { const d = JSON.parse(raw); if (d.matches && d.matches.length) { matches = d.matches; play = d.play || 'mix'; passSel = d.passSel; freeN = d.freeN || 2; mult = d.mult || 1; } }
+        const byCode = {};
+        matches.forEach(m => { byCode[m.code] = { picks: m.picks, sel: m.sel, oddsX: m.oddsX, spf: m.spf, rqspf: m.rqspf }; });
+        localStorage.setItem('jc-calc-v5', JSON.stringify({ byCode, play, passSel, freeN, mult }));
       } catch (e) {}
-      matches.forEach(m => { if (!m.sel) { m.sel = blankExtra(); m.oddsX = blankExtra(); } });
+    }
+    function applySaved() {
+      try {
+        const raw = localStorage.getItem('jc-calc-v5');
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        play = d.play || 'mix'; passSel = d.passSel; freeN = d.freeN || 2; mult = d.mult || 1;
+        matches.forEach(m => {
+          const s = (d.byCode || {})[m.code];
+          if (!s) return;
+          m.picks = s.picks || [];
+          if (s.sel) m.sel = s.sel;
+          if (s.oddsX) ['score','tg','htft'].forEach(k => { m.oddsX[k] = { ...m.oddsX[k], ...(s.oddsX[k] || {}) }; });
+          // 赔率以同步数据为准，仅当用户改过且同步值缺失时才用本地值
+          if (s.spf) m.spf = m.spf.map((v, i) => v || s.spf[i]);
+          if (s.rqspf) m.rqspf = m.rqspf.map((v, i) => v || s.rqspf[i]);
+        });
+      } catch (e) {}
+    }
+    async function initData() {
+      try {
+        const res = await fetch('matches.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.matches && data.matches.length) {
+            META = { dateLabel: data.dateLabel || '', updatedAt: data.updatedAt || '', source: data.source || '' };
+            matches = buildMatches(data.matches);
+          }
+        }
+      } catch (e) {}
+      applySaved();
+      document.querySelectorAll('.tabs div').forEach(t => t.classList.toggle('on', t.dataset.play === play));
+      render();
     }
     function setPlay(p) {
       play = p; passSel = null;
@@ -203,7 +240,7 @@
       return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span></div>`;
     }
     function render() {
-      document.getElementById('datebar').innerHTML = `2026-12-07 周一 共 <b>5</b> 场比赛 · 12-08 凌晨开赛 · 胜平负/让球仅过关`;
+      document.getElementById('datebar').innerHTML = `${META.dateLabel} 共 <b>${matches.length}</b> 场比赛 · 数据 ${META.updatedAt} 更新（来源：${META.source}）`;
       const wrap = document.getElementById('matchList');
       wrap.innerHTML = '';
       matches.forEach((m, idx) => {
@@ -338,9 +375,7 @@
       document.getElementById('breakdown').innerHTML =
         `<table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     }
-    load();
-    document.querySelectorAll('.tabs div').forEach(t => t.classList.toggle('on', t.dataset.play === play));
-    render();
+    initData();
   </script>
 </body>
 </html>
