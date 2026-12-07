@@ -472,12 +472,13 @@ function bsdRow(ev) {
 }
 const AF_TEAM_NAMES = {};
 function noteTeam(id, name) { if (id && name && !AF_TEAM_NAMES[id]) AF_TEAM_NAMES[id] = name; }
-const BSD_LG = { 39: 1, 140: 3, 135: 4, 78: 5, 61: 6, 2: 7, 3: 8, 94: 10, 40: 12, 96: 2 };
+const BSD_LG = { 39: 1, 140: 3, 135: 4, 78: 5, 61: 6, 2: 7, 3: 8, 88: 10, 40: 12, 94: 2 };
 async function bsdJson(path) {
   const r = await fetchT("https://sports.bzzoiro.com" + path, { headers: { "Authorization": "Token " + getBsdKey() } }, 12000);
   if (!r.ok) throw new Error("BSD 接口返回 " + r.status);
   return r.json();
 }
+function bsdWin() { return `&date_from=${ymd(new Date())}&date_to=${ymd(new Date(Date.now() + 45 * 864e5))}`; }
 async function bsdTeamFx(teamId) {
   const name = AF_TEAM_NAMES[teamId];
   if (!name) return null;
@@ -486,7 +487,7 @@ async function bsdTeamFx(teamId) {
   const match = s => { const x = norm(s); return !!x && (x === nn || x.includes(nn) || nn.includes(x)); };
   const [fin, up] = await Promise.all([
     bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(name)}&status=finished&limit=60`),
-    bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(name)}&status=upcoming&limit=30`)
+    bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(name)}&status=notstarted${bsdWin()}&limit=30`)
   ]);
   const mapEv = ev => {
     if (!match(ev.home_team) && !match(ev.away_team)) return null;
@@ -527,7 +528,7 @@ async function openBsdMatch(evId, fromStack) {
     ]);
     regBsdTeam(ev.home_team_id, ev.home_team); regBsdTeam(ev.away_team_id, ev.away_team);
     const leagues = await bsdLeagues().catch(() => ({}));
-    const lgName = lgCn(leagues[ev.league_id] || "", "");
+    const lgName = lcn(leagues[ev.league_id] || "");
     const when = new Date(ev.event_date).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
     const finished = ev.status === "finished";
     const live = !finished && ev.period && ev.period !== "NS";
@@ -600,7 +601,7 @@ async function openBsdTeam(teamId, fromStack) {
   try {
     const [fin, up] = await Promise.all([
       bsdFetch(`/api/v2/events/?team_id=${teamId}&status=finished&limit=30`),
-      bsdFetch(`/api/v2/events/?team_id=${teamId}&status=upcoming&limit=15`)
+      bsdFetch(`/api/v2/events/?team_id=${teamId}&status=notstarted${bsdWin()}&limit=15`)
     ]);
     const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
     const upS = up.slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 8);
@@ -630,7 +631,7 @@ async function openLeagueBSD(id, lg) {
   const [stand, fin, up] = await Promise.all([
     bsdJson(`/api/v2/leagues/${bid}/standings/`).catch(() => null),
     bsdFetch(`/api/v2/events/?league_id=${bid}&status=finished&limit=80`).catch(() => []),
-    bsdFetch(`/api/v2/events/?league_id=${bid}&status=upcoming&limit=80`).catch(() => [])
+    bsdFetch(`/api/v2/events/?league_id=${bid}&status=notstarted${bsdWin()}&limit=100`).catch(() => [])
   ]);
   const seasonName = stand && stand.season ? stand.season.name : "";
   let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="c">${esc(lg.ct)}${seasonName ? " · " + esc(seasonName) : ""} · 数据源 BSD</span></div>`;
@@ -641,7 +642,7 @@ async function openLeagueBSD(id, lg) {
       rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div>";
   }
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
-  const upS = up.slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
+  const upS = up.filter(ev => ev.status === "notstarted").slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
   if (finS.length) html += `<div class="card"><h3>最近赛果</h3>${finS.map(bsdFxRow).join("")}</div>`;
   if (upS.length) html += `<div class="card"><h3>后续赛程</h3>${upS.map(bsdFxRow).join("")}</div>`;
   if (!rows.length && !finS.length && !upS.length) throw new Error("BSD 暂无该联赛数据");
@@ -720,6 +721,7 @@ Object.assign(TEAM_EN, JC_EN);
 const deacc = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 Object.assign(TEAM_CN, {"Benfica":"本菲卡","Besiktas":"贝西克塔斯","Bayer 04 Leverkusen":"勒沃库森","Olympiacos":"奥林匹亚科斯","Royale Union Saint-Gilloise":"圣吉罗斯联合","Ferencvaros TC":"费伦茨瓦罗斯","Tottenham Hotspur":"热刺","Manchester City":"曼城","Manchester United":"曼联","Newcastle United":"纽卡斯尔联","West Ham United":"西汉姆联","Wolverhampton Wanderers":"狼队","Brighton & Hove Albion":"布莱顿","Crystal Palace":"水晶宫","Nottingham Forest":"诺丁汉森林","AFC Bournemouth":"伯恩茅斯","Leeds United":"利兹联","Sheffield United":"谢菲尔德联","West Bromwich Albion":"西布朗","Queens Park Rangers":"女王公园巡游者","Norwich City":"诺维奇","Watford":"沃特福德","Middlesbrough":"米德尔斯堡","Blackburn Rovers":"布莱克本","Stoke City":"斯托克城","Swansea City":"斯旺西","Cardiff City":"卡迪夫城","Hull City":"赫尔城","Coventry City":"考文垂","Preston North End":"普雷斯顿","Bristol City":"布里斯托尔城","Millwall":"米尔沃尔","Portsmouth":"朴茨茅斯","Southampton":"南安普顿","Leicester City":"莱斯特城","Ipswich Town":"伊普斯维奇","Charlton Athletic":"查尔顿","Oxford United":"牛津联","Wrexham":"雷克瑟姆","Birmingham City":"伯明翰","Derby County":"德比郡","Atletico de Madrid":"马德里竞技","Athletic Bilbao":"毕尔巴鄂竞技","Real Sociedad":"皇家社会","Villarreal CF":"比利亚雷亚尔","Valencia CF":"瓦伦西亚","Sevilla FC":"塞维利亚","Real Betis Balompie":"皇家贝蒂斯","RC Celta de Vigo":"塞尔塔","CA Osasuna":"奥萨苏纳","RCD Mallorca":"马洛卡","Girona FC":"赫罗纳","Rayo Vallecano":"巴列卡诺","Getafe CF":"赫塔菲","RCD Espanyol":"西班牙人","Deportivo Alaves":"阿拉维斯","Levante UD":"莱万特","Elche CF":"埃尔切","Real Oviedo":"皇家奥维耶多","FC Barcelona":"巴塞罗那","Inter Milan":"国际米兰","AC Milan":"AC米兰","SSC Napoli":"那不勒斯","Juventus FC":"尤文图斯","AS Roma":"罗马","SS Lazio":"拉齐奥","Atalanta BC":"亚特兰大","ACF Fiorentina":"佛罗伦萨","Bologna FC":"博洛尼亚","Torino FC":"都灵","Udinese Calcio":"乌迪内斯","Genoa CFC":"热那亚","Como 1907":"科莫","US Sassuolo":"萨索洛","Cagliari Calcio":"卡利亚里","Parma Calcio":"帕尔马","US Lecce":"莱切","Hellas Verona":"维罗纳","Pisa SC":"比萨","US Cremonese":"克雷莫纳","FC Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer 04 Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG 1899 Hoffenheim":"霍芬海姆","SV Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","1. FC Union Berlin":"柏林联合","1. FSV Mainz 05":"美因茨","FC St. Pauli":"圣保利","Hamburger SV":"汉堡","1. FC Koln":"科隆","1. FC Heidenheim":"海登海姆","Paris Saint-Germain":"巴黎圣日耳曼","Olympique de Marseille":"马赛","AS Monaco":"摩纳哥","Lille OSC":"里尔","Olympique Lyonnais":"里昂","Stade Rennais":"雷恩","OGC Nice":"尼斯","RC Lens":"朗斯","RC Strasbourg Alsace":"斯特拉斯堡","Toulouse FC":"图卢兹","Stade Brestois":"布雷斯特","FC Nantes":"南特","Angers SCO":"昂热","AJ Auxerre":"欧塞尔","Le Havre AC":"勒阿弗尔","FC Lorient":"洛里昂","Paris FC":"巴黎FC","FC Metz":"梅斯","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","SC Braga":"布拉加","Vitoria de Guimaraes":"吉马良斯","PSV Eindhoven":"埃因霍温","AFC Ajax":"阿贾克斯","Feyenoord Rotterdam":"费耶诺德"});
 Object.assign(TEAM_CN, {"Real Racing Club":"桑坦德竞技","Racing de Santander":"桑坦德竞技","Racing Club de Avellaneda":"阿韦亚内达竞技"});
+Object.assign(TEAM_CN, {"Frosinone":"弗罗西诺内","Monza":"蒙扎","Venezia":"威尼斯","FC Bayern München":"拜仁慕尼黑","Bayern München":"拜仁慕尼黑","SV 07 Elversberg":"埃尔弗斯贝格","Elversberg":"埃尔弗斯贝格","FC Schalke 04":"沙尔克04","Schalke 04":"沙尔克04","Borussia M'gladbach":"门兴格拉德巴赫","LOSC Lille":"里尔","Le Mans":"勒芒","RC Strasbourg":"斯特拉斯堡","Strasbourg":"斯特拉斯堡","Troyes":"特鲁瓦","Club Brugge KV":"布鲁日","Club Brugge":"布鲁日","Bodø/Glimt":"博德闪耀","LASK":"林茨","SK Slavia Praha":"布拉格斯拉维亚","Slavia Praha":"布拉格斯拉维亚","Fenerbahce":"费内巴切","Fenerbahçe":"费内巴切","FC Basel 1893":"巴塞尔","Basel":"巴塞尔","SK Sturm Graz":"格拉茨风暴","Sturm Graz":"格拉茨风暴","FCSB":"布加勒斯特星","Feyenoord":"费耶诺德","Wolverhampton":"狼队","Bolton Wanderers":"博尔顿","Lincoln City":"林肯城","Fleetwood Town":"弗利特伍德"});
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
 function tcn(n) {
@@ -1334,7 +1336,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-14";
+const APP_VER = "20261207-15";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
