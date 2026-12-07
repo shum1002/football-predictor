@@ -419,16 +419,16 @@ async function openLeagueBSD(id, lg) {
 }
 
 async function loadLiveBSD() {
-  const items = await bsdFetch("/api/v2/events/live/");
+  return bsdFetch("/api/v2/events/live/");
+}
+async function bsdGroupsHtml(items) {
   const leagues = await bsdLeagues();
-  $("liveCount").textContent = items.length ? `（${items.length} 场 · BSD 直播 · 每分钟自动刷新）` : "";
-  if (!items.length) { $("liveList").innerHTML = '<div class="empty">现在没有正在进行的比赛（BSD）。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。</div>'; return; }
   const groups = {};
   items.forEach(ev => { const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0; (groups[lid] = groups[lid] || []).push(ev); });
-  $("liveList").innerHTML = Object.keys(groups).map(lid => {
+  return Object.keys(groups).map(lid => {
     const g = groups[lid], f0 = g[0];
     const raw = f0.league_name || (f0.league && f0.league.name) || leagues[lid] || ("联赛 " + lid);
-    return `<div class="lghead">${esc(lcn(raw, ""))} <span class="n">共 ${g.length} 场</span></div>` + g.map(bsdRow).join("");
+    return `<div class="lghead">${esc(lcn(raw, ""))} <span class="n">共 ${g.length} 场 · BSD</span></div>` + g.map(bsdRow).join("");
   }).join("");
 }
 
@@ -546,20 +546,36 @@ function groupByLeague(list, from) {
 
 /* ---------- ① 比赛：实时 + 今日 ---------- */
 let liveTimer = null;
+let AF_LIVE_CACHE = [], AF_LIVE_AT = 0, AF_LIVE_DEAD = false;
 async function loadLive() {
   const box = $("liveList");
+  if (!getBsdKey() && !hasKey()) { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; $("liveCount").textContent = ""; return; }
+  let bsd = null, bsdFailed = false;
   if (getBsdKey() && BSD_OK !== false) {
-    try { await loadLiveBSD(); BSD_OK = true; return; }
-    catch (e) { BSD_OK = false; }
+    try { bsd = await loadLiveBSD(); BSD_OK = true; } catch (e) { BSD_OK = false; bsdFailed = true; }
   }
-  try {
-    const live = await api("/fixtures?live=all", 45*1000);
-    $("liveCount").textContent = (live.length ? `（${live.length} 场 · 每分钟自动刷新）` : "") + (BSD_OK === false ? "（BSD 暂不可用，已回退 API-Football）" : "");
-    box.innerHTML = live.length ? groupByLeague(live, "live") : '<div class="empty">现在没有正在进行的比赛。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。</div>';
-  } catch (e) {
-    if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; return; }
-    box.innerHTML = `<div class="empty">实时比赛加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="loadLive()">重试</button></div>`;
+  if (hasKey() && !AF_LIVE_DEAD && Date.now() - AF_LIVE_AT > 5 * 60 * 1000) {
+    try { AF_LIVE_CACHE = await api("/fixtures?live=all", 45 * 1000); AF_LIVE_AT = Date.now(); }
+    catch (e) { if (e.message === "NO_KEY" && !getBsdKey()) { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; return; } AF_LIVE_DEAD = true; }
   }
+  const af = AF_LIVE_CACHE || [];
+  const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const bsdKeys = new Set((bsd || []).map(ev => norm(bsdTeamName(ev, "home")) + "|" + norm(bsdTeamName(ev, "away"))));
+  const afOnly = af.filter(f => !bsdKeys.has(norm(f.teams.home.name) + "|" + norm(f.teams.away.name)));
+  const n = (bsd ? bsd.length : 0) + afOnly.length;
+  const srcs = [];
+  if (bsd) srcs.push("BSD");
+  if (af.length) srcs.push("API-Football");
+  $("liveCount").textContent = n ? `（${n} 场进行中 · ${srcs.join(" + ")}）` : "";
+  let html = "";
+  if (bsd && bsd.length) html += await bsdGroupsHtml(bsd);
+  if (afOnly.length) html += groupByLeague(afOnly, "live");
+  if (!html) {
+    html = `<div class="empty">现在没有正在进行的比赛。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。${bsdFailed ? "<br>注：BSD 暂时连不上。" : ""}${AF_LIVE_DEAD ? "<br>注：API-Football 今日额度可能已用完，乌超这类小联赛的直播暂时取不到；BSD 覆盖的主流联赛不受影响。" : ""}</div>`;
+  } else if (bsdFailed) {
+    html = `<p class="note" style="margin-bottom:8px">BSD 暂时连不上，下面是 API-Football 的数据。</p>` + html;
+  }
+  box.innerHTML = html;
 }
 async function loadToday() {
   const box = $("todayList");
