@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>足球预测 · 比赛数据中心</title>
+  <title>足球预测 · 数据中心</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b1220" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -17,13 +17,12 @@
     body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
     header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1526,#0b1220);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
     header .t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
-    header .s{color:var(--mut);font-size:12px;margin-top:3px}
+    header .s{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.7}
     header .s a{color:#7db4ff}
     .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
     .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;cursor:pointer;white-space:nowrap}
     .chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-    .chip.blue.on{background:var(--acc);border-color:var(--acc)}
     main{padding:6px 12px 12px;max-width:860px;margin:0 auto}
     .lghead{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:14px;font-weight:700}
     .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:5px;padding:1px}
@@ -73,7 +72,7 @@
     .dtabs button{flex:1;padding:9px 0;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13.5px;cursor:pointer}
     .dtabs button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
     .prow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13.5px}
-    .prow .lb{width:34px;color:var(--mut)}
+    .prow .lb{width:34px;color:var(--mut);flex:0 0 auto}
     .prow .bar{flex:1;height:9px;background:#1b2947;border-radius:99px;overflow:hidden}
     .prow .bar i{display:block;height:100%;border-radius:99px}
     .prow .pc{width:52px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -92,60 +91,106 @@
     .statbar .tr{display:flex;gap:4px;height:7px}
     .statbar .tr i{display:block;height:100%;border-radius:99px;background:#31456b}
     .statbar .tr i.f{background:var(--acc)}
-    .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;cursor:pointer}
+    .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;cursor:pointer;text-decoration:none}
+    .btn.red{background:var(--red)}
     .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--txt)}
     .note{color:var(--mut);font-size:12px;line-height:1.8}
     label.fl{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px}
     input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font-size:15px}
     .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     @media(max-width:560px){.pgrid{grid-template-columns:1fr}}
-    .big{font-size:19px;font-weight:800}
     .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1b2947;font-size:14px}
     .kv:last-child{border-bottom:none}
     .kv b{font-variant-numeric:tabular-nums}
+    .searchrow{display:flex;gap:8px;margin-top:8px}
+    .searchrow input{flex:1}
+    .searchrow button{flex:0 0 auto}
+    .teamrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:14.5px}
+    .teamrow img{width:26px;height:26px;object-fit:contain}
+    .teamrow .c{color:var(--mut);font-size:12px;margin-left:auto}
+    .jcmeta{color:var(--mut);font-size:12px;line-height:1.8;margin:4px 2px 10px}
+    .jcrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:11px 12px;margin-bottom:9px}
+    .jcrow .top{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--mut)}
+    .jcrow .top .code{color:#ffb3b5;font-weight:700}
+    .jcrow .teams{font-size:15.5px;font-weight:700;margin:5px 0 7px}
+    .jcrow .teams .rq{color:var(--amb);font-size:12px;font-weight:600}
+    .odrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+    .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 2px;font-size:12px;color:var(--mut)}
+    .od b{display:block;color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
+    details.jcall{margin-top:8px}
+    details.jcall summary{color:#7db4ff;font-size:12.5px;cursor:pointer}
+    .odgrid{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+    .odgrid span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11.5px;color:var(--mut)}
+    .odgrid span b{color:var(--txt)}
+    .secttl{font-size:16px;font-weight:800;margin:14px 2px 4px}
   </style>
 </head>
 <body>
 <header>
   <div class="t">⚽ 足球预测 · 数据中心</div>
-  <div class="s">按联赛/日期选比赛 · 近况胜平负 · 角球罚牌 · 泊松+Dixon-Coles 预测 · <a href="calculator.html">竞彩串关计算器 →</a> · <a href="#" onclick="showKeySetup();return false;">设置 API Key</a></div>
+  <div class="s">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松+Dixon-Coles 预测 · <a href="#" onclick="showKeySetup();return false;">设置 API Key</a></div>
 </header>
 
-<!-- 比赛 -->
-<section id="view-matches">
-  <div class="chips" id="dateChips"></div>
-  <div class="chips" id="leagueChips" style="padding-top:2px"></div>
-  <main id="matchList"><div class="spin">加载比赛中…</div></main>
+<!-- ① 比赛（实时） -->
+<section id="view-live">
+  <main>
+    <div class="secttl">🔴 正在进行 <span class="note" id="liveCount"></span></div>
+    <div id="liveList"><div class="spin">加载实时比赛…</div></div>
+    <div class="secttl">📅 今日热门赛事</div>
+    <div id="todayList"><div class="spin">加载今日赛事…</div></div>
+  </main>
 </section>
 
-<!-- 联赛 -->
-<section id="view-leagues" style="display:none">
-  <div class="chips" id="regionChips"></div>
+<!-- ② 数据（联赛 + 球队） -->
+<section id="view-data" style="display:none">
+  <main>
+    <div class="searchrow">
+      <input id="teamSearch" placeholder="搜索球队（英文名，如 Arsenal / Real Madrid）" />
+      <button class="btn" onclick="searchTeams()">搜球队</button>
+    </div>
+    <div id="teamResults"></div>
+    <div class="secttl">联赛 / 杯赛</div>
+  </main>
+  <div class="chips" id="regionChips" style="padding-top:0"></div>
   <main><div class="grid" id="leagueGrid"></div>
-    <p class="note" style="margin-top:14px">点任意联赛看积分榜与赛程。数据来源 API-Football，结果会缓存以节省每日调用额度。</p>
+    <p class="note" style="margin-top:14px">点联赛看积分榜与赛程；搜球队看球队资料、近况与赛程。数据来源 API-Football，带缓存以节省每日额度。</p>
   </main>
 </section>
 
 <!-- 联赛详情 -->
 <section id="view-league" style="display:none">
   <main>
-    <button class="backbtn" onclick="showView('leagues')">← 返回联赛</button>
+    <button class="backbtn" onclick="showView('data')">← 返回数据</button>
     <div id="leagueDetail"><div class="spin">加载联赛数据…</div></div>
   </main>
 </section>
 
-<!-- 比赛详情 -->
-<section id="view-detail" style="display:none">
+<!-- 球队详情 -->
+<section id="view-team" style="display:none">
   <main>
-    <button class="backbtn" onclick="showView('matches')">← 返回比赛列表</button>
-    <div id="detailBody"><div class="spin">加载比赛详情…</div></div>
+    <button class="backbtn" onclick="showView('data')">← 返回数据</button>
+    <div id="teamDetail"><div class="spin">加载球队数据…</div></div>
   </main>
 </section>
 
-<!-- 自定义预测 -->
+<!-- ③ 竞猜（竞彩表格 + 计算器） -->
+<section id="view-jingcai" style="display:none">
+  <main>
+    <div id="jcBody"><div class="spin">加载竞彩数据…</div></div>
+  </main>
+</section>
+
+<!-- ④ 预测 -->
 <section id="view-predict" style="display:none">
   <main>
-    <div class="card">
+    <div class="secttl">🎯 竞彩比赛预测</div>
+    <p class="note">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
+    <div id="jcPredictList" style="margin-top:8px"><div class="spin">加载竞彩场次…</div></div>
+    <div id="jcPredictOut"></div>
+    <div class="secttl">⭐ 热门联赛今日比赛预测</div>
+    <p class="note">点任意一场进入详情页，自动生成预测、近况、交锋与数据。</p>
+    <div id="hotPredictList" style="margin-top:8px"><div class="spin">加载今日比赛…</div></div>
+    <div class="card" style="margin-top:16px">
       <h3>自定义对阵预测</h3>
       <div class="pgrid">
         <div>
@@ -162,41 +207,35 @@
       <p style="margin-top:13px"><button class="btn" onclick="runCustomPredict()">开始预测</button></p>
       <div id="customOut" style="margin-top:12px"></div>
     </div>
-    <p class="note">提示：在「比赛」里点任意一场比赛，详情页会自动用两队近 10 场真实数据跑同样的模型，并附近况、交锋与角球/罚牌数据。</p>
+  </main>
+</section>
+
+<!-- 比赛详情 -->
+<section id="view-detail" style="display:none">
+  <main>
+    <button class="backbtn" onclick="backFromDetail()">← 返回</button>
+    <div id="detailBody"><div class="spin">加载比赛详情…</div></div>
   </main>
 </section>
 
 <nav class="tabbar">
-  <button id="tab-matches" class="on" onclick="showView('matches')"><span class="ic">🏆</span>比赛</button>
-  <button id="tab-leagues" onclick="showView('leagues')"><span class="ic">🗂️</span>联赛</button>
+  <button id="tab-live" class="on" onclick="showView('live')"><span class="ic">🏆</span>比赛</button>
+  <button id="tab-data" onclick="showView('data')"><span class="ic">🗂️</span>数据</button>
+  <button id="tab-jingcai" onclick="showView('jingcai')"><span class="ic">🧮</span>竞猜</button>
   <button id="tab-predict" onclick="showView('predict')"><span class="ic">🔮</span>预测</button>
-  <button onclick="location.href='calculator.html'"><span class="ic">🧮</span>计算器</button>
 </nav>
 
 <script>
 "use strict";
 const API_BASE = "https://v3.football.api-sports.io";
+const $ = id => document.getElementById(id);
 /* Key 只保存在本机浏览器（localStorage），不写入仓库代码 */
 function getKey() { try { return localStorage.getItem("fp3_apikey") || ""; } catch (e) { return ""; } }
-const $ = id => document.getElementById(id);
 
 /* ---------- 缓存（节省免费额度：每天约100次） ---------- */
 const CKEY = "fp3cache";
-function cacheGet(k, ttlMs) {
-  try {
-    const all = JSON.parse(localStorage.getItem(CKEY) || "{}");
-    const e = all[k];
-    if (e && Date.now() - e.t < ttlMs) return e.d;
-  } catch (e) {}
-  return null;
-}
-function cacheSet(k, d) {
-  try {
-    const all = JSON.parse(localStorage.getItem(CKEY) || "{}");
-    all[k] = { t: Date.now(), d };
-    localStorage.setItem(CKEY, JSON.stringify(all));
-  } catch (e) {}
-}
+function cacheGet(k, ttlMs) { try { const all = JSON.parse(localStorage.getItem(CKEY) || "{}"); const e = all[k]; if (e && Date.now() - e.t < ttlMs) return e.d; } catch (e) {} return null; }
+function cacheSet(k, d) { try { const all = JSON.parse(localStorage.getItem(CKEY) || "{}"); all[k] = { t: Date.now(), d }; localStorage.setItem(CKEY, JSON.stringify(all)); } catch (e) {} }
 async function api(path, ttlMs) {
   const key = getKey();
   if (!key) throw new Error("NO_KEY");
@@ -209,6 +248,19 @@ async function api(path, ttlMs) {
   cacheSet(path, json.response || []);
   return json.response || [];
 }
+function keySetupHtml() {
+  return `<div class="card" style="margin-top:14px"><h3>先填一次你的 API-Football Key</h3>
+  <p class="note">实时比赛、联赛、球队、近况、角球罚牌这些数据来自 API-Football。把你在原版预测器里用的那个 Key 粘贴到下面，只需填一次 — 它只保存在这台设备的浏览器里，不会写进网站代码、不会公开。没有 Key 可去 dashboard.api-football.com 免费申请（每天 100 次免费额度，本页有缓存省着用）。竞彩赔率和计算器不需要 Key。</p>
+  <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="粘贴你的 Key" />
+  <p style="margin-top:12px"><button class="btn" onclick="saveKey()">保存并加载数据</button></p></div>`;
+}
+function saveKey() {
+  const v = ($("keyInput").value || "").trim();
+  if (!v) { alert("先粘贴 Key 再保存"); return; }
+  try { localStorage.setItem("fp3_apikey", v); localStorage.removeItem(CKEY); } catch (e) {}
+  location.reload();
+}
+function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; }
 
 /* ---------- 基础字典 ---------- */
 const LG = {
@@ -218,15 +270,21 @@ const LG = {
   3:{cn:"欧联",en:"Europa League",ct:"欧洲",rg:"欧洲"},848:{cn:"欧协联",en:"Conference League",ct:"欧洲",rg:"欧洲"},
   88:{cn:"荷甲",en:"Eredivisie",ct:"荷兰",rg:"欧洲"},94:{cn:"葡超",en:"Primeira Liga",ct:"葡萄牙",rg:"欧洲"},
   40:{cn:"英冠",en:"Championship",ct:"英格兰",rg:"欧洲"},45:{cn:"英足总杯",en:"FA Cup",ct:"英格兰",rg:"欧洲"},
+  143:{cn:"西班牙国王杯",en:"Copa del Rey",ct:"西班牙",rg:"欧洲"},81:{cn:"德国杯",en:"DFB Pokal",ct:"德国",rg:"欧洲"},
   169:{cn:"中超",en:"Super League",ct:"中国",rg:"中国"},98:{cn:"日职联",en:"J1 League",ct:"日本",rg:"亚洲"},
   292:{cn:"韩K联",en:"K League 1",ct:"韩国",rg:"亚洲"},17:{cn:"亚冠精英赛",en:"AFC Champions League",ct:"亚洲",rg:"亚洲"},
   253:{cn:"美职联",en:"MLS",ct:"美国",rg:"美洲"},307:{cn:"沙特联",en:"Pro League",ct:"沙特",rg:"亚洲"},
   71:{cn:"巴甲",en:"Serie A",ct:"巴西",rg:"美洲"},128:{cn:"阿甲",en:"Liga Profesional",ct:"阿根廷",rg:"美洲"},
   1:{cn:"世界杯",en:"World Cup",ct:"国际",rg:"国际"},4:{cn:"欧洲杯",en:"Euro Championship",ct:"国际",rg:"国际"},
-  5:{cn:"欧国联",en:"Nations League",ct:"欧洲",rg:"国际"},32:{cn:"世预赛·欧洲",en:"World Cup Qualifiers",ct:"国际",rg:"国际"}
+  5:{cn:"欧国联",en:"Nations League",ct:"欧洲",rg:"国际"}
 };
 const HOT = [39,140,135,78,61,2,3,169,98,253];
 const TEAM_CN = {"Arsenal":"阿森纳","Aston Villa":"阿斯顿维拉","Bournemouth":"伯恩茅斯","Brentford":"布伦特福德","Brighton":"布莱顿","Chelsea":"切尔西","Crystal Palace":"水晶宫","Everton":"埃弗顿","Fulham":"富勒姆","Leeds":"利兹联","Liverpool":"利物浦","Manchester City":"曼城","Manchester United":"曼联","Newcastle":"纽卡斯尔联","Nottingham Forest":"诺丁汉森林","Sunderland":"桑德兰","Tottenham":"热刺","West Ham":"西汉姆联","Wolves":"狼队","Burnley":"伯恩利","Real Madrid":"皇家马德里","Barcelona":"巴塞罗那","Atletico Madrid":"马德里竞技","Sevilla":"塞维利亚","Valencia":"瓦伦西亚","Villarreal":"比利亚雷亚尔","Real Sociedad":"皇家社会","Athletic Club":"毕尔巴鄂竞技","Real Betis":"皇家贝蒂斯","Getafe":"赫塔菲","Celta Vigo":"塞尔塔","Osasuna":"奥萨苏纳","Mallorca":"马洛卡","Girona":"赫罗纳","Rayo Vallecano":"巴列卡诺","Espanyol":"西班牙人","Alaves":"阿拉维斯","Levante":"莱万特","Elche":"埃尔切","Real Oviedo":"皇家奥维耶多","Inter":"国际米兰","AC Milan":"AC米兰","Napoli":"那不勒斯","Juventus":"尤文图斯","AS Roma":"罗马","Lazio":"拉齐奥","Atalanta":"亚特兰大","Fiorentina":"佛罗伦萨","Bologna":"博洛尼亚","Torino":"都灵","Udinese":"乌迪内斯","Genoa":"热那亚","Como":"科莫","Sassuolo":"萨索洛","Cagliari":"卡利亚里","Parma":"帕尔马","Lecce":"莱切","Verona":"维罗纳","Pisa":"比萨","Cremonese":"克雷莫纳","Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG Hoffenheim":"霍芬海姆","Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","Union Berlin":"柏林联合","Mainz":"美因茨","St. Pauli":"圣保利","Hamburger SV":"汉堡","FC Koln":"科隆","Heidenheim":"海登海姆","Paris Saint Germain":"巴黎圣日耳曼","Marseille":"马赛","Monaco":"摩纳哥","Lille":"里尔","Lyon":"里昂","Rennes":"雷恩","Nice":"尼斯","Lens":"朗斯","Strasbourg":"斯特拉斯堡","Toulouse":"图卢兹","Brest":"布雷斯特","Nantes":"南特","Angers":"昂热","Auxerre":"欧塞尔","Le Havre":"勒阿弗尔","Lorient":"洛里昂","Paris FC":"巴黎FC","Metz":"梅斯","PSV Eindhoven":"埃因霍温","Ajax":"阿贾克斯","Feyenoord":"费耶诺德","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","Celtic":"凯尔特人","Rangers":"流浪者","Galatasaray":"加拉塔萨雷","Fenerbahce":"费内巴切","Besiktas":"贝西克塔斯","FC Copenhagen":"哥本哈根","Club Brugge":"布鲁日","Salzburg":"萨尔茨堡红牛","Shakhtar Donetsk":"顿涅茨克矿工","Olympiacos Piraeus":"奥林匹亚科斯","Slavia Praha":"布拉格斯拉维亚","Bodo/Glimt":"博德闪耀","Qarabag":"卡拉巴赫","Pafos":"帕福斯","Kairat Almaty":"阿拉木图凯拉特"};
+/* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
+const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren"};
+const TEAM_EN = {};
+Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
+Object.assign(TEAM_EN, JC_EN);
 const tcn = n => TEAM_CN[n] || n;
 const teamLogo = id => `https://media.api-sports.io/football/teams/${id}.png`;
 const leagueLogo = id => `https://media.api-sports.io/football/leagues/${id}.png`;
@@ -236,43 +294,31 @@ function hhmm(iso) { const d = new Date(iso); return String(d.getHours()).padSta
 function mmdd(iso) { const d = new Date(iso); return (d.getMonth()+1) + "/" + d.getDate(); }
 
 /* ---------- 视图切换 ---------- */
-const VIEWS = ["matches","leagues","league","detail","predict"];
+const VIEWS = ["live","data","league","team","jingcai","predict","detail"];
+const TAB_OF = { live:"live", data:"data", league:"data", team:"data", jingcai:"jingcai", predict:"predict", detail:"live" };
+let detailReturn = "live";
 function showView(v) {
   VIEWS.forEach(x => { const el = $("view-" + x); if (el) el.style.display = x === v ? "" : "none"; });
-  ["matches","leagues","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === v || (v === "league" && x === "leagues") || (v === "detail" && x === "matches")); });
+  const tab = v === "detail" ? TAB_OF[detailReturn] || "live" : TAB_OF[v];
+  ["live","data","jingcai","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
   window.scrollTo(0, 0);
 }
+function backFromDetail() { showView(detailReturn || "live"); }
 
-/* ---------- 比赛列表 ---------- */
-let curDate = ymd(new Date());
-let curLeague = "hot";
-const DATE_OFFS = [["昨天",-1],["今天",0],["明天",1],["后天",2]];
-function renderDateChips() {
-  $("dateChips").innerHTML = DATE_OFFS.map(([n,o]) => {
-    const d = new Date(); d.setDate(d.getDate()+o); const v = ymd(d);
-    return `<button class="chip blue ${v===curDate?"on":""}" onclick="setDate('${v}')">${n} ${d.getMonth()+1}/${d.getDate()}</button>`;
-  }).join("");
-}
-function renderLeagueChips() {
-  const items = [["hot","🔥 热门集合"],["all","全部联赛"]].concat(HOT.concat([292,307]).filter((v,i,a)=>a.indexOf(v)===i).map(id=>[String(id), LG[id].cn]));
-  $("leagueChips").innerHTML = items.map(([v,n]) => `<button class="chip ${String(curLeague)===v?"on":""}" onclick="setLeague('${v}')">${n}</button>`).join("");
-}
-function setDate(v) { curDate = v; renderDateChips(); loadMatches(); }
-function setLeague(v) { curLeague = v; renderLeagueChips(); loadMatches(); }
-
-const FINISHED = ["FT","AET","PEN"], LIVE = ["1H","2H","HT","ET","BT","P","LIVE","INT"];
+/* ---------- 比赛行 ---------- */
+const FINISHED = ["FT","AET","PEN"], LIVE_ST = ["1H","2H","HT","ET","BT","P","LIVE","INT"];
 function fxStatus(f) {
   const s = f.fixture.status.short;
-  if (LIVE.includes(s)) return `<span class="live">${f.fixture.status.elapsed || ""}' 进行中</span>`;
+  if (LIVE_ST.includes(s)) return `<span class="live">${f.fixture.status.elapsed || ""}' 进行中</span>`;
   if (FINISHED.includes(s)) return "已结束";
   if (s === "PST") return "延期"; if (s === "CANC") return "取消";
   return hhmm(f.fixture.date);
 }
-function matchRow(f) {
+function matchRow(f, from) {
   const h = f.teams.home, a = f.teams.away, g = f.goals;
-  const done = FINISHED.includes(f.fixture.status.short) || LIVE.includes(f.fixture.status.short);
+  const done = FINISHED.includes(f.fixture.status.short) || LIVE_ST.includes(f.fixture.status.short);
   const hw = done && g.home > g.away, aw = done && g.away > g.home;
-  return `<div class="match" onclick="openMatch(${f.fixture.id})">
+  return `<div class="match" onclick="openMatch(${f.fixture.id},'${from || "live"}')">
     <div class="mtime">${fxStatus(f)}</div>
     <div class="mteams">
       <div class="mrow ${hw?"win":(done&&aw?"lose":"")}"><img src="${teamLogo(h.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nm">${esc(tcn(h.name))}</span><span class="sc">${done?g.home:""}</span></div>
@@ -281,46 +327,46 @@ function matchRow(f) {
     <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:#22304d;color:#8fa3c0">未开赛</span>':""}</div>
   </div>`;
 }
-async function loadMatches() {
-  const box = $("matchList");
-  box.innerHTML = '<div class="spin">加载比赛中…</div>';
+function groupByLeague(list, from) {
+  const groups = new Map();
+  list.forEach(f => { if (!groups.has(f.league.id)) groups.set(f.league.id, []); groups.get(f.league.id).push(f); });
+  const order = id => { const i = HOT.indexOf(id); return i < 0 ? 100 + id : i; };
+  return [...groups.entries()].sort((x,y)=>order(x[0])-order(y[0])).map(([lid, fs]) => {
+    const lg = LG[lid];
+    const name = lg ? lg.cn : fs[0].league.name, ct = lg ? lg.ct : (fs[0].league.country || "");
+    return `<div class="lghead"><img src="${leagueLogo(lid)}" alt="" onerror="this.style.display='none'">${esc(name)} <span class="c">${esc(ct)}</span><span class="n">共 ${fs.length} 场</span></div>` + fs.map(f => matchRow(f, from)).join("");
+  }).join("");
+}
+
+/* ---------- ① 比赛：实时 + 今日 ---------- */
+let liveTimer = null;
+async function loadLive() {
+  const box = $("liveList");
   try {
-    const ttl = curDate === ymd(new Date()) ? 4*60*1000 : 30*60*1000;
-    const all = await api(`/fixtures?date=${curDate}&timezone=Asia/Shanghai`, ttl);
-    let list = all;
-    if (curLeague === "hot") list = all.filter(f => HOT.includes(f.league.id));
-    else if (curLeague !== "all") list = all.filter(f => f.league.id === Number(curLeague));
-    if (!list.length) { box.innerHTML = '<div class="empty">这一天没有符合条件的比赛。<br>换个日期或联赛看看。</div>'; return; }
-    const groups = new Map();
-    list.forEach(f => { if (!groups.has(f.league.id)) groups.set(f.league.id, []); groups.get(f.league.id).push(f); });
-    const order = id => { const i = HOT.indexOf(id); return i < 0 ? 100 + id : i; };
-    box.innerHTML = [...groups.entries()].sort((x,y)=>order(x[0])-order(y[0])).map(([lid, fs]) => {
-      const lg = LG[lid];
-      const name = lg ? lg.cn : fs[0].league.name, ct = lg ? lg.ct : (fs[0].league.country || "");
-      return `<div class="lghead"><img src="${leagueLogo(lid)}" alt="" onerror="this.style.display='none'">${esc(name)} <span class="c">${esc(ct)}</span><span class="n">共 ${fs.length} 场</span></div>` + fs.map(matchRow).join("");
-    }).join("");
+    const live = await api("/fixtures?live=all", 45*1000);
+    $("liveCount").textContent = live.length ? `（${live.length} 场 · 每分钟自动刷新）` : "";
+    box.innerHTML = live.length ? groupByLeague(live, "live") : '<div class="empty">现在没有正在进行的比赛。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。</div>';
   } catch (e) {
-    if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
-    box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="loadMatches()">重试</button></div>`;
+    if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; return; }
+    box.innerHTML = `<div class="empty">实时比赛加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="loadLive()">重试</button></div>`;
   }
 }
-function keySetupHtml() {
-  return `<div class="card" style="margin-top:14px"><h3>先填一次你的 API-Football Key</h3>
-  <p class="note">比赛、近况、角球罚牌这些数据来自 API-Football。把你在原版预测器里用的那个 Key 粘贴到下面，只需填一次 — 它只保存在这台设备的浏览器里，不会写进网站代码、不会公开。没有 Key 可以去 dashboard.api-football.com 免费申请（每天 100 次免费额度，本页有缓存省着用）。</p>
-  <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="粘贴你的 Key" />
-  <p style="margin-top:12px"><button class="btn" onclick="saveKey()">保存并加载数据</button></p></div>`;
+async function loadToday() {
+  const box = $("todayList");
+  try {
+    const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
+    const list = all.filter(f => HOT.includes(f.league.id));
+    box.innerHTML = list.length ? groupByLeague(list, "live") : '<div class="empty">今天热门联赛暂无比赛。</div>';
+  } catch (e) { if (e.message !== "NO_KEY") box.innerHTML = `<div class="empty">今日赛事加载失败：${esc(e.message)}</div>`; }
 }
-function saveKey() {
-  const v = ($("keyInput").value || "").trim();
-  if (!v) { alert("先粘贴 Key 再保存"); return; }
-  try { localStorage.setItem("fp3_apikey", v); localStorage.removeItem(CKEY); } catch (e) {}
-  loadMatches();
+function startLiveTimer() {
+  if (liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(() => { if ($("view-live").style.display !== "none") loadLive(); }, 60*1000);
 }
-function showKeySetup() { showView("matches"); $("matchList").innerHTML = keySetupHtml(); }
 </script>
 
 <script>
-/* ---------- 联赛浏览 ---------- */
+/* ---------- ② 数据：联赛 ---------- */
 let curRegion = "热门";
 const REGIONS = ["热门","欧洲","亚洲","美洲","中国","国际"];
 function renderRegions() {
@@ -329,7 +375,6 @@ function renderRegions() {
   $("leagueGrid").innerHTML = ids.map(id => `<div class="lgcard" onclick="openLeague(${id})"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'"><div class="n">${LG[id].cn}</div><div class="c">${LG[id].ct}</div></div>`).join("");
 }
 function setRegion(r) { curRegion = r; renderRegions(); }
-
 async function openLeague(id) {
   showView("league");
   const lg = LG[id] || { cn: "联赛", ct: "" };
@@ -348,8 +393,8 @@ async function openLeague(id) {
       html += `<div class="card"><h3>积分榜</h3><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
         table.map(r => `<tr><td>${r.rank}</td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td>${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
     }
-    if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(matchRow).join("")}</div>`;
-    if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(matchRow).join("")}</div>`;
+    if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
+    if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (!table && !(recent||[]).length && !(upcoming||[]).length) html += '<div class="empty">这个联赛当前没有取到数据（可能处于休赛期，或本赛季数据未更新）。</div>';
     box.innerHTML = html;
   } catch (e) {
@@ -357,10 +402,80 @@ async function openLeague(id) {
     box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openLeague(${id})">重试</button></div>`;
   }
 }
+
+/* ---------- ② 数据：球队搜索与详情 ---------- */
+async function searchTeams() {
+  const q = ($("teamSearch").value || "").trim();
+  const box = $("teamResults");
+  if (!q) { box.innerHTML = '<p class="note" style="margin-top:8px">输入球队英文名搜索，如 Arsenal、Real Madrid、Inter。</p>'; return; }
+  box.innerHTML = '<div class="spin">搜索中…</div>';
+  try {
+    const res = await api(`/teams?search=${encodeURIComponent(q)}`, 24*3600*1000);
+    const teams = res.filter(r => r.team && !r.team.national).slice(0, 12);
+    box.innerHTML = teams.length ? teams.map(r => `<div class="teamrow" onclick="openTeam(${r.team.id})"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}<span style="color:var(--mut);font-size:12px">${esc(r.team.name)}</span><span class="c">${esc(r.team.country || "")}</span></div>`).join("") : '<div class="empty">没搜到这支球队，换个英文名试试。</div>';
+  } catch (e) {
+    if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
+    box.innerHTML = `<div class="empty">搜索失败：${esc(e.message)}</div>`;
+  }
+}
+function fxLine(f, teamId) {
+  const isH = f.teams.home.id === teamId;
+  const opp = isH ? f.teams.away : f.teams.home;
+  const s = isH ? f.goals.home : f.goals.away, c = isH ? f.goals.away : f.goals.home;
+  const r = s > c ? "W" : s === c ? "D" : "L";
+  const lg = LG[f.league.id];
+  return `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="badge ${r==="W"?"bW":r==="D"?"bD":"bL"}">${r==="W"?"胜":r==="D"?"平":"负"}</span><span class="vs">${isH?"vs":"@ "}${esc(tcn(opp.name))} <span class="cp">${esc(lg?lg.cn:f.league.name)}</span></span><span class="rs">${s}:${c}</span></div>`;
+}
+async function openTeam(id) {
+  showView("team");
+  const box = $("teamDetail");
+  box.innerHTML = '<div class="spin">加载球队数据…</div>';
+  try {
+    const [info, recent, next] = await Promise.all([
+      api(`/teams?id=${id}`, 24*3600*1000),
+      api(`/fixtures?team=${id}&last=10&timezone=Asia/Shanghai`, 30*60*1000).catch(() => []),
+      api(`/fixtures?team=${id}&next=8&timezone=Asia/Shanghai`, 30*60*1000).catch(() => [])
+    ]);
+    const t = info[0] && info[0].team, v = info[0] && info[0].venue;
+    if (!t) throw new Error("球队不存在");
+    const done = recent.filter(f => FINISHED.includes(f.fixture.status.short)).sort((x,y)=>new Date(y.fixture.date)-new Date(x.fixture.date));
+    const w = done.filter(f => (f.teams.home.id===id ? f.goals.home>f.goals.away : f.goals.away>f.goals.home)).length;
+    const d = done.filter(f => f.goals.home===f.goals.away).length;
+    let html = `<div class="dhead"><div class="vs"><div class="tm" style="width:100%"><img src="${teamLogo(t.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(t.name))}</div><div class="tm2" style="color:var(--mut);font-size:12px">${esc(t.name)} · ${esc(t.country || "")}${t.founded ? " · 成立于 " + t.founded + " 年" : ""}</div></div></div>
+      <div class="meta">${v && v.name ? "主场：" + esc(v.name) + (v.city ? "（" + esc(v.city) + "）" : "") + (v.capacity ? " · 容量 " + Number(v.capacity).toLocaleString() : "") : ""}</div></div>`;
+    html += `<div class="card"><h3>近 ${done.length} 场战绩（${w}胜 ${d}平 ${done.length-w-d}负）</h3>${done.map(f=>fxLine(f, id)).join("")}
+      <p style="margin-top:10px"><button class="btn ghost" onclick="loadCorners(${id}, this, 0)">加载近5场角球 / 罚牌数据</button></p><div id="corners-${id}"></div></div>`;
+    if (next && next.length) html += `<div class="card"><h3>后续赛程</h3>${next.map(f=>matchRow(f,"data")).join("")}</div>`;
+    box.innerHTML = html;
+  } catch (e) {
+    if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
+    box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
+  }
+}
+async function loadCorners(teamId, btn, excludeId) {
+  btn.disabled = true; btn.textContent = "加载中…";
+  const box = $("corners-" + teamId);
+  try {
+    const fixtures = (await api(`/fixtures?team=${teamId}&last=10&timezone=Asia/Shanghai`, 30*60*1000)).filter(f => FINISHED.includes(f.fixture.status.short) && f.fixture.id !== excludeId).sort((x,y)=>new Date(y.fixture.date)-new Date(x.fixture.date)).slice(0,5);
+    let tc=0, tyc=0, trc=0, rows="";
+    for (const f of fixtures) {
+      const st = await api(`/fixtures/statistics?fixture=${f.fixture.id}`, 24*3600*1000);
+      const mine = st.find(s => s.team.id === teamId), oppo = st.find(s => s.team.id !== teamId);
+      const get = (s, tt) => { const it = (s && s.statistics || []).find(x => x.type === tt); return it ? it.value : null; };
+      const c1 = get(mine,"Corner Kicks"), c2 = get(oppo,"Corner Kicks"), y1 = get(mine,"Yellow Cards"), r1 = get(mine,"Red Cards");
+      if (c1 != null) tc += Number(c1); if (y1 != null) tyc += Number(y1); if (r1 != null) trc += Number(r1);
+      const opp = f.teams.home.id === teamId ? f.teams.away : f.teams.home;
+      rows += `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="vs">vs ${esc(tcn(opp.name))}</span><span class="cp">角球 ${c1 ?? "-"}:${c2 ?? "-"} · 黄牌 ${y1 ?? "-"} · 红牌 ${r1 ?? "-"}</span></div>`;
+    }
+    const n = fixtures.length || 1;
+    box.innerHTML = `<div class="kv"><span>近${fixtures.length}场场均角球（本队）</span><b>${(tc/n).toFixed(1)}</b></div><div class="kv"><span>场均黄牌</span><b>${(tyc/n).toFixed(1)}</b></div><div class="kv"><span>场均红牌</span><b>${(trc/n).toFixed(2)}</b></div>${rows}`;
+    btn.style.display = "none";
+  } catch (e) { box.innerHTML = `<p class="note">角球数据加载失败：${esc(e.message)}</p>`; btn.disabled = false; btn.textContent = "重试"; }
+}
 </script>
 
 <script>
-/* ---------- 预测模型（泊松 + Dixon-Coles，与 v2 相同内核） ---------- */
+/* ---------- 预测模型（泊松 + Dixon-Coles） ---------- */
 function pois(k, l) { let f = 1; for (let i = 2; i <= k; i++) f *= i; return Math.exp(-l) * Math.pow(l, k) / f; }
 function predict(lh, la) {
   const N = 8, rho = -0.13, M = [];
@@ -372,7 +487,7 @@ function predict(lh, la) {
   return { hw, dr, aw, o25, btts, top: scores.slice(0,5) };
 }
 function probRows(r, hn, an) {
-  const row = (lb, v, color) => `<div class="prow"><span class="lb">${lb}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span></div>`;
+  const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span></div>`;
   return row(hn, r.hw, "#e5484d") + row("平局", r.dr, "#5b6b84") + row(an, r.aw, "#3b82f6") +
     `<div class="kv"><span>大 2.5 球</span><b>${(r.o25*100).toFixed(1)}%</b></div><div class="kv"><span>双方都进球</span><b>${(r.btts*100).toFixed(1)}%</b></div>` +
     `<h3 style="margin:12px 0 8px;font-size:14px">最可能比分</h3><div class="scores">${r.top.map(([s,p])=>`<span>${s} <b>${(p*100).toFixed(1)}%</b></span>`).join("")}</div>`;
@@ -381,11 +496,28 @@ function teamRates(fixtures, teamId) {
   const done = fixtures.filter(f => FINISHED.includes(f.fixture.status.short)).sort((a,b)=>new Date(b.fixture.date)-new Date(a.fixture.date)).slice(0,10);
   const W = i => Math.pow(0.5, i/10);
   function agg(atHome) {
-    let gf=0, ga=0, w=0, pts=0;
-    done.forEach((f,i) => { const isH = f.teams.home.id===teamId; if (atHome !== null && isH !== atHome) return; const s = isH?f.goals.home:f.goals.away, c = isH?f.goals.away:f.goals.home; gf+=s*W(i); ga+=c*W(i); w+=W(i); pts += (s>c?3:s===c?1:0)*W(i); });
-    return w ? { gf: gf/w, ga: ga/w, ppg: pts/w, n: done.filter(f => atHome===null || (f.teams.home.id===teamId)===atHome).length } : null;
+    let gf=0, ga=0, w=0, pts=0, n=0;
+    done.forEach((f,i) => { const isH = f.teams.home.id===teamId; if (atHome !== null && isH !== atHome) return; const s = isH?f.goals.home:f.goals.away, c = isH?f.goals.away:f.goals.home; gf+=s*W(i); ga+=c*W(i); w+=W(i); pts += (s>c?3:s===c?1:0)*W(i); n++; });
+    return w ? { gf: gf/w, ga: ga/w, ppg: pts/w, n } : null;
   }
-  return { all: agg(null), home: agg(true), away: agg(false), list: done };
+  return { all: agg(null), home: agg(true), away: agg(false) };
+}
+async function computePrediction(homeId, awayId, excludeId) {
+  const [hf, af] = await Promise.all([
+    api(`/fixtures?team=${homeId}&last=10&timezone=Asia/Shanghai`, 30*60*1000),
+    api(`/fixtures?team=${awayId}&last=10&timezone=Asia/Shanghai`, 30*60*1000)
+  ]);
+  const hr = teamRates(hf.filter(f => f.fixture.id !== excludeId), homeId);
+  const ar = teamRates(af.filter(f => f.fixture.id !== excludeId), awayId);
+  if (!hr.all || !ar.all) return null;
+  const BASE = 1.35;
+  const hGF = hr.home && hr.home.n >= 2 ? hr.home.gf : hr.all.gf, hGA = hr.home && hr.home.n >= 2 ? hr.home.ga : hr.all.ga;
+  const aGF = ar.away && ar.away.n >= 2 ? ar.away.gf : ar.all.gf, aGA = ar.away && ar.away.n >= 2 ? ar.away.ga : ar.all.ga;
+  let lh = hGF * (aGA / BASE), la = aGF * (hGA / BASE);
+  const formDiff = hr.all.ppg - ar.all.ppg;
+  lh *= 1 + 0.03 * formDiff; la *= 1 - 0.03 * formDiff;
+  lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
+  return { r: predict(lh, la), lh, la };
 }
 function runCustomPredict() {
   const v = id => parseFloat($(id).value) || 0;
@@ -395,12 +527,104 @@ function runCustomPredict() {
     `<p class="note" style="margin-top:8px">期望进球：主队 ${lh.toFixed(2)} · 客队 ${la.toFixed(2)}（含主场加成，Dixon-Coles 低比分修正）</p>`;
 }
 
+/* ---------- 竞彩数据（matches.json，每30分钟自动同步） ---------- */
+let jcData = null;
+async function loadJC() {
+  const res = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error("竞彩数据读取失败");
+  jcData = await res.json();
+  return jcData;
+}
+function jcRow(m) {
+  const od = (lb, v) => `<span class="od">${lb}<b>${v != null ? Number(v).toFixed(2) : "--"}</b></span>`;
+  const grid = (obj, keys) => `<div class="odgrid">${keys.map(k => `<span>${k} <b>${obj && obj[k] != null ? Number(obj[k]).toFixed(2) : "--"}</b></span>`).join("")}</div>`;
+  return `<div class="jcrow">
+    <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(m.deadline || "")} 截止</span></div>
+    <div class="teams">${esc(m.home)} <span style="color:var(--mut);font-weight:400">vs</span> ${esc(m.away)} <span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span></div>
+    <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
+    <div class="odrow">${od("让胜", m.rqspf[0])}${od("让平", m.rqspf[1])}${od("让负", m.rqspf[2])}</div>
+    <details class="jcall"><summary>全部赔率：比分 / 总进球 / 半全场</summary>
+      <p class="note" style="margin-top:6px">比分</p>${grid(m.score, Object.keys(m.score || {}))}
+      <p class="note" style="margin-top:6px">总进球</p>${grid(m.tg, Object.keys(m.tg || {}))}
+      <p class="note" style="margin-top:6px">半全场</p>${grid(m.htft, Object.keys(m.htft || {}))}
+    </details>
+  </div>`;
+}
+async function loadJingcai() {
+  const box = $("jcBody");
+  try {
+    const d = await loadJC();
+    box.innerHTML = `<div class="jcmeta">销售日：${esc(d.dateLabel || d.salesDate || "")} · 更新于 ${esc(d.updatedAt || "")}<br>数据来源：${esc(d.source || "")} · 每 30 分钟自动同步官网最新场次与赔率</div>
+    <p style="margin-bottom:12px"><a class="btn red" href="calculator.html" style="display:block;text-align:center;padding:13px">🧮 打开串关计算器（选赔率算奖金）</a></p>` +
+    d.matches.map(jcRow).join("") +
+    `<p class="note">本页只展示赔率与计算，不提供购买渠道；实际出票以体彩实体店 SP 为准。</p>`;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">竞彩数据加载失败：${esc(e.message)}<br><a class="btn" href="calculator.html">直接打开计算器</a></div>`;
+  }
+}
+
+/* ---------- ④ 预测：竞彩 + 热门 ---------- */
+async function loadPredictHub() {
+  try {
+    const d = await loadJC();
+    $("jcPredictList").innerHTML = d.matches.map((m, i) => `<div class="match" onclick="predictJC(${i})">
+      <div class="mtime">${esc(m.code.replace("周",""))}<br>${esc(m.kickoff)}</div>
+      <div class="mteams"><div class="mrow"><span class="nm">${esc(m.home)}</span></div><div class="mrow"><span class="nm">${esc(m.away)}</span></div></div>
+      <div><span class="badge" style="background:#22304d;color:#8fa3c0">${esc(m.league)}</span></div></div>`).join("");
+  } catch (e) { $("jcPredictList").innerHTML = `<div class="empty">竞彩场次加载失败：${esc(e.message)}</div>`; }
+  try {
+    const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
+    const list = all.filter(f => HOT.includes(f.league.id));
+    $("hotPredictList").innerHTML = list.length ? groupByLeague(list, "predict") : '<div class="empty">今天热门联赛暂无比赛。</div>';
+  } catch (e) { if (e.message !== "NO_KEY") $("hotPredictList").innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; else $("hotPredictList").innerHTML = keySetupHtml(); }
+}
+async function findTeamId(cnName) {
+  const en = TEAM_EN[cnName];
+  if (!en) return null;
+  const res = await api(`/teams?search=${encodeURIComponent(en)}`, 24*3600*1000);
+  const hit = res.find(r => r.team && r.team.name.toLowerCase() === en.toLowerCase()) || res[0];
+  return hit ? hit.team.id : null;
+}
+async function predictJC(i) {
+  const m = jcData.matches[i];
+  const out = $("jcPredictOut");
+  out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
+  window.scrollTo(0, 0);
+  try {
+    const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
+    if (!hid || !aid) {
+      out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
+      return;
+    }
+    const p = await computePrediction(hid, aid, 0);
+    if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
+    out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3>${probRows(p.r, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。官方 SP：胜 ${m.spf[0]} / 平 ${m.spf[1]} / 负 ${m.spf[2]}。模型基于两队近10场数据，仅供参考。</p></div>`;
+  } catch (e) {
+    if (e.message === "NO_KEY") { out.innerHTML = keySetupHtml(); return; }
+    out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
+  }
+}
+</script>
+
+<script>
+/* ---------- 视图切换（带懒加载钩子） ---------- */
+let jcLoaded = false, predictLoaded = false;
+showView = function (v) {
+  VIEWS.forEach(x => { const el = $("view-" + x); if (el) el.style.display = x === v ? "" : "none"; });
+  const tab = v === "detail" ? (TAB_OF[detailReturn] || "live") : TAB_OF[v];
+  ["live","data","jingcai","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
+  window.scrollTo(0, 0);
+  if (v === "jingcai" && !jcLoaded) { jcLoaded = true; loadJingcai(); }
+  if (v === "predict" && !predictLoaded) { predictLoaded = true; loadPredictHub(); }
+};
+
 /* ---------- 比赛详情 ---------- */
-let curFx = null, detailCache = {};
-async function openMatch(id) {
+let curFx = null;
+async function openMatch(id, from) {
+  detailReturn = from || "live";
   showView("detail");
   $("detailBody").innerHTML = '<div class="spin">加载比赛详情…</div>';
-  detailCache = {};
   try {
     const arr = await api(`/fixtures?id=${id}`, 60*1000);
     if (!arr.length) throw new Error("比赛不存在");
@@ -411,13 +635,13 @@ async function openMatch(id) {
 function dtab(name) { renderDetail(name); }
 function renderDetail(tab) {
   const f = curFx, h = f.teams.home, a = f.teams.away, g = f.goals;
-  const done = FINISHED.includes(f.fixture.status.short), live = LIVE.includes(f.fixture.status.short);
+  const done = FINISHED.includes(f.fixture.status.short), live = LIVE_ST.includes(f.fixture.status.short);
   const mid = done || live ? `${g.home} : ${g.away}` : "VS";
   const lg = LG[f.league.id];
-  let html = `<div class="dhead">
+  $("detailBody").innerHTML = `<div class="dhead">
     <div class="vs">
       <div class="tm"><img src="${teamLogo(h.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(h.name))}</div></div>
-      <div class="mid">${mid}<div class="tm2">${esc(lg?lg.cn:f.league.name)}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${esc(fxStatus(f))}</div></div>
+      <div class="mid">${mid}<div class="tm2">${esc(lg?lg.cn:f.league.name)}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}</div></div>
       <div class="tm"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(a.name))}</div></div>
     </div>
     <div class="meta">${f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : ""}${f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : ""}</div>
@@ -429,83 +653,45 @@ function renderDetail(tab) {
     <button class="${tab==="stats"?"on":""}" onclick="dtab('stats')">📊 数据</button>
   </div>
   <div id="dtabBody"><div class="spin">加载中…</div></div>`;
-  $("detailBody").innerHTML = html;
   ({ predict: loadPredictTab, form: loadFormTab, h2h: loadH2hTab, stats: loadStatsTab })[tab]();
-}
-async function lastFixtures(teamId) {
-  return api(`/fixtures?team=${teamId}&last=10&timezone=Asia/Shanghai`, 30*60*1000);
 }
 async function loadPredictTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
-    const [hf, af] = await Promise.all([lastFixtures(curFx.teams.home.id), lastFixtures(curFx.teams.away.id)]);
-    const hr = teamRates(hf.filter(f => f.fixture.id !== curFx.fixture.id), curFx.teams.home.id);
-    const ar = teamRates(af.filter(f => f.fixture.id !== curFx.fixture.id), curFx.teams.away.id);
-    if (!hr.all || !ar.all) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
-    const BASE = 1.35;
-    const hGF = hr.home && hr.home.n >= 2 ? hr.home.gf : hr.all.gf, hGA = hr.home && hr.home.n >= 2 ? hr.home.ga : hr.all.ga;
-    const aGF = ar.away && ar.away.n >= 2 ? ar.away.gf : ar.all.gf, aGA = ar.away && ar.away.n >= 2 ? ar.away.ga : ar.all.ga;
-    let lh = hGF * (aGA / BASE), la = aGF * (hGA / BASE);
-    const formDiff = hr.all.ppg - ar.all.ppg;
-    lh *= 1 + 0.03 * formDiff; la *= 1 - 0.03 * formDiff;
-    lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-    el.innerHTML = `<div class="card"><h3>模型预测（近10场 · 主客场拆分 · 近期加权）</h3>${probRows(predict(lh, la), tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${la.toFixed(2)}。模型为泊松分布 + Dixon-Coles 低比分修正，仅供参考。</p></div>`;
-  } catch (e) { el.innerHTML = `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
-}
-function fxLine(f, teamId) {
-  const isH = f.teams.home.id === teamId;
-  const opp = isH ? f.teams.away : f.teams.home;
-  const s = isH ? f.goals.home : f.goals.away, c = isH ? f.goals.away : f.goals.home;
-  const r = s > c ? "W" : s === c ? "D" : "L";
-  const lg = LG[f.league.id];
-  return `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="badge ${r==="W"?"bW":r==="D"?"bD":"bL"}">${r==="W"?"胜":r==="D"?"平":"负"}</span><span class="vs">${isH?"vs":"@ "}${esc(tcn(opp.name))} <span class="cp">${esc(lg?lg.cn:f.league.name)}</span></span><span class="rs">${s}:${c}</span></div>`;
+    const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id);
+    if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
+    el.innerHTML = `<div class="card"><h3>模型预测（近10场 · 主客场拆分 · 近期加权）</h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为泊松分布 + Dixon-Coles 低比分修正，仅供参考。</p></div>`;
+  } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
-    const [hf, af] = await Promise.all([lastFixtures(curFx.teams.home.id), lastFixtures(curFx.teams.away.id)]);
+    const [hf, af] = await Promise.all([
+      api(`/fixtures?team=${curFx.teams.home.id}&last=10&timezone=Asia/Shanghai`, 30*60*1000),
+      api(`/fixtures?team=${curFx.teams.away.id}&last=10&timezone=Asia/Shanghai`, 30*60*1000)
+    ]);
     const block = (team, fixtures) => {
       const list = fixtures.filter(f => FINISHED.includes(f.fixture.status.short) && f.fixture.id !== curFx.fixture.id).sort((x,y)=>new Date(y.fixture.date)-new Date(x.fixture.date)).slice(0,8);
       const w = list.filter(f => (f.teams.home.id===team.id ? f.goals.home>f.goals.away : f.goals.away>f.goals.home)).length;
       const d = list.filter(f => f.goals.home===f.goals.away).length;
       return `<div class="card"><h3>${esc(tcn(team.name))} · 近 ${list.length} 场 ${w}胜 ${d}平 ${list.length-w-d}负</h3>${list.map(f=>fxLine(f, team.id)).join("")}
-      <p style="margin-top:10px"><button class="btn ghost" onclick="loadCorners(${team.id}, this)">加载近5场角球 / 罚牌数据</button></p><div id="corners-${team.id}"></div></div>`;
+      <p style="margin-top:10px"><button class="btn ghost" onclick="loadCorners(${team.id}, this, ${curFx.fixture.id})">加载近5场角球 / 罚牌数据</button></p><div id="corners-${team.id}"></div></div>`;
     };
     el.innerHTML = block(curFx.teams.home, hf) + block(curFx.teams.away, af);
   } catch (e) { el.innerHTML = `<div class="empty">近况加载失败：${esc(e.message)}</div>`; }
-}
-async function loadCorners(teamId, btn) {
-  btn.disabled = true; btn.textContent = "加载中…";
-  const box = $("corners-" + teamId);
-  try {
-    const fixtures = (await lastFixtures(teamId)).filter(f => FINISHED.includes(f.fixture.status.short) && f.fixture.id !== curFx.fixture.id).sort((x,y)=>new Date(y.fixture.date)-new Date(x.fixture.date)).slice(0,5);
-    let tc=0, tyc=0, trc=0, rows="";
-    for (const f of fixtures) {
-      const st = await api(`/fixtures/statistics?fixture=${f.fixture.id}`, 24*3600*1000);
-      const mine = st.find(s => s.team.id === teamId), oppo = st.find(s => s.team.id !== teamId);
-      const get = (s, t) => { const it = (s && s.statistics || []).find(x => x.type === t); return it ? it.value : null; };
-      const c1 = get(mine,"Corner Kicks"), c2 = get(oppo,"Corner Kicks"), y1 = get(mine,"Yellow Cards"), r1 = get(mine,"Red Cards");
-      if (c1 != null) tc += Number(c1); if (y1 != null) tyc += Number(y1); if (r1 != null) trc += Number(r1);
-      const opp = f.teams.home.id === teamId ? f.teams.away : f.teams.home;
-      rows += `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="vs">vs ${esc(tcn(opp.name))}</span><span class="cp">角球 ${c1 ?? "-"}:${c2 ?? "-"} · 黄牌 ${y1 ?? "-"} · 红牌 ${r1 ?? "-"}</span></div>`;
-    }
-    const n = fixtures.length || 1;
-    box.innerHTML = `<div class="kv"><span>近${fixtures.length}场场均角球（本队）</span><b>${(tc/n).toFixed(1)}</b></div><div class="kv"><span>场均黄牌</span><b>${(tyc/n).toFixed(1)}</b></div><div class="kv"><span>场均红牌</span><b>${(trc/n).toFixed(2)}</b></div>${rows}`;
-    btn.style.display = "none";
-  } catch (e) { box.innerHTML = `<p class="note">角球数据加载失败：${esc(e.message)}</p>`; btn.disabled = false; btn.textContent = "重试"; }
 }
 async function loadH2hTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
     const list = await api(`/fixtures/headtohead?h2h=${curFx.teams.home.id}-${curFx.teams.away.id}&last=6`, 6*3600*1000);
     const done = list.filter(f => FINISHED.includes(f.fixture.status.short) && f.fixture.id !== curFx.fixture.id);
-    el.innerHTML = `<div class="card"><h3>历史交锋（近 ${done.length} 场）</h3>${done.length ? done.map(f=>matchRow(f)).join("") : '<div class="empty">暂无交锋记录。</div>'}</div>`;
+    el.innerHTML = `<div class="card"><h3>历史交锋（近 ${done.length} 场）</h3>${done.length ? done.map(f=>matchRow(f,"detail")).join("") : '<div class="empty">暂无交锋记录。</div>'}</div>`;
   } catch (e) { el.innerHTML = `<div class="empty">交锋加载失败：${esc(e.message)}</div>`; }
 }
 async function loadStatsTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
-  const started = FINISHED.includes(curFx.fixture.status.short) || LIVE.includes(curFx.fixture.status.short);
+  const started = FINISHED.includes(curFx.fixture.status.short) || LIVE_ST.includes(curFx.fixture.status.short);
   if (!started) { el.innerHTML = '<div class="empty">比赛尚未开始，开赛后这里显示控球、射门、角球、罚牌等实时数据。</div>'; return; }
   try {
     const st = await api(`/fixtures/statistics?fixture=${curFx.fixture.id}`, 60*1000);
@@ -523,7 +709,8 @@ async function loadStatsTab() {
 }
 
 /* ---------- 初始化 ---------- */
-renderDateChips(); renderLeagueChips(); renderRegions(); loadMatches();
+renderRegions();
+loadLive(); loadToday(); startLiveTimer();
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
