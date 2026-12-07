@@ -90,7 +90,9 @@
     .ycard{background:#f5c518}
     .rcard{background:#e03131}
     .cnum{font-size:10px;color:var(--mut);margin-left:1px}
-    .msub{font-size:11px;color:var(--mut);margin-top:2px}
+    .msub{font-size:11px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .htico{display:inline-block;border:1.5px solid var(--mut);border-radius:50%;font-size:8px;font-weight:800;padding:1.5px 2px;line-height:1;color:var(--mut);vertical-align:-2px}
+    .ckflag{width:11px;height:13px;color:var(--mut);vertical-align:-2px}
     .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;margin:8px 0 4px}
     .dhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 12px;text-align:center;margin-bottom:12px}
     .dhead .vs{display:flex;align-items:center;justify-content:space-around;gap:6px}
@@ -431,6 +433,13 @@ function bsdTeamName(ev, side) {
   if (ev[side] && ev[side].name) return ev[side].name;
   return ev[side + "_team_name"] || "";
 }
+function liveSub(ht, ck, per) {
+  const parts = [];
+  if (ht) parts.push(`<span><span class="htico">HT</span> ${ht}</span>`);
+  if (ck) parts.push(`<span><svg class="ckflag" viewBox="0 0 12 14"><path d="M2.5 13.5V1" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M2.5 1.6 L10.5 4 L2.5 6.6 Z" fill="currentColor"/></svg> ${ck}</span>`);
+  if (per) parts.push(`<span>${esc(per)}</span>`);
+  return parts.length ? `<div class="msub">${parts.join("")}</div>` : "";
+}
 function cardChips(yc, rc) {
   let s = "";
   if (yc) s += `<span class="ycard"></span>${yc > 1 ? `<span class="cnum">${yc}</span>` : ""}`;
@@ -460,14 +469,13 @@ function bsdRow(ev) {
   const ckH = st ? st.h.ck : (ev.home_corner_kicks ?? ev.home_corners), ckA = st ? st.a.ck : (ev.away_corner_kicks ?? ev.away_corners);
   const ycH = st ? st.h.yc : ev.home_yellow_cards, ycA = st ? st.a.yc : ev.away_yellow_cards;
   const rcH = st ? st.h.rc : ev.home_red_cards, rcA = st ? st.a.rc : ev.away_red_cards;
-  const subs = [];
-  if (ev.home_score_ht != null && ev.away_score_ht != null) subs.push(`半场 ${ev.home_score_ht}-${ev.away_score_ht}`);
-  if (ckH != null && ckA != null) subs.push(`角球 ${ckH}-${ckA}`);
-  const per = periodCn(ev.period); if (per) subs.push(per);
+  const htS = (ev.home_score_ht != null && ev.away_score_ht != null) ? `${ev.home_score_ht}-${ev.away_score_ht}` : "";
+  const ckS = (ckH != null && ckA != null) ? `${ckH}-${ckA}` : "";
+  const subHtml = liveSub(htS, ckS, periodCn(ev.period));
   return `<div class="match" style="cursor:pointer" onclick="openBsdMatch(${ev.id})"><div class="mtime">${min}</div><div class="mteams">
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "home")))}${cardChips(ycH, rcH)}</span><span class="sc">${ev.home_score ?? ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}${cardChips(ycA, rcA)}</span><span class="sc">${ev.away_score ?? ""}</span></div>
-    ${subs.length ? `<div class="msub">${subs.join(" · ")}</div>` : ""}
+    ${subHtml}
   </div><div></div></div>`;
 }
 const AF_TEAM_NAMES = {};
@@ -721,6 +729,7 @@ Object.assign(TEAM_EN, JC_EN);
 const deacc = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 Object.assign(TEAM_CN, {"Benfica":"本菲卡","Besiktas":"贝西克塔斯","Bayer 04 Leverkusen":"勒沃库森","Olympiacos":"奥林匹亚科斯","Royale Union Saint-Gilloise":"圣吉罗斯联合","Ferencvaros TC":"费伦茨瓦罗斯","Tottenham Hotspur":"热刺","Manchester City":"曼城","Manchester United":"曼联","Newcastle United":"纽卡斯尔联","West Ham United":"西汉姆联","Wolverhampton Wanderers":"狼队","Brighton & Hove Albion":"布莱顿","Crystal Palace":"水晶宫","Nottingham Forest":"诺丁汉森林","AFC Bournemouth":"伯恩茅斯","Leeds United":"利兹联","Sheffield United":"谢菲尔德联","West Bromwich Albion":"西布朗","Queens Park Rangers":"女王公园巡游者","Norwich City":"诺维奇","Watford":"沃特福德","Middlesbrough":"米德尔斯堡","Blackburn Rovers":"布莱克本","Stoke City":"斯托克城","Swansea City":"斯旺西","Cardiff City":"卡迪夫城","Hull City":"赫尔城","Coventry City":"考文垂","Preston North End":"普雷斯顿","Bristol City":"布里斯托尔城","Millwall":"米尔沃尔","Portsmouth":"朴茨茅斯","Southampton":"南安普顿","Leicester City":"莱斯特城","Ipswich Town":"伊普斯维奇","Charlton Athletic":"查尔顿","Oxford United":"牛津联","Wrexham":"雷克瑟姆","Birmingham City":"伯明翰","Derby County":"德比郡","Atletico de Madrid":"马德里竞技","Athletic Bilbao":"毕尔巴鄂竞技","Real Sociedad":"皇家社会","Villarreal CF":"比利亚雷亚尔","Valencia CF":"瓦伦西亚","Sevilla FC":"塞维利亚","Real Betis Balompie":"皇家贝蒂斯","RC Celta de Vigo":"塞尔塔","CA Osasuna":"奥萨苏纳","RCD Mallorca":"马洛卡","Girona FC":"赫罗纳","Rayo Vallecano":"巴列卡诺","Getafe CF":"赫塔菲","RCD Espanyol":"西班牙人","Deportivo Alaves":"阿拉维斯","Levante UD":"莱万特","Elche CF":"埃尔切","Real Oviedo":"皇家奥维耶多","FC Barcelona":"巴塞罗那","Inter Milan":"国际米兰","AC Milan":"AC米兰","SSC Napoli":"那不勒斯","Juventus FC":"尤文图斯","AS Roma":"罗马","SS Lazio":"拉齐奥","Atalanta BC":"亚特兰大","ACF Fiorentina":"佛罗伦萨","Bologna FC":"博洛尼亚","Torino FC":"都灵","Udinese Calcio":"乌迪内斯","Genoa CFC":"热那亚","Como 1907":"科莫","US Sassuolo":"萨索洛","Cagliari Calcio":"卡利亚里","Parma Calcio":"帕尔马","US Lecce":"莱切","Hellas Verona":"维罗纳","Pisa SC":"比萨","US Cremonese":"克雷莫纳","FC Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer 04 Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG 1899 Hoffenheim":"霍芬海姆","SV Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","1. FC Union Berlin":"柏林联合","1. FSV Mainz 05":"美因茨","FC St. Pauli":"圣保利","Hamburger SV":"汉堡","1. FC Koln":"科隆","1. FC Heidenheim":"海登海姆","Paris Saint-Germain":"巴黎圣日耳曼","Olympique de Marseille":"马赛","AS Monaco":"摩纳哥","Lille OSC":"里尔","Olympique Lyonnais":"里昂","Stade Rennais":"雷恩","OGC Nice":"尼斯","RC Lens":"朗斯","RC Strasbourg Alsace":"斯特拉斯堡","Toulouse FC":"图卢兹","Stade Brestois":"布雷斯特","FC Nantes":"南特","Angers SCO":"昂热","AJ Auxerre":"欧塞尔","Le Havre AC":"勒阿弗尔","FC Lorient":"洛里昂","Paris FC":"巴黎FC","FC Metz":"梅斯","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","SC Braga":"布拉加","Vitoria de Guimaraes":"吉马良斯","PSV Eindhoven":"埃因霍温","AFC Ajax":"阿贾克斯","Feyenoord Rotterdam":"费耶诺德"});
 Object.assign(TEAM_CN, {"Real Racing Club":"桑坦德竞技","Racing de Santander":"桑坦德竞技","Racing Club de Avellaneda":"阿韦亚内达竞技"});
+Object.assign(TEAM_CN, {"Pirin Blagoevgrad":"皮林","Radnicki NIS":"尼什拉德尼奇基","Radnički Niš":"尼什拉德尼奇基","IMT Novi Beograd":"新贝尔格莱德IMT","Fard Alborz":"法德阿尔博尔兹","Novin Ahvaz":"诺文阿瓦兹"});
 Object.assign(TEAM_CN, {"Willem II Tilburg":"威廉二世","Willem II":"威廉二世","Sporting Braga":"布拉加","SC Braga":"布拉加","FC Arouca":"阿罗卡","Arouca":"阿罗卡","Académico Viseu FC":"维塞乌学院","Académico Viseu":"维塞乌学院","FC Alverca":"阿尔韦卡","Alverca":"阿尔韦卡","CF Estrela Amadora":"阿马多拉星","Estrela Amadora":"阿马多拉星","CD Nacional":"马德拉国民","Nacional":"马德拉国民","Vitória SC":"吉马良斯胜利","Vitoria Guimaraes":"吉马良斯胜利","CS Marítimo":"马里迪莫","Marítimo":"马里迪莫","Estoril Praia":"埃斯托里尔","Estoril":"埃斯托里尔"});
 Object.assign(TEAM_CN, {"Frosinone":"弗罗西诺内","Monza":"蒙扎","Venezia":"威尼斯","FC Bayern München":"拜仁慕尼黑","Bayern München":"拜仁慕尼黑","SV 07 Elversberg":"埃尔弗斯贝格","Elversberg":"埃尔弗斯贝格","FC Schalke 04":"沙尔克04","Schalke 04":"沙尔克04","Borussia M'gladbach":"门兴格拉德巴赫","LOSC Lille":"里尔","Le Mans":"勒芒","RC Strasbourg":"斯特拉斯堡","Strasbourg":"斯特拉斯堡","Troyes":"特鲁瓦","Club Brugge KV":"布鲁日","Club Brugge":"布鲁日","Bodø/Glimt":"博德闪耀","LASK":"林茨","SK Slavia Praha":"布拉格斯拉维亚","Slavia Praha":"布拉格斯拉维亚","Fenerbahce":"费内巴切","Fenerbahçe":"费内巴切","FC Basel 1893":"巴塞尔","Basel":"巴塞尔","SK Sturm Graz":"格拉茨风暴","Sturm Graz":"格拉茨风暴","FCSB":"布加勒斯特星","Feyenoord":"费耶诺德","Wolverhampton":"狼队","Bolton Wanderers":"博尔顿","Lincoln City":"林肯城","Fleetwood Town":"弗利特伍德"});
 const TEAM_CN_N = {};
@@ -776,6 +785,28 @@ function fxStatus(f) {
   if (s === "PST") return "延期"; if (s === "CANC") return "取消";
   return hhmm(f.fixture.date);
 }
+let AF_CK = {};
+function afCkBudgetOk() {
+  try { const d = JSON.parse(localStorage.getItem("fp3_afck") || "{}"); return d.day === ymd(new Date()) ? (d.n || 0) < 48 : true; } catch (e) { return true; }
+}
+function afCkBump() {
+  try { const day = ymd(new Date()); const d = JSON.parse(localStorage.getItem("fp3_afck") || "{}"); localStorage.setItem("fp3_afck", JSON.stringify({ day, n: (d.day === day ? (d.n || 0) : 0) + 1 })); } catch (e) {}
+}
+async function refreshAfLiveStats(fixtures) {
+  const now = Date.now();
+  const todo = (fixtures || []).filter(f => { const s = AF_CK[f.fixture.id]; return !s || now - s.t > 15 * 60 * 1000; }).slice(0, 2);
+  for (const f of todo) {
+    if (!afCkBudgetOk()) break;
+    try {
+      afCkBump();
+      const rows = await api(`/fixtures/statistics?fixture=${f.fixture.id}`, 15 * 60 * 1000);
+      const get = (arr, type) => { const r = (arr || []).find(x => x.type === type); return r ? r.value : null; };
+      const hr = (rows || []).find(r => r.team.id === f.teams.home.id), ar = (rows || []).find(r => r.team.id === f.teams.away.id);
+      const ckH = hr ? get(hr.statistics, "Corner Kicks") : null, ckA = ar ? get(ar.statistics, "Corner Kicks") : null;
+      AF_CK[f.fixture.id] = { t: now, s: (ckH != null && ckA != null) ? `${ckH}-${ckA}` : "" };
+    } catch (e) { AF_CK[f.fixture.id] = { t: now, s: "" }; }
+  }
+}
 function afCards(f) {
   const c = { h: { y: 0, r: 0 }, a: { y: 0, r: 0 } };
   (f.events || []).forEach(e => {
@@ -795,11 +826,10 @@ function matchRow(f, from) {
   if (from === "live" && LIVE_ST.includes(f.fixture.status.short)) {
     const c = afCards(f);
     chipsH = cardChips(c.h.y, c.h.r); chipsA = cardChips(c.a.y, c.a.r);
-    const parts = [];
     const ht = f.score && f.score.halftime;
-    if (ht && ht.home != null && ht.away != null) parts.push(`半场 ${ht.home}-${ht.away}`);
-    const per = periodCn(f.fixture.status.short); if (per) parts.push(per);
-    if (parts.length) sub = `<div class="msub">${parts.join(" · ")}</div>`;
+    const htS = (ht && ht.home != null && ht.away != null) ? `${ht.home}-${ht.away}` : "";
+    const ckRec = AF_CK[f.fixture.id];
+    sub = liveSub(htS, ckRec ? ckRec.s : "", periodCn(f.fixture.status.short));
   }
   return `<div class="match" onclick="openMatch(${f.fixture.id},'${from || "live"}')">
     <div class="mtime">${fxStatus(f)}</div>
@@ -851,6 +881,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   if (bsd) srcs.push("BSD");
   if (af.length) srcs.push("API-Football");
   $("liveCount").textContent = n ? `（${n} 场进行中 · ${srcs.join(" + ")}）` : "";
+  if (afOnly.length) { const ckP = refreshAfLiveStats(afOnly).catch(() => {}); if (afOnly.some(f => !(f.fixture.id in AF_CK))) await ckP; }
   let html = "";
   if (bsd && bsd.length) { await refreshBsdLiveStats(bsd).catch(() => {}); html += await bsdGroupsHtml(bsd).catch(() => ""); }
   if (afOnly.length) html += groupByLeague(afOnly, "live");
@@ -1337,7 +1368,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-16";
+const APP_VER = "20261207-17";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
