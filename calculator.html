@@ -130,7 +130,7 @@
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率旁的 ▲▼ 为相对上一次同步的涨跌（红涨绿跌），页面打开时每分钟自动监测一次。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率旁的 ▲▼ 为相对上一次同步的涨跌（红涨绿跌）；首次打开本页时暂无上一期对照，箭头会在下一次赔率变动后出现，页面打开时每分钟自动监测一次。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   <div class="bottombar">
     <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
@@ -290,7 +290,8 @@
       const key = kind === 'rq' ? 'r' + 'hda'[pos] : 'hda'[pos];
       const odd = kind === 'rq' ? m.rqspf[pos] : m.spf[pos];
       const sel = m.picks.includes(key) ? ' sel' : '';
-      if (editMode) return `<div class="cell${sel}">${label} <input type="number" step="0.01" min="1" value="${odd}" onchange="setMixOdd(${idx},'${kind}',${pos},this.value)"></div>`;
+      if (editMode) return `<div class="cell${sel}">${label} <input type="number" step="0.01" min="1" value="${odd == null ? '' : odd}" onchange="setMixOdd(${idx},'${kind}',${pos},this.value)"></div>`;
+      if (odd == null) return `<div class="cell" style="color:#9ca3af;cursor:default">${label} <span class="odd">--</span></div>`;
       return `<div class="cell${sel}" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span>${arrowHtml(m.code, kind === 'rq' ? 'rqspf' : 'spf', pos)}</div>`;
     }
     function optCell(m, idx, label) {
@@ -402,7 +403,7 @@
         const c = document.createElement('span');
         c.className = 'chip' + (o.key === passSel ? ' on' : '');
         c.textContent = o.label;
-        c.onclick = () => { passSel = o.key; save(); render(); };
+        c.dataset.pass = o.key;
         wrap.appendChild(c);
       });
       document.getElementById('freeWrap').style.display = passSel === 'free' ? 'block' : 'none';
@@ -410,7 +411,7 @@
       const mi = document.getElementById('multInput');
       if (mi && document.activeElement !== mi) mi.value = mult;
       const mc = document.getElementById('multChips');
-      if (mc) mc.innerHTML = [5, 10, 20, 50, 100].map(n => `<span class="chip${mult === n ? ' on' : ''}" onclick="setMult(${n})">${n} 倍</span>`).join('');
+      if (mc) mc.innerHTML = [5, 10, 20, 50, 100].map(n => `<span class="chip${mult === n ? ' on' : ''}" data-mult="${n}">${n} 倍</span>`).join('');
     }
     function stepMult(d) { mult = Math.min(999, Math.max(1, mult + d)); save(); render(); }
     function setMult(v) { mult = Math.min(999, Math.max(1, parseInt(v, 10) || 1)); save(); render(); }
@@ -449,6 +450,17 @@
       document.getElementById('breakdown').innerHTML =
         `<table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     }
+    // 过关/倍数 chips 用事件委托：chips 每次 render 都会重建节点，逐个绑定的点击在重建瞬间可能丢失
+    document.getElementById('passChips').addEventListener('click', e => {
+      const t = e.target.closest('[data-pass]');
+      if (!t) return;
+      passSel = t.dataset.pass; save(); render();
+    });
+    document.getElementById('multChips').addEventListener('click', e => {
+      const t = e.target.closest('[data-mult]');
+      if (!t) return;
+      setMult(Number(t.dataset.mult));
+    });
     initData();
   </script>
   <script>

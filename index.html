@@ -142,16 +142,16 @@
   <div style="display:flex;align-items:center;gap:10px">
     <button id="langBtn" onclick="toggleLang()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">🌐 EN</button>
     <button id="themeBtn" onclick="toggleTheme()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">☀️</button>
-    <div class="t">⚽ 足球预测 · 数据中心</div>
+    <div class="t" id="hdrTitle">⚽ 足球预测 · 数据中心</div>
   </div>
-  <div class="s">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
+  <div class="s" id="hdrSub">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
 </header>
 
 <!-- ① 比赛（实时） -->
 <section id="view-live">
   <main>
-    <div class="secttl">🔴 正在进行 <span class="note" id="liveCount"></span></div>
-    <div style="margin:2px 0 6px"><button class="btn ghost" style="padding:5px 12px;font-size:12.5px" onclick="toggleApiSettings()">⚙️ 接口设置（Key / BSD Token）</button></div>
+    <div class="secttl" id="ttlLive">🔴 正在进行 <span class="note" id="liveCount"></span></div>
+    <div style="margin:2px 0 6px"><button class="btn ghost" id="btnApiSettings" style="padding:5px 12px;font-size:12.5px" onclick="toggleApiSettings()">⚙️ 接口设置（Key / BSD Token）</button></div>
     <div id="apiSettings" style="display:none">
       <div class="card">
         <h3 style="margin-top:0">数据接口设置</h3>
@@ -166,7 +166,7 @@
       </div>
     </div>
     <div id="liveList"><div class="spin">加载实时比赛…</div></div>
-    <div class="secttl">📅 今日热门赛事</div>
+    <div class="secttl" id="ttlToday">📅 今日热门赛事</div>
     <div id="todayList"><div class="spin">加载今日赛事…</div></div>
   </main>
 </section>
@@ -176,21 +176,21 @@
   <main>
     <div class="searchrow">
       <input id="teamSearch" placeholder="搜索球队（中文英文都可以，如 阿森纳）" />
-      <button class="btn" onclick="searchTeams()">搜球队</button>
+      <button class="btn" id="btnSearchTeam" onclick="searchTeams()">搜球队</button>
     </div>
     <div id="teamResults"></div>
-    <div class="secttl">联赛 / 杯赛</div>
+    <div class="secttl" id="ttlLeagues">联赛 / 杯赛</div>
   </main>
   <div class="chips" id="regionChips" style="padding-top:0"></div>
   <main><div class="grid" id="leagueGrid"></div>
-    <p class="note" style="margin-top:14px">点联赛看积分榜与赛程；搜球队看球队资料、近况与赛程。数据来源 API-Football，带缓存以节省每日额度。</p>
+    <p class="note" id="noteData" style="margin-top:14px">点联赛看积分榜与赛程；搜球队看球队资料、近况与赛程。数据来源 API-Football，带缓存以节省每日额度。</p>
   </main>
 </section>
 
 <!-- 联赛详情 -->
 <section id="view-league" style="display:none">
   <main>
-    <button class="backbtn" onclick="showView('data')">← 返回数据</button>
+    <button class="backbtn" id="backLeague" onclick="showView('data')">← 返回数据</button>
     <div id="leagueDetail"><div class="spin">加载联赛数据…</div></div>
   </main>
 </section>
@@ -198,7 +198,7 @@
 <!-- 球队详情 -->
 <section id="view-team" style="display:none">
   <main>
-    <button class="backbtn" onclick="showView('data')">← 返回数据</button>
+    <button class="backbtn" id="backTeam" onclick="showView('data')">← 返回数据</button>
     <div id="teamDetail"><div class="spin">加载球队数据…</div></div>
   </main>
 </section>
@@ -213,28 +213,28 @@
 <!-- ④ 预测 -->
 <section id="view-predict" style="display:none">
   <main>
-    <div class="secttl">🎯 竞彩比赛预测</div>
-    <p class="note">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
+    <div class="secttl" id="ttlJcPredict">🎯 竞彩比赛预测</div>
+    <p class="note" id="noteJcPredict">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
     <div id="jcPredictList" style="margin-top:8px"><div class="spin">加载竞彩场次…</div></div>
     <div id="jcPredictOut"></div>
-    <div class="secttl">⭐ 热门联赛今日比赛预测</div>
-    <p class="note">点任意一场进入详情页，自动生成预测、近况、交锋与数据。</p>
+    <div class="secttl" id="ttlHotPredict">⭐ 热门联赛今日比赛预测</div>
+    <p class="note" id="noteHotPredict">点任意一场进入详情页，自动生成预测、近况、交锋与数据。</p>
     <div id="hotPredictList" style="margin-top:8px"><div class="spin">加载今日比赛…</div></div>
     <div class="card" style="margin-top:16px">
-      <h3>自定义对阵预测</h3>
+      <h3 id="ttlCustom">自定义对阵预测</h3>
       <div class="pgrid">
         <div>
-          <label class="fl">主队名称</label><input id="pHomeName" value="主队" />
-          <label class="fl">主队场均进球</label><input id="pHomeGF" type="number" step="0.01" value="1.85" />
-          <label class="fl">主队场均失球</label><input id="pHomeGA" type="number" step="0.01" value="1.05" />
+          <label class="fl" id="lbHomeName">主队名称</label><input id="pHomeName" value="主队" />
+          <label class="fl" id="lbHomeGF">主队场均进球</label><input id="pHomeGF" type="number" step="0.01" value="1.85" />
+          <label class="fl" id="lbHomeGA">主队场均失球</label><input id="pHomeGA" type="number" step="0.01" value="1.05" />
         </div>
         <div>
-          <label class="fl">客队名称</label><input id="pAwayName" value="客队" />
-          <label class="fl">客队场均进球</label><input id="pAwayGF" type="number" step="0.01" value="1.45" />
-          <label class="fl">客队场均失球</label><input id="pAwayGA" type="number" step="0.01" value="1.35" />
+          <label class="fl" id="lbAwayName">客队名称</label><input id="pAwayName" value="客队" />
+          <label class="fl" id="lbAwayGF">客队场均进球</label><input id="pAwayGF" type="number" step="0.01" value="1.45" />
+          <label class="fl" id="lbAwayGA">客队场均失球</label><input id="pAwayGA" type="number" step="0.01" value="1.35" />
         </div>
       </div>
-      <p style="margin-top:13px"><button class="btn" onclick="runCustomPredict()">开始预测</button></p>
+      <p style="margin-top:13px"><button class="btn" id="btnCustomPredict" onclick="runCustomPredict()">开始预测</button></p>
       <div id="customOut" style="margin-top:12px"></div>
     </div>
   </main>
@@ -243,7 +243,7 @@
 <!-- 比赛详情 -->
 <section id="view-detail" style="display:none">
   <main>
-    <button class="backbtn" onclick="backFromDetail()">← 返回</button>
+    <button class="backbtn" id="backDetail" onclick="backFromDetail()">← 返回</button>
     <div id="detailBody"><div class="spin">加载比赛详情…</div></div>
   </main>
 </section>
@@ -261,6 +261,7 @@ const API_BASE = "https://v3.football.api-sports.io";
 const $ = id => document.getElementById(id);
 /* Key 只保存在本机浏览器（localStorage），不写入仓库代码 */
 function getKey() { try { return localStorage.getItem("fp3_apikey") || ""; } catch (e) { return ""; } }
+function hasKey() { return !!getKey(); }
 /* 界面语言：默认中文，可切换英文 */
 let lang = "zh";
 try { lang = localStorage.getItem("fp3_lang") || "zh"; } catch (e) {}
@@ -283,6 +284,42 @@ function toggleTheme() {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("fp3_theme", theme); } catch (e) {}
   applyThemeMeta();
+}
+/* 界面中英切换：lang=en 时翻译主界面文案（球队/联赛名另由 tcn/leagueCN 翻译；竞彩表格内赔率标签暂保持中文） */
+const I18N = {
+  "hdrTitle": "⚽ Football Predictions · Data Hub",
+  "hdrSub": "Live matches · Leagues & teams worldwide · Jingcai odds & calculator · Poisson predictions · <a href=\"#\" onclick=\"showKeySetup();return false;\">API key settings</a>",
+  "tab-live": "<span class=\"ic\">🏆</span>Matches",
+  "tab-data": "<span class=\"ic\">🗂️</span>Data",
+  "tab-jingcai": "<span class=\"ic\">🧮</span>Betting",
+  "tab-predict": "<span class=\"ic\">🔮</span>Predict",
+  "ttlLive": "🔴 Live Now <span class=\"note\" id=\"liveCount\"></span>",
+  "ttlToday": "📅 Today's Hot Matches",
+  "btnApiSettings": "⚙️ API Settings (Key / BSD Token)",
+  "btnSearchTeam": "Search",
+  "ttlLeagues": "Leagues / Cups",
+  "noteData": "Tap a league for standings & fixtures; search a team for its profile, form & fixtures. Data: API-Football, cached to save daily quota.",
+  "backLeague": "← Back to Data",
+  "backTeam": "← Back to Data",
+  "backDetail": "← Back",
+  "ttlJcPredict": "🎯 Jingcai Match Predictions",
+  "noteJcPredict": "Pick a match from today's Jingcai list; it predicts from each team's last 10 matches.",
+  "ttlHotPredict": "⭐ Today's Hot League Predictions",
+  "noteHotPredict": "Tap any match to open its detail page with prediction, form, head-to-head & stats.",
+  "ttlCustom": "Custom Match Prediction",
+  "lbHomeName": "Home team",
+  "lbHomeGF": "Home goals scored / match",
+  "lbHomeGA": "Home goals conceded / match",
+  "lbAwayName": "Away team",
+  "lbAwayGF": "Away goals scored / match",
+  "lbAwayGA": "Away goals conceded / match",
+  "btnCustomPredict": "Predict"
+};
+const I18N_PH = { "teamSearch": "Search a team (Chinese or English, e.g. Arsenal)" };
+function applyI18n() {
+  if (lang !== "en") return;
+  Object.keys(I18N).forEach(id => { const el = $(id); if (el) el.innerHTML = I18N[id]; });
+  Object.keys(I18N_PH).forEach(id => { const el = $(id); if (el) el.placeholder = I18N_PH[id]; });
 }
 
 /* ---------- 缓存（节省免费额度：每天约100次） ---------- */
@@ -525,6 +562,15 @@ function leagueCN(lgObj) {
   if (!n || /^\d+$/.test(n)) n = "联赛";
   return (ct && !n.startsWith(ct) ? ct : "") + n;
 }
+/* BSD 联赛名（字符串）→ 中文名：已知英文名优先查 LG，否则走联赛名规则翻译 */
+function lcn(name) {
+  if (!name) return "";
+  if (lang === "en") return name;
+  const n = String(name);
+  const hit = Object.values(LG).find(l => l.en.toLowerCase() === n.toLowerCase());
+  if (hit) return hit.cn;
+  return leagueCN({ name: n });
+}
 /* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
 const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren"};
 const TEAM_EN = {};
@@ -645,7 +691,7 @@ async function loadToday() {
     const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
     const list = all.filter(f => HOT.includes(f.league.id));
     box.innerHTML = list.length ? groupByLeague(list, "live") : '<div class="empty">今天热门联赛暂无比赛。</div>';
-  } catch (e) { if (e.message !== "NO_KEY") box.innerHTML = `<div class="empty">今日赛事加载失败：${esc(e.message)}</div>`; }
+  } catch (e) { box.innerHTML = e.message === "NO_KEY" ? '<div class="empty">今日热门赛事需要 API-Football Key，设置后自动显示（见上方接口设置）。</div>' : `<div class="empty">今日赛事加载失败：${esc(e.message)}</div>`; }
 }
 function startLiveTimer() {
   if (liveTimer) clearInterval(liveTimer);
@@ -857,7 +903,7 @@ function jcRow(m) {
   const grid = (obj, keys) => `<div class="odgrid">${keys.map(k => `<span>${k} <b>${obj && obj[k] != null ? Number(obj[k]).toFixed(2) : "--"}</b></span>`).join("")}</div>`;
   return `<div class="jcrow">
     <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(m.deadline || "")} 截止</span></div>
-    <div class="teams">${esc(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""} <span style="color:var(--mut);font-weight:400">vs</span> ${esc(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""} <span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span></div>
+    <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer">${esc(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""} <span style="color:var(--mut);font-weight:400">vs</span> ${esc(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""} <span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span> <span style="color:var(--acc);font-size:12px;font-weight:600">预测 ›</span></div>
     <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
     <div class="odrow">${od("让胜", m.rqspf[0])}${od("让平", m.rqspf[1])}${od("让负", m.rqspf[2])}</div>
     <details class="jcall"><summary>全部赔率：比分 / 总进球 / 半全场</summary>
@@ -985,6 +1031,18 @@ async function predictJC(i) {
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
+/* 竞猜页点某场比赛 → 跳预测页并直接算这场 */
+async function predictJCByCode(code) {
+  if (!jcData || !(jcData._all || []).length) {
+    predictLoaded = true; /* 阻止 showView 的懒加载重复触发 loadPredictHub */
+    try { await loadPredictHub(); } catch (e) {}
+  }
+  showView("predict");
+  const all = (jcData && (jcData._all || jcData.matches)) || [];
+  const i = all.findIndex(m => m.code === code);
+  if (i >= 0) predictJC(i);
+  else $("jcPredictOut").innerHTML = '<div class="card"><p class="note">这场比赛暂时不在预测列表里，请稍后再试。</p></div>';
+}
 </script>
 
 <script>
@@ -1093,6 +1151,7 @@ async function loadStatsTab() {
 /* ---------- 初始化 ---------- */
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
+applyI18n();
 renderRegions();
 loadLive(); loadToday(); startLiveTimer();
 (function restoreView() {
