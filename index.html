@@ -1845,6 +1845,7 @@ async function loadPredictHub() {
     (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate })));
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate }))));
     jcData._all = all;
+    jcpOpen = -1; jcpGen++;
     $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" onclick="predictJC(${i})">
       <div class="mtime">${esc(m.code.replace("周",""))}<br>${esc(m.kickoff)}</div>
       <div class="mteams"><div class="mrow"><span class="nm">${esc(m.home)}</span></div><div class="mrow"><span class="nm">${esc(m.away)}</span></div></div>
@@ -1878,26 +1879,42 @@ async function findTeamId(cnName) {
   if (hit) noteTeam(hit.team.id, hit.team.name);
   return hit ? hit.team.id : null;
 }
-async function predictJC(i) {
-  const m = (jcData._all || jcData.matches)[i];
+/* 竞彩预测展开状态：再点已展开的同一场 → 收起；jcpGen 用来作废进行中的计算，防止收起后结果又写回来 */
+let jcpOpen = -1, jcpGen = 0;
+async function predictJC(i, forceOpen) {
   const out = $("jcpSlot" + i) || $("jcPredictOut");
+  if (jcpOpen === i) {
+    if (forceOpen) return;
+    jcpGen++;
+    jcpOpen = -1;
+    if (out) { out.innerHTML = ""; out.style.display = "none"; }
+    document.querySelectorAll("#jcPredictList .match").forEach(el => el.classList.remove("sel"));
+    return;
+  }
+  const m = (jcData._all || jcData.matches)[i];
+  if (!m) return;
+  const gen = ++jcpGen;
+  jcpOpen = i;
   document.querySelectorAll(".jcp-slot").forEach(s => { if (s !== out) { s.innerHTML = ""; s.style.display = "none"; } });
   out.style.display = "";
   out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
   document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
   try {
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
+    if (gen !== jcpGen) return;
     if (!hid || !aid) {
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
     }
     const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq);
+    if (gen !== jcpGen) return;
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
     out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
     <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
+    if (gen !== jcpGen) return;
     if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
@@ -1911,7 +1928,7 @@ async function predictJCByCode(code) {
   showView("predict");
   const all = (jcData && (jcData._all || jcData.matches)) || [];
   const i = all.findIndex(m => m.code === code);
-  if (i >= 0) predictJC(i);
+  if (i >= 0) predictJC(i, true);
   else $("jcPredictOut").innerHTML = '<div class="card"><p class="note">这场比赛暂时不在预测列表里，请稍后再试。</p></div>';
 }
 </script>
@@ -2082,7 +2099,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-27";
+const APP_VER = "20261207-28";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
