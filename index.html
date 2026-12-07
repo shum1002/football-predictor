@@ -87,7 +87,7 @@
   <div class="container">
     <header>
       <h1>⚽ 全球足球比赛预测器</h1>
-      <p>基于泊松分布（Poisson Distribution）与主场优势修正 · 支持内置豪门库、自定义任意球队及 API-Football 实时抓取</p>
+      <p>泊松分布 + Dixon-Coles 低比分修正 · API 模式支持主客场拆分、近期加权与状态动量 · <a href="calculator.html" style="color:#93c5fd;">打开竞彩串关计算器 →</a></p>
     </header>
 
     <div class="tabs">
@@ -204,7 +204,7 @@
       </div>
 
       <p class="note" style="margin-top:16px;">
-        * 说明：模型基于双方场均攻防效率与主场优势系数（主队 ×1.10，客队 ×0.92）估算预期进球 λ，再以泊松分布计算 0:0 至 6:6 比分矩阵。仅供数据分析与兴趣参考。
+        * 说明：模型以双方攻防效率与主场优势系数（主队 ×1.10，客队 ×0.92）估算预期进球 λ，泊松分布计算比分矩阵后做 Dixon-Coles 低比分修正并归一化；API 模式另含主客场拆分、近期加权（半衰期约 10 场）与状态动量修正。仅供数据分析与兴趣参考。
       </p>
     </div>
   </div>
@@ -287,20 +287,35 @@
       return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
     }
 
+    // Dixon-Coles 低比分修正（Dixon & Coles, 1997 的标准方法）：
+    // 独立泊松会系统性低估 0:0、1:1 等低比分平局，用 rho 对四个低比分格做相关性修正。
+    const DC_RHO = -0.13;
+    function dixonColesTau(x, y, lh, la, rho) {
+      if (x === 0 && y === 0) return 1 - lh * la * rho;
+      if (x === 0 && y === 1) return 1 + lh * rho;
+      if (x === 1 && y === 0) return 1 + la * rho;
+      if (x === 1 && y === 1) return 1 - rho;
+      return 1;
+    }
+
     function renderPrediction(homeName, awayName, hGF, hGA, aGF, aGA) {
       const homeExp = ((hGF + aGA) / 2) * 1.10;
       const awayExp = ((aGF + hGA) / 2) * 0.92;
+      renderFromLambda(homeName, awayName, homeExp, awayExp);
+    }
 
-      const maxG = 7;
-      let homeWin = 0, draw = 0, awayWin = 0, over25 = 0, btts = 0;
+    function renderFromLambda(homeName, awayName, homeExp, awayExp) {
+      const maxG = 9; // 计算到 0..8 球覆盖长尾，最后统一归一化
+      let homeWin = 0, draw = 0, awayWin = 0, over25 = 0, btts = 0, total = 0;
       const scores = [];
       const matrix = [];
 
       for (let i = 0; i < maxG; i++) {
         matrix[i] = [];
         for (let j = 0; j < maxG; j++) {
-          const p = poissonPMF(i, homeExp) * poissonPMF(j, awayExp);
+          const p = poissonPMF(i, homeExp) * poissonPMF(j, awayExp) * dixonColesTau(i, j, homeExp, awayExp, DC_RHO);
           matrix[i][j] = p;
+          total += p;
           if (i > j) homeWin += p;
           else if (i === j) draw += p;
           else awayWin += p;
@@ -310,8 +325,10 @@
         }
       }
 
-      const total = homeWin + draw + awayWin;
       homeWin /= total; draw /= total; awayWin /= total;
+      over25 /= total; btts /= total;
+      scores.forEach(s => { s.prob /= total; });
+      for (let i = 0; i < maxG; i++) for (let j = 0; j < maxG; j++) matrix[i][j] /= total;
 
       document.getElementById("matchTitle").textContent = `${homeName}  VS  ${awayName}`;
       document.getElementById("resHomeWin").textContent = (homeWin * 100).toFixed(1) + "%";
@@ -368,16 +385,29 @@
 
       const fRes = await fetch(`https://v3.football.api-sports.io/fixtures?team=${team.id}&last=${limit}&status=FT`, { headers });
       const fJson = await fRes.json();
-      const fixtures = fJson.response || [];
-      let gf = 0, ga = 0, cnt = 0;
-      for (const f of fixtures) {
+      const fixtures = (fJson.response || []).slice();
+      // 按日期倒序（最近的在前），再做主客场拆分 + 近期加权（半衰期约 10 场）
+      fixtures.sort((x, y) => new Date(y.fixture.date) - new Date(x.fixture.date));
+      const agg = { home: { gf: 0, ga: 0, w: 0 }, away: { gf: 0, ga: 0, w: 0 } };
+      let cnt = 0, formPts = 0, formW = 0;
+      fixtures.forEach((f, idx) => {
         const isHome = f.teams.home.id === team.id;
         const gFor = isHome ? f.goals.home : f.goals.away;
         const gAg = isHome ? f.goals.away : f.goals.home;
-        if (gFor !== null && gAg !== null) { gf += gFor; ga += gAg; cnt++; }
-      }
+        if (gFor === null || gAg === null) return;
+        const w = Math.pow(0.5, idx / 10);
+        const b = isHome ? agg.home : agg.away;
+        b.gf += gFor * w; b.ga += gAg * w; b.w += w;
+        formPts += (gFor > gAg ? 3 : gFor === gAg ? 1 : 0) * w;
+        formW += w;
+        cnt++;
+      });
       if (cnt === 0) throw new Error(`${team.name} 暂无完赛数据`);
-      return { name: `${team.name} (近${cnt}场)`, gf: gf / cnt, ga: ga / cnt };
+      const avg = b => (b.w > 0 ? { gf: b.gf / b.w, ga: b.ga / b.w } : null);
+      const home = avg(agg.home), away = avg(agg.away);
+      if (!home || !away) throw new Error(`${team.name} 主场或客场样本不足`);
+      // 状态分：近期加权场均积分（0~3），用于动量修正
+      return { name: `${team.name} (近${cnt}场)`, home, away, form: formW > 0 ? formPts / formW : 1.35 };
     }
 
     async function runApiPrediction() {
@@ -394,8 +424,14 @@
           fetchTeamStats(hQ, limit, apiKey),
           fetchTeamStats(aQ, limit, apiKey)
         ]);
-        renderPrediction(h.name, a.name, h.gf, h.ga, a.gf, a.ga);
-        statusEl.textContent = `抓取成功！${h.name} 场均进 ${h.gf.toFixed(2)}/失 ${h.ga.toFixed(2)}；${a.name} 场均进 ${a.gf.toFixed(2)}/失 ${a.ga.toFixed(2)}。`;
+        // 主客场拆分：主队用其主场进攻 × 客队客场防守，客队反之；再叠加状态动量修正
+        let homeExp = ((h.home.gf + a.away.ga) / 2) * 1.10;
+        let awayExp = ((a.away.gf + h.home.ga) / 2) * 0.92;
+        const formDiff = h.form - a.form; // 近期加权场均积分差（-3~3）
+        homeExp *= (1 + 0.03 * formDiff);
+        awayExp *= (1 - 0.03 * formDiff);
+        renderFromLambda(h.name, a.name, homeExp, awayExp);
+        statusEl.textContent = `抓取成功（主客场拆分＋近期加权＋状态动量）！${h.name} 主场进 ${h.home.gf.toFixed(2)}/失 ${h.home.ga.toFixed(2)}，状态 ${h.form.toFixed(2)}；${a.name} 客场进 ${a.away.gf.toFixed(2)}/失 ${a.away.ga.toFixed(2)}，状态 ${a.form.toFixed(2)}。`;
       } catch (err) {
         statusEl.textContent = "抓取失败：" + err.message;
       }

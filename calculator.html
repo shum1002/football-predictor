@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竞彩足球 · 串关计算器</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f4f5; color: #1f2937; padding-bottom: 92px; }
+    .topbar { background: linear-gradient(180deg, #e63a2e, #d92c1f); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+    .topbar .title { font-size: 19px; font-weight: 800; }
+    .topbar .badge { background: #fff; color: #d92c1f; font-size: 11px; border-radius: 6px; padding: 2px 7px; margin-left: 8px; font-weight: 700; vertical-align: 2px; }
+    .topbar a { color: #fff; font-size: 13px; text-decoration: none; opacity: .9; }
+    .tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 53px; z-index: 19; }
+    .tabs div { flex: 1; text-align: center; padding: 11px 0; font-size: 15px; color: #374151; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tabs div.on { color: #d92c1f; font-weight: 700; border-bottom-color: #d92c1f; }
+    .datebar { text-align: center; background: #fff7f5; color: #374151; font-size: 15px; padding: 10px; border-bottom: 1px solid #f3e2df; }
+    .datebar b { color: #d92c1f; }
+    .match { background: #fff; margin-top: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 10px 10px 12px; }
+    .match-head { display: flex; align-items: center; gap: 6px; font-size: 15px; margin-bottom: 8px; flex-wrap: wrap; }
+    .league { color: #6b7280; width: 44px; font-size: 14px; }
+    .tag-h { background: #f59e0b; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 5px; }
+    .tag-a { background: #38bdf8; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 5px; }
+    .rank { color: #9ca3af; font-size: 12px; }
+    .team { font-weight: 700; }
+    .vs { color: #d92c1f; font-weight: 800; margin: 0 4px; }
+    .body { display: flex; gap: 8px; }
+    .meta { width: 74px; flex: none; text-align: center; color: #6b7280; font-size: 12px; background: #fdf3f2; border-radius: 8px; padding: 8px 2px; line-height: 1.7; }
+    .meta .code { color: #374151; font-size: 13px; }
+    .grid { flex: 1; display: grid; grid-template-columns: 40px 1fr 1fr 1fr; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; }
+    .cell { padding: 9px 2px; text-align: center; font-size: 14px; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: #fff; cursor: pointer; user-select: none; }
+    .cell:nth-child(4n) { border-right: none; }
+    .grid .cell:nth-last-child(-n+4) { border-bottom: none; }
+    .cell .odd { font-weight: 700; }
+    .cell.sel { background: #e8443a; color: #fff; }
+    .rq { font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; cursor: default; }
+    .rq.neg { background: #7db3e8; } .rq.pos { background: #a5cf8f; } .rq.zero { background: #f3f4f6; color: #374151; }
+    .cell input { width: 58px; padding: 4px; font-size: 14px; text-align: center; border: 1px solid #d1d5db; border-radius: 6px; }
+    .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; align-items: center; gap: 12px; padding: 10px 14px; z-index: 30; }
+    .bottombar .info { flex: 1; font-size: 13px; color: #6b7280; line-height: 1.5; }
+    .bottombar .info b { color: #d92c1f; font-size: 16px; }
+    .clear-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+    .next-btn { background: #e8443a; color: #fff; border: none; font-size: 16px; font-weight: 700; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
+    .next-btn:disabled { background: #d1d5db; }
+    .panel { background: #fff; margin-top: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 14px; display: none; }
+    .panel.show { display: block; }
+    .panel h3 { margin: 0 0 10px; font-size: 16px; }
+    .pick-line { font-size: 13px; color: #374151; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+    .pick-line b { color: #d92c1f; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .chip { padding: 7px 14px; border: 1px solid #d1d5db; border-radius: 999px; font-size: 14px; cursor: pointer; background: #fff; }
+    .chip.on { background: #e8443a; border-color: #e8443a; color: #fff; font-weight: 700; }
+    .stepper { display: inline-flex; align-items: center; gap: 10px; margin-left: 8px; }
+    .stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 16px; cursor: pointer; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+    .metric { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; text-align: center; }
+    .metric .l { font-size: 12px; color: #6b7280; }
+    .metric .v { font-size: 21px; font-weight: 800; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { padding: 7px; border-bottom: 1px solid #e5e7eb; text-align: center; }
+    th { color: #6b7280; }
+    .note { font-size: 12px; color: #9ca3af; line-height: 1.7; padding: 10px 14px; }
+    .toolbar { display: flex; gap: 8px; padding: 10px; }
+    .toolbar button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><span class="title">竞彩足球</span><span class="badge">串关计算器 · 只计算</span></div>
+    <a href="index.html">比赛预测 →</a>
+  </div>
+  <div class="tabs">
+    <div id="tab-mix" class="on" onclick="setView('mix')">混合过关</div>
+    <div id="tab-spf" onclick="setView('spf')">胜平负</div>
+    <div id="tab-rq" onclick="setView('rq')">让球胜平负</div>
+  </div>
+  <div class="datebar" id="datebar"></div>
+  <div id="matchList"></div>
+
+  <div class="toolbar">
+    <button onclick="addMatch()">＋ 添加比赛（手动）</button>
+    <button onclick="toggleEdit()" id="editBtn">编辑赔率</button>
+  </div>
+
+  <div class="panel" id="panel">
+    <h3>已选方案</h3>
+    <div id="pickList"></div>
+    <div style="margin-top:12px; font-size:14px;">过关方式</div>
+    <div class="chips" id="passChips"></div>
+    <div id="freeWrap" style="display:none; font-size:14px; margin:6px 0;">
+      自由过关：<span class="stepper">
+        <button onclick="stepFree(-1)">−</button><b id="freeNVal">2</b><button onclick="stepFree(1)">＋</button>
+      </span> 串 1
+    </div>
+    <div style="font-size:14px; margin-top:8px;">倍数
+      <span class="stepper">
+        <button onclick="stepMult(-1)">−</button><b id="multVal">1</b><button onclick="stepMult(1)">＋</button>
+      </span>
+      <span style="color:#9ca3af; font-size:12px;">单注 2 元</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="l">总注数</div><div class="v" id="mLines">--</div></div>
+      <div class="metric"><div class="l">总金额（元）</div><div class="v" id="mCost">--</div></div>
+      <div class="metric"><div class="l">全中最高奖金（元）</div><div class="v" id="mBest" style="color:#16a34a;">--</div></div>
+      <div class="metric"><div class="l">最高净盈利（元）</div><div class="v" id="mProfit">--</div></div>
+      <div class="metric"><div class="l">全中最低奖金（元）</div><div class="v" id="mWorst" style="font-size:17px;">--</div></div>
+      <div class="metric"><div class="l">最高回报</div><div class="v" id="mRoi" style="font-size:17px;">--</div></div>
+    </div>
+    <div id="breakdown"></div>
+    <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则，以官方为准。本页只做测算，不下单、不构成投注建议。</p>
+  </div>
+
+  <p class="note">今日场次与 SP 录入自 2026-12-07 竞彩官方页面截图（21:58 截止）；赔率会变，出票前请以官方最新 SP 为准，可用「编辑赔率」修正。</p>
+
+  <div class="bottombar">
+    <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
+    <div class="info">已选 <b id="selCount">0</b> 场<br><span id="selHint">至少选 1 场单关或任意 2 场比赛</span></div>
+    <button class="next-btn" id="nextBtn" onclick="openPanel()">下一步</button>
+  </div>
+
+  <script>
+    const TODAY = [
+      { code:'周一001', league:'意甲', home:'威尼斯', away:'萨索洛', hr:20, ar:17, deadline:'21:58截止', spf:[2.18,2.90,2.98], rq:-1, rqspf:[4.95,3.82,1.48] },
+      { code:'周一002', league:'意甲', home:'佛罗伦萨', away:'卡利亚里', hr:16, ar:12, deadline:'21:58截止', spf:[1.53,3.65,4.72], rq:-1, rqspf:[2.82,3.15,2.14] },
+      { code:'周一003', league:'法乙', home:'罗德兹', away:'兰斯', hr:14, ar:5, deadline:'21:58截止', spf:[2.82,3.25,2.10], rq:1, rqspf:[1.55,3.68,4.50] },
+      { code:'周一004', league:'西甲', home:'塞维利亚', away:'马拉加', hr:5, ar:20, deadline:'21:58截止', spf:[1.25,4.70,7.90], rq:-1, rqspf:[2.01,3.24,3.00] }
+    ];
+    const PASSMAP = { 2:[[2]], 3:[[3],[2],[3,2]], 4:[[4],[2],[4,3,2]], 5:[[5],[2],[5,4,3],[5,4,3,2]], 6:[[6]] };
+    const PASSNAME = { '1':'单关' };
+    function passLabel(n, sizes) {
+      if (sizes.length === 1 && sizes[0] === 1) return '单关';
+      if (sizes.length === 1 && sizes[0] === n) return n + '串1';
+      const total = sizes.map(s => combCount(n, s)).reduce((a,b)=>a+b,0);
+      return n + '串' + total;
+    }
+    function combCount(n, k) { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }
+    function combosIdx(arr, k) { const r = []; (function rec(s, cur){ if (cur.length === k) { r.push(cur.slice()); return; } for (let i = s; i < arr.length; i++) { cur.push(arr[i]); rec(i+1, cur); cur.pop(); } })(0, []); return r; }
+
+    let matches = TODAY.map(m => ({ ...m, picks: [] }));
+    let view = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1;
+
+    function save() { try { localStorage.setItem('jc-calc-v3', JSON.stringify({ matches, passSel, freeN, mult })); } catch (e) {} }
+    function load() {
+      try {
+        const raw = localStorage.getItem('jc-calc-v3');
+        if (raw) { const d = JSON.parse(raw); if (d.matches && d.matches.length) { matches = d.matches; passSel = d.passSel; freeN = d.freeN || 2; mult = d.mult || 1; } }
+      } catch (e) {}
+    }
+    function setView(v) {
+      view = v;
+      ['mix','spf','rq'].forEach(x => document.getElementById('tab-' + x).classList.toggle('on', x === v));
+      render();
+    }
+    function toggleEdit() { editMode = !editMode; document.getElementById('editBtn').textContent = editMode ? '完成编辑' : '编辑赔率'; render(); }
+    function optList(m) {
+      const o = [];
+      if (m.picks.includes('h')) o.push({ t: '胜', odd: m.spf[0] });
+      if (m.picks.includes('d')) o.push({ t: '平', odd: m.spf[1] });
+      if (m.picks.includes('a')) o.push({ t: '负', odd: m.spf[2] });
+      if (m.picks.includes('rh')) o.push({ t: '让胜', odd: m.rqspf[0] });
+      if (m.picks.includes('rd')) o.push({ t: '让平', odd: m.rqspf[1] });
+      if (m.picks.includes('ra')) o.push({ t: '让负', odd: m.rqspf[2] });
+      return o.filter(x => parseFloat(x.odd) > 1);
+    }
+    function selectedMatches() { return matches.filter(m => optList(m).length > 0); }
+
+    function cellHtml(m, idx, kind, pos, label) {
+      const key = kind === 'rq' ? 'r' + 'hda'[pos] : 'hda'[pos];
+      const odd = kind === 'rq' ? m.rqspf[pos] : m.spf[pos];
+      const sel = m.picks.includes(key) ? ' sel' : '';
+      if (editMode) return `<div class="cell${sel}">${label} <input type="number" step="0.01" min="1" value="${odd}" onchange="setOdd(${idx},'${kind}',${pos},this.value)"></div>`;
+      return `<div class="cell${sel}" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span></div>`;
+    }
+    function render() {
+      document.getElementById('datebar').innerHTML = `2026-12-07 周一 共 <b>5</b> 场比赛（已录入 4 场，周一005 待补）`;
+      const wrap = document.getElementById('matchList');
+      wrap.innerHTML = '';
+      matches.forEach((m, idx) => {
+        const div = document.createElement('div'); div.className = 'match';
+        let rows = '';
+        if (view !== 'rq') rows += `<div class="cell rq zero">0</div>` + cellHtml(m, idx, 'spf', 0, '胜') + cellHtml(m, idx, 'spf', 1, '平') + cellHtml(m, idx, 'spf', 2, '负');
+        if (view !== 'spf') rows += `<div class="cell rq ${m.rq < 0 ? 'neg' : m.rq > 0 ? 'pos' : 'zero'}">${m.rq > 0 ? '+' + m.rq : m.rq}</div>` + cellHtml(m, idx, 'rq', 0, '让胜') + cellHtml(m, idx, 'rq', 1, '让平') + cellHtml(m, idx, 'rq', 2, '让负');
+        div.innerHTML = `
+          <div class="match-head">
+            <span class="league">${m.league}</span>
+            <span class="tag-h">主</span><span class="rank">[${m.hr ?? ''}]</span><span class="team">${m.home}</span>
+            <span class="vs">VS</span>
+            <span class="team">${m.away}</span><span class="rank">[${m.ar ?? ''}]</span><span class="tag-a">客</span>
+          </div>
+          <div class="body">
+            <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div>分析</div></div>
+            <div class="grid">${rows}</div>
+          </div>`;
+        wrap.appendChild(div);
+      });
+      const n = selectedMatches().length;
+      document.getElementById('selCount').textContent = n;
+      document.getElementById('selHint').textContent = n === 0 ? '至少选 1 场单关或任意 2 场比赛' : (n === 1 ? '已选 1 场，可单关' : `已选 ${n} 场，可串关`);
+      document.getElementById('nextBtn').disabled = n === 0;
+      buildPassChips();
+      calc();
+    }
+    function togglePick(idx, key) {
+      const m = matches[idx];
+      m.picks = m.picks.includes(key) ? m.picks.filter(x => x !== key) : [...m.picks, key];
+      save(); render();
+    }
+    function setOdd(idx, kind, pos, val) {
+      const v = parseFloat(val);
+      if (!(v > 1)) return;
+      if (kind === 'rq') matches[idx].rqspf[pos] = v; else matches[idx].spf[pos] = v;
+      save(); render();
+    }
+    function addMatch() {
+      const code = '手动' + (matches.length + 1);
+      matches.push({ code, league: '手动', home: '主队', away: '客队', hr: '', ar: '', deadline: '手动添加', spf: [2.00, 3.20, 3.40], rq: -1, rqspf: [3.60, 3.30, 1.85], picks: [] });
+      save(); render();
+    }
+    function clearPicks() { matches.forEach(m => m.picks = []); passSel = null; save(); render(); document.getElementById('panel').classList.remove('show'); }
+    function openPanel() { document.getElementById('panel').classList.add('show'); calc(); document.getElementById('panel').scrollIntoView({ behavior: 'smooth' }); }
+
+    function passOptions() {
+      const n = selectedMatches().length;
+      if (n === 0) return [];
+      const opts = [{ label: '单关', sizes: [1], key: 'single' }];
+      if (n >= 2) {
+        opts.push({ label: n + '串1', sizes: [n], key: 'main' });
+        (PASSMAP[n] || []).forEach(sizes => {
+          if (sizes.length === 1 && sizes[0] === n) return;
+          if (sizes.length === 1 && sizes[0] === 1) return;
+          opts.push({ label: passLabel(n, sizes), sizes, key: 'p' + sizes.join('-') });
+        });
+        opts.push({ label: '自由过关', sizes: null, key: 'free' });
+      }
+      return opts;
+    }
+    function buildPassChips() {
+      const wrap = document.getElementById('passChips');
+      const opts = passOptions();
+      if (!opts.find(o => o.key === passSel)) passSel = opts.length > 1 ? opts[1].key : (opts[0] && opts[0].key);
+      wrap.innerHTML = '';
+      opts.forEach(o => {
+        const c = document.createElement('span');
+        c.className = 'chip' + (o.key === passSel ? ' on' : '');
+        c.textContent = o.label;
+        c.onclick = () => { passSel = o.key; save(); render(); };
+        wrap.appendChild(c);
+      });
+      document.getElementById('freeWrap').style.display = passSel === 'free' ? 'block' : 'none';
+      document.getElementById('freeNVal').textContent = freeN;
+      document.getElementById('multVal').textContent = mult;
+    }
+    function stepMult(d) { mult = Math.min(99, Math.max(1, mult + d)); save(); render(); }
+    function stepFree(d) { const n = selectedMatches().length; freeN = Math.min(n, Math.max(2, freeN + d)); save(); render(); }
+
+    function calc() {
+      const act = selectedMatches();
+      const list = document.getElementById('pickList');
+      list.innerHTML = act.map(m => {
+        const os = optList(m).map(o => `${o.t} <b>${Number(o.odd).toFixed(2)}</b>`).join('、');
+        return `<div class="pick-line">${m.code} ${m.home} vs ${m.away}：${os}</div>`;
+      }).join('') || '<div class="pick-line">还没选任何比赛</div>';
+      const opts = passOptions();
+      const cur = opts.find(o => o.key === passSel);
+      const set = id => v => document.getElementById(id).textContent = v;
+      if (!cur || act.length === 0) { ['mLines','mCost','mBest','mProfit','mWorst','mRoi'].forEach(id => set(id)('--')); document.getElementById('breakdown').innerHTML = ''; return; }
+      const sizes = cur.key === 'free' ? [freeN] : cur.sizes;
+      let lines = 0, best = 0, worst = 0; const rows = [];
+      sizes.forEach(s => {
+        let gL = 0, gB = 0, gW = 0, gC = 0;
+        combosIdx(act.map((_, i) => i), s).forEach(sub => {
+          gC++; let cnt = 1, mx = 1, mn = 1;
+          sub.forEach(i => { const os = optList(act[i]).map(o => parseFloat(o.odd)); cnt *= os.length; mx *= Math.max(...os); mn *= Math.min(...os); });
+          gL += cnt; gB += mx * 2 * mult; gW += mn * 2 * mult;
+        });
+        lines += gL; best += gB; worst += gW;
+        rows.push(`<tr><td>${s} 串 1</td><td>${gC}</td><td>${gL}</td><td>${gB.toFixed(2)}</td></tr>`);
+      });
+      const cost = lines * 2 * mult, profit = best - cost;
+      set('mLines')(lines); set('mCost')(cost.toFixed(2)); set('mBest')(best.toFixed(2));
+      const mp = document.getElementById('mProfit'); mp.textContent = profit.toFixed(2); mp.style.color = profit >= 0 ? '#16a34a' : '#dc2626';
+      set('mWorst')(worst.toFixed(2));
+      set('mRoi')(cost > 0 ? (best / cost).toFixed(2) + ' 倍' : '--');
+      document.getElementById('breakdown').innerHTML =
+        `<table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    }
+    load();
+    render();
+  </script>
+</body>
+</html>
