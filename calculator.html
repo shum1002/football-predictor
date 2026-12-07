@@ -119,7 +119,7 @@
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">混合过关场次与 SP 录入自 2026-12-07 竞彩页面截图（21:58 截止）；猜比分 / 总进球 / 半全场的赔率请点「编辑赔率」按 App 里的最新 SP 填入。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与胜平负/让球 SP 来自中国竞彩网官网 2026-12-07 18:34 最新固定奖金核对（21:58 截止）；今日 5 场胜平负与让球胜平负均仅支持过关，比分 / 总进球 / 半全场可单关。猜比分 / 总进球 / 半全场的赔率请点「编辑赔率」填入，或等系统抓取后自动预填。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   <div class="bottombar">
     <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
@@ -139,7 +139,8 @@
       { code:'周一001', league:'意甲', home:'威尼斯', away:'萨索洛', hr:20, ar:17, deadline:'21:58截止', spf:[2.18,2.90,2.98], rq:-1, rqspf:[4.95,3.82,1.48] },
       { code:'周一002', league:'意甲', home:'佛罗伦萨', away:'卡利亚里', hr:16, ar:12, deadline:'21:58截止', spf:[1.53,3.65,4.72], rq:-1, rqspf:[2.82,3.15,2.14] },
       { code:'周一003', league:'法乙', home:'罗德兹', away:'兰斯', hr:14, ar:5, deadline:'21:58截止', spf:[2.82,3.25,2.10], rq:1, rqspf:[1.55,3.68,4.50] },
-      { code:'周一004', league:'西甲', home:'塞维利亚', away:'马拉加', hr:5, ar:20, deadline:'21:58截止', spf:[1.25,4.70,7.90], rq:-1, rqspf:[2.01,3.24,3.00] }
+      { code:'周一004', league:'西甲', home:'塞维利亚', away:'马拉加', hr:5, ar:20, deadline:'21:58截止', spf:[1.25,4.70,7.90], rq:-1, rqspf:[2.01,3.24,3.00] },
+      { code:'周一005', league:'葡超', home:'阿尔维卡', away:'摩雷伦斯', hr:null, ar:null, deadline:'21:58截止', spf:[1.78,2.92,4.26], rq:-1, rqspf:[4.00,3.05,1.78] }
     ];
     const PASSMAP = { 2:[[2]], 3:[[3],[2],[3,2]], 4:[[4],[2],[4,3,2]], 5:[[5],[2],[5,4,3],[5,4,3,2]], 6:[[6]] };
     function combCount(n, k) { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }
@@ -202,7 +203,7 @@
       return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span></div>`;
     }
     function render() {
-      document.getElementById('datebar').innerHTML = `2026-12-07 周一 共 <b>5</b> 场比赛（已录入 4 场，周一005 待补）`;
+      document.getElementById('datebar').innerHTML = `2026-12-07 周一 共 <b>5</b> 场比赛 · 12-08 凌晨开赛 · 胜平负/让球仅过关`;
       const wrap = document.getElementById('matchList');
       wrap.innerHTML = '';
       matches.forEach((m, idx) => {
@@ -222,9 +223,9 @@
         div.innerHTML = `
           <div class="match-head">
             <span class="league">${m.league}</span>
-            <span class="tag-h">主</span><span class="rank">[${m.hr ?? ''}]</span><span class="team">${m.home}</span>
+            <span class="tag-h">主</span><span class="rank">${m.hr ? '[' + m.hr + ']' : ''}</span><span class="team">${m.home}</span>
             <span class="vs">VS</span>
-            <span class="team">${m.away}</span><span class="rank">[${m.ar ?? ''}]</span><span class="tag-a">客</span>
+            <span class="team">${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
           </div>
           <div class="body">
             <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div>分析</div></div>
