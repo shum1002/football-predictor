@@ -449,11 +449,15 @@ async function openLeague(id) {
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载联赛数据…</div>';
   try {
-    const season = 2025;
+    let season = 2026, firstErr = "";
+    const grab = async (p, ttl) => { try { return await api(p, ttl); } catch (e) { if (!firstErr && e.message !== "NO_KEY") firstErr = e.message; if (e.message === "NO_KEY") throw e; return []; } };
+    const lgInfo = await grab(`/leagues?id=${id}`, 24*3600*1000);
+    const seasons = (lgInfo[0] && lgInfo[0].seasons) || [];
+    if (seasons.length) { const cur = seasons.find(s => s.current) || seasons[seasons.length - 1]; if (cur) season = cur.year; }
     const [stand, upcoming, recent] = await Promise.all([
-      api(`/standings?league=${id}&season=${season}`, 6*3600*1000).catch(() => []),
-      api(`/fixtures?league=${id}&season=${season}&next=12&timezone=Asia/Shanghai`, 30*60*1000).catch(() => []),
-      api(`/fixtures?league=${id}&season=${season}&last=8&timezone=Asia/Shanghai`, 30*60*1000).catch(() => [])
+      grab(`/standings?league=${id}&season=${season}`, 6*3600*1000),
+      grab(`/fixtures?league=${id}&season=${season}&next=12&timezone=Asia/Shanghai`, 30*60*1000),
+      grab(`/fixtures?league=${id}&season=${season}&last=8&timezone=Asia/Shanghai`, 30*60*1000)
     ]);
     let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="">${esc(lg.cn)} <span class="c">${esc(lg.ct)} · ${season} 赛季</span></div>`;
     const table = stand && stand[0] && stand[0].league && stand[0].league.standings ? stand[0].league.standings[0] : null;
@@ -463,7 +467,7 @@ async function openLeague(id) {
     }
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
-    if (!table && !(recent||[]).length && !(upcoming||[]).length) html += '<div class="empty">这个联赛当前没有取到数据（可能处于休赛期，或本赛季数据未更新）。</div>';
+    if (!table && !(recent||[]).length && !(upcoming||[]).length) html += `<div class="empty">这个联赛当前没有取到数据（可能处于休赛期，或本赛季数据未更新）。${firstErr ? "<br>接口提示：" + esc(firstErr) : ""}<br><button class="btn ghost" onclick="openLeague(${id})" style="margin-top:10px">重试</button></div>`;
     box.innerHTML = html;
   } catch (e) {
     if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
