@@ -67,6 +67,8 @@
     .chip.on { background: #e8443a; border-color: #e8443a; color: #fff; font-weight: 700; }
     .stepper { display: inline-flex; align-items: center; gap: 10px; margin-left: 8px; }
     .stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 16px; cursor: pointer; }
+    .stepper input { width: 58px; text-align: center; font-size: 16px; font-weight: 700; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 2px; }
+    .dayhead { background: #e8443a; color: #fff; font-weight: 700; font-size: 14.5px; padding: 8px 14px; border-radius: 10px; margin: 14px 0 8px; }
     .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
     .metric { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; text-align: center; }
     .metric .l { font-size: 12px; color: #6b7280; }
@@ -110,10 +112,11 @@
     </div>
     <div style="font-size:14px; margin-top:8px;">倍数
       <span class="stepper">
-        <button onclick="stepMult(-1)">−</button><b id="multVal">1</b><button onclick="stepMult(1)">＋</button>
+        <button onclick="stepMult(-1)">−</button><input id="multInput" type="number" min="1" max="999" value="1" inputmode="numeric" oninput="setMultSoft(this.value)" onchange="setMult(this.value)"><button onclick="stepMult(1)">＋</button>
       </span>
       <span style="color:#9ca3af; font-size:12px;">单注 2 元</span>
     </div>
+    <div class="chips" id="multChips"></div>
     <div class="metrics">
       <div class="metric"><div class="l">总注数</div><div class="v" id="mLines">--</div></div>
       <div class="metric"><div class="l">总金额（元）</div><div class="v" id="mCost">--</div></div>
@@ -126,7 +129,7 @@
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。胜平负与让球胜平负是否可单关以当日官方规则为准（2026-12-07 的 5 场均为仅过关）。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   <div class="bottombar">
     <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
@@ -160,11 +163,12 @@
 
     function blankExtra() { return { score: {}, tg: {}, htft: {} }; }
     let META = { dateLabel: '2026-12-07 周一', updatedAt: '2026-12-07 18:34', source: '中国竞彩网官网' };
-    function buildMatches(list) {
-      return list.map(m => ({ ...m, picks: [], sel: blankExtra(),
+    function buildMatches(list, dayLabel) {
+      return list.map(m => ({ ...m, _day: dayLabel || '', picks: [], sel: blankExtra(),
         oddsX: { score: { ...(m.score || {}) }, tg: { ...(m.tg || {}) }, htft: { ...(m.htft || {}) } } }));
     }
-    let matches = buildMatches(TODAY);
+    let matches = buildMatches(TODAY, META.dateLabel);
+    let DAYS = 1;
     let play = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1;
 
     function save() {
@@ -199,7 +203,10 @@
           const data = await res.json();
           if (data.matches && data.matches.length) {
             META = { dateLabel: data.dateLabel || '', updatedAt: data.updatedAt || '', source: data.source || '' };
-            matches = buildMatches(data.matches);
+            let all = buildMatches(data.matches, data.dateLabel || '');
+            (data.upcomingDays || []).forEach(d => { all = all.concat(buildMatches(d.matches || [], d.dateLabel || '')); });
+            matches = all;
+            DAYS = 1 + (data.upcomingDays || []).length;
           }
         }
       } catch (e) {}
@@ -247,10 +254,18 @@
       return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span></div>`;
     }
     function render() {
-      document.getElementById('datebar').innerHTML = `${META.dateLabel} 共 <b>${matches.length}</b> 场比赛 · 数据 ${META.updatedAt} 更新（来源：${META.source}）`;
+      document.getElementById('datebar').innerHTML = DAYS > 1
+        ? `共 <b>${DAYS}</b> 个销售日 <b>${matches.length}</b> 场比赛（可跨日串关） · 数据 ${META.updatedAt} 更新（来源：${META.source}）`
+        : `${META.dateLabel} 共 <b>${matches.length}</b> 场比赛 · 数据 ${META.updatedAt} 更新（来源：${META.source}）`;
       const wrap = document.getElementById('matchList');
       wrap.innerHTML = '';
+      let lastDay = '';
       matches.forEach((m, idx) => {
+        if (DAYS > 1 && m._day && m._day !== lastDay) {
+          lastDay = m._day;
+          const hd = document.createElement('div'); hd.className = 'dayhead'; hd.textContent = m._day;
+          wrap.appendChild(hd);
+        }
         const div = document.createElement('div'); div.className = 'match';
         let inner = '';
         if (play === 'mix') {
@@ -345,9 +360,14 @@
       });
       document.getElementById('freeWrap').style.display = passSel === 'free' ? 'block' : 'none';
       document.getElementById('freeNVal').textContent = freeN;
-      document.getElementById('multVal').textContent = mult;
+      const mi = document.getElementById('multInput');
+      if (mi && document.activeElement !== mi) mi.value = mult;
+      const mc = document.getElementById('multChips');
+      if (mc) mc.innerHTML = [5, 10, 20, 50, 100].map(n => `<span class="chip${mult === n ? ' on' : ''}" onclick="setMult(${n})">${n} 倍</span>`).join('');
     }
-    function stepMult(d) { mult = Math.min(99, Math.max(1, mult + d)); save(); render(); }
+    function stepMult(d) { mult = Math.min(999, Math.max(1, mult + d)); save(); render(); }
+    function setMult(v) { mult = Math.min(999, Math.max(1, parseInt(v, 10) || 1)); save(); render(); }
+    function setMultSoft(v) { const n = parseInt(v, 10); if (n >= 1) { mult = Math.min(999, n); save(); calc(); } }
     function stepFree(d) { const n = selectedMatches().length; freeN = Math.min(n, Math.max(2, freeN + d)); save(); render(); }
 
     function calc() {
