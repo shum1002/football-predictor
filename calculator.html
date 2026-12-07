@@ -12,88 +12,131 @@
   <meta name="apple-mobile-web-app-title" content="足球预测" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
+    :root {
+      --bg: #f4f6fb; --panel: #ffffff; --panel2: #f8fafc; --meta: #fdf3f2;
+      --line: #e2e8f0; --line2: #eef2f6; --txt: #1e293b; --mut: #64748b;
+      --red: #d92c1f; --red2: #e8443a; --grn: #16a34a; --datebg: #fff7f5; --dateline: #f3e2df;
+      --rq-zero-bg: #f1f5f9; --rq-zero-tx: #334155;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1220; --panel: #131c30; --panel2: #0e1626; --meta: #19243d;
+      --line: #22304d; --line2: #1b2947; --txt: #e8eef7; --mut: #8fa3c0;
+      --red: #e5484d; --red2: #e5484d; --grn: #30a46c; --datebg: #111b2e; --dateline: #22304d;
+      --rq-zero-bg: #1e2b45; --rq-zero-tx: #cbd5e1;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f4f5; color: #1f2937; padding-bottom: 92px; }
-    .topbar { background: linear-gradient(180deg, #e63a2e, #d92c1f); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
-    .topbar .title { font-size: 19px; font-weight: 800; }
-    .topbar .badge { background: #fff; color: #d92c1f; font-size: 11px; border-radius: 6px; padding: 2px 7px; margin-left: 8px; font-weight: 700; vertical-align: 2px; }
-    .topbar a { color: #fff; font-size: 13px; text-decoration: none; opacity: .9; }
-    .tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 53px; z-index: 19; overflow-x: auto; }
-    .tabs div { flex: 1; white-space: nowrap; text-align: center; padding: 11px 6px; font-size: 15px; color: #374151; cursor: pointer; border-bottom: 2px solid transparent; }
-    .tabs div.on { color: #d92c1f; font-weight: 700; border-bottom-color: #d92c1f; }
-    .datebar { text-align: center; background: #fff7f5; color: #374151; font-size: 14px; padding: 10px; border-bottom: 1px solid #f3e2df; }
-    .datebar b { color: #d92c1f; }
-    .match { background: #fff; margin-top: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 10px; }
-    .match-head { display: flex; align-items: center; gap: 6px; font-size: 15px; margin-bottom: 8px; flex-wrap: wrap; }
-    .league { color: #6b7280; width: 40px; font-size: 14px; }
-    .tag-h { background: #f59e0b; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 5px; }
-    .tag-a { background: #38bdf8; color: #fff; font-size: 11px; border-radius: 4px; padding: 1px 5px; }
-    .rank { color: #9ca3af; font-size: 12px; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--txt); padding-bottom: calc(96px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+    .sticky-hdr { position: sticky; top: 0; z-index: 25; }
+    .topbar { background: linear-gradient(180deg, #e63a2e, #d92c1f); color: #fff; padding: 12px 14px; }
+    .topbar-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+    .topbar .title { font-size: 18px; font-weight: 800; white-space: nowrap; }
+    .topbar .badge { background: rgba(255,255,255,.95); color: #d92c1f; font-size: 11px; border-radius: 6px; padding: 2px 7px; font-weight: 700; white-space: nowrap; }
+    .topbar-acts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .topbar a { color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; background: rgba(255,255,255,.16); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    .theme-btn { background: rgba(255,255,255,.16); border: none; color: #fff; border-radius: 999px; padding: 5px 9px; font-size: 13px; cursor: pointer; line-height: 1.2; }
+    .tabs { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .tabs-inner { max-width: 860px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
+    .tabs-inner::-webkit-scrollbar { display: none; }
+    .tabs-inner div { flex: 1; white-space: nowrap; text-align: center; padding: 11px 6px; font-size: 14.5px; color: var(--mut); cursor: pointer; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+    .tabs-inner div.on { color: var(--red); font-weight: 700; border-bottom-color: var(--red); }
+    .datebar { text-align: center; background: var(--datebg); color: var(--txt); font-size: 13px; padding: 9px 12px; border-bottom: 1px solid var(--dateline); line-height: 1.5; }
+    .datebar b { color: var(--red); }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 10px; }
+    .match { background: var(--panel); margin-top: 9px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 10px; }
+    .match-head { display: flex; align-items: center; gap: 6px; font-size: 14.5px; margin-bottom: 9px; flex-wrap: wrap; line-height: 1.4; }
+    .league { color: var(--mut); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .tag-h { background: #f59e0b; color: #fff; font-size: 10.5px; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+    .tag-a { background: #38bdf8; color: #fff; font-size: 10.5px; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+    .rank { color: var(--mut); font-size: 12px; }
     .team { font-weight: 700; }
-    .vs { color: #d92c1f; font-weight: 800; margin: 0 4px; }
-    .body { display: flex; gap: 8px; }
-    .meta { width: 74px; flex: none; text-align: center; color: #6b7280; font-size: 12px; background: #fdf3f2; border-radius: 8px; padding: 8px 2px; line-height: 1.7; }
-    .meta .code { color: #374151; font-size: 13px; }
-    .grid { flex: 1; display: grid; grid-template-columns: 40px 1fr 1fr 1fr; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; }
-    .cell { padding: 9px 2px; text-align: center; font-size: 14px; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: #fff; cursor: pointer; user-select: none; }
+    .vs { color: var(--red); font-weight: 800; margin: 0 2px; font-size: 13px; }
+    .body { display: flex; gap: 8px; align-items: stretch; }
+    .meta { width: 72px; flex: none; text-align: center; color: var(--mut); font-size: 11.5px; background: var(--meta); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 3px; line-height: 1.65; display: flex; flex-direction: column; justify-content: center; }
+    .meta .code { color: var(--txt); font-size: 12.5px; font-weight: 700; }
+    .grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 38px repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .cell { padding: 9px 2px; text-align: center; font-size: 13.5px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--txt); cursor: pointer; user-select: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .cell:nth-child(4n) { border-right: none; }
     .grid .cell:nth-last-child(-n+4) { border-bottom: none; }
     .cell .odd { font-weight: 700; }
     .arr { font-size: 9px; margin-left: 2px; } .arr.up { color: #e8443a; } .arr.dn { color: #16a34a; }
-    .cell.sel { background: #e8443a; color: #fff; }
-    .rq { font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; cursor: default; }
-    .rq.neg { background: #7db3e8; } .rq.pos { background: #a5cf8f; } .rq.zero { background: #f3f4f6; color: #374151; }
-    .cell input { width: 56px; padding: 4px; font-size: 13px; text-align: center; border: 1px solid #d1d5db; border-radius: 6px; }
-    .optgrid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .optgrid.c3 { grid-template-columns: repeat(3, 1fr); }
-    .opt { border: 1px solid #e5e7eb; border-radius: 8px; padding: 7px 2px; text-align: center; font-size: 13px; cursor: pointer; background: #fff; user-select: none; line-height: 1.45; }
-    .opt .o { display: block; font-weight: 700; font-size: 13px; }
-    .opt.sel { background: #e8443a; color: #fff; border-color: #e8443a; }
-    .opt.empty { color: #9ca3af; border-style: dashed; }
-    .opt input { width: 52px; padding: 3px; font-size: 12px; text-align: center; border: 1px solid #d1d5db; border-radius: 5px; }
-    .group-label { font-size: 12px; color: #6b7280; margin: 8px 0 5px; }
-    .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; align-items: center; gap: 12px; padding: 10px 14px; z-index: 30; }
-    .bottombar .info { flex: 1; font-size: 13px; color: #6b7280; line-height: 1.5; }
-    .bottombar .info b { color: #d92c1f; font-size: 16px; }
-    .clear-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
-    .next-btn { background: #e8443a; color: #fff; border: none; font-size: 16px; font-weight: 700; padding: 12px 26px; border-radius: 10px; cursor: pointer; }
-    .next-btn:disabled { background: #d1d5db; }
-    .panel { background: #fff; margin-top: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 14px; display: none; }
+    .cell.sel { background: var(--red2); color: #fff; }
+    .cell.sel .arr { color: #fff; }
+    .rq { font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; cursor: default; font-size: 13px; }
+    .rq.neg { background: #4a90d9; } .rq.pos { background: #5da64e; } .rq.zero { background: var(--rq-zero-bg); color: var(--rq-zero-tx); }
+    .cell input { width: 52px; max-width: 100%; padding: 4px 2px; font-size: 12.5px; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); color: var(--txt); }
+    .score-groups { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .optgrid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .optgrid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .opt { border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 12.5px; cursor: pointer; background: var(--panel2); color: var(--txt); user-select: none; line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .opt .o { display: block; font-weight: 700; font-size: 12.5px; }
+    .opt.sel { background: var(--red2); color: #fff; border-color: var(--red2); }
+    .opt.sel .arr { color: #fff; }
+    .opt.empty { color: var(--mut); border-style: dashed; }
+    .opt input { width: 48px; max-width: 100%; padding: 3px 2px; font-size: 12px; text-align: center; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--txt); }
+    .group-label { font-size: 12px; font-weight: 600; color: var(--mut); margin: 4px 0 4px; }
+    .score-groups > div:first-child .group-label { margin-top: 0; }
+    @media (max-width: 420px) {
+      .meta { width: 62px; font-size: 11px; padding: 6px 2px; }
+      .grid { grid-template-columns: 32px repeat(3, minmax(0, 1fr)); }
+      .cell { font-size: 12.5px; padding: 8px 1px; }
+      .optgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+    .bottombar-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .bottombar .info { flex: 1; font-size: 13px; color: var(--mut); line-height: 1.45; }
+    .bottombar .info b { color: var(--red); font-size: 16px; }
+    .clear-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--mut); padding: 4px; }
+    .next-btn { background: var(--red2); color: #fff; border: none; font-size: 15.5px; font-weight: 700; padding: 11px 24px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .next-btn:disabled { background: var(--line); color: var(--mut); cursor: not-allowed; }
+    .panel { background: var(--panel); margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: none; }
     .panel.show { display: block; }
     .panel h3 { margin: 0 0 10px; font-size: 16px; }
-    .pick-line { font-size: 13px; color: #374151; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
-    .pick-line b { color: #d92c1f; }
+    .pick-line { font-size: 13px; color: var(--txt); padding: 6px 0; border-bottom: 1px dashed var(--line); line-height: 1.5; }
+    .pick-line b { color: var(--red); }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-    .chip { padding: 7px 14px; border: 1px solid #d1d5db; border-radius: 999px; font-size: 14px; cursor: pointer; background: #fff; }
-    .chip.on { background: #e8443a; border-color: #e8443a; color: #fff; font-weight: 700; }
-    .stepper { display: inline-flex; align-items: center; gap: 10px; margin-left: 8px; }
-    .stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 16px; cursor: pointer; }
-    .stepper input { width: 58px; text-align: center; font-size: 16px; font-weight: 700; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 2px; }
-    .dayhead { background: #e8443a; color: #fff; font-weight: 700; font-size: 14.5px; padding: 8px 14px; border-radius: 10px; margin: 14px 0 8px; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-    .metric { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; text-align: center; }
-    .metric .l { font-size: 12px; color: #6b7280; }
-    .metric .v { font-size: 21px; font-weight: 800; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-    th, td { padding: 7px; border-bottom: 1px solid #e5e7eb; text-align: center; }
-    th { color: #6b7280; }
-    .note { font-size: 12px; color: #9ca3af; line-height: 1.7; padding: 10px 14px; }
-    .toolbar { display: flex; gap: 8px; padding: 10px; }
-    .toolbar button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; font-size: 13px; cursor: pointer; }
+    .chip { padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; cursor: pointer; background: var(--panel2); color: var(--txt); }
+    .chip.on { background: var(--red2); border-color: var(--red2); color: #fff; font-weight: 700; }
+    .stepper { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+    .stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel2); color: var(--txt); font-size: 16px; cursor: pointer; }
+    .stepper input { width: 58px; text-align: center; font-size: 15px; font-weight: 700; border: 1px solid var(--line); border-radius: 8px; padding: 5px 2px; background: var(--panel2); color: var(--txt); }
+    .dayhead { background: var(--red2); color: #fff; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; margin: 14px 0 6px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 8px; text-align: center; }
+    .metric .l { font-size: 12px; color: var(--mut); }
+    .metric .v { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+    th { color: var(--mut); }
+    .note { font-size: 12px; color: var(--mut); line-height: 1.7; padding: 10px 4px; }
+    .toolbar { display: flex; gap: 8px; padding: 10px 0; }
+    .toolbar button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font-size: 13.5px; font-weight: 600; cursor: pointer; }
   </style>
+  <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 </head>
 <body>
-  <div class="topbar">
-    <div><span class="title">竞彩足球</span><span class="badge">串关计算器 · 只计算</span></div>
-    <a href="index.html">比赛预测 →</a>
-  </div>
-  <div class="tabs">
-    <div data-play="mix" class="on" onclick="setPlay('mix')">混合过关</div>
-    <div data-play="score" onclick="setPlay('score')">猜比分</div>
-    <div data-play="tg" onclick="setPlay('tg')">总进球</div>
-    <div data-play="htft" onclick="setPlay('htft')">半全场</div>
+  <div class="sticky-hdr">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left"><span class="title">竞彩足球</span><span class="badge">串关计算器 · 只计算</span></div>
+        <div class="topbar-acts">
+          <button id="calcThemeBtn" class="theme-btn" onclick="toggleCalcTheme()" title="切换深浅色">🌙</button>
+          <a href="index.html">比赛预测 →</a>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tabs-inner">
+        <div data-play="mix" class="on" onclick="setPlay('mix')">混合过关</div>
+        <div data-play="score" onclick="setPlay('score')">猜比分</div>
+        <div data-play="tg" onclick="setPlay('tg')">总进球</div>
+        <div data-play="htft" onclick="setPlay('htft')">半全场</div>
+      </div>
+    </div>
   </div>
   <div class="datebar" id="datebar"></div>
+  <div class="wrap">
   <div id="matchList"></div>
 
   <div class="toolbar">
@@ -132,10 +175,14 @@
 
   <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率旁的 ▲▼ 为相对上一次同步的涨跌（红涨绿跌）；首次打开本页时暂无上一期对照，箭头会在下一次赔率变动后出现，页面打开时每分钟自动监测一次。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
 
+  </div>
+
   <div class="bottombar">
-    <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
-    <div class="info">已选 <b id="selCount">0</b> 场<br><span id="selHint">至少选 1 场单关或任意 2 场比赛</span></div>
-    <button class="next-btn" id="nextBtn" onclick="openPanel()">下一步</button>
+    <div class="bottombar-inner">
+      <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
+      <div class="info">已选 <b id="selCount">0</b> 场<br><span id="selHint">至少选 1 场单关或任意 2 场比赛</span></div>
+      <button class="next-btn" id="nextBtn" onclick="openPanel()">下一步</button>
+    </div>
   </div>
 
   <script>
@@ -321,11 +368,11 @@
             + `<div class="cell rq ${m.rq < 0 ? 'neg' : m.rq > 0 ? 'pos' : 'zero'}">${m.rq > 0 ? '+' + m.rq : m.rq}</div>` + mixCell(m, idx, 'rq', 0, '让胜') + mixCell(m, idx, 'rq', 1, '让平') + mixCell(m, idx, 'rq', 2, '让负');
           inner = `<div class="grid">${rows}</div>`;
         } else if (play === 'score') {
-          inner = SCORE_OPTS.map(([g, opts]) => `<div style="flex:1;"><div class="group-label">${g}比分</div><div class="optgrid">${opts.map(o => optCell(m, idx, o)).join('')}</div></div>`).join('');
+          inner = `<div class="score-groups">` + SCORE_OPTS.map(([g, opts]) => `<div><div class="group-label">${g}比分</div><div class="optgrid">${opts.map(o => optCell(m, idx, o)).join('')}</div></div>`).join('') + `</div>`;
         } else if (play === 'tg') {
-          inner = `<div style="flex:1;"><div class="group-label">总进球数</div><div class="optgrid">${TG_OPTS.map(o => optCell(m, idx, o)).join('')}</div></div>`;
+          inner = `<div style="flex:1;min-width:0;"><div class="group-label">总进球数</div><div class="optgrid">${TG_OPTS.map(o => optCell(m, idx, o)).join('')}</div></div>`;
         } else {
-          inner = `<div style="flex:1;"><div class="group-label">半场 / 全场</div><div class="optgrid c3">${HTFT_OPTS.map(o => optCell(m, idx, o)).join('')}</div></div>`;
+          inner = `<div style="flex:1;min-width:0;"><div class="group-label">半场 / 全场</div><div class="optgrid c3">${HTFT_OPTS.map(o => optCell(m, idx, o)).join('')}</div></div>`;
         }
         div.innerHTML = `
           <div class="match-head">
@@ -448,7 +495,7 @@
       document.getElementById('mWorst').textContent = worst.toFixed(2);
       document.getElementById('mRoi').textContent = cost > 0 ? (best / cost).toFixed(2) + ' 倍' : '--';
       document.getElementById('breakdown').innerHTML =
-        `<table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+        `<div class="tblwrap"><table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
     }
     // 过关/倍数 chips 用事件委托：chips 每次 render 都会重建节点，逐个绑定的点击在重建瞬间可能丢失
     document.getElementById('passChips').addEventListener('click', e => {
@@ -461,6 +508,20 @@
       if (!t) return;
       setMult(Number(t.dataset.mult));
     });
+    function applyCalcTheme() {
+      const t = document.documentElement.dataset.theme || 'light';
+      const b = document.getElementById('calcThemeBtn');
+      if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === 'dark' ? '#0b1220' : '#d92c1f';
+    }
+    function toggleCalcTheme() {
+      const next = (document.documentElement.dataset.theme || 'light') === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('fp3_theme', next); } catch (e) {}
+      applyCalcTheme();
+    }
+    applyCalcTheme();
     initData();
   </script>
   <script>

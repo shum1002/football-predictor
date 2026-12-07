@@ -12,167 +12,195 @@
   <meta name="apple-mobile-web-app-title" content="足球预测" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
-    :root{--bg:#0b1220;--panel:#131c30;--panel2:#0e1626;--line:#22304d;--line2:#1b2947;--txt:#e8eef7;--mut:#8fa3c0;--acc:#3b82f6;--red:#e5484d;--grn:#30a46c;--amb:#f5a524;--rad:14px;--tabbg:rgba(13,21,38,.97);--head1:#0d1526;--head2:#0b1220;--blbg:#2c3a55;--bltx:#b9c6da;--baraway:#31456b;--win:#ffffff}
-    html[data-theme="light"]{--bg:#f4f6fb;--panel:#ffffff;--panel2:#edf1f7;--line:#d3dce9;--line2:#e4eaf3;--txt:#152238;--mut:#5b6b84;--tabbg:rgba(255,255,255,.97);--head1:#ffffff;--head2:#f4f6fb;--blbg:#dbe4f0;--bltx:#41546f;--baraway:#b7c7dd;--win:#0d1b30}
+    :root{--bg:#0b1220;--panel:#131c30;--panel2:#0e1626;--card2:#0e1626;--line:#22304d;--line2:#1b2947;--txt:#e8eef7;--mut:#8fa3c0;--acc:#3b82f6;--acc-bg:rgba(59,130,246,.16);--red:#e5484d;--red-bg:rgba(229,72,77,.16);--grn:#30a46c;--grn-bg:rgba(48,164,108,.16);--amb:#f5a524;--amb-bg:rgba(245,165,36,.16);--rad:14px;--tabbg:rgba(13,21,38,.96);--head1:#0d1526;--head2:#0b1220;--blbg:#2c3a55;--bltx:#b9c6da;--baraway:#31456b;--win:#ffffff}
+    html[data-theme="light"]{--bg:#f4f6fb;--panel:#ffffff;--panel2:#edf1f7;--card2:#edf1f7;--line:#d3dce9;--line2:#e4eaf3;--txt:#152238;--mut:#5b6b84;--acc:#2563eb;--acc-bg:rgba(37,99,235,.10);--red:#dc2626;--red-bg:rgba(220,38,38,.10);--grn:#16a34a;--grn-bg:rgba(22,163,74,.10);--amb:#d97706;--amb-bg:rgba(217,119,6,.12);--tabbg:rgba(255,255,255,.96);--head1:#ffffff;--head2:#f4f6fb;--blbg:#dbe4f0;--bltx:#41546f;--baraway:#b7c7dd;--win:#0d1b30}
     *{box-sizing:border-box;margin:0;padding:0}
-    body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
-    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--head1),var(--head2));padding:12px 16px 8px;border-bottom:1px solid var(--line)}
-    header .t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
-    header .s{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.7}
-    header .s a{color:var(--acc)}
-    .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+    body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--head1),var(--head2));padding:10px 14px 8px;border-bottom:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .hdr-inner{max-width:860px;margin:0 auto}
+    .hdr-top{display:flex;align-items:center;gap:8px}
+    header .t{flex:1;min-width:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hdr-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+    .hdr-btn{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.3;transition:border-color .15s}
+    .hdr-btn:active{border-color:var(--acc)}
+    header .s{color:var(--mut);font-size:12px;margin-top:4px;line-height:1.6}
+    header .s a{color:var(--acc);text-decoration:none;font-weight:600}
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;max-width:860px;margin:0 auto;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
-    .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;cursor:pointer;white-space:nowrap}
+    .chip{flex:0 0 auto;padding:6px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s}
     .chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-    main{padding:6px 12px 12px;max-width:860px;margin:0 auto}
-    .lghead{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:14px;font-weight:700}
-    .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:5px;padding:1px}
+    main{padding:8px 12px 14px;max-width:860px;margin:0 auto}
+    .lghead{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:14px;font-weight:700;flex-wrap:wrap}
+    .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:5px;padding:1px;flex:0 0 auto}
     .lghead .c{color:var(--mut);font-weight:400;font-size:12px}
-    .lghead .n{margin-left:auto;color:var(--mut);font-size:12px;font-weight:400}
-    .match{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:52px 1fr auto;gap:6px 10px;align-items:center;cursor:pointer}
+    .lghead .n{margin-left:auto;color:var(--mut);font-size:12px;font-weight:400;white-space:nowrap}
+    .match{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 10px;align-items:center;cursor:pointer;transition:border-color .15s,background-color .15s}
+    @media(hover:hover){.match:hover,.lgcard:hover,.teamrow:hover{border-color:var(--acc)}}
     .match.sel{outline:2px solid var(--acc);outline-offset:-2px}
     .match:active{border-color:var(--acc)}
-    .mtime{font-size:12px;color:var(--mut);text-align:center;line-height:1.5}
+    .mtime{font-size:12px;color:var(--mut);text-align:center;line-height:1.45;font-variant-numeric:tabular-nums;word-break:keep-all}
     .mtime .live{color:var(--red);font-weight:800}
     .mteams{min-width:0}
-    .mrow{display:flex;align-items:center;gap:8px;padding:2.5px 0;font-size:14.5px}
-    .mrow img{width:20px;height:20px;object-fit:contain}
-    .mrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mrow .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:16px;text-align:right}
+    .mrow{display:flex;align-items:center;gap:8px;padding:2.5px 0;font-size:14.5px;min-width:0}
+    .mrow img{width:20px;height:20px;object-fit:contain;flex:0 0 auto}
+    .mrow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mrow .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:18px;text-align:right;flex:0 0 auto}
     .mrow.win .nm,.mrow.win .sc{color:var(--win);font-weight:700}
     .mrow.lose{color:var(--mut)}
-    .badge{font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700}
+    .badge{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:5px;font-weight:700;line-height:1.3;white-space:nowrap}
+    .lgbadge{background:var(--panel2);border:1px solid var(--line);color:var(--mut);font-weight:600}
     .bW{background:var(--red);color:#fff}.bD{background:#5b6b84;color:#fff}.bL{background:var(--blbg);color:var(--bltx)}
-    .empty{color:var(--mut);text-align:center;padding:34px 10px;font-size:14px;line-height:1.9}
+    .empty{color:var(--mut);text-align:center;padding:30px 12px;font-size:13.5px;line-height:1.85}
     .spin{color:var(--mut);text-align:center;padding:26px;font-size:14px}
-    nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--tabbg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-    nav.tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;padding:8px 0 7px;cursor:pointer}
+    nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--tabbg);border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom)}
+    .tabbar-inner{max-width:860px;margin:0 auto;display:flex}
+    nav.tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;padding:8px 0 7px;cursor:pointer;position:relative;transition:color .15s}
     nav.tabbar button .ic{font-size:20px;display:block;line-height:1.25}
-    nav.tabbar button.on{color:#ff6b6f;font-weight:700}
-    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
-    .lgcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:12px 4px 9px;text-align:center;cursor:pointer}
+    nav.tabbar button.on{color:var(--red);font-weight:700}
+    nav.tabbar button.on::before{content:"";position:absolute;top:0;left:24%;right:24%;height:2px;background:var(--red);border-radius:0 0 2px 2px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+    @media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+    .lgcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:12px 6px 10px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .15s}
     .lgcard img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:9px;padding:3px}
-    .lgcard .n{font-size:13px;font-weight:600;margin-top:6px}
-    .lgcard .c{font-size:11px;color:var(--mut);margin-top:1px}
+    .lgcard .n{font-size:13px;font-weight:600;margin-top:6px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lgcard .c{font-size:11px;color:var(--mut);margin-top:2px}
     .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:12px}
-    .card h3{font-size:15px;margin-bottom:10px}
-    table.stand{width:100%;border-collapse:collapse;font-size:12.5px}
-    table.stand th,table.stand td{padding:6px 3px;text-align:center;border-bottom:1px solid var(--line2)}
-    table.stand th{color:var(--mut);font-weight:500}
-    table.stand td.tm{text-align:left}
-    table.stand td.tm img{width:17px;height:17px;vertical-align:-4px;margin-right:5px;object-fit:contain}
-    table.stand2{width:100%;border-collapse:collapse;font-size:12.5px}
-    table.stand2 th{color:var(--mut);font-weight:500;padding:5px 2px;text-align:center}
-    table.stand2 td{padding:6px 2px;text-align:center;border-top:1px solid var(--line2);white-space:nowrap}
-    table.stand2 td.tm{text-align:left;max-width:102px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-    table.stand2 tr.trow{cursor:pointer}
-    table.stand2 tr.trow:active{background:var(--card2,#f3f4f6)}
-    .rk{display:inline-block;min-width:19px;padding:1px 3px;border-radius:5px;background:var(--card2,#eef1f5);font-weight:700}
-    .rk.q{background:rgba(37,99,235,.18)} .rk.r{background:rgba(220,38,38,.15)}
-    .fdots{display:inline-flex;gap:2px}
-    .fdots .badge{font-size:9.5px;padding:1px 4px;border-radius:4px}
+    .card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+    .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+    table.stand,table.stand2{width:100%;min-width:340px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+    table.stand th,table.stand2 th{color:var(--mut);font-weight:500;padding:6px 4px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+    table.stand td,table.stand2 td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line2);white-space:nowrap}
+    table.stand tr:last-child td,table.stand2 tr:last-child td{border-bottom:none}
+    table.stand td.tm,table.stand2 td.tm{text-align:left;min-width:88px;max-width:136px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+    table.stand td.tm img{width:17px;height:17px;vertical-align:-3px;margin-right:5px;object-fit:contain}
+    table.stand tr.trow,table.stand2 tr.trow{cursor:pointer;transition:background-color .12s}
+    @media(hover:hover){table.stand tr.trow:hover,table.stand2 tr.trow:hover{background:var(--panel2)}}
+    table.stand tr.trow:active,table.stand2 tr.trow:active{background:var(--panel2)}
+    .rk{display:inline-block;min-width:21px;padding:2px 4px;border-radius:6px;background:var(--panel2);color:var(--txt);font-weight:700;font-size:11.5px;text-align:center}
+    .rk.q{background:var(--acc-bg);color:var(--acc)}.rk.r{background:var(--red-bg);color:var(--red)}
+    .fdots{display:inline-flex;gap:2px;align-items:center}
+    .fdots .badge{font-size:9.5px;padding:1.5px 4px;border-radius:4px}
     .fxrow.clk{cursor:pointer}
     .fxrow.clk:active{background:var(--panel2)}
-    .strow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:12.5px}
-    .strow .v{width:44px;font-weight:700;flex:none}
+    .strow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line2);font-size:12.5px}
+    .strow:first-of-type{border-top:none}
+    .strow .v{width:38px;font-weight:700;flex:none;font-variant-numeric:tabular-nums}
     .strow .v.r{text-align:right}
-    .strow .lb{width:66px;text-align:center;color:var(--mut);flex:none}
-    .strow .bar{flex:1;height:5px;border-radius:3px;background:var(--line2);position:relative;overflow:hidden}
-    .strow .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
-    .tlrow{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:baseline}
-    .tlrow .min{width:40px;flex:none;font-weight:700;color:var(--mut)}
-    .lucols{display:flex;gap:12px}
+    .strow .lb{width:82px;text-align:center;color:var(--mut);flex:none;font-size:12px;line-height:1.25}
+    .strow .bar{flex:1;height:6px;border-radius:99px;background:var(--line2);position:relative;overflow:hidden}
+    .strow .bar i{position:absolute;top:0;bottom:0;border-radius:99px}
+    .tlrow{display:flex;gap:7px;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:flex-start}
+    .tlrow .min{width:38px;flex:0 0 38px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+    .tlrow .evic{flex:0 0 18px;text-align:center;line-height:1.4}
+    .tlrow .evtxt{flex:1;min-width:0;line-height:1.45;word-break:break-word}
+    .tlrow .evscore{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;margin-left:4px}
+    .tlrow .evteam{flex:0 0 auto;max-width:78px;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+    .lucols{display:flex;gap:14px}
+    @media(max-width:440px){.lucols{flex-direction:column;gap:14px}}
     .lucol{flex:1;min-width:0}
-    .lucol .pl{padding:3px 0;border-top:1px solid var(--line2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .bigscore{font-size:30px;font-weight:800;text-align:center;flex:none}
+    .lucol .pl{padding:4px 0;border-top:1px solid var(--line2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bigscore{font-size:28px;font-weight:800;text-align:center;flex:none;font-variant-numeric:tabular-nums;min-width:80px}
     .teamlink{cursor:pointer;color:var(--acc)}
     .ycard,.rcard{display:inline-block;width:8px;height:11px;border-radius:2px;margin-left:5px;vertical-align:-1px}
     .ycard{background:#f5c518}
     .rcard{background:#e03131}
     .cnum{font-size:10px;color:var(--mut);margin-left:1px}
-    .msub{font-size:11px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .htico{display:inline-block;border:1.5px solid var(--mut);border-radius:50%;font-size:8px;font-weight:800;padding:1.5px 2px;line-height:1;color:var(--mut);vertical-align:-2px}
+    .msub{font-size:11px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .htico{display:inline-block;border:1.5px solid var(--mut);border-radius:50%;font-size:8px;font-weight:800;padding:1.5px 2px;line-height:1;color:var(--mut);vertical-align:-1px}
     .ckflag{width:11px;height:13px;color:var(--mut);vertical-align:-2px}
-    .detbtn{padding:3px 10px;font-size:12px;border-radius:999px;white-space:nowrap}
+    .detbtn{padding:4px 11px;font-size:12px;border-radius:999px;white-space:nowrap}
     .evchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-    .evnote{padding:8px 0;border-top:1px solid var(--line2);font-size:12.5px;color:var(--mut)}
-    .evsum{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:8px}
+    .evnote{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;color:var(--mut);line-height:1.5}
+    .evsum{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:var(--mut);background:var(--panel2);border-radius:8px;padding:8px 10px;margin-bottom:10px}
     .evsum b{color:var(--txt)}
-    .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;margin:8px 0 4px}
+    .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;margin:4px 0 10px;display:inline-flex;align-items:center;gap:4px}
     .dhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 12px;text-align:center;margin-bottom:12px}
-    .dhead .vs{display:flex;align-items:center;justify-content:space-around;gap:6px}
-    .dhead .tm{width:38%}
-    .dhead .tm img{width:52px;height:52px;object-fit:contain}
-    .dhead .tm .n{font-size:15px;font-weight:700;margin-top:5px;line-height:1.35}
-    .dhead .mid{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-    .dhead .mid .tm2{font-size:12px;color:var(--mut);font-weight:400;margin-top:4px;line-height:1.6}
-    .dhead .meta{color:var(--mut);font-size:12px;margin-top:9px;line-height:1.7}
-    .dtabs{display:flex;gap:8px;margin-bottom:12px}
-    .dtabs button{flex:1;padding:9px 0;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13.5px;cursor:pointer}
+    .dhead .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+    .dhead .tm{min-width:0;padding:4px;border-radius:10px;transition:background-color .15s}
+    .dhead .tm.clk{cursor:pointer}
+    .dhead .tm.clk:active{background:var(--panel2)}
+    .dhead .tm img{width:48px;height:48px;object-fit:contain}
+    .dhead .tm .n{font-size:14.5px;font-weight:700;margin-top:6px;line-height:1.35;word-break:break-word}
+    .dhead .mid{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;min-width:88px}
+    .dhead .mid .tm2{font-size:12px;color:var(--mut);font-weight:400;margin-top:5px;line-height:1.55}
+    .dhead .meta{color:var(--mut);font-size:12px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line2);line-height:1.65}
+    .dtabs{display:flex;gap:6px;margin-bottom:12px}
+    .dtabs button{flex:1;min-width:0;padding:8px 4px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .15s,border-color .15s}
+    @media(max-width:380px){.dtabs{gap:4px}.dtabs button{font-size:11.5px;padding:8px 2px}}
     .dtabs button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-    .prow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13.5px}
-    .prow .lb{width:34px;color:var(--mut);flex:0 0 auto}
-    .prow .bar{flex:1;height:9px;background:var(--line2);border-radius:99px;overflow:hidden}
+    .prow{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:13px}
+    .prow .lb{width:88px;flex:0 0 88px;color:var(--txt);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prow .bar{flex:1;height:9px;background:var(--line2);border-radius:99px;overflow:hidden;min-width:40px}
     .prow .bar i{display:block;height:100%;border-radius:99px}
-    .prow .pc{width:52px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+    .prow .pc{width:48px;flex:0 0 48px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
     .scores{display:flex;flex-wrap:wrap;gap:7px}
-    .scores span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px}
+    .scores span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;font-variant-numeric:tabular-nums}
     .scores span b{color:var(--acc)}
-    .fxrow{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid var(--line2);font-size:13px}
+    .fxrow{display:flex;align-items:center;gap:7px;padding:8px 4px;border-bottom:1px solid var(--line2);font-size:13px;border-radius:6px}
     .fxrow:last-child{border-bottom:none}
-    .fxrow .dt{color:var(--mut);font-size:11.5px;width:42px;flex:0 0 auto}
+    .fxrow .dt{color:var(--mut);font-size:11.5px;width:42px;flex:0 0 auto;font-variant-numeric:tabular-nums}
     .fxrow .vs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .fxrow .rs{font-weight:700;font-variant-numeric:tabular-nums}
+    .fxrow .rs{font-weight:700;font-variant-numeric:tabular-nums;flex:0 0 auto}
     .fxrow .cp{color:var(--mut);font-size:11px}
-    .statbar{margin:9px 0}
+    .statbar{margin:10px 0}
     .statbar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
     .statbar .lab .h,.statbar .lab .a{font-weight:700;font-variant-numeric:tabular-nums}
     .statbar .tr{display:flex;gap:4px;height:7px}
     .statbar .tr i{display:block;height:100%;border-radius:99px;background:var(--baraway)}
     .statbar .tr i.f{background:var(--acc)}
-    .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;cursor:pointer;text-decoration:none}
+    .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:opacity .15s}
+    .btn:active{opacity:.85}
     .btn.red{background:var(--red)}
     .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--txt)}
-    .note{color:var(--mut);font-size:12px;line-height:1.8}
+    .btn.sm{padding:5px 11px;font-size:12px;border-radius:8px}
+    .note{color:var(--mut);font-size:12px;line-height:1.75}
     label.fl{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px}
-    input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font-size:15px}
-    .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px 11px;font-size:15px}
+    input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+    .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     @media(max-width:560px){.pgrid{grid-template-columns:1fr}}
-    .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
+    .kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
     .kv:last-child{border-bottom:none}
     .kv b{font-variant-numeric:tabular-nums}
-    .searchrow{display:flex;gap:8px;margin-top:8px}
-    .searchrow input{flex:1}
+    .searchrow{display:flex;gap:8px;margin-top:4px}
+    .searchrow input{flex:1;min-width:0}
     .searchrow button{flex:0 0 auto}
-    .teamrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:14.5px}
-    .teamrow img{width:26px;height:26px;object-fit:contain}
-    .teamrow .c{color:var(--mut);font-size:12px;margin-left:auto}
-    .jcmeta{color:var(--mut);font-size:12px;line-height:1.8;margin:4px 2px 10px}
-    .jcrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:11px 12px;margin-bottom:9px}
-    .jcrow .top{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--mut)}
-    .jcrow .top .code{color:#ffb3b5;font-weight:700}
-    .jcrow .teams{font-size:15.5px;font-weight:700;margin:5px 0 7px}
-    .jcrow .teams .rq{color:var(--amb);font-size:12px;font-weight:600}
-    .odrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-    .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 2px;font-size:12px;color:var(--mut)}
-    .od b{display:block;color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
-    details.jcall{margin-top:8px}
-    details.jcall summary{color:var(--acc);font-size:12.5px;cursor:pointer}
+    .teamrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:14.5px;transition:border-color .15s}
+    .teamrow img{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
+    .teamrow .c{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
+    .jcmeta{color:var(--mut);font-size:12px;line-height:1.75;margin:4px 2px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+    .jcrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:12px;margin-bottom:10px}
+    .jcrow .top{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+    .jcrow .top .code{background:var(--red-bg);color:var(--red);padding:1.5px 6px;border-radius:5px;font-weight:700;font-size:11.5px}
+    .jcrow .teams{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:15px;font-weight:700;margin:8px 0 9px;line-height:1.4}
+    .jcrow .teams .rq{background:var(--amb-bg);color:var(--amb);font-size:11.5px;font-weight:700;padding:1.5px 6px;border-radius:5px;white-space:nowrap}
+    .jcrow .teams .predgo{margin-left:auto;background:var(--acc-bg);color:var(--acc);font-size:11.5px;font-weight:700;padding:2.5px 9px;border-radius:999px;white-space:nowrap}
+    .odrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+    .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 3px;font-size:11.5px;color:var(--mut)}
+    .od b{display:block;color:var(--txt);font-size:14px;margin-top:1px;font-variant-numeric:tabular-nums}
+    details.jcall{margin-top:9px}
+    details.jcall summary{color:var(--acc);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 0}
     .odgrid{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-    .odgrid span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11.5px;color:var(--mut)}
+    .odgrid span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3.5px 7px;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
     .odgrid span b{color:var(--txt)}
-    .secttl{font-size:16px;font-weight:800;margin:14px 2px 4px}
+    .jcbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+    @media(max-width:560px){.jcbg-grid{grid-template-columns:1fr}}
+    .secttl,.sec{font-size:15.5px;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;gap:10px">
-    <button id="langBtn" onclick="toggleLang()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">🌐 EN</button>
-    <button id="themeBtn" onclick="toggleTheme()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">☀️</button>
-    <div class="t" id="hdrTitle">⚽ 足球预测 · 数据中心</div>
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div class="t" id="hdrTitle">⚽ 足球预测 · 数据中心</div>
+      <div class="hdr-acts">
+        <button id="langBtn" class="hdr-btn" onclick="toggleLang()">🌐 EN</button>
+        <button id="themeBtn" class="hdr-btn" onclick="toggleTheme()" title="切换深浅色">☀️</button>
+      </div>
+    </div>
+    <div class="s" id="hdrSub">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
   </div>
-  <div class="s" id="hdrSub">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
 </header>
 
 <!-- ① 比赛（实时） -->
@@ -203,7 +231,7 @@
 <section id="view-data" style="display:none">
   <main>
     <div class="searchrow">
-      <input id="teamSearch" placeholder="搜索球队（中文英文都可以，如 阿森纳）" />
+      <input id="teamSearch" placeholder="搜索球队（中文英文都可以，如 阿森纳）" onkeydown="if(event.key==='Enter')searchTeams()" />
       <button class="btn" id="btnSearchTeam" onclick="searchTeams()">搜球队</button>
     </div>
     <div id="teamResults"></div>
@@ -277,10 +305,12 @@
 </section>
 
 <nav class="tabbar">
-  <button id="tab-live" class="on" onclick="showView('live')"><span class="ic">🏆</span>比赛</button>
-  <button id="tab-data" onclick="showView('data')"><span class="ic">🗂️</span>数据</button>
-  <button id="tab-jingcai" onclick="showView('jingcai')"><span class="ic">🧮</span>竞猜</button>
-  <button id="tab-predict" onclick="showView('predict')"><span class="ic">🔮</span>预测</button>
+  <div class="tabbar-inner">
+    <button id="tab-live" class="on" onclick="showView('live')"><span class="ic">🏆</span>比赛</button>
+    <button id="tab-data" onclick="showView('data')"><span class="ic">🗂️</span>数据</button>
+    <button id="tab-jingcai" onclick="showView('jingcai')"><span class="ic">🧮</span>竞猜</button>
+    <button id="tab-predict" onclick="showView('predict')"><span class="ic">🔮</span>预测</button>
+  </div>
 </nav>
 
 <script>
@@ -534,6 +564,7 @@ function bsdEvFilter(kind, btn) {
 async function openBsdMatch(evId, fromStack) {
   if (!fromStack) NAVS.push(() => openBsdMatch(evId, true));
   showView("league");
+  if ($("backLeague")) $("backLeague").style.display = "none";
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载比赛详情…</div>';
   try {
@@ -549,7 +580,7 @@ async function openBsdMatch(evId, fromStack) {
     const when = new Date(ev.event_date).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
     const finished = ev.status === "finished";
     const live = !finished && ev.period && ev.period !== "NS";
-    let html = `<button class="btn ghost" onclick="navBack()" style="margin-bottom:10px">← 返回</button>`;
+    let html = `<button class="backbtn" onclick="navBack()">← 返回</button>`;
     html += `<div class="card" style="text-align:center">
       <div style="color:var(--mut);font-size:12px">${esc(lgName)}${ev.round_label ? " · " + esc(ev.round_label) : ""} · ${when}</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
@@ -590,7 +621,7 @@ async function openBsdMatch(evId, fromStack) {
         if (x.type === "goal") { icon = "⚽"; text = `${esc(x.player || "")}${x.assist ? ` <span style="color:var(--mut)">(助攻 ${esc(x.assist)})</span>` : ""} <b>${x.home_score}:${x.away_score}</b>`; }
         else if (x.type === "card") { icon = x.card_type === "red" ? "🟥" : "🟨"; text = `${esc(x.player || "")} <span style="color:var(--mut)">${x.card_type === "red" ? "红牌" : "黄牌"}${x.reason ? " · " + esc(x.reason) : ""}</span>`; }
         else { text = `<span style="color:var(--grn)">${esc(x.player_in || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(x.player_out || "")}`; }
-        return `<div class="tlrow" data-et="${x.type}"><span class="min">${min}</span><span>${icon}</span><span>${text}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
+        return `<div class="tlrow" data-et="${x.type}"><span class="min">${min}</span><span class="evic">${icon}</span><span class="evtxt">${text}</span><span class="evteam">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
       }).join("") + "</div></div>";
     }
     const L = lu && lu.lineups;
@@ -614,6 +645,7 @@ async function openBsdTeam(teamId, fromStack) {
   const name = BSD_TEAM_REG[teamId] || "球队";
   const back = CUR_BSD_LG || Number(localStorage.getItem("fp3_league") || 39);
   showView("league");
+  if ($("backLeague")) $("backLeague").style.display = "none";
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载球队比赛…</div>';
   try {
@@ -635,7 +667,7 @@ async function openBsdTeam(teamId, fromStack) {
       return `<div class="fxrow clk" onclick="openBsdMatch(${ev.id})"><span class="dt">${mmdd(ev.event_date)}</span>${res}<span class="vs">${isH ? "vs" : "@ "}${esc(tcn(opp))}</span><span class="rs">${right}</span></div>`;
     };
     box.innerHTML = `
-      <button class="btn ghost" onclick="navBack()" style="margin-bottom:10px">← 返回</button>
+      <button class="backbtn" onclick="navBack()">← 返回</button>
       <div class="lghead" style="margin-top:0">${esc(tcn(name))} <span class="c">近 ${finS.length} 场 ${w}胜 ${d}平 ${finS.length - w - d}负 · 数据源 BSD</span></div>
       ${finS.length ? `<div class="card"><h3>最近赛果</h3>${finS.map(row).join("")}</div>` : ""}
       ${upS.length ? `<div class="card"><h3>后续赛程</h3>${upS.map(row).join("")}</div>` : ""}
@@ -656,8 +688,8 @@ async function openLeagueBSD(id, lg) {
   let rows = [];
   if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.values(stand.standings).flat();
   if (rows.length) {
-    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div>";
+    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
+      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div></div>";
   }
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
   const upS = up.filter(ev => ev.status === "notstarted").slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
@@ -936,6 +968,7 @@ function setRegion(r) { curRegion = r; renderRegions(); }
 async function openLeague(id) {
   try { localStorage.setItem("fp3_league", id); } catch (e) {}
   showView("league");
+  if ($("backLeague")) $("backLeague").style.display = "";
   const lg = LG[id] || { cn: "联赛", ct: "" };
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载联赛数据…</div>';
@@ -957,8 +990,8 @@ async function openLeague(id) {
     let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="">${esc(lg.cn)} <span class="c">${esc(lg.ct)} · ${season} 赛季</span></div>`;
     const table = stand && stand[0] && stand[0].league && stand[0].league.standings ? stand[0].league.standings[0] : null;
     if (table) {
-      html += `<div class="card"><h3>积分榜</h3><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-        table.map(r => `<tr class="trow" style="cursor:pointer" onclick="openTeam(${r.team.id})"><td>${r.rank}</td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td>${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
+      html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看详情</span></h3><div class="tblwrap"><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
+        table.map(r => `<tr class="trow" onclick="openTeam(${r.team.id})"><td><span class="rk">${r.rank}</span></td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td><span class="fdots">${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join("")}</span></td></tr>`).join("") + "</table></div></div>";
     }
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
@@ -1127,7 +1160,7 @@ function jcRow(m) {
   const grid = (obj, keys) => `<div class="odgrid">${keys.map(k => `<span>${k} <b>${obj && obj[k] != null ? Number(obj[k]).toFixed(2) : "--"}</b></span>`).join("")}</div>`;
   return `<div class="jcrow">
     <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(m.deadline || "")} 截止</span></div>
-    <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer">${esc(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""} <span style="color:var(--mut);font-weight:400">vs</span> ${esc(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""} <span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span> <span style="color:var(--acc);font-size:12px;font-weight:600">预测 ›</span></div>
+    <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer"><span>${esc(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${esc(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><span class="predgo">预测 ›</span></div>
     <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
     <div class="odrow">${od("让胜", m.rqspf[0])}${od("让平", m.rqspf[1])}${od("让负", m.rqspf[2])}</div>
     <details class="jcall"><summary>全部赔率：比分 / 总进球 / 半全场</summary>
@@ -1200,7 +1233,7 @@ async function loadJCBg(btn, code) {
       rows.forEach(f => { const isH = f.teams.home.id === id; gf += isH ? f.goals.home || 0 : f.goals.away || 0; ga += isH ? f.goals.away || 0 : f.goals.home || 0; });
       return `<div><div style="font-weight:700;font-size:13.5px">${esc(name)}${id === hid && m.hr ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.hr}]</span>` : ""}${id === aid && m.ar ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.ar}]</span>` : ""}</div><div style="font-size:11.5px;color:var(--mut);margin:2px 0 4px">近${rows.length}场 进${gf} 失${ga}</div>${rows.map(f => fxLine(f, id)).join("") || '<div class="empty">暂无数据</div>'}</div>`;
     };
-    box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">${block(hid, m.home, hf)}${block(aid, m.away, af)}</div>`;
+    box.innerHTML = `<div class="jcbg-grid">${block(hid, m.home, hf)}${block(aid, m.away, af)}</div>`;
   } catch (e) {
     box.innerHTML = `<div class="empty">${e.message === "NO_KEY" ? "请先设置密钥" : esc(e.message)}</div>`;
     btn.disabled = false;
@@ -1218,7 +1251,7 @@ async function loadPredictHub() {
     $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" onclick="predictJC(${i})">
       <div class="mtime">${esc(m.code.replace("周",""))}<br>${esc(m.kickoff)}</div>
       <div class="mteams"><div class="mrow"><span class="nm">${esc(m.home)}</span></div><div class="mrow"><span class="nm">${esc(m.away)}</span></div></div>
-      <div><span class="badge" style="background:#22304d;color:#8fa3c0">${esc(m.league)}</span></div></div>`).join("");
+      <div><span class="badge lgbadge">${esc(m.league)}</span></div></div>`).join("");
   } catch (e) { $("jcPredictList").innerHTML = `<div class="empty">竞彩场次加载失败：${esc(e.message)}</div>`; }
   try {
     const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
@@ -1305,9 +1338,9 @@ function renderDetail(tab) {
   const lg = LG[f.league.id];
   $("detailBody").innerHTML = `<div class="dhead">
     <div class="vs">
-      <div class="tm"><img src="${teamLogo(h.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(h.name))}</div></div>
+      <div class="tm clk" onclick="openTeam(${h.id})" title="查看球队详情"><img src="${teamLogo(h.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(h.name))}</div></div>
       <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}${f.score && f.score.halftime && f.score.halftime.home != null ? `<br>半场 ${f.score.halftime.home} - ${f.score.halftime.away}` : ""}</div></div>
-      <div class="tm"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(a.name))}</div></div>
+      <div class="tm clk" onclick="openTeam(${a.id})" title="查看球队详情"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(a.name))}</div></div>
     </div>
     <div class="meta">${f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : ""}${f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : ""}</div>
   </div>
@@ -1351,13 +1384,13 @@ async function loadEventsTab() {
       if (home) hs++; else as++;
       if (e.time.elapsed <= 45) g1++; else g2++;
       const sub = e.detail === "Penalty" ? "点球" : e.detail === "Own Goal" ? "乌龙球" : (e.assist && e.assist.name ? `助攻 ${esc(e.assist.name)}` : "");
-      items.push({ min, et: "goal", html: `<span>⚽</span><span>${esc(e.player && e.player.name || "")}${sub ? ` <span style="color:var(--mut)">${sub}</span>` : ""}</span><span style="margin-left:auto;flex:none"><b>${hs} : ${as}</b></span><span style="color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+      items.push({ min, et: "goal", html: `<span class="evic">⚽</span><span class="evtxt">${esc(e.player && e.player.name || "")}${sub ? ` <span style="color:var(--mut)">${sub}</span>` : ""}</span><span class="evscore">${hs} : ${as}</span><span class="evteam">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
     } else if (e.type === "Card") {
       const red = /Red/i.test(e.detail || "") || /Second Yellow/i.test(e.detail || "");
       if (red) { home ? rh++ : ra++; } else { home ? yh++ : ya++; }
-      items.push({ min, et: "card", html: `<span>${red ? "🟥" : "🟨"}</span><span>${esc(e.player && e.player.name || "")} <span style="color:var(--mut)">${red ? "红牌" : "黄牌"}</span></span><span style="margin-left:auto;flex:none"><b>${red ? rh + " : " + ra : yh + " : " + ya}</b></span><span style="color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+      items.push({ min, et: "card", html: `<span class="evic">${red ? "🟥" : "🟨"}</span><span class="evtxt">${esc(e.player && e.player.name || "")} <span style="color:var(--mut)">${red ? "红牌" : "黄牌"}</span></span><span class="evscore">${red ? rh + " : " + ra : yh + " : " + ya}</span><span class="evteam">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
     } else if (e.type === "Subst") {
-      items.push({ min, et: "subst", html: `<span>🔄</span><span><span style="color:var(--grn)">${esc(e.player && e.player.name || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(e.assist && e.assist.name || "")}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+      items.push({ min, et: "subst", html: `<span class="evic">🔄</span><span class="evtxt"><span style="color:var(--grn)">${esc(e.player && e.player.name || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(e.assist && e.assist.name || "")}</span><span class="evteam">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
     }
   });
   const nGoal = items.filter(i => i.et === "goal").length, nCard = items.filter(i => i.et === "card").length;
@@ -1434,7 +1467,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-18";
+const APP_VER = "20261207-19";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
