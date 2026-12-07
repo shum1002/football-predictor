@@ -39,6 +39,7 @@
     .cell:nth-child(4n) { border-right: none; }
     .grid .cell:nth-last-child(-n+4) { border-bottom: none; }
     .cell .odd { font-weight: 700; }
+    .arr { font-size: 9px; margin-left: 2px; } .arr.up { color: #e8443a; } .arr.dn { color: #16a34a; }
     .cell.sel { background: #e8443a; color: #fff; }
     .rq { font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: center; cursor: default; }
     .rq.neg { background: #7db3e8; } .rq.pos { background: #a5cf8f; } .rq.zero { background: #f3f4f6; color: #374151; }
@@ -129,7 +130,7 @@
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与 SP 由系统定时从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率旁的 ▲▼ 为相对上一次同步的涨跌（红涨绿跌），页面打开时每分钟自动监测一次。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   <div class="bottombar">
     <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
@@ -169,6 +170,58 @@
     }
     let matches = buildMatches(TODAY, META.dateLabel);
     let DAYS = 1;
+    let BASE_ODDS = {}, ARROWS = {}, LAST_UPD = '';
+    try { BASE_ODDS = JSON.parse(localStorage.getItem('jc-odds-base-v1') || '{}'); } catch (e) {}
+    try { const a = JSON.parse(localStorage.getItem('jc-odds-arrows-v1') || '{}'); ARROWS = a.arrows || {}; LAST_UPD = a.at || ''; } catch (e) {}
+    function oddsSnap(list) {
+      const s = {};
+      (list || []).forEach(m => { s[m.code] = { spf: m.spf, rqspf: m.rqspf, score: m.score || {}, tg: m.tg || {}, htft: m.htft || {} }; });
+      return s;
+    }
+    function computeArrows(newSnap) {
+      const out = {};
+      Object.keys(newSnap).forEach(code => {
+        const o = BASE_ODDS[code], n = newSnap[code];
+        if (!o) return;
+        const cmp = (kind, key, ov, nv) => {
+          const a = parseFloat(ov), b = parseFloat(nv);
+          if (a > 0 && b > 0 && Math.abs(a - b) > 0.0001) out[code + '|' + kind + '|' + key] = b > a ? 'up' : 'dn';
+        };
+        ['spf', 'rqspf'].forEach(kind => (n[kind] || []).forEach((v, i) => cmp(kind, i, (o[kind] || [])[i], v)));
+        ['score', 'tg', 'htft'].forEach(kind => Object.keys(n[kind] || {}).forEach(k => cmp(kind, k, (o[kind] || {})[k], n[kind][k])));
+      });
+      return out;
+    }
+    function arrowHtml(code, kind, key) {
+      const a = ARROWS[code + '|' + kind + '|' + key];
+      return a === 'up' ? '<span class="arr up">▲</span>' : a === 'dn' ? '<span class="arr dn">▼</span>' : '';
+    }
+    function applyData(data) {
+      const rawAll = [...(data.matches || [])];
+      (data.upcomingDays || []).forEach(d => rawAll.push(...(d.matches || [])));
+      const snap = oddsSnap(rawAll);
+      if (data.updatedAt && data.updatedAt !== LAST_UPD) {
+        if (Object.keys(BASE_ODDS).length) ARROWS = computeArrows(snap);
+        BASE_ODDS = snap; LAST_UPD = data.updatedAt;
+        try { localStorage.setItem('jc-odds-base-v1', JSON.stringify(BASE_ODDS)); localStorage.setItem('jc-odds-arrows-v1', JSON.stringify({ at: LAST_UPD, arrows: ARROWS })); } catch (e) {}
+      }
+      META = { dateLabel: data.dateLabel || '', updatedAt: data.updatedAt || '', source: data.source || '' };
+      const manual = matches.filter(m => (m.code || '').indexOf('手动') === 0);
+      let all = buildMatches(data.matches || [], data.dateLabel || '');
+      (data.upcomingDays || []).forEach(d => { all = all.concat(buildMatches(d.matches || [], d.dateLabel || '')); });
+      matches = all.concat(manual);
+      DAYS = 1 + (data.upcomingDays || []).length;
+      applySaved();
+    }
+    async function pollOdds() {
+      try {
+        const res = await fetch('matches.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.updatedAt && data.updatedAt !== LAST_UPD && data.matches && data.matches.length) { applyData(data); render(); }
+      } catch (e) {}
+    }
+    setInterval(pollOdds, 60 * 1000);
     let play = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1;
 
     function save() {
@@ -201,13 +254,7 @@
         const res = await fetch('matches.json?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data.matches && data.matches.length) {
-            META = { dateLabel: data.dateLabel || '', updatedAt: data.updatedAt || '', source: data.source || '' };
-            let all = buildMatches(data.matches, data.dateLabel || '');
-            (data.upcomingDays || []).forEach(d => { all = all.concat(buildMatches(d.matches || [], d.dateLabel || '')); });
-            matches = all;
-            DAYS = 1 + (data.upcomingDays || []).length;
-          }
+          if (data.matches && data.matches.length) applyData(data);
         }
       } catch (e) {}
       applySaved();
@@ -244,14 +291,14 @@
       const odd = kind === 'rq' ? m.rqspf[pos] : m.spf[pos];
       const sel = m.picks.includes(key) ? ' sel' : '';
       if (editMode) return `<div class="cell${sel}">${label} <input type="number" step="0.01" min="1" value="${odd}" onchange="setMixOdd(${idx},'${kind}',${pos},this.value)"></div>`;
-      return `<div class="cell${sel}" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span></div>`;
+      return `<div class="cell${sel}" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span>${arrowHtml(m.code, kind === 'rq' ? 'rqspf' : 'spf', pos)}</div>`;
     }
     function optCell(m, idx, label) {
       const odd = m.oddsX[play][label];
       const sel = m.sel[play][label] ? ' sel' : '';
       const empty = !(parseFloat(odd) > 1) ? ' empty' : '';
       if (editMode) return `<div class="opt${sel}">${label}<span class="o"><input type="number" step="0.01" min="1" value="${odd || ''}" placeholder="赔率" onchange="setXOdd(${idx},'${label}',this.value)"></span></div>`;
-      return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span></div>`;
+      return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span>${arrowHtml(m.code, play, label)}</div>`;
     }
     function render() {
       document.getElementById('datebar').innerHTML = DAYS > 1
