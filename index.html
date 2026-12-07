@@ -200,6 +200,15 @@
     @media(max-width:480px){.trgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .trbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
     .trbox .l{font-size:11px;color:var(--mut)}.trbox .v{font-size:17px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+    .lpwrap{margin-top:5px}
+    .lpbar{display:flex;height:4px;border-radius:99px;overflow:hidden;background:var(--line2);gap:1px}
+    .lpbar i{display:block;height:100%}
+    .lptxt{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+    .radar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:7px 10px;border-radius:9px;font-size:12px;line-height:1.45}
+    .radar.safe{background:var(--grn-bg);color:var(--grn)}
+    .radar.norm{background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+    .radar.warn{background:var(--red-bg);color:var(--red)}
+    .radar b{font-weight:700}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
@@ -529,6 +538,38 @@ function cardChips(yc, rc) {
 function periodCn(per) {
   return { "1H": "上半场", "HT": "中场休息", "2H": "下半场", "ET": "加时赛", "BT": "加时休息", "P": "点球大战", "1st_half": "上半场", "half_time": "中场休息", "2nd_half": "下半场" }[per] || "";
 }
+/* 滚球实时胜率模型：基于剩余时间风险率 + 当前比分 + 红牌减员效应 */
+function liveWinProbs(min, hg, ag, rcH, rcA) {
+  if (hg == null || ag == null) return null;
+  const m = Math.max(0, Math.min(92, Number(min) || 0));
+  const rem = Math.max(0.02, (93 - m) / 90);
+  let lh = 1.42 * rem, la = 1.15 * rem;
+  const rh = Math.max(0, Number(rcH) || 0), ra = Math.max(0, Number(rcA) || 0);
+  if (rh) { lh *= Math.pow(0.72, rh); la *= Math.pow(1.22, rh); }
+  if (ra) { la *= Math.pow(0.72, ra); lh *= Math.pow(1.22, ra); }
+  if (m >= 65 && Math.abs(hg - ag) === 1) {
+    if (hg < ag) { lh *= 1.10; la *= 1.06; } else { la *= 1.10; lh *= 1.06; }
+  }
+  const f = [1, 1, 2, 6, 24, 120, 720];
+  const pmf = (k, l) => Math.exp(-l) * Math.pow(l, k) / f[k];
+  let hw = 0, dr = 0, aw = 0, sum = 0;
+  for (let i = 0; i <= 6; i++) {
+    const ph = pmf(i, lh);
+    for (let j = 0; j <= 6; j++) {
+      const p = ph * pmf(j, la);
+      sum += p;
+      const fh = hg + i, fa = ag + j;
+      if (fh > fa) hw += p; else if (fh === fa) dr += p; else aw += p;
+    }
+  }
+  return { hw: hw / (sum || 1), dr: dr / (sum || 1), aw: aw / (sum || 1) };
+}
+function liveProbBar(min, hg, ag, rcH, rcA) {
+  const lp = liveWinProbs(min, hg, ag, rcH, rcA);
+  if (!lp) return "";
+  const hp = (lp.hw * 100).toFixed(0), dp = (lp.dr * 100).toFixed(0), ap = (lp.aw * 100).toFixed(0);
+  return `<div class="lpwrap"><div class="lpbar"><i style="width:${(lp.hw*100).toFixed(1)}%;background:var(--red)"></i><i style="width:${(lp.dr*100).toFixed(1)}%;background:#64748b"></i><i style="width:${(lp.aw*100).toFixed(1)}%;background:var(--acc)"></i></div><div class="lptxt"><span>实时主 ${hp}%</span><span>平 ${dp}%</span><span>客 ${ap}%</span></div></div>`;
+}
 let BSD_LIVE_STATS = {};
 async function refreshBsdLiveStats(events) {
   if (!events || !events.length) return;
@@ -552,10 +593,11 @@ function bsdRow(ev) {
   const htS = (ev.home_score_ht != null && ev.away_score_ht != null) ? `${ev.home_score_ht}-${ev.away_score_ht}` : "";
   const ckS = (ckH != null && ckA != null) ? `${ckH}-${ckA}` : "";
   const subHtml = liveSub(htS, ckS, periodCn(ev.period));
+  const lpHtml = liveProbBar(ev.current_minute ?? 45, ev.home_score, ev.away_score, rcH, rcA);
   return `<div class="match" style="cursor:pointer" onclick="openBsdMatch(${ev.id})"><div class="mtime">${min}</div><div class="mteams">
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "home")))}${cardChips(ycH, rcH)}</span><span class="sc">${ev.home_score ?? ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}${cardChips(ycA, rcA)}</span><span class="sc">${ev.away_score ?? ""}</span></div>
-    ${subHtml}
+    ${subHtml}${lpHtml}
   </div><div><button class="btn ghost detbtn" onclick="event.stopPropagation();openBsdMatch(${ev.id})">详情</button></div></div>`;
 }
 const AF_TEAM_NAMES = {};
@@ -634,6 +676,7 @@ async function openBsdMatch(evId, fromStack) {
         <div class="teamlink" style="flex:1;font-weight:700;font-size:16px" onclick="openBsdTeam(${ev.away_team_id})">${esc(tcn(ev.away_team))}</div>
       </div>
       <div style="color:var(--mut);font-size:12px;margin-top:4px">${finished ? `半场 ${ev.home_score_ht ?? "-"}:${ev.away_score_ht ?? "-"} · 已结束` : live ? `进行中 ${ev.current_minute ?? ""}'` : "未开始"} · 点球队名查看该队详情</div>
+      ${live ? `<div style="margin-top:10px;text-align:left">${liveProbBar(ev.current_minute ?? 45, ev.home_score, ev.away_score, st && st.stats && st.stats.home ? st.stats.home.red_cards : ev.home_red_cards, st && st.stats && st.stats.away ? st.stats.away.red_cards : ev.away_red_cards)}</div>` : ""}
     </div>`;
     const S = st && st.stats;
     if (S && S.home && S.away) {
@@ -967,7 +1010,7 @@ function matchRow(f, from) {
     const ht = f.score && f.score.halftime;
     const htS = (ht && ht.home != null && ht.away != null) ? `${ht.home}-${ht.away}` : "";
     const ckRec = AF_CK[f.fixture.id];
-    sub = liveSub(htS, ckRec ? ckRec.s : "", periodCn(f.fixture.status.short));
+    sub = liveSub(htS, ckRec ? ckRec.s : "", periodCn(f.fixture.status.short)) + liveProbBar(f.fixture.status.elapsed ?? 45, g.home, g.away, c.h.r, c.a.r);
   }
   return `<div class="match" onclick="openMatch(${f.fixture.id},'${from || "live"}')">
     <div class="mtime">${fxStatus(f)}</div>
@@ -1541,6 +1584,38 @@ function lookupElo(name) {
   }
   return null;
 }
+/* 冷门预警雷达：综合模型分歧、盘口剪刀差、国际机构离散度与比赛胶着度 */
+function upsetRadar(r, spf, intl) {
+  const mp = [r.hw, r.dr, r.aw];
+  const mTop = Math.max(...mp), mPick = mp.indexOf(mTop);
+  const mSorted = mp.slice().sort((a, b) => b - a);
+  const mGap = mSorted[0] - mSorted[1];
+  const mkt = devigOdds(spf);
+  const imkt = intl && intl.odds ? devigOdds(intl.odds) : null;
+  const reasons = [];
+  let risk = 0;
+
+  if (mGap < 0.08 || mTop < 0.42) { risk += 2; reasons.push("胜平负概率胶着"); }
+  if (mkt) {
+    const kPick = mkt.probs.indexOf(Math.max(...mkt.probs));
+    const maxDiff = Math.max(Math.abs(mp[0] - mkt.probs[0]), Math.abs(mp[1] - mkt.probs[1]), Math.abs(mp[2] - mkt.probs[2]));
+    if (mPick !== kPick) { risk += 2; reasons.push("模型与市场热门方向分歧"); }
+    else if (maxDiff >= 0.07) { risk += 1; reasons.push("模型与市场偏离较大"); }
+  }
+  if (mkt && imkt) {
+    const sc = Math.max(Math.abs(mkt.probs[0] - imkt.probs[0]), Math.abs(mkt.probs[1] - imkt.probs[1]), Math.abs(mkt.probs[2] - imkt.probs[2]));
+    if (sc >= 0.045) { risk += 1; reasons.push("国际盘口与竞彩存在剪刀差"); }
+  }
+  if (intl && Number(intl.disp) >= 2.2) { risk += 1; reasons.push(`国际机构分歧偏高(±${Number(intl.disp).toFixed(1)}%)`); }
+
+  if (risk >= 3) return { cls: "warn", title: "🔴 冷门预警", desc: reasons.slice(0, 2).join(" · ") };
+  if (risk === 0 && mTop >= 0.54 && mGap >= 0.20) return { cls: "safe", title: "🟢 稳胆倾向", desc: "模型与市场方向一致，优势显著" };
+  return { cls: "norm", title: "🟡 正常博弈", desc: reasons.length ? reasons.slice(0, 2).join(" · ") : "强弱格局正常，关注临场阵容" };
+}
+function upsetRadarHtml(r, spf, intl) {
+  const rd = upsetRadar(r, spf, intl);
+  return `<div class="radar ${rd.cls}"><b>${rd.title}</b><span>${esc(rd.desc)}</span></div>`;
+}
 function eloLineHtml(elo, hn, an) {
   if (!elo) return "";
   const sign = elo.diff > 0 ? "+" : "";
@@ -1820,7 +1895,7 @@ async function predictJC(i) {
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
     <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
@@ -1880,6 +1955,7 @@ function renderDetail(tab) {
       <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}${f.score && f.score.halftime && f.score.halftime.home != null ? `<br>半场 ${f.score.halftime.home} - ${f.score.halftime.away}` : ""}</div></div>
       <div class="tm clk" onclick="openTeam(${a.id})" title="查看球队详情"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(a.name))}</div></div>
     </div>
+    ${live ? (() => { const c = afCards(f); return `<div style="margin-top:10px;text-align:left">${liveProbBar(f.fixture.status.elapsed ?? 45, g.home, g.away, c.h.r, c.a.r)}</div>`; })() : ""}
     <div class="meta">${f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : ""}${f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : ""}</div>
   </div>
   <div class="dtabs">
@@ -1953,7 +2029,7 @@ async function loadPredictTab() {
     const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
     const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
-    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
       <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
@@ -2006,7 +2082,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-26";
+const APP_VER = "20261207-27";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");

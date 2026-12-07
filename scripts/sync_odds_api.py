@@ -58,12 +58,19 @@ def parse_events(events: list, sport_key: str) -> list:
                     elif nm.lower() == "draw":
                         ds.append(float(pr))
         if hs and ds and aws:
+            # 计算各机构隐含概率的标准差（百分点），用于冷门预警雷达衡量机构分歧度
+            def imp_std(arr):
+                if len(arr) < 2:
+                    return 0.0
+                return statistics.pstdev([100.0 / x for x in arr])
+            disp = round(max(imp_std(hs), imp_std(ds), imp_std(aws)), 2)
             out.append({
                 "sport": sport_key,
                 "commence": ev.get("commence_time") or "",
                 "home": home,
                 "away": away,
                 "books": min(len(hs), len(ds), len(aws)),
+                "disp": disp,
                 "odds": [
                     round(statistics.median(hs), 2),
                     round(statistics.median(ds), 2),
