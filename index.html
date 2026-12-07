@@ -60,6 +60,16 @@
     table.stand th{color:var(--mut);font-weight:500}
     table.stand td.tm{text-align:left}
     table.stand td.tm img{width:17px;height:17px;vertical-align:-4px;margin-right:5px;object-fit:contain}
+    table.stand2{width:100%;border-collapse:collapse;font-size:12.5px}
+    table.stand2 th{color:var(--mut);font-weight:500;padding:5px 2px;text-align:center}
+    table.stand2 td{padding:6px 2px;text-align:center;border-top:1px solid var(--line2);white-space:nowrap}
+    table.stand2 td.tm{text-align:left;max-width:102px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+    table.stand2 tr.trow{cursor:pointer}
+    table.stand2 tr.trow:active{background:var(--card2,#f3f4f6)}
+    .rk{display:inline-block;min-width:19px;padding:1px 3px;border-radius:5px;background:var(--card2,#eef1f5);font-weight:700}
+    .rk.q{background:rgba(37,99,235,.18)} .rk.r{background:rgba(220,38,38,.15)}
+    .fdots{display:inline-flex;gap:2px}
+    .fdots .badge{font-size:9.5px;padding:1px 4px;border-radius:4px}
     .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;margin:8px 0 4px}
     .dhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 12px;text-align:center;margin-bottom:12px}
     .dhead .vs{display:flex;align-items:center;justify-content:space-around;gap:6px}
@@ -402,6 +412,43 @@ function bsdFxRow(ev) {
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(ev.away_team))}</span><span class="sc">${done ? ev.away_score : ""}</span></div>
   </div><div></div></div>`;
 }
+const BSD_TEAM_REG = {};
+function regBsdTeam(id, name) { if (id && name) BSD_TEAM_REG[id] = name; }
+let CUR_BSD_LG = 0;
+async function openBsdTeam(teamId) {
+  const name = BSD_TEAM_REG[teamId] || "球队";
+  const back = CUR_BSD_LG || Number(localStorage.getItem("fp3_league") || 39);
+  showView("league");
+  const box = $("leagueDetail");
+  box.innerHTML = '<div class="spin">加载球队比赛…</div>';
+  try {
+    const [fin, up] = await Promise.all([
+      bsdFetch(`/api/v2/events/?team_id=${teamId}&status=finished&limit=30`),
+      bsdFetch(`/api/v2/events/?team_id=${teamId}&status=upcoming&limit=15`)
+    ]);
+    const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
+    const upS = up.slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 8);
+    let w = 0, d = 0;
+    finS.forEach(ev => { const isH = ev.home_team_id === teamId; const gf = isH ? ev.home_score : ev.away_score, ga = isH ? ev.away_score : ev.home_score; if (gf > ga) w++; else if (gf === ga) d++; });
+    const row = ev => {
+      const isH = ev.home_team_id === teamId;
+      const opp = isH ? ev.away_team : ev.home_team;
+      const done = ev.status === "finished";
+      const gf = isH ? ev.home_score : ev.away_score, ga = isH ? ev.away_score : ev.home_score;
+      const res = !done ? "" : gf > ga ? '<span class="badge bW">胜</span>' : gf === ga ? '<span class="badge bD">平</span>' : '<span class="badge bL">负</span>';
+      const right = done ? (gf + ":" + ga) : new Date(ev.event_date).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+      return `<div class="fxrow"><span class="dt">${mmdd(ev.event_date)}</span>${res}<span class="vs">${isH ? "vs" : "@ "}${esc(tcn(opp))}</span><span class="rs">${right}</span></div>`;
+    };
+    box.innerHTML = `
+      <button class="btn ghost" onclick="openLeague(${back})" style="margin-bottom:10px">← 返回联赛</button>
+      <div class="lghead" style="margin-top:0">${esc(tcn(name))} <span class="c">近 ${finS.length} 场 ${w}胜 ${d}平 ${finS.length - w - d}负 · 数据源 BSD</span></div>
+      ${finS.length ? `<div class="card"><h3>最近赛果</h3>${finS.map(row).join("")}</div>` : ""}
+      ${upS.length ? `<div class="card"><h3>后续赛程</h3>${upS.map(row).join("")}</div>` : ""}
+      ${!finS.length && !upS.length ? '<div class="empty">这支球队近期没有比赛数据。</div>' : ""}`;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdTeam(${teamId})">重试</button></div>`;
+  }
+}
 async function openLeagueBSD(id, lg) {
   const bid = BSD_LG[id];
   const [stand, fin, up] = await Promise.all([
@@ -414,8 +461,8 @@ async function openLeagueBSD(id, lg) {
   let rows = [];
   if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.values(stand.standings).flat();
   if (rows.length) {
-    html += `<div class="card"><h3>积分榜</h3><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-      rows.map(r => `<tr><td>${r.position}</td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td>${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
+    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
+      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div>";
   }
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
   const upS = up.slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
@@ -484,6 +531,7 @@ const TEAM_EN = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
 Object.assign(TEAM_EN, JC_EN);
 const deacc = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+Object.assign(TEAM_CN, {"Benfica":"本菲卡","Besiktas":"贝西克塔斯","Bayer 04 Leverkusen":"勒沃库森","Olympiacos":"奥林匹亚科斯","Royale Union Saint-Gilloise":"圣吉罗斯联合","Ferencvaros TC":"费伦茨瓦罗斯","Tottenham Hotspur":"热刺","Manchester City":"曼城","Manchester United":"曼联","Newcastle United":"纽卡斯尔联","West Ham United":"西汉姆联","Wolverhampton Wanderers":"狼队","Brighton & Hove Albion":"布莱顿","Crystal Palace":"水晶宫","Nottingham Forest":"诺丁汉森林","AFC Bournemouth":"伯恩茅斯","Leeds United":"利兹联","Sheffield United":"谢菲尔德联","West Bromwich Albion":"西布朗","Queens Park Rangers":"女王公园巡游者","Norwich City":"诺维奇","Watford":"沃特福德","Middlesbrough":"米德尔斯堡","Blackburn Rovers":"布莱克本","Stoke City":"斯托克城","Swansea City":"斯旺西","Cardiff City":"卡迪夫城","Hull City":"赫尔城","Coventry City":"考文垂","Preston North End":"普雷斯顿","Bristol City":"布里斯托尔城","Millwall":"米尔沃尔","Portsmouth":"朴茨茅斯","Southampton":"南安普顿","Leicester City":"莱斯特城","Ipswich Town":"伊普斯维奇","Charlton Athletic":"查尔顿","Oxford United":"牛津联","Wrexham":"雷克瑟姆","Birmingham City":"伯明翰","Derby County":"德比郡","Atletico de Madrid":"马德里竞技","Athletic Bilbao":"毕尔巴鄂竞技","Real Sociedad":"皇家社会","Villarreal CF":"比利亚雷亚尔","Valencia CF":"瓦伦西亚","Sevilla FC":"塞维利亚","Real Betis Balompie":"皇家贝蒂斯","RC Celta de Vigo":"塞尔塔","CA Osasuna":"奥萨苏纳","RCD Mallorca":"马洛卡","Girona FC":"赫罗纳","Rayo Vallecano":"巴列卡诺","Getafe CF":"赫塔菲","RCD Espanyol":"西班牙人","Deportivo Alaves":"阿拉维斯","Levante UD":"莱万特","Elche CF":"埃尔切","Real Oviedo":"皇家奥维耶多","FC Barcelona":"巴塞罗那","Inter Milan":"国际米兰","AC Milan":"AC米兰","SSC Napoli":"那不勒斯","Juventus FC":"尤文图斯","AS Roma":"罗马","SS Lazio":"拉齐奥","Atalanta BC":"亚特兰大","ACF Fiorentina":"佛罗伦萨","Bologna FC":"博洛尼亚","Torino FC":"都灵","Udinese Calcio":"乌迪内斯","Genoa CFC":"热那亚","Como 1907":"科莫","US Sassuolo":"萨索洛","Cagliari Calcio":"卡利亚里","Parma Calcio":"帕尔马","US Lecce":"莱切","Hellas Verona":"维罗纳","Pisa SC":"比萨","US Cremonese":"克雷莫纳","FC Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer 04 Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG 1899 Hoffenheim":"霍芬海姆","SV Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","1. FC Union Berlin":"柏林联合","1. FSV Mainz 05":"美因茨","FC St. Pauli":"圣保利","Hamburger SV":"汉堡","1. FC Koln":"科隆","1. FC Heidenheim":"海登海姆","Paris Saint-Germain":"巴黎圣日耳曼","Olympique de Marseille":"马赛","AS Monaco":"摩纳哥","Lille OSC":"里尔","Olympique Lyonnais":"里昂","Stade Rennais":"雷恩","OGC Nice":"尼斯","RC Lens":"朗斯","RC Strasbourg Alsace":"斯特拉斯堡","Toulouse FC":"图卢兹","Stade Brestois":"布雷斯特","FC Nantes":"南特","Angers SCO":"昂热","AJ Auxerre":"欧塞尔","Le Havre AC":"勒阿弗尔","FC Lorient":"洛里昂","Paris FC":"巴黎FC","FC Metz":"梅斯","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","SC Braga":"布拉加","Vitoria de Guimaraes":"吉马良斯","PSV Eindhoven":"埃因霍温","AFC Ajax":"阿贾克斯","Feyenoord Rotterdam":"费耶诺德"});
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
 function tcn(n) {
@@ -492,6 +540,8 @@ function tcn(n) {
   if (TEAM_CN[n]) return TEAM_CN[n];
   const hit = TEAM_CN_N[deacc(n).toLowerCase()];
   if (hit) return hit;
+  const stripped = deacc(n).toLowerCase().replace(/\s+(fc|tc|jk|cf|sc|afc|bk|sk|fk|ac|as|sv|if|ff|04|1907|1899|05)$/, "").trim();
+  if (stripped !== deacc(n).toLowerCase() && TEAM_CN_N[stripped]) return TEAM_CN_N[stripped];
   let m;
   if ((m = n.match(/^(.*?)\s+(II|B)$/))) { const b = tcn(m[1]); if (b !== m[1]) return b + "B队"; }
   if ((m = n.match(/^(.*?)\s+(U-?(?:23|21|20|19|18|17))$/i))) { const b = tcn(m[1]); return (b !== m[1] ? b : m[1]) + " " + m[2].toUpperCase().replace("-", "") + "青年队"; }
@@ -620,6 +670,7 @@ async function openLeague(id) {
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载联赛数据…</div>';
   if (getBsdKey() && BSD_LG[id]) {
+    CUR_BSD_LG = id;
     try { box.innerHTML = await openLeagueBSD(id, lg); return; } catch (e) {}
   }
   try {
@@ -637,7 +688,7 @@ async function openLeague(id) {
     const table = stand && stand[0] && stand[0].league && stand[0].league.standings ? stand[0].league.standings[0] : null;
     if (table) {
       html += `<div class="card"><h3>积分榜</h3><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-        table.map(r => `<tr><td>${r.rank}</td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td>${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
+        table.map(r => `<tr class="trow" style="cursor:pointer" onclick="openTeam(${r.team.id})"><td>${r.rank}</td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td>${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
     }
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
