@@ -187,6 +187,13 @@
     .jcbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
     @media(max-width:560px){.jcbg-grid{grid-template-columns:1fr}}
     .secttl,.sec{font-size:15.5px;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .impbar{margin-top:6px;font-size:11.5px;color:var(--mut);background:var(--panel2);border-radius:7px;padding:5px 8px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
+    .impbar b{color:var(--txt)}
+    table.edgetbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;font-variant-numeric:tabular-nums}
+    table.edgetbl th{color:var(--mut);font-weight:500;padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+    table.edgetbl td{padding:6px 4px;border-bottom:1px solid var(--line2);text-align:center}
+    table.edgetbl tr:last-child td{border-bottom:none}
+    .epos{color:var(--grn);font-weight:700}.eneg{color:var(--mut)}.ehi{background:var(--grn-bg);color:var(--grn);padding:1.5px 6px;border-radius:5px;font-weight:700}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
@@ -1260,16 +1267,84 @@ async function loadCorners(teamId, btn, excludeId) {
 </script>
 
 <script>
-/* ---------- 预测模型（泊松 + Dixon-Coles） ---------- */
-function pois(k, l) { let f = 1; for (let i = 2; i <= k; i++) f *= i; return Math.exp(-l) * Math.pow(l, k) / f; }
-function predict(lh, la) {
+/* ---------- 预测模型（Dixon-Coles + 双变量泊松融合 + 市场去水对比） ---------- */
+const FACT = [1,1,2,6,24,120,720,5040,40320,362880];
+function pois(k, l) { return Math.exp(-l) * Math.pow(l, k) / (FACT[k] || 1); }
+function bivarPois(i, j, l1, l2, l3) {
+  let s = 0;
+  const m = Math.min(i, j);
+  for (let k = 0; k <= m; k++) {
+    s += (Math.pow(l1, i - k) / FACT[i - k]) * (Math.pow(l2, j - k) / FACT[j - k]) * (Math.pow(l3, k) / FACT[k]);
+  }
+  return Math.exp(-(l1 + l2 + l3)) * s;
+}
+function predict(lh, la, rq) {
   const N = 8, rho = -0.13, M = [];
+  const l3 = Math.min(0.18, 0.08 * Math.min(lh, la));
+  const l1 = Math.max(0.05, lh - l3), l2 = Math.max(0.05, la - l3);
   let sum = 0;
-  for (let i = 0; i <= N; i++) { M[i] = []; for (let j = 0; j <= N; j++) { let p = pois(i, lh) * pois(j, la); if (i===0&&j===0) p *= 1 - lh*la*rho; else if (i===0&&j===1) p *= 1 + lh*rho; else if (i===1&&j===0) p *= 1 + la*rho; else if (i===1&&j===1) p *= 1 - rho; M[i][j] = p; sum += p; } }
-  let hw = 0, dr = 0, aw = 0, o25 = 0, btts = 0; const scores = [];
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const p = M[i][j]/sum; if (i>j) hw+=p; else if (i===j) dr+=p; else aw+=p; if (i+j>2.5) o25+=p; if (i>0&&j>0) btts+=p; scores.push([i+":"+j, p]); }
-  scores.sort((a,b)=>b[1]-a[1]);
-  return { hw, dr, aw, o25, btts, top: scores.slice(0,5) };
+  for (let i = 0; i <= N; i++) {
+    M[i] = [];
+    for (let j = 0; j <= N; j++) {
+      let pdc = pois(i, lh) * pois(j, la);
+      if (i===0&&j===0) pdc *= Math.max(0, 1 - lh*la*rho);
+      else if (i===0&&j===1) pdc *= Math.max(0, 1 + lh*rho);
+      else if (i===1&&j===0) pdc *= Math.max(0, 1 + la*rho);
+      else if (i===1&&j===1) pdc *= Math.max(0, 1 - rho);
+      const pbp = bivarPois(i, j, l1, l2, l3);
+      const p = 0.60 * pdc + 0.40 * pbp;
+      M[i][j] = p; sum += p;
+    }
+  }
+  let hw = 0, dr = 0, aw = 0, o25 = 0, btts = 0, rhw = 0, rdr = 0, raw = 0;
+  const hasRq = rq != null && !isNaN(Number(rq));
+  const rqv = hasRq ? Number(rq) : 0;
+  const scores = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const p = M[i][j] / (sum || 1);
+    if (i > j) hw += p; else if (i === j) dr += p; else aw += p;
+    if (i + j > 2.5) o25 += p;
+    if (i > 0 && j > 0) btts += p;
+    if (hasRq) { const d = (i + rqv) - j; if (d > 0) rhw += p; else if (d === 0) rdr += p; else raw += p; }
+    scores.push([i + ":" + j, p]);
+  }
+  scores.sort((a, b) => b[1] - a[1]);
+  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
+}
+/* 赔率去水（Power Method）：从竞彩 SP 还原真实市场隐含概率 */
+function devigOdds(odds) {
+  if (!Array.isArray(odds) || odds.length < 3) return null;
+  const arr = odds.map(Number);
+  if (arr.some(x => !(x > 1))) return null;
+  const raw = arr.map(x => 1 / x);
+  const sumRaw = raw.reduce((a, b) => a + b, 0);
+  if (!(sumRaw > 0)) return null;
+  let lo = 0.2, hi = 5.0;
+  for (let it = 0; it < 32; it++) {
+    const mid = (lo + hi) / 2;
+    const s = raw.reduce((a, p) => a + Math.pow(p, mid), 0);
+    if (s > 1) lo = mid; else hi = mid;
+  }
+  const k = (lo + hi) / 2;
+  const pow = raw.map(p => Math.pow(p, k));
+  const sp = pow.reduce((a, b) => a + b, 0) || 1;
+  return { probs: pow.map(p => p / sp), payout: (1 / sumRaw) * 100 };
+}
+function valueEdgeHtml(r, spf, hn, an) {
+  const mkt = devigOdds(spf);
+  if (!mkt) return "";
+  const rows = [
+    [hn + " 胜", r.hw, mkt.probs[0], spf[0]],
+    ["平局", r.dr, mkt.probs[1], spf[1]],
+    [an + " 胜", r.aw, mkt.probs[2], spf[2]]
+  ];
+  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">模型 vs 市场去水隐含概率 <span style="font-size:11px;color:var(--mut);font-weight:400">竞彩返还率 ${mkt.payout.toFixed(1)}%</span></h3>
+    <table class="edgetbl"><tr><th style="text-align:left">结果</th><th>官方SP</th><th>市场去水</th><th>模型融合</th><th>偏离</th></tr>` +
+    rows.map(([lb, mp, kp, sp]) => {
+      const diff = (mp - kp) * 100;
+      const cls = diff >= 3.0 ? "ehi" : diff > 0 ? "epos" : "eneg";
+      return `<tr><td style="text-align:left;font-weight:600">${esc(lb)}</td><td>${Number(sp).toFixed(2)}</td><td>${(kp*100).toFixed(1)}%</td><td><b>${(mp*100).toFixed(1)}%</b></td><td><span class="${cls}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%</span></td></tr>`;
+    }).join("") + `</table></div>`;
 }
 function probRows(r, hn, an) {
   const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span></div>`;
@@ -1356,7 +1431,19 @@ function eloLineHtml(elo, hn, an) {
   const sign = elo.diff > 0 ? "+" : "";
   return `<div class="kv"><span>Club Elo 实力分</span><b>${esc(hn)} ${elo.h} vs ${esc(an)} ${elo.a}（${sign}${elo.diff}）</b></div>`;
 }
-async function computePrediction(homeId, awayId, excludeId, homeName, awayName) {
+function restDaysFrom(list, refMs) {
+  if (!list || !list.length) return null;
+  const t = new Date(list[0].fixture.date).getTime();
+  if (!t || isNaN(t)) return null;
+  const d = Math.round((refMs - t) / 86400000);
+  return d >= 0 && d <= 21 ? d : null;
+}
+function restLineHtml(rest, hn, an) {
+  if (!rest || rest.h == null || rest.a == null) return "";
+  const note = rest.adj ? "（已纳入疲劳修正）" : "";
+  return `<div class="kv"><span>距上场休息天数</span><b>${esc(hn)} ${rest.h}天 vs ${esc(an)} ${rest.a}天${note}</b></div>`;
+}
+async function computePrediction(homeId, awayId, excludeId, homeName, awayName, refDate, rq) {
   const [hf, af] = await Promise.all([
     teamSeasonFx(homeId).then(l => fxLast(l, 10, excludeId)),
     teamSeasonFx(awayId).then(l => fxLast(l, 10, excludeId)),
@@ -1380,8 +1467,17 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName) 
     lh *= (1 + fac); la *= (1 - fac);
     elo = { h: Math.round(eh.elo), a: Math.round(ea.elo), diff: Math.round(diff) };
   }
+  const refMs = refDate ? new Date(refDate).getTime() : Date.now();
+  const hRest = restDaysFrom(hf, refMs), aRest = restDaysFrom(af, refMs);
+  let restAdj = false;
+  if (hRest != null && aRest != null && Math.min(hRest, aRest) <= 4 && Math.abs(hRest - aRest) >= 2) {
+    const rf = Math.max(-0.07, Math.min(0.07, (hRest - aRest) * 0.015));
+    lh *= (1 + rf); la *= (1 - rf);
+    restAdj = true;
+  }
+  const rest = (hRest != null && aRest != null) ? { h: hRest, a: aRest, adj: restAdj } : null;
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-  return { r: predict(lh, la), lh, la, elo };
+  return { r: predict(lh, la, rq), lh, la, elo, rest };
 }
 async function runCustomPredict() {
   await loadEloCache();
@@ -1417,6 +1513,7 @@ function jcRow(m) {
     <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(m.deadline || "")} 截止</span></div>
     <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer"><span>${esc(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${esc(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><span class="predgo">预测 ›</span></div>
     <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
+    ${(() => { const mv = devigOdds(m.spf); return mv ? `<div class="impbar"><span>去水隐含</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
     <div class="odrow">${od("让胜", m.rqspf[0])}${od("让平", m.rqspf[1])}${od("让负", m.rqspf[2])}</div>
     <details class="jcall"><summary>全部赔率：比分 / 总进球 / 半全场</summary>
       <p class="note" style="margin-top:6px">比分</p>${grid(m.score, Object.keys(m.score || {}))}
@@ -1549,11 +1646,12 @@ async function predictJC(i) {
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
     }
-    const p = await computePrediction(hid, aid, 0, m.home, m.away);
+    const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq);
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
-    out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3>${probRows(p.r, m.home, m.away)}${eloLineHtml(p.elo, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。官方 SP：胜 ${m.spf[0]} / 平 ${m.spf[1]} / 负 ${m.spf[2]}。模型基于两队近10场数据${p.elo ? " + Club Elo 实力分修正" : ""}，仅供参考。</p></div>`;
+    const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
+    out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3>${probRows(p.r, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。融合模型：Dixon-Coles (60%) + 双变量泊松 (40%)${p.elo ? " + Club Elo" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
@@ -1682,10 +1780,10 @@ async function loadEventsTab() {
 async function loadPredictTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
-    const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name);
+    const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
-    el.innerHTML = `<div class="card"><h3>模型预测（近10场 · 主客场拆分 · 近期加权${p.elo ? " · Elo修正" : ""}）</h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为泊松分布 + Dixon-Coles 低比分修正${p.elo ? " + Club Elo 实力分修正" : ""}，仅供参考。</p></div>`;
+    el.innerHTML = `<div class="card"><h3>融合模型预测（Dixon-Coles + 双变量泊松${p.elo ? " · Elo" : ""}）</h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为 Dixon-Coles (60%) + 双变量泊松 (40%)${p.elo ? " + Club Elo 实力分修正" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
@@ -1737,7 +1835,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-24";
+const APP_VER = "20261207-25";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
