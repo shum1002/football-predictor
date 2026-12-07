@@ -141,6 +141,20 @@
 <section id="view-live">
   <main>
     <div class="secttl">🔴 正在进行 <span class="note" id="liveCount"></span></div>
+    <div style="margin:2px 0 6px"><button class="btn ghost" style="padding:5px 12px;font-size:12.5px" onclick="toggleApiSettings()">⚙️ 接口设置（Key / BSD Token）</button></div>
+    <div id="apiSettings" style="display:none">
+      <div class="card">
+        <h3 style="margin-top:0">数据接口设置</h3>
+        <label class="fl">API-Football Key（详情 / 近况 / 预测用，免费 100 次/天）</label>
+        <input id="keyInput2" type="password" placeholder="粘贴 API-Football Key" />
+        <p style="margin-top:8px"><button class="btn ghost" onclick="saveKey2()">保存 API-Football Key</button></p>
+        <label class="fl" style="margin-top:14px">BSD Token（直播列表用，免费 7500 次/天）</label>
+        <input id="bsdInput" type="password" placeholder="粘贴 BSD Token" />
+        <p class="note" id="bsdState" style="margin-top:6px"></p>
+        <p style="margin-top:8px"><button class="btn" onclick="saveBsdKey()">保存 BSD Token</button></p>
+        <p class="note" style="margin-top:10px">两个凭证都只保存在这台设备的浏览器里，不写进网站代码。填了 BSD 后，「正在进行」改走 BSD 每分钟刷新；BSD 临时不可用时自动回退 API-Football。</p>
+      </div>
+    </div>
     <div id="liveList"><div class="spin">加载实时比赛…</div></div>
     <div class="secttl">📅 今日热门赛事</div>
     <div id="todayList"><div class="spin">加载今日赛事…</div></div>
@@ -295,6 +309,68 @@ function saveKey() {
 }
 function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; }
 
+/* ---------- BSD（Bzzoiro）直播数据源：免费 7500 次/天 ---------- */
+function getBsdKey() { try { return localStorage.getItem("fp3_bsdkey") || ""; } catch (e) { return ""; } }
+let BSD_OK = null, BSD_LEAGUES = null;
+function toggleApiSettings() {
+  const el = $("apiSettings"); const open = el.style.display === "none";
+  el.style.display = open ? "" : "none";
+  if (open) $("bsdState").textContent = getBsdKey() ? "当前状态：已保存 BSD Token（直播走 BSD）" : "当前状态：未设置（直播走 API-Football）";
+}
+function saveKey2() {
+  const v = ($("keyInput2").value || "").trim();
+  if (!v) { alert("先粘贴 Key 再保存"); return; }
+  try { localStorage.setItem("fp3_apikey", v); localStorage.removeItem(CKEY); } catch (e) {}
+  location.reload();
+}
+function saveBsdKey() {
+  const v = ($("bsdInput").value || "").trim();
+  if (!v) { alert("先粘贴 BSD Token 再保存"); return; }
+  try { localStorage.setItem("fp3_bsdkey", v); } catch (e) {}
+  BSD_OK = null;
+  $("bsdState").textContent = "当前状态：已保存 BSD Token（直播走 BSD）";
+  loadLive();
+}
+async function bsdFetch(path) {
+  const r = await fetch("https://sports.bzzoiro.com" + path, { headers: { "Authorization": "Token " + getBsdKey() } });
+  if (!r.ok) throw new Error("BSD 接口返回 " + r.status);
+  const j = await r.json();
+  return Array.isArray(j) ? j : (j.results || j.events || j.data || []);
+}
+async function bsdLeagues() {
+  if (BSD_LEAGUES) return BSD_LEAGUES;
+  try { const ls = await bsdFetch("/api/v2/leagues/?limit=200"); const m = {}; ls.forEach(l => { if (l && l.id != null) m[l.id] = l.name || ""; }); BSD_LEAGUES = m; }
+  catch (e) { BSD_LEAGUES = {}; }
+  return BSD_LEAGUES;
+}
+function bsdTeamName(ev, side) {
+  const t = ev[side + "_team"];
+  if (typeof t === "string" && t) return t;
+  if (ev[side] && ev[side].name) return ev[side].name;
+  return ev[side + "_team_name"] || "";
+}
+function bsdRow(ev) {
+  const min = ev.current_minute != null ? `<span class="live">${ev.current_minute}'</span>` : esc(ev.period || "直播");
+  const hw = (ev.home_score ?? 0) > (ev.away_score ?? 0), aw = (ev.away_score ?? 0) > (ev.home_score ?? 0);
+  return `<div class="match"><div class="mtime">${min}</div><div class="mteams">
+    <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "home")))}</span><span class="sc">${ev.home_score ?? ""}</span></div>
+    <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}</span><span class="sc">${ev.away_score ?? ""}</span></div>
+  </div><div></div></div>`;
+}
+async function loadLiveBSD() {
+  const items = await bsdFetch("/api/v2/events/live/");
+  const leagues = await bsdLeagues();
+  $("liveCount").textContent = items.length ? `（${items.length} 场 · BSD 直播 · 每分钟自动刷新）` : "";
+  if (!items.length) { $("liveList").innerHTML = '<div class="empty">现在没有正在进行的比赛（BSD）。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。</div>'; return; }
+  const groups = {};
+  items.forEach(ev => { const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0; (groups[lid] = groups[lid] || []).push(ev); });
+  $("liveList").innerHTML = Object.keys(groups).map(lid => {
+    const g = groups[lid], f0 = g[0];
+    const raw = f0.league_name || (f0.league && f0.league.name) || leagues[lid] || ("联赛 " + lid);
+    return `<div class="lghead">${esc(lcn(raw, ""))} <span class="n">共 ${g.length} 场</span></div>` + g.map(bsdRow).join("");
+  }).join("");
+}
+
 /* ---------- 基础字典 ---------- */
 const LG = {
   39:{cn:"英超",en:"Premier League",ct:"英格兰",rg:"欧洲"},140:{cn:"西甲",en:"La Liga",ct:"西班牙",rg:"欧洲"},
@@ -410,9 +486,13 @@ function groupByLeague(list, from) {
 let liveTimer = null;
 async function loadLive() {
   const box = $("liveList");
+  if (getBsdKey() && BSD_OK !== false) {
+    try { await loadLiveBSD(); BSD_OK = true; return; }
+    catch (e) { BSD_OK = false; }
+  }
   try {
     const live = await api("/fixtures?live=all", 45*1000);
-    $("liveCount").textContent = live.length ? `（${live.length} 场 · 每分钟自动刷新）` : "";
+    $("liveCount").textContent = (live.length ? `（${live.length} 场 · 每分钟自动刷新）` : "") + (BSD_OK === false ? "（BSD 暂不可用，已回退 API-Football）" : "");
     box.innerHTML = live.length ? groupByLeague(live, "live") : '<div class="empty">现在没有正在进行的比赛。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。</div>';
   } catch (e) {
     if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; return; }
