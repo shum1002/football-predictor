@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球足球比赛预测器 · 泊松分布模型</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 0.5px; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    select, input {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 14px; margin-bottom: 12px;
+    }
+    .team-box {
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .team-box h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #1d4ed8; color: #dbeafe; }
+    .badge.away { background: #b45309; color: #fef3c7; }
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16;
+      font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .metric {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; text-align: center;
+    }
+    .metric .label { font-size: 13px; color: var(--muted); }
+    .metric .val { font-size: 28px; font-weight: 800; margin: 6px 0; }
+    .metric .sub { font-size: 12px; color: var(--muted); }
+    .prob-bar {
+      display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+      margin: 16px 0 8px; background: var(--card-2);
+    }
+    .bar-h { background: #22c55e; }
+    .bar-d { background: #94a3b8; }
+    .bar-a { background: #f59e0b; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: center; }
+    th { color: var(--muted); font-weight: 600; }
+    .heatmap td { border: 1px solid #1e293b; font-size: 12px; font-weight: 600; border-radius: 4px; }
+    .hidden { display: none; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .status { font-size: 13px; margin-top: 8px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚽ 全球足球比赛预测器</h1>
+      <p>基于泊松分布（Poisson Distribution）与主场优势修正 · 支持内置豪门库、自定义任意球队及 API-Football 实时抓取</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchMode('preset')">内置球队库 / 自定义</button>
+      <button class="tab-btn" onclick="switchMode('api')">全球实时 API 模式</button>
+    </div>
+
+    <!-- 模式 1：内置球队与自定义 -->
+    <div id="mode-preset" class="card">
+      <div class="grid-2">
+        <div class="team-box">
+          <h3>主队 (Home) <span class="badge">主场 +10% 加成</span></h3>
+          <label>选择球队（可微调下方攻防数据）</label>
+          <select id="homeSelect" onchange="applyPreset('home')"></select>
+          <label>主队名称</label>
+          <input id="homeName" type="text" />
+          <div class="grid-2">
+            <div>
+              <label>场均进球</label>
+              <input id="homeGF" type="number" step="0.05" min="0.1" max="5" />
+            </div>
+            <div>
+              <label>场均失球</label>
+              <input id="homeGA" type="number" step="0.05" min="0.1" max="5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="team-box">
+          <h3>客队 (Away) <span class="badge away">客场作战</span></h3>
+          <label>选择球队（可微调下方攻防数据）</label>
+          <select id="awaySelect" onchange="applyPreset('away')"></select>
+          <label>客队名称</label>
+          <input id="awayName" type="text" />
+          <div class="grid-2">
+            <div>
+              <label>场均进球</label>
+              <input id="awayGF" type="number" step="0.05" min="0.1" max="5" />
+            </div>
+            <div>
+              <label>场均失球</label>
+              <input id="awayGA" type="number" step="0.05" min="0.1" max="5" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="runPresetPrediction()">计算比赛预测结果</button>
+    </div>
+
+    <!-- 模式 2：全球实时 API -->
+    <div id="mode-api" class="card hidden">
+      <label>API-Football Key（前往 dashboard.api-football.com 免费获取，每日 100 次请求）</label>
+      <input id="apiKey" type="password" placeholder="粘贴你的 x-apisports-key" />
+      <div class="grid-2">
+        <div>
+          <label>主队英文名（如 Arsenal、Barcelona、Inter）</label>
+          <input id="apiHomeQuery" type="text" value="Arsenal" />
+        </div>
+        <div>
+          <label>客队英文名（如 Real Madrid、Bayern Munich）</label>
+          <input id="apiAwayQuery" type="text" value="Real Madrid" />
+        </div>
+      </div>
+      <label>抓取历史完赛场次（建议 30~99 场）</label>
+      <input id="apiLimit" type="number" min="10" max="99" value="50" />
+      <button class="btn-primary" onclick="runApiPrediction()">实时抓取战绩并预测</button>
+      <div id="apiStatus" class="status"></div>
+    </div>
+
+    <!-- 预测结果 -->
+    <div id="results" class="card">
+      <h2 id="matchTitle" style="margin-top:0; font-size:20px; text-align:center;"></h2>
+      <div class="grid-3">
+        <div class="metric">
+          <div class="label">主胜概率</div>
+          <div class="val" id="resHomeWin" style="color:#4ade80;">--</div>
+          <div class="sub" id="resHomeXG">预期进球 --</div>
+        </div>
+        <div class="metric">
+          <div class="label">平局概率</div>
+          <div class="val" id="resDraw" style="color:#cbd5e1;">--</div>
+          <div class="sub" id="resBTTS">双方进球 --</div>
+        </div>
+        <div class="metric">
+          <div class="label">客胜概率</div>
+          <div class="val" id="resAwayWin" style="color:#fbbf24;">--</div>
+          <div class="sub" id="resAwayXG">预期进球 --</div>
+        </div>
+      </div>
+
+      <div class="prob-bar">
+        <div id="barH" class="bar-h"></div>
+        <div id="barD" class="bar-d"></div>
+        <div id="barA" class="bar-a"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:18px;">
+        <span id="over25">大 2.5 球: --</span>
+        <span id="under25">小 2.5 球: --</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0; font-size:16px;">最可能出现的比分 (Top 5)</h3>
+          <table>
+            <thead><tr><th>排名</th><th>预测比分（主-客）</th><th>出现概率</th></tr></thead>
+            <tbody id="topScoresBody"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-top:0; font-size:16px;">比分概率热力图 (0~5 球)</h3>
+          <table class="heatmap" id="heatmapTable"></table>
+        </div>
+      </div>
+
+      <p class="note" style="margin-top:16px;">
+        * 说明：模型基于双方场均攻防效率与主场优势系数（主队 ×1.10，客队 ×0.92）估算预期进球 λ，再以泊松分布计算 0:0 至 6:6 比分矩阵。仅供数据分析与兴趣参考。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const TEAMS = [
+      { name: "阿森纳 (Arsenal)", gf: 2.15, ga: 0.85 },
+      { name: "皇家马德里 (Real Madrid)", gf: 2.25, ga: 0.90 },
+      { name: "曼城 (Manchester City)", gf: 2.35, ga: 0.95 },
+      { name: "利物浦 (Liverpool)", gf: 2.20, ga: 0.92 },
+      { name: "巴塞罗那 (Barcelona)", gf: 2.30, ga: 1.05 },
+      { name: "拜仁慕尼黑 (Bayern Munich)", gf: 2.55, ga: 1.05 },
+      { name: "巴黎圣日耳曼 (PSG)", gf: 2.35, ga: 0.95 },
+      { name: "国际米兰 (Inter Milan)", gf: 2.10, ga: 0.78 },
+      { name: "AC米兰 (AC Milan)", gf: 1.85, ga: 1.15 },
+      { name: "尤文图斯 (Juventus)", gf: 1.65, ga: 0.82 },
+      { name: "马德里竞技 (Atletico Madrid)", gf: 1.80, ga: 0.88 },
+      { name: "切尔西 (Chelsea)", gf: 1.90, ga: 1.18 },
+      { name: "曼联 (Manchester United)", gf: 1.55, ga: 1.35 },
+      { name: "热刺 (Tottenham)", gf: 1.88, ga: 1.38 },
+      { name: "勒沃库森 (Bayer Leverkusen)", gf: 2.25, ga: 0.98 },
+      { name: "多特蒙德 (Borussia Dortmund)", gf: 2.05, ga: 1.25 },
+      { name: "那不勒斯 (Napoli)", gf: 1.85, ga: 0.95 },
+      { name: "亚特兰大 (Atalanta)", gf: 2.10, ga: 1.12 },
+      { name: "纽卡斯尔 (Newcastle)", gf: 1.82, ga: 1.15 },
+      { name: "阿斯顿维拉 (Aston Villa)", gf: 1.78, ga: 1.25 },
+      { name: "上海海港 (Shanghai Port)", gf: 2.45, ga: 1.05 },
+      { name: "上海申花 (Shanghai Shenhua)", gf: 2.05, ga: 0.85 },
+      { name: "山东泰山 (Shandong Taishan)", gf: 1.85, ga: 1.15 },
+      { name: "北京国安 (Beijing Guoan)", gf: 1.90, ga: 1.18 },
+      { name: "阿根廷国家队 (Argentina)", gf: 2.10, ga: 0.55 },
+      { name: "法国国家队 (France)", gf: 2.05, ga: 0.75 },
+      { name: "西班牙国家队 (Spain)", gf: 2.20, ga: 0.68 },
+      { name: "英格兰国家队 (England)", gf: 1.90, ga: 0.70 },
+      { name: "巴西国家队 (Brazil)", gf: 1.85, ga: 0.85 },
+      { name: "德国国家队 (Germany)", gf: 2.15, ga: 0.90 },
+      { name: "葡萄牙国家队 (Portugal)", gf: 2.10, ga: 0.80 },
+      { name: "日本国家队 (Japan)", gf: 2.30, ga: 0.75 },
+      { name: "中国国家队 (China PR)", gf: 1.05, ga: 1.55 },
+      { name: "自定义球队 (手动输入)", gf: 1.50, ga: 1.20 }
+    ];
+
+    function initSelects() {
+      const hSel = document.getElementById("homeSelect");
+      const aSel = document.getElementById("awaySelect");
+      TEAMS.forEach((t, idx) => {
+        hSel.add(new Option(t.name, idx));
+        aSel.add(new Option(t.name, idx));
+      });
+      hSel.value = 0; // 阿森纳
+      aSel.value = 1; // 皇马
+      applyPreset("home");
+      applyPreset("away");
+      runPresetPrediction();
+    }
+
+    function applyPreset(side) {
+      const idx = document.getElementById(side + "Select").value;
+      const t = TEAMS[idx];
+      document.getElementById(side + "Name").value = t.name;
+      document.getElementById(side + "GF").value = t.gf;
+      document.getElementById(side + "GA").value = t.ga;
+    }
+
+    function switchMode(mode) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", (mode === "preset" && i === 0) || (mode === "api" && i === 1));
+      });
+      document.getElementById("mode-preset").classList.toggle("hidden", mode !== "preset");
+      document.getElementById("mode-api").classList.toggle("hidden", mode !== "api");
+    }
+
+    function factorial(n) {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function poissonPMF(k, lambda) {
+      return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+    }
+
+    function renderPrediction(homeName, awayName, hGF, hGA, aGF, aGA) {
+      const homeExp = ((hGF + aGA) / 2) * 1.10;
+      const awayExp = ((aGF + hGA) / 2) * 0.92;
+
+      const maxG = 7;
+      let homeWin = 0, draw = 0, awayWin = 0, over25 = 0, btts = 0;
+      const scores = [];
+      const matrix = [];
+
+      for (let i = 0; i < maxG; i++) {
+        matrix[i] = [];
+        for (let j = 0; j < maxG; j++) {
+          const p = poissonPMF(i, homeExp) * poissonPMF(j, awayExp);
+          matrix[i][j] = p;
+          if (i > j) homeWin += p;
+          else if (i === j) draw += p;
+          else awayWin += p;
+          if (i + j >= 3) over25 += p;
+          if (i >= 1 && j >= 1) btts += p;
+          scores.push({ score: `${i} - ${j}`, prob: p });
+        }
+      }
+
+      const total = homeWin + draw + awayWin;
+      homeWin /= total; draw /= total; awayWin /= total;
+
+      document.getElementById("matchTitle").textContent = `${homeName}  VS  ${awayName}`;
+      document.getElementById("resHomeWin").textContent = (homeWin * 100).toFixed(1) + "%";
+      document.getElementById("resDraw").textContent = (draw * 100).toFixed(1) + "%";
+      document.getElementById("resAwayWin").textContent = (awayWin * 100).toFixed(1) + "%";
+      document.getElementById("resHomeXG").textContent = `预期进球 ${homeExp.toFixed(2)}`;
+      document.getElementById("resAwayXG").textContent = `预期进球 ${awayExp.toFixed(2)}`;
+      document.getElementById("resBTTS").textContent = `双方进球 ${(btts * 100).toFixed(1)}%`;
+
+      document.getElementById("barH").style.width = (homeWin * 100) + "%";
+      document.getElementById("barD").style.width = (draw * 100) + "%";
+      document.getElementById("barA").style.width = (awayWin * 100) + "%";
+
+      document.getElementById("over25").textContent = `大 2.5 球: ${(over25 * 100).toFixed(1)}%`;
+      document.getElementById("under25").textContent = `小 2.5 球: ${((1 - over25) * 100).toFixed(1)}%`;
+
+      scores.sort((a, b) => b.prob - a.prob);
+      const tbody = document.getElementById("topScoresBody");
+      tbody.innerHTML = scores.slice(0, 5).map((s, idx) =>
+        `<tr><td>#${idx + 1}</td><td><strong>${s.score}</strong></td><td>${(s.prob * 100).toFixed(1)}%</td></tr>`
+      ).join("");
+
+      const maxP = scores[0].prob;
+      let heatHtml = "<thead><tr><th>主\客</th>" + [0,1,2,3,4,5].map(j => `<th>${j}</th>`).join("") + "</tr></thead><tbody>";
+      for (let i = 0; i <= 5; i++) {
+        heatHtml += `<tr><th>${i}</th>`;
+        for (let j = 0; j <= 5; j++) {
+          const p = matrix[i][j];
+          const alpha = Math.min(0.85, (p / maxP) * 0.85);
+          heatHtml += `<td style="background: rgba(34, 197, 94, ${alpha.toFixed(2)});">${(p * 100).toFixed(1)}%</td>`;
+        }
+        heatHtml += "</tr>";
+      }
+      heatHtml += "</tbody>";
+      document.getElementById("heatmapTable").innerHTML = heatHtml;
+    }
+
+    function runPresetPrediction() {
+      const hName = document.getElementById("homeName").value || "主队";
+      const aName = document.getElementById("awayName").value || "客队";
+      const hGF = parseFloat(document.getElementById("homeGF").value) || 1.5;
+      const hGA = parseFloat(document.getElementById("homeGA").value) || 1.2;
+      const aGF = parseFloat(document.getElementById("awayGF").value) || 1.5;
+      const aGA = parseFloat(document.getElementById("awayGA").value) || 1.2;
+      renderPrediction(hName, aName, hGF, hGA, aGF, aGA);
+    }
+
+    async function fetchTeamStats(name, limit, apiKey) {
+      const headers = { "x-apisports-key": apiKey };
+      const tRes = await fetch(`https://v3.football.api-sports.io/teams?search=${encodeURIComponent(name)}`, { headers });
+      const tJson = await tRes.json();
+      if (!tJson.response || tJson.response.length === 0) throw new Error(`未找到球队: ${name}`);
+      const team = tJson.response[0].team;
+
+      const fRes = await fetch(`https://v3.football.api-sports.io/fixtures?team=${team.id}&last=${limit}&status=FT`, { headers });
+      const fJson = await fRes.json();
+      const fixtures = fJson.response || [];
+      let gf = 0, ga = 0, cnt = 0;
+      for (const f of fixtures) {
+        const isHome = f.teams.home.id === team.id;
+        const gFor = isHome ? f.goals.home : f.goals.away;
+        const gAg = isHome ? f.goals.away : f.goals.home;
+        if (gFor !== null && gAg !== null) { gf += gFor; ga += gAg; cnt++; }
+      }
+      if (cnt === 0) throw new Error(`${team.name} 暂无完赛数据`);
+      return { name: `${team.name} (近${cnt}场)`, gf: gf / cnt, ga: ga / cnt };
+    }
+
+    async function runApiPrediction() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const hQ = document.getElementById("apiHomeQuery").value.trim();
+      const aQ = document.getElementById("apiAwayQuery").value.trim();
+      const limit = parseInt(document.getElementById("apiLimit").value, 10) || 50;
+      const statusEl = document.getElementById("apiStatus");
+
+      if (!apiKey) { statusEl.textContent = "请先填写 API-Football Key。"; return; }
+      statusEl.textContent = "正在从 API-Football 实时抓取历史战绩...";
+      try {
+        const [h, a] = await Promise.all([
+          fetchTeamStats(hQ, limit, apiKey),
+          fetchTeamStats(aQ, limit, apiKey)
+        ]);
+        renderPrediction(h.name, a.name, h.gf, h.ga, a.gf, a.ga);
+        statusEl.textContent = `抓取成功！${h.name} 场均进 ${h.gf.toFixed(2)}/失 ${h.ga.toFixed(2)}；${a.name} 场均进 ${a.gf.toFixed(2)}/失 ${a.ga.toFixed(2)}。`;
+      } catch (err) {
+        statusEl.textContent = "抓取失败：" + err.message;
+      }
+    }
+
+    initSelects();
+  </script>
+</body>
+</html>
