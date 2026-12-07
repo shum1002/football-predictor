@@ -1,5 +1,5 @@
 /* 足球预测 PWA service worker: network-first, cache fallback (offline可用) */
-const CACHE = 'football-predictor-v9';
+const CACHE = 'football-predictor-v10';
 const CORE = ['./', './index.html', './calculator.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -16,6 +16,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then(res => {
