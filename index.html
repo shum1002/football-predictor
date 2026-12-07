@@ -71,6 +71,21 @@
     .rk.q{background:rgba(37,99,235,.18)} .rk.r{background:rgba(220,38,38,.15)}
     .fdots{display:inline-flex;gap:2px}
     .fdots .badge{font-size:9.5px;padding:1px 4px;border-radius:4px}
+    .fxrow.clk{cursor:pointer}
+    .fxrow.clk:active{background:var(--panel2)}
+    .strow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:12.5px}
+    .strow .v{width:44px;font-weight:700;flex:none}
+    .strow .v.r{text-align:right}
+    .strow .lb{width:66px;text-align:center;color:var(--mut);flex:none}
+    .strow .bar{flex:1;height:5px;border-radius:3px;background:var(--line2);position:relative;overflow:hidden}
+    .strow .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+    .tlrow{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:baseline}
+    .tlrow .min{width:40px;flex:none;font-weight:700;color:var(--mut)}
+    .lucols{display:flex;gap:12px}
+    .lucol{flex:1;min-width:0}
+    .lucol .pl{padding:3px 0;border-top:1px solid var(--line2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bigscore{font-size:30px;font-weight:800;text-align:center;flex:none}
+    .teamlink{cursor:pointer;color:var(--acc)}
     .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;margin:8px 0 4px}
     .dhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 12px;text-align:center;margin-bottom:12px}
     .dhead .vs{display:flex;align-items:center;justify-content:space-around;gap:6px}
@@ -414,7 +429,7 @@ function bsdTeamName(ev, side) {
 function bsdRow(ev) {
   const min = ev.current_minute != null ? `<span class="live">${ev.current_minute}'</span>` : esc(ev.period || "直播");
   const hw = (ev.home_score ?? 0) > (ev.away_score ?? 0), aw = (ev.away_score ?? 0) > (ev.home_score ?? 0);
-  return `<div class="match"><div class="mtime">${min}</div><div class="mteams">
+  return `<div class="match" style="cursor:pointer" onclick="openBsdMatch(${ev.id})"><div class="mtime">${min}</div><div class="mteams">
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "home")))}</span><span class="sc">${ev.home_score ?? ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}</span><span class="sc">${ev.away_score ?? ""}</span></div>
   </div><div></div></div>`;
@@ -452,7 +467,7 @@ function bsdFxRow(ev) {
   const done = ev.status === "finished";
   const when = done ? mmdd(ev.event_date) : (mmdd(ev.event_date) + " " + new Date(ev.event_date).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }));
   const hw = done && ev.home_score > ev.away_score, aw = done && ev.away_score > ev.home_score;
-  return `<div class="match"><div class="mtime">${when}</div><div class="mteams">
+  return `<div class="match" style="cursor:pointer" onclick="openBsdMatch(${ev.id})"><div class="mtime">${when}</div><div class="mteams">
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(ev.home_team))}</span><span class="sc">${done ? ev.home_score : ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(ev.away_team))}</span><span class="sc">${done ? ev.away_score : ""}</span></div>
   </div><div></div></div>`;
@@ -460,7 +475,87 @@ function bsdFxRow(ev) {
 const BSD_TEAM_REG = {};
 function regBsdTeam(id, name) { if (id && name) BSD_TEAM_REG[id] = name; }
 let CUR_BSD_LG = 0;
-async function openBsdTeam(teamId) {
+const NAVS = [];
+function navBack() { NAVS.pop(); const f = NAVS[NAVS.length - 1]; if (f) f(); else openLeague(CUR_BSD_LG || Number(localStorage.getItem("fp3_league") || 39)); }
+async function openBsdMatch(evId, fromStack) {
+  if (!fromStack) NAVS.push(() => openBsdMatch(evId, true));
+  showView("league");
+  const box = $("leagueDetail");
+  box.innerHTML = '<div class="spin">加载比赛详情…</div>';
+  try {
+    const [ev, inc, st, lu] = await Promise.all([
+      bsdJson(`/api/v2/events/${evId}/`),
+      bsdJson(`/api/v2/events/${evId}/incidents/`).catch(() => null),
+      bsdJson(`/api/v2/events/${evId}/stats/`).catch(() => null),
+      bsdJson(`/api/v2/events/${evId}/lineups/`).catch(() => null)
+    ]);
+    regBsdTeam(ev.home_team_id, ev.home_team); regBsdTeam(ev.away_team_id, ev.away_team);
+    const leagues = await bsdLeagues().catch(() => ({}));
+    const lgName = lgCn(leagues[ev.league_id] || "", "");
+    const when = new Date(ev.event_date).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+    const finished = ev.status === "finished";
+    const live = !finished && ev.period && ev.period !== "NS";
+    let html = `<button class="btn ghost" onclick="navBack()" style="margin-bottom:10px">← 返回</button>`;
+    html += `<div class="card" style="text-align:center">
+      <div style="color:var(--mut);font-size:12px">${esc(lgName)}${ev.round_label ? " · " + esc(ev.round_label) : ""} · ${when}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <div class="teamlink" style="flex:1;font-weight:700;font-size:16px" onclick="openBsdTeam(${ev.home_team_id})">${esc(tcn(ev.home_team))}</div>
+        <div class="bigscore">${ev.home_score ?? "-"} : ${ev.away_score ?? "-"}</div>
+        <div class="teamlink" style="flex:1;font-weight:700;font-size:16px" onclick="openBsdTeam(${ev.away_team_id})">${esc(tcn(ev.away_team))}</div>
+      </div>
+      <div style="color:var(--mut);font-size:12px;margin-top:4px">${finished ? `半场 ${ev.home_score_ht ?? "-"}:${ev.away_score_ht ?? "-"} · 已结束` : live ? `进行中 ${ev.current_minute ?? ""}'` : "未开始"} · 点球队名查看该队详情</div>
+    </div>`;
+    const S = st && st.stats;
+    if (S && S.home && S.away) {
+      const xgv = s => { const v = s.expected_goals != null ? s.expected_goals : (s.xg && s.xg.actual); return v == null ? null : Number(v).toFixed(2); };
+      const defs = [
+        ["控球率 %", S.home.ball_possession, S.away.ball_possession],
+        ["射门", S.home.total_shots, S.away.total_shots],
+        ["射正", S.home.shots_on_target, S.away.shots_on_target],
+        ["角球", S.home.corner_kicks, S.away.corner_kicks],
+        ["犯规", S.home.fouls, S.away.fouls],
+        ["黄牌", S.home.yellow_cards, S.away.yellow_cards],
+        ["红牌", S.home.red_cards, S.away.red_cards],
+        ["越位", S.home.offsides, S.away.offsides],
+        ["绝佳机会", S.home.big_chances, S.away.big_chances],
+        ["传球", S.home.passes, S.away.passes],
+        ["扑救", S.home.total_saves, S.away.total_saves],
+        ["xG 预期进球", xgv(S.home), xgv(S.away)]
+      ].filter(r => r[1] != null && r[2] != null);
+      if (defs.length) html += `<div class="card"><h3>数据统计</h3>` + defs.map(([lb, hv, av]) => {
+        const hn = parseFloat(hv), an = parseFloat(av), tot = (hn + an) || 1, hp = Math.max(2, Math.round(hn / tot * 100));
+        return `<div class="strow"><span class="v">${hv}</span><span class="bar"><i style="left:0;width:${hp}%;background:var(--acc)"></i></span><span class="lb">${lb}</span><span class="bar"><i style="right:0;width:${Math.max(2, 100 - hp)}%;background:var(--baraway)"></i></span><span class="v r">${av}</span></div>`;
+      }).join("") + "</div>";
+    }
+    const incs = inc && Array.isArray(inc.incidents) ? inc.incidents.filter(x => ["goal", "card", "substitution"].includes(x.type)).slice().sort((a, b) => (a.minute - b.minute) || ((a.added_time || 0) - (b.added_time || 0))) : [];
+    if (incs.length) {
+      html += `<div class="card"><h3>比赛事件</h3>` + incs.map(x => {
+        const min = x.minute + (x.added_time ? "+" + x.added_time : "") + "'";
+        let icon = "🔄", text = "";
+        if (x.type === "goal") { icon = "⚽"; text = `${esc(x.player || "")}${x.assist ? ` <span style="color:var(--mut)">(助攻 ${esc(x.assist)})</span>` : ""} <b>${x.home_score}:${x.away_score}</b>`; }
+        else if (x.type === "card") { icon = x.card_type === "red" ? "🟥" : "🟨"; text = `${esc(x.player || "")} <span style="color:var(--mut)">${x.card_type === "red" ? "红牌" : "黄牌"}${x.reason ? " · " + esc(x.reason) : ""}</span>`; }
+        else { text = `<span style="color:var(--grn)">${esc(x.player_in || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(x.player_out || "")}`; }
+        return `<div class="tlrow"><span class="min">${min}</span><span>${icon}</span><span>${text}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
+      }).join("") + "</div>";
+    }
+    const L = lu && lu.lineups;
+    if (L && L.home && L.away) {
+      const col = side => `<div class="lucol"><div style="font-weight:700;margin-bottom:2px">${esc(tcn(side.team_name))} <span style="color:var(--mut);font-weight:400">${esc(side.formation || "")}</span></div>${(side.players || []).map(pl => `<div class="pl">${pl.jersey_number ?? ""} ${esc(pl.short_name || pl.name)} <span style="color:var(--mut)">${esc(pl.position || "")}${pl.captain ? " ©" : ""}</span></div>`).join("")}${(side.substitutes && side.substitutes.length) ? `<div style="color:var(--mut);font-size:11px;margin-top:6px">替补</div>` + side.substitutes.map(pl => `<div class="pl">${pl.jersey_number ?? ""} ${esc(pl.short_name || pl.name)}</div>`).join("") : ""}</div>`;
+      html += `<div class="card"><h3>首发阵容</h3><div class="lucols">${col(L.home)}${col(L.away)}</div></div>`;
+    }
+    const H = ev.head_to_head;
+    if (H && H.total_matches) {
+      html += `<div class="card"><h3>历史交锋（共 ${H.total_matches} 场）</h3><p class="note">${esc(tcn(ev.home_team))} ${H.home_wins}胜 · 平 ${H.draws} · ${esc(tcn(ev.away_team))} ${H.away_wins}胜 · 总进球 ${H.home_goals}:${H.away_goals}</p>${(H.recent_matches || []).filter(m2 => m2.event_id !== ev.id).slice(0, 5).map(m2 => `<div class="fxrow clk" onclick="openBsdMatch(${m2.event_id})"><span class="dt">${mmdd(m2.date)}</span><span class="vs">${esc(tcn(m2.home))} vs ${esc(tcn(m2.away))}</span><span class="rs">${esc(m2.score || "")}</span></div>`).join("")}</div>`;
+    }
+    if (ev.highlights && ev.highlights.length) html += `<div class="card"><h3>集锦</h3>${ev.highlights.map(hl => `<a href="${esc(hl.url)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(hl.title || "观看集锦")}</a>`).join("<br>")}</div>`;
+    if (!S && !incs.length && !(L && L.home)) html += `<div class="empty">这场比赛暂时没有更细的数据（统计/事件/阵容），基础信息如上。</div>`;
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div class="empty">比赛详情加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdMatch(${evId}, true)">重试</button></div>`;
+  }
+}
+async function openBsdTeam(teamId, fromStack) {
+  if (!fromStack) NAVS.push(() => openBsdTeam(teamId, true));
   const name = BSD_TEAM_REG[teamId] || "球队";
   const back = CUR_BSD_LG || Number(localStorage.getItem("fp3_league") || 39);
   showView("league");
@@ -482,16 +577,16 @@ async function openBsdTeam(teamId) {
       const gf = isH ? ev.home_score : ev.away_score, ga = isH ? ev.away_score : ev.home_score;
       const res = !done ? "" : gf > ga ? '<span class="badge bW">胜</span>' : gf === ga ? '<span class="badge bD">平</span>' : '<span class="badge bL">负</span>';
       const right = done ? (gf + ":" + ga) : new Date(ev.event_date).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
-      return `<div class="fxrow"><span class="dt">${mmdd(ev.event_date)}</span>${res}<span class="vs">${isH ? "vs" : "@ "}${esc(tcn(opp))}</span><span class="rs">${right}</span></div>`;
+      return `<div class="fxrow clk" onclick="openBsdMatch(${ev.id})"><span class="dt">${mmdd(ev.event_date)}</span>${res}<span class="vs">${isH ? "vs" : "@ "}${esc(tcn(opp))}</span><span class="rs">${right}</span></div>`;
     };
     box.innerHTML = `
-      <button class="btn ghost" onclick="openLeague(${back})" style="margin-bottom:10px">← 返回联赛</button>
+      <button class="btn ghost" onclick="navBack()" style="margin-bottom:10px">← 返回</button>
       <div class="lghead" style="margin-top:0">${esc(tcn(name))} <span class="c">近 ${finS.length} 场 ${w}胜 ${d}平 ${finS.length - w - d}负 · 数据源 BSD</span></div>
       ${finS.length ? `<div class="card"><h3>最近赛果</h3>${finS.map(row).join("")}</div>` : ""}
       ${upS.length ? `<div class="card"><h3>后续赛程</h3>${upS.map(row).join("")}</div>` : ""}
       ${!finS.length && !upS.length ? '<div class="empty">这支球队近期没有比赛数据。</div>' : ""}`;
   } catch (e) {
-    box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdTeam(${teamId})">重试</button></div>`;
+    box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdTeam(${teamId}, true)">重试</button></div>`;
   }
 }
 async function openLeagueBSD(id, lg) {
@@ -588,6 +683,7 @@ Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
 Object.assign(TEAM_EN, JC_EN);
 const deacc = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 Object.assign(TEAM_CN, {"Benfica":"本菲卡","Besiktas":"贝西克塔斯","Bayer 04 Leverkusen":"勒沃库森","Olympiacos":"奥林匹亚科斯","Royale Union Saint-Gilloise":"圣吉罗斯联合","Ferencvaros TC":"费伦茨瓦罗斯","Tottenham Hotspur":"热刺","Manchester City":"曼城","Manchester United":"曼联","Newcastle United":"纽卡斯尔联","West Ham United":"西汉姆联","Wolverhampton Wanderers":"狼队","Brighton & Hove Albion":"布莱顿","Crystal Palace":"水晶宫","Nottingham Forest":"诺丁汉森林","AFC Bournemouth":"伯恩茅斯","Leeds United":"利兹联","Sheffield United":"谢菲尔德联","West Bromwich Albion":"西布朗","Queens Park Rangers":"女王公园巡游者","Norwich City":"诺维奇","Watford":"沃特福德","Middlesbrough":"米德尔斯堡","Blackburn Rovers":"布莱克本","Stoke City":"斯托克城","Swansea City":"斯旺西","Cardiff City":"卡迪夫城","Hull City":"赫尔城","Coventry City":"考文垂","Preston North End":"普雷斯顿","Bristol City":"布里斯托尔城","Millwall":"米尔沃尔","Portsmouth":"朴茨茅斯","Southampton":"南安普顿","Leicester City":"莱斯特城","Ipswich Town":"伊普斯维奇","Charlton Athletic":"查尔顿","Oxford United":"牛津联","Wrexham":"雷克瑟姆","Birmingham City":"伯明翰","Derby County":"德比郡","Atletico de Madrid":"马德里竞技","Athletic Bilbao":"毕尔巴鄂竞技","Real Sociedad":"皇家社会","Villarreal CF":"比利亚雷亚尔","Valencia CF":"瓦伦西亚","Sevilla FC":"塞维利亚","Real Betis Balompie":"皇家贝蒂斯","RC Celta de Vigo":"塞尔塔","CA Osasuna":"奥萨苏纳","RCD Mallorca":"马洛卡","Girona FC":"赫罗纳","Rayo Vallecano":"巴列卡诺","Getafe CF":"赫塔菲","RCD Espanyol":"西班牙人","Deportivo Alaves":"阿拉维斯","Levante UD":"莱万特","Elche CF":"埃尔切","Real Oviedo":"皇家奥维耶多","FC Barcelona":"巴塞罗那","Inter Milan":"国际米兰","AC Milan":"AC米兰","SSC Napoli":"那不勒斯","Juventus FC":"尤文图斯","AS Roma":"罗马","SS Lazio":"拉齐奥","Atalanta BC":"亚特兰大","ACF Fiorentina":"佛罗伦萨","Bologna FC":"博洛尼亚","Torino FC":"都灵","Udinese Calcio":"乌迪内斯","Genoa CFC":"热那亚","Como 1907":"科莫","US Sassuolo":"萨索洛","Cagliari Calcio":"卡利亚里","Parma Calcio":"帕尔马","US Lecce":"莱切","Hellas Verona":"维罗纳","Pisa SC":"比萨","US Cremonese":"克雷莫纳","FC Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer 04 Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG 1899 Hoffenheim":"霍芬海姆","SV Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","1. FC Union Berlin":"柏林联合","1. FSV Mainz 05":"美因茨","FC St. Pauli":"圣保利","Hamburger SV":"汉堡","1. FC Koln":"科隆","1. FC Heidenheim":"海登海姆","Paris Saint-Germain":"巴黎圣日耳曼","Olympique de Marseille":"马赛","AS Monaco":"摩纳哥","Lille OSC":"里尔","Olympique Lyonnais":"里昂","Stade Rennais":"雷恩","OGC Nice":"尼斯","RC Lens":"朗斯","RC Strasbourg Alsace":"斯特拉斯堡","Toulouse FC":"图卢兹","Stade Brestois":"布雷斯特","FC Nantes":"南特","Angers SCO":"昂热","AJ Auxerre":"欧塞尔","Le Havre AC":"勒阿弗尔","FC Lorient":"洛里昂","Paris FC":"巴黎FC","FC Metz":"梅斯","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","SC Braga":"布拉加","Vitoria de Guimaraes":"吉马良斯","PSV Eindhoven":"埃因霍温","AFC Ajax":"阿贾克斯","Feyenoord Rotterdam":"费耶诺德"});
+Object.assign(TEAM_CN, {"Real Racing Club":"桑坦德竞技","Racing de Santander":"桑坦德竞技","Racing Club de Avellaneda":"阿韦亚内达竞技"});
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
 function tcn(n) {
@@ -1181,7 +1277,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-12";
+const APP_VER = "20261207-13";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
