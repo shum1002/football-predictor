@@ -1,0 +1,41 @@
+name: 竞彩数据自动同步
+
+# 每 5 分钟自动抓取竞彩赛程与赔率并提交 matches.json（GitHub 定时偶有数分钟延迟，属正常）
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-jingcai
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync matches.json
+        run: python3 scripts/sync_jingcai.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- matches.json; then
+            echo "matches.json 无变化，跳过提交"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add matches.json
+            git commit -m "matches.json auto-sync (GitHub Actions)"
+            git push
+          fi
