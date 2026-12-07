@@ -357,6 +357,67 @@ function bsdRow(ev) {
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}</span><span class="sc">${ev.away_score ?? ""}</span></div>
   </div><div></div></div>`;
 }
+const AF_TEAM_NAMES = {};
+function noteTeam(id, name) { if (id && name && !AF_TEAM_NAMES[id]) AF_TEAM_NAMES[id] = name; }
+const BSD_LG = { 39: 1, 140: 3, 135: 4, 78: 5, 61: 6, 2: 7, 3: 8, 94: 10, 40: 12, 96: 2 };
+async function bsdJson(path) {
+  const r = await fetch("https://sports.bzzoiro.com" + path, { headers: { "Authorization": "Token " + getBsdKey() } });
+  if (!r.ok) throw new Error("BSD 接口返回 " + r.status);
+  return r.json();
+}
+async function bsdTeamFx(teamId) {
+  const name = AF_TEAM_NAMES[teamId];
+  if (!name) return null;
+  const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const nn = norm(name);
+  const match = s => { const x = norm(s); return !!x && (x === nn || x.includes(nn) || nn.includes(x)); };
+  const [fin, up] = await Promise.all([
+    bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(name)}&status=finished&limit=60`),
+    bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(name)}&status=upcoming&limit=30`)
+  ]);
+  const mapEv = ev => {
+    if (!match(ev.home_team) && !match(ev.away_team)) return null;
+    const isH = match(ev.home_team);
+    return { fixture: { id: -ev.id, date: ev.event_date, status: { short: ev.status === "finished" ? "FT" : "NS" } },
+      league: { id: 0, name: "" },
+      teams: { home: { id: isH ? teamId : -(ev.home_team_id || ev.id), name: ev.home_team }, away: { id: !isH ? teamId : -(ev.away_team_id || ev.id), name: ev.away_team } },
+      goals: { home: ev.home_score, away: ev.away_score } };
+  };
+  const out = fin.concat(up).map(mapEv).filter(Boolean);
+  return out.length ? out : null;
+}
+function bsdFxRow(ev) {
+  const done = ev.status === "finished";
+  const when = done ? mmdd(ev.event_date) : (mmdd(ev.event_date) + " " + new Date(ev.event_date).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }));
+  const hw = done && ev.home_score > ev.away_score, aw = done && ev.away_score > ev.home_score;
+  return `<div class="match"><div class="mtime">${when}</div><div class="mteams">
+    <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(ev.home_team))}</span><span class="sc">${done ? ev.home_score : ""}</span></div>
+    <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(ev.away_team))}</span><span class="sc">${done ? ev.away_score : ""}</span></div>
+  </div><div></div></div>`;
+}
+async function openLeagueBSD(id, lg) {
+  const bid = BSD_LG[id];
+  const [stand, fin, up] = await Promise.all([
+    bsdJson(`/api/v2/leagues/${bid}/standings/`).catch(() => null),
+    bsdFetch(`/api/v2/events/?league_id=${bid}&status=finished&limit=80`).catch(() => []),
+    bsdFetch(`/api/v2/events/?league_id=${bid}&status=upcoming&limit=80`).catch(() => [])
+  ]);
+  const seasonName = stand && stand.season ? stand.season.name : "";
+  let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="c">${esc(lg.ct)}${seasonName ? " · " + esc(seasonName) : ""} · 数据源 BSD</span></div>`;
+  let rows = [];
+  if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.values(stand.standings).flat();
+  if (rows.length) {
+    html += `<div class="card"><h3>积分榜</h3><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
+      rows.map(r => `<tr><td>${r.position}</td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td>${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join(" ")}</td></tr>`).join("") + "</table></div>";
+  }
+  const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
+  const upS = up.slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
+  if (finS.length) html += `<div class="card"><h3>最近赛果</h3>${finS.map(bsdFxRow).join("")}</div>`;
+  if (upS.length) html += `<div class="card"><h3>后续赛程</h3>${upS.map(bsdFxRow).join("")}</div>`;
+  if (!rows.length && !finS.length && !upS.length) throw new Error("BSD 暂无该联赛数据");
+  return html;
+}
+
 async function loadLiveBSD() {
   const items = await bsdFetch("/api/v2/events/live/");
   const leagues = await bsdLeagues();
@@ -461,6 +522,7 @@ function fxStatus(f) {
 }
 function matchRow(f, from) {
   const h = f.teams.home, a = f.teams.away, g = f.goals;
+  noteTeam(h.id, h.name); noteTeam(a.id, a.name);
   const done = FINISHED.includes(f.fixture.status.short) || LIVE_ST.includes(f.fixture.status.short);
   const hw = done && g.home > g.away, aw = done && g.away > g.home;
   return `<div class="match" onclick="openMatch(${f.fixture.id},'${from || "live"}')">
@@ -529,6 +591,9 @@ async function openLeague(id) {
   const lg = LG[id] || { cn: "联赛", ct: "" };
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载联赛数据…</div>';
+  if (getBsdKey() && BSD_LG[id]) {
+    try { box.innerHTML = await openLeagueBSD(id, lg); return; } catch (e) {}
+  }
   try {
     let season = 2026, firstErr = "";
     const grab = async (p, ttl) => { try { return await api(p, ttl); } catch (e) { if (!firstErr && e.message !== "NO_KEY") firstErr = e.message; if (e.message === "NO_KEY") throw e; return []; } };
@@ -548,7 +613,7 @@ async function openLeague(id) {
     }
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
-    if (!table && !(recent||[]).length && !(upcoming||[]).length) html += `<div class="empty">这个联赛当前没有取到数据（可能处于休赛期，或本赛季数据未更新）。${firstErr ? "<br>接口提示：" + esc(firstErr) : ""}<br><button class="btn ghost" onclick="openLeague(${id})" style="margin-top:10px">重试</button></div>`;
+    if (!table && !(recent||[]).length && !(upcoming||[]).length) html += `<div class="empty">这个联赛当前没有取到数据（可能处于休赛期，或本赛季数据未更新）。${firstErr ? "<br>接口提示：" + esc(firstErr) : ""}${firstErr && firstErr.includes("season") ? "<br>说明：API-Football 免费版不开放当前赛季数据。在「比赛」页的「⚙️ 接口设置」里填入 BSD Token 后，联赛页会自动改走 BSD 显示。" : ""}<br><button class="btn ghost" onclick="openLeague(${id})" style="margin-top:10px">重试</button></div>`;
     box.innerHTML = html;
   } catch (e) {
     if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
@@ -566,6 +631,7 @@ async function searchTeams() {
   try {
     const res = await api(`/teams?search=${encodeURIComponent(q)}`, 24*3600*1000);
     const teams = res.filter(r => r.team && !r.team.national).slice(0, 12);
+    teams.forEach(r => noteTeam(r.team.id, r.team.name));
     box.innerHTML = teams.length ? teams.map(r => `<div class="teamrow" onclick="openTeam(${r.team.id})"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}${lang==="en" && TEAM_CN[r.team.name] ? `<span style="color:var(--mut);font-size:12px">${esc(TEAM_CN[r.team.name])}</span>` : ""}<span class="c">${esc(countryCN(r.team.country || ""))}</span></div>`).join("") : '<div class="empty">没搜到这支球队，换个名字试试。</div>';
   } catch (e) {
     if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
@@ -610,7 +676,8 @@ async function loadCorners(teamId, btn, excludeId) {
   btn.disabled = true; btn.textContent = "加载中…";
   const box = $("corners-" + teamId);
   try {
-    const fixtures = fxLast(await teamSeasonFx(teamId), 5, excludeId);
+    const fixtures = fxLast(await teamSeasonFx(teamId), 5, excludeId).filter(f => f.fixture.id > 0);
+    if (!fixtures.length) { box.innerHTML = '<div class="empty">角球/罚牌来自 API-Football 的单场统计，BSD 数据源不提供这一项；这支球队近期没有可用的 API-Football 场次。</div>'; btn.disabled = false; btn.textContent = "加载近5场角球 / 罚牌数据"; return; }
     let tc=0, tyc=0, trc=0, rows="";
     for (const f of fixtures) {
       const st = await api(`/fixtures/statistics?fixture=${f.fixture.id}`, 24*3600*1000);
@@ -658,6 +725,7 @@ function teamRates(fixtures, teamId) {
 }
 /* 免费版套餐禁用 last/next 参数：改按赛季拉全量赛程，本地筛选近场/后续 */
 async function teamSeasonFx(teamId) {
+  if (getBsdKey()) { try { const r = await bsdTeamFx(teamId); if (r) return r; } catch (e) {} }
   let firstErr = null;
   const one = async y => { try { return await api(`/fixtures?team=${teamId}&season=${y}&timezone=Asia/Shanghai`, 30*60*1000); } catch (e) { if (e.message === "NO_KEY") throw e; if (!firstErr) firstErr = e; return []; } };
   const y = new Date().getFullYear();
@@ -814,6 +882,7 @@ async function findTeamId(cnName) {
   if (!en) return null;
   const res = await api(`/teams?search=${encodeURIComponent(en)}`, 24*3600*1000);
   const hit = res.find(r => r.team && r.team.name.toLowerCase() === en.toLowerCase()) || res[0];
+  if (hit) noteTeam(hit.team.id, hit.team.name);
   return hit ? hit.team.id : null;
 }
 async function predictJC(i) {
