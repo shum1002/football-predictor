@@ -209,6 +209,35 @@
     .radar.norm{background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
     .radar.warn{background:var(--red-bg);color:var(--red)}
     .radar b{font-weight:700}
+    /* ---------- 开场足球动效（Splash Intro） ---------- */
+        #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 42%,#11263f 0%,#091324 58%,#050a14 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .48s cubic-bezier(.4,0,.2,1),transform .48s cubic-bezier(.4,0,.2,1)}
+        #splash.out{opacity:0;transform:scale(1.045);pointer-events:none}
+        .sp-beam{position:absolute;top:-22%;width:52vw;max-width:420px;height:145%;pointer-events:none;opacity:0;filter:blur(28px)}
+        .sp-beam.l{left:-12%;background:linear-gradient(155deg,rgba(56,189,248,.22),rgba(48,164,108,.08) 48%,transparent 75%);transform-origin:top left;animation:spBeamL 1.6s ease-out forwards}
+        .sp-beam.r{right:-12%;background:linear-gradient(205deg,rgba(48,164,108,.22),rgba(59,130,246,.08) 48%,transparent 75%);transform-origin:top right;animation:spBeamR 1.6s ease-out forwards}
+        .sp-pitch{position:absolute;width:min(92vw,540px);height:auto;opacity:.32;pointer-events:none}
+        .sp-pitch .pl{fill:none;stroke:#38d39f;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:620;stroke-dashoffset:620;animation:spDraw 1.05s cubic-bezier(.22,.8,.28,1) .08s forwards}
+        .sp-stage{position:relative;width:126px;height:126px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+        .sp-ring{position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(56,211,159,.65);opacity:0;transform:scale(.35);animation:spRipple .85s cubic-bezier(.16,.85,.3,1) .54s forwards}
+        .sp-ring.r2{border-color:rgba(59,130,246,.55);animation-delay:.68s}
+        .sp-shadow{position:absolute;bottom:14px;width:54px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);opacity:0;transform:scale(.3);animation:spShadow .62s cubic-bezier(.22,.85,.36,1) .05s forwards}
+        .sp-ball-wrap{width:76px;height:76px;opacity:0;animation:spArc .64s cubic-bezier(.18,.88,.32,1.12) .04s forwards}
+        .sp-ball{width:100%;height:100%;filter:drop-shadow(0 8px 18px rgba(56,211,159,.28));animation:spSpin .9s cubic-bezier(.2,.75,.3,1) .04s forwards}
+        .sp-title{position:relative;font-size:23px;font-weight:800;letter-spacing:1.5px;color:#f1f5f9;opacity:0;transform:translateY(14px);animation:spText .52s cubic-bezier(.2,.8,.25,1) .56s forwards;text-align:center}
+        .sp-line{width:0;height:3px;border-radius:99px;margin:10px auto 9px;background:linear-gradient(90deg,#30a46c,#3b82f6,#e5484d);animation:spLine .55s cubic-bezier(.2,.8,.25,1) .68s forwards}
+        .sp-sub{font-size:11.5px;letter-spacing:2.4px;color:#94a3b8;text-transform:uppercase;opacity:0;transform:translateY(8px);animation:spText .48s ease-out .76s forwards}
+        .sp-skip{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;color:rgba(148,163,184,.72);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:5px 14px;border-radius:999px;opacity:0;animation:spFade .35s ease .35s forwards}
+        @keyframes spBeamL{0%{opacity:0;transform:rotate(-10deg)}40%{opacity:.95}100%{opacity:.55;transform:rotate(4deg)}}
+        @keyframes spBeamR{0%{opacity:0;transform:rotate(10deg)}40%{opacity:.95}100%{opacity:.55;transform:rotate(-4deg)}}
+        @keyframes spDraw{to{stroke-dashoffset:0}}
+        @keyframes spArc{0%{opacity:0;transform:translate(-130px,-72px) scale(.38)}58%{opacity:1;transform:translate(8px,10px) scale(1.06,.92)}78%{transform:translate(-2px,-7px) scale(.97,1.04)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+        @keyframes spSpin{0%{transform:rotate(-320deg)}100%{transform:rotate(0deg)}}
+        @keyframes spShadow{0%{opacity:0;transform:scale(.2)}60%{opacity:.9;transform:scale(1.15)}80%{opacity:.55;transform:scale(.82)}100%{opacity:.85;transform:scale(1)}}
+        @keyframes spRipple{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(1.85)}}
+        @keyframes spText{to{opacity:1;transform:translateY(0)}}
+        @keyframes spLine{to{width:136px}}
+        @keyframes spFade{to{opacity:1}}
+        @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
     /* ===== 动效层（v29）：视图过场 / 点击反馈 / 展开收起 ===== */
     *{-webkit-tap-highlight-color:transparent}
     @keyframes viewInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
@@ -237,6 +266,49 @@
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
 <body>
+<div id="splash" onclick="hideSplash()" role="presentation" aria-label="开场动画">
+  <div class="sp-beam l"></div>
+  <div class="sp-beam r"></div>
+  <svg class="sp-pitch" viewBox="0 0 420 260" aria-hidden="true">
+    <rect class="pl" x="14" y="14" width="392" height="232" rx="8"/>
+    <line class="pl" x1="210" y1="14" x2="210" y2="246"/>
+    <circle class="pl" cx="210" cy="130" r="46"/>
+    <circle class="pl" cx="210" cy="130" r="3"/>
+    <rect class="pl" x="14" y="68" width="58" height="124"/>
+    <rect class="pl" x="348" y="68" width="58" height="124"/>
+    <path class="pl" d="M72 96 A36 36 0 0 1 72 164"/>
+    <path class="pl" d="M348 96 A36 36 0 0 0 348 164"/>
+  </svg>
+  <div class="sp-stage">
+    <div class="sp-ring"></div>
+    <div class="sp-ring r2"></div>
+    <div class="sp-shadow"></div>
+    <div class="sp-ball-wrap">
+      <svg class="sp-ball" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="spBallBg" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="72%" stop-color="#dbe4f0"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="url(#spBallBg)" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="50,31 66,43 60,62 40,62 34,43" fill="#0f172a"/>
+        <polygon points="50,4 61,14 50,21 39,14" fill="#0f172a"/>
+        <polygon points="94,36 84,48 77,38 86,25" fill="#0f172a"/>
+        <polygon points="79,86 66,81 71,70 84,74" fill="#0f172a"/>
+        <polygon points="21,86 16,74 29,70 34,81" fill="#0f172a"/>
+        <polygon points="6,36 14,25 23,38 16,48" fill="#0f172a"/>
+        <path d="M50,21 L50,31 M66,43 L77,38 M60,62 L71,70 M40,62 L29,70 M34,43 L23,38" stroke="#1e293b" stroke-width="2.2" fill="none"/>
+      </svg>
+    </div>
+  </div>
+  <div class="sp-title" id="spTitle">足球预测 · 数据中心</div>
+  <div class="sp-line"></div>
+  <div class="sp-sub">LIVE · DATA · MODELS · INSIGHTS</div>
+  <div class="sp-skip" id="spSkip">点击任意处跳过</div>
+</div>
+<script>(function(){try{if(sessionStorage.getItem("fp3_skip_splash")){sessionStorage.removeItem("fp3_skip_splash");var el=document.getElementById("splash");if(el)el.remove();return;}if(localStorage.getItem("fp3_lang")==="en"){var t=document.getElementById("spTitle"),sk=document.getElementById("spSkip");if(t)t.textContent="Football Predictions · Data Hub";if(sk)sk.textContent="Tap anywhere to skip";}}catch(e){}})();function hideSplash(){var el=document.getElementById("splash");if(!el||el.classList.contains("out"))return;el.classList.add("out");setTimeout(function(){if(el&&el.parentNode)el.remove();},500);}setTimeout(hideSplash,1850);</script>
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
@@ -372,7 +444,7 @@ let lang = "zh";
 try { lang = localStorage.getItem("fp3_lang") || "zh"; } catch (e) {}
 function toggleLang() {
   lang = lang === "zh" ? "en" : "zh";
-  try { localStorage.setItem("fp3_lang", lang); } catch (e) {}
+  try { localStorage.setItem("fp3_lang", lang); sessionStorage.setItem("fp3_skip_splash", "1"); } catch (e) {}
   location.reload();
 }
 /* 深色/浅色主题：即时切换，不刷新 */
@@ -2144,7 +2216,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-29";
+const APP_VER = "20261207-30";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
