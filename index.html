@@ -30,6 +30,7 @@
     .lghead .c{color:var(--mut);font-weight:400;font-size:12px}
     .lghead .n{margin-left:auto;color:var(--mut);font-size:12px;font-weight:400}
     .match{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:52px 1fr auto;gap:6px 10px;align-items:center;cursor:pointer}
+    .match.sel{outline:2px solid var(--acc);outline-offset:-2px}
     .match:active{border-color:var(--acc)}
     .mtime{font-size:12px;color:var(--mut);text-align:center;line-height:1.5}
     .mtime .live{color:var(--red);font-weight:800}
@@ -349,6 +350,11 @@ async function api(path, ttlMs) {
   return json.response || [];
 }
 function keySetupHtml() {
+  if (lang === "en") return `<div class="card" style="margin-top:14px"><h3>Enter your API-Football key</h3>
+  <p class="note">Live matches, leagues, teams, form and corners/cards come from API-Football. Paste the key you use in the original predictor — once is enough. It is stored only in this device's browser, never in the site's code, never made public. No key yet? Get one free at dashboard.api-football.com (100 free calls/day; this page caches to save quota). Jingcai odds and the calculator need no key.</p>
+  <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="Paste your key" />
+  <p style="margin-top:12px"><button class="btn" onclick="saveKey()">Save &amp; load data</button></p>
+  <p class="note" style="margin-top:10px">Still failing after saving: the key was probably pasted incompletely, or it was reset in the dashboard (a reset invalidates the old one). Go to the My Access page, copy <b>the key currently shown there</b>, and paste it again.</p></div>`;
   return `<div class="card" style="margin-top:14px"><h3>先填一次你的 API-Football Key</h3>
   <p class="note">实时比赛、联赛、球队、近况、角球罚牌这些数据来自 API-Football。把你在原版预测器里用的那个 Key 粘贴到下面，只需填一次 — 它只保存在这台设备的浏览器里，不会写进网站代码、不会公开。没有 Key 可去 dashboard.api-football.com 免费申请（每天 100 次免费额度，本页有缓存省着用）。竞彩赔率和计算器不需要 Key。</p>
   <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="粘贴你的 Key" />
@@ -707,7 +713,7 @@ async function loadToday() {
     const list = all.filter(f => HOT.includes(f.league.id));
     box.innerHTML = list.length ? groupByLeague(list, "live") : '<div class="empty">今天热门联赛暂无比赛。</div>';
     try { localStorage.setItem("fp3_todayhtml", JSON.stringify({ t: Date.now(), h: box.innerHTML })); } catch (e) {}
-  } catch (e) { box.innerHTML = e.message === "NO_KEY" ? '<div class="empty">今日热门赛事需要 API-Football Key，设置后自动显示（见上方接口设置）。</div>' : `<div class="empty">今日赛事加载失败：${esc(e.message)}</div>`; }
+  } catch (e) { box.innerHTML = e.message === "NO_KEY" ? (lang === "en" ? "<div class=\"empty\">Today's hot matches need an API-Football key — they will appear after setup (see API Settings above).</div>" : '<div class="empty">今日热门赛事需要 API-Football Key，设置后自动显示（见上方接口设置）。</div>') : `<div class="empty">今日赛事加载失败：${esc(e.message)}</div>`; }
 }
 function startLiveTimer() {
   if (liveTimer) clearInterval(liveTimer);
@@ -721,10 +727,11 @@ function startLiveTimer() {
 /* ---------- ② 数据：联赛 ---------- */
 let curRegion = "热门";
 const REGIONS = ["热门","欧洲","亚洲","美洲","中国","国际"];
+const REGION_EN = {"热门":"Hot","欧洲":"Europe","亚洲":"Asia","美洲":"Americas","中国":"China","国际":"International"};
 function renderRegions() {
-  $("regionChips").innerHTML = REGIONS.map(r => `<button class="chip ${r===curRegion?"on":""}" onclick="setRegion('${r}')">${r}</button>`).join("");
+  $("regionChips").innerHTML = REGIONS.map(r => `<button class="chip ${r===curRegion?"on":""}" onclick="setRegion('${r}')">${lang === "en" ? (REGION_EN[r] || r) : r}</button>`).join("");
   const ids = Object.keys(LG).map(Number).filter(id => curRegion === "热门" ? HOT.includes(id) : LG[id].rg === curRegion);
-  $("leagueGrid").innerHTML = ids.map(id => `<div class="lgcard" onclick="openLeague(${id})"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'"><div class="n">${LG[id].cn}</div><div class="c">${LG[id].ct}</div></div>`).join("");
+  $("leagueGrid").innerHTML = ids.map(id => `<div class="lgcard" onclick="openLeague(${id})"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'"><div class="n">${lang === "en" ? LG[id].en : LG[id].cn}</div><div class="c">${lang === "en" ? (REGION_EN[LG[id].rg] || "") : LG[id].ct}</div></div>`).join("");
 }
 function setRegion(r) { curRegion = r; renderRegions(); }
 async function openLeague(id) {
@@ -1032,7 +1039,8 @@ async function predictJC(i) {
   const m = (jcData._all || jcData.matches)[i];
   const out = $("jcPredictOut");
   out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
-  window.scrollTo(0, 0);
+  document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
   try {
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
     if (!hid || !aid) {
@@ -1045,7 +1053,7 @@ async function predictJC(i) {
     out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3>${probRows(p.r, m.home, m.away)}
     <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。官方 SP：胜 ${m.spf[0]} / 平 ${m.spf[1]} / 负 ${m.spf[2]}。模型基于两队近10场数据，仅供参考。</p></div>`;
   } catch (e) {
-    if (e.message === "NO_KEY") { out.innerHTML = keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
