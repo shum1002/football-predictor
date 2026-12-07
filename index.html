@@ -209,6 +209,30 @@
     .radar.norm{background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
     .radar.warn{background:var(--red-bg);color:var(--red)}
     .radar b{font-weight:700}
+    /* ===== 动效层（v29）：视图过场 / 点击反馈 / 展开收起 ===== */
+    *{-webkit-tap-highlight-color:transparent}
+    @keyframes viewInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+    @keyframes viewInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+    @keyframes viewInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .view-anim-r{animation:viewInR .26s cubic-bezier(.22,.8,.3,1) both}
+    .view-anim-l{animation:viewInL .26s cubic-bezier(.22,.8,.3,1) both}
+    .view-anim-up{animation:viewInUp .24s cubic-bezier(.22,.8,.3,1) both}
+    @keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    #jcPredictList .match{animation:rowIn .3s ease both;animation-delay:calc(var(--i,0)*35ms)}
+    @keyframes slotIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+    .jcp-slot.opening>*{animation:slotIn .28s cubic-bezier(.22,.8,.3,1) both}
+    .jcp-slot{transition:opacity .16s ease,transform .16s ease}
+    .jcp-slot.closing{opacity:0;transform:translateY(-4px)}
+    .match{transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
+    .match:active{transform:scale(.985)}
+    button{transition:transform .12s ease}
+    button:active{transform:scale(.95)}
+    nav.tabbar button{transition:color .15s,transform .12s}
+    nav.tabbar button:active{transform:scale(.92)}
+    @keyframes tabPop{0%{transform:scale(.75)}55%{transform:scale(1.15)}100%{transform:scale(1)}}
+    nav.tabbar button.on .ic{animation:tabPop .28s ease}
+    .card{animation:viewInUp .22s ease both}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
@@ -1846,7 +1870,7 @@ async function loadPredictHub() {
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate }))));
     jcData._all = all;
     jcpOpen = -1; jcpGen++;
-    $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" onclick="predictJC(${i})">
+    $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
       <div class="mtime">${esc(m.code.replace("周",""))}<br>${esc(m.kickoff)}</div>
       <div class="mteams"><div class="mrow"><span class="nm">${esc(m.home)}</span></div><div class="mrow"><span class="nm">${esc(m.away)}</span></div></div>
       <div><span class="badge lgbadge">${esc(m.league)}</span></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`).join("");
@@ -1887,15 +1911,21 @@ async function predictJC(i, forceOpen) {
     if (forceOpen) return;
     jcpGen++;
     jcpOpen = -1;
-    if (out) { out.innerHTML = ""; out.style.display = "none"; }
     document.querySelectorAll("#jcPredictList .match").forEach(el => el.classList.remove("sel"));
+    if (out) {
+      out.classList.remove("opening");
+      out.classList.add("closing");
+      setTimeout(() => { if (jcpOpen !== i) { out.style.display = "none"; out.innerHTML = ""; out.classList.remove("closing"); } }, 170);
+    }
     return;
   }
   const m = (jcData._all || jcData.matches)[i];
   if (!m) return;
   const gen = ++jcpGen;
   jcpOpen = i;
-  document.querySelectorAll(".jcp-slot").forEach(s => { if (s !== out) { s.innerHTML = ""; s.style.display = "none"; } });
+  document.querySelectorAll(".jcp-slot").forEach(s => { if (s !== out) { s.innerHTML = ""; s.style.display = "none"; s.classList.remove("opening", "closing"); } });
+  out.classList.remove("closing");
+  out.classList.add("opening");
   out.style.display = "";
   out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
   document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
@@ -1936,11 +1966,26 @@ async function predictJCByCode(code) {
 <script>
 /* ---------- 视图切换（带懒加载钩子） ---------- */
 let jcLoaded = false, predictLoaded = false;
+let curView = "live";
+const TAB_ORDER = ["live", "data", "jingcai", "predict"];
 showView = function (v) {
   try { localStorage.setItem("fp3_view", v); } catch (e) {}
   VIEWS.forEach(x => { const el = $("view-" + x); if (el) el.style.display = x === v ? "" : "none"; });
   const tab = v === "detail" ? (TAB_OF[detailReturn] || "live") : TAB_OF[v];
   ["live","data","jingcai","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
+  /* 过场动画：主标签之间按方向横滑，进二级页从右滑入，返回时从左滑回 */
+  const target = $("view-" + v);
+  if (target && v !== curView) {
+    const isTab = x => TAB_ORDER.includes(x);
+    let cls = "view-anim-up";
+    if (isTab(v) && isTab(curView)) cls = TAB_ORDER.indexOf(v) > TAB_ORDER.indexOf(curView) ? "view-anim-r" : "view-anim-l";
+    else if (!isTab(v)) cls = "view-anim-r";
+    else cls = "view-anim-l";
+    target.classList.remove("view-anim-r", "view-anim-l", "view-anim-up");
+    void target.offsetWidth;
+    target.classList.add(cls);
+  }
+  curView = v;
   window.scrollTo(0, 0);
   if (v === "jingcai" && !jcLoaded) { jcLoaded = true; loadJingcai(); }
   if (v === "predict" && !predictLoaded) { predictLoaded = true; loadPredictHub(); }
@@ -2099,7 +2144,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-28";
+const APP_VER = "20261207-29";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
