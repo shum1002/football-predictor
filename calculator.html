@@ -122,6 +122,9 @@
     .panel.show { animation: cPanelIn .24s cubic-bezier(.22,.8,.28,1); }
     @keyframes cPanelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-duration: .01ms !important; } }
+      .team .tlogo { width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: 5px; }
+    .tap-rip { position: fixed; width: 120px; height: 120px; border-radius: 50%; pointer-events: none; z-index: 9990; background: radial-gradient(circle, rgba(217,44,31,.28) 0%, rgba(217,44,31,.09) 55%, transparent 70%); transform: translate(-50%,-50%) scale(0); opacity: .9; animation: tapRip .5s ease-out forwards; }
+    @keyframes tapRip { to { transform: translate(-50%,-50%) scale(1.15); opacity: 0; } }
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 </head>
@@ -387,9 +390,9 @@
         div.innerHTML = `
           <div class="match-head">
             <span class="league">${m.league}</span>
-            <span class="tag-h">主</span><span class="rank">${m.hr ? '[' + m.hr + ']' : ''}</span><span class="team">${m.home}</span>
+            <span class="tag-h">主</span><span class="rank">${m.hr ? '[' + m.hr + ']' : ''}</span><span class="team">${clogo(m.home)}${m.home}</span>
             <span class="vs">VS</span>
-            <span class="team">${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
+            <span class="team">${clogo(m.away)}${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
           </div>
           <div class="body">
             <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div>分析</div></div>
@@ -538,6 +541,13 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
-  </script>
+  
+    /* 队徽（v32）：查 crests.json（按竞彩中文名） */
+    let CRESTS = {};
+    fetch("crests.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.map) { CRESTS = j.map; render(); } }).catch(() => {});
+    function clogo(cn) { const u = CRESTS[cn]; return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
+    /* 点击涟漪反馈（v32） */
+    (function(){ let lastRip = 0; document.addEventListener("pointerdown", function(e){ try{ if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const now = Date.now(); if (now - lastRip < 60) return; lastRip = now; const s = document.createElement("span"); s.className = "tap-rip"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; document.body.appendChild(s); setTimeout(function(){ s.remove(); }, 540); }catch(err){} }, { passive: true }); })();
+</script>
 </body>
 </html>
