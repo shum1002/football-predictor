@@ -1,0 +1,66 @@
+name: Site Health Check
+
+# 每 30 分钟巡检线上站点：关键文件可达性、JSON 合法性、缓存停更。
+# 异常时自动在仓库开 Issue 提醒（GitHub 会发邮件/App 推送）；恢复后自动关 Issue。
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run health check
+        id: health
+        run: |
+          set +e
+          python3 scripts/health_check.py
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: Open or update alert issue
+        if: steps.health.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="🚨 站点巡检异常"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file health_report.md
+            echo "Updated existing issue #$existing"
+          else
+            gh issue create --title "$title" --body-file health_report.md
+            echo "Created new alert issue"
+          fi
+
+      - name: Close alert issue when recovered
+        if: steps.health.outputs.exit_code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="🚨 站点巡检异常"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "✅ 巡检已恢复正常，自动关闭本提醒。"
+            gh issue close "$existing"
+            echo "Closed issue #$existing"
+          else
+            echo "Healthy, no open alert issue."
+          fi
