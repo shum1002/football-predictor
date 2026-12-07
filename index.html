@@ -547,7 +547,7 @@ function bsdRow(ev) {
 }
 const AF_TEAM_NAMES = {};
 function noteTeam(id, name) { if (id && name && !AF_TEAM_NAMES[id]) AF_TEAM_NAMES[id] = name; }
-const BSD_LG = { 39: 1, 140: 3, 135: 4, 78: 5, 61: 6, 2: 7, 3: 8, 88: 10, 40: 12, 94: 2 };
+const BSD_LG = { 39: 1, 140: 3, 135: 4, 78: 5, 61: 6, 2: 7, 3: 8, 88: 10, 40: 12, 94: 2, 292: 50, 98: 49, 188: 104 };
 async function bsdJson(path) {
   const r = await fetchT("https://sports.bzzoiro.com" + path, { headers: { "Authorization": "Token " + getBsdKey() } }, 12000);
   if (!r.ok) throw new Error("BSD 接口返回 " + r.status);
@@ -1602,7 +1602,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-21";
+const APP_VER = "20261207-22";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
