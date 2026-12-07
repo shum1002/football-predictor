@@ -12,13 +12,14 @@
   <meta name="apple-mobile-web-app-title" content="足球预测" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
-    :root{--bg:#0b1220;--panel:#131c30;--panel2:#0e1626;--line:#22304d;--txt:#e8eef7;--mut:#8fa3c0;--acc:#3b82f6;--red:#e5484d;--grn:#30a46c;--amb:#f5a524;--rad:14px}
+    :root{--bg:#0b1220;--panel:#131c30;--panel2:#0e1626;--line:#22304d;--line2:#1b2947;--txt:#e8eef7;--mut:#8fa3c0;--acc:#3b82f6;--red:#e5484d;--grn:#30a46c;--amb:#f5a524;--rad:14px;--tabbg:rgba(13,21,38,.97);--head1:#0d1526;--head2:#0b1220;--blbg:#2c3a55;--bltx:#b9c6da;--baraway:#31456b;--win:#ffffff}
+    html[data-theme="light"]{--bg:#f4f6fb;--panel:#ffffff;--panel2:#edf1f7;--line:#d3dce9;--line2:#e4eaf3;--txt:#152238;--mut:#5b6b84;--tabbg:rgba(255,255,255,.97);--head1:#ffffff;--head2:#f4f6fb;--blbg:#dbe4f0;--bltx:#41546f;--baraway:#b7c7dd;--win:#0d1b30}
     *{box-sizing:border-box;margin:0;padding:0}
     body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
-    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1526,#0b1220);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--head1),var(--head2));padding:12px 16px 8px;border-bottom:1px solid var(--line)}
     header .t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
     header .s{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.7}
-    header .s a{color:#7db4ff}
+    header .s a{color:var(--acc)}
     .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
     .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;cursor:pointer;white-space:nowrap}
@@ -37,13 +38,13 @@
     .mrow img{width:20px;height:20px;object-fit:contain}
     .mrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .mrow .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:16px;text-align:right}
-    .mrow.win .nm,.mrow.win .sc{color:#fff;font-weight:700}
+    .mrow.win .nm,.mrow.win .sc{color:var(--win);font-weight:700}
     .mrow.lose{color:var(--mut)}
     .badge{font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700}
-    .bW{background:var(--red);color:#fff}.bD{background:#5b6b84;color:#fff}.bL{background:#2c3a55;color:#b9c6da}
+    .bW{background:var(--red);color:#fff}.bD{background:#5b6b84;color:#fff}.bL{background:var(--blbg);color:var(--bltx)}
     .empty{color:var(--mut);text-align:center;padding:34px 10px;font-size:14px;line-height:1.9}
     .spin{color:var(--mut);text-align:center;padding:26px;font-size:14px}
-    nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,21,38,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+    nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--tabbg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
     nav.tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;padding:8px 0 7px;cursor:pointer}
     nav.tabbar button .ic{font-size:20px;display:block;line-height:1.25}
     nav.tabbar button.on{color:#ff6b6f;font-weight:700}
@@ -55,7 +56,7 @@
     .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:12px}
     .card h3{font-size:15px;margin-bottom:10px}
     table.stand{width:100%;border-collapse:collapse;font-size:12.5px}
-    table.stand th,table.stand td{padding:6px 3px;text-align:center;border-bottom:1px solid #1b2947}
+    table.stand th,table.stand td{padding:6px 3px;text-align:center;border-bottom:1px solid var(--line2)}
     table.stand th{color:var(--mut);font-weight:500}
     table.stand td.tm{text-align:left}
     table.stand td.tm img{width:17px;height:17px;vertical-align:-4px;margin-right:5px;object-fit:contain}
@@ -73,13 +74,13 @@
     .dtabs button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
     .prow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13.5px}
     .prow .lb{width:34px;color:var(--mut);flex:0 0 auto}
-    .prow .bar{flex:1;height:9px;background:#1b2947;border-radius:99px;overflow:hidden}
+    .prow .bar{flex:1;height:9px;background:var(--line2);border-radius:99px;overflow:hidden}
     .prow .bar i{display:block;height:100%;border-radius:99px}
     .prow .pc{width:52px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
     .scores{display:flex;flex-wrap:wrap;gap:7px}
     .scores span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px}
-    .scores span b{color:#7db4ff}
-    .fxrow{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid #1b2947;font-size:13px}
+    .scores span b{color:var(--acc)}
+    .fxrow{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid var(--line2);font-size:13px}
     .fxrow:last-child{border-bottom:none}
     .fxrow .dt{color:var(--mut);font-size:11.5px;width:42px;flex:0 0 auto}
     .fxrow .vs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -89,7 +90,7 @@
     .statbar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
     .statbar .lab .h,.statbar .lab .a{font-weight:700;font-variant-numeric:tabular-nums}
     .statbar .tr{display:flex;gap:4px;height:7px}
-    .statbar .tr i{display:block;height:100%;border-radius:99px;background:#31456b}
+    .statbar .tr i{display:block;height:100%;border-radius:99px;background:var(--baraway)}
     .statbar .tr i.f{background:var(--acc)}
     .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;cursor:pointer;text-decoration:none}
     .btn.red{background:var(--red)}
@@ -99,7 +100,7 @@
     input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font-size:15px}
     .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     @media(max-width:560px){.pgrid{grid-template-columns:1fr}}
-    .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1b2947;font-size:14px}
+    .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);font-size:14px}
     .kv:last-child{border-bottom:none}
     .kv b{font-variant-numeric:tabular-nums}
     .searchrow{display:flex;gap:8px;margin-top:8px}
@@ -118,17 +119,19 @@
     .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 2px;font-size:12px;color:var(--mut)}
     .od b{display:block;color:var(--txt);font-size:14px;font-variant-numeric:tabular-nums}
     details.jcall{margin-top:8px}
-    details.jcall summary{color:#7db4ff;font-size:12.5px;cursor:pointer}
+    details.jcall summary{color:var(--acc);font-size:12.5px;cursor:pointer}
     .odgrid{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
     .odgrid span{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:11.5px;color:var(--mut)}
     .odgrid span b{color:var(--txt)}
     .secttl{font-size:16px;font-weight:800;margin:14px 2px 4px}
   </style>
+  <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;gap:10px">
     <button id="langBtn" onclick="toggleLang()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">🌐 EN</button>
+    <button id="themeBtn" onclick="toggleTheme()" style="flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">☀️</button>
     <div class="t">⚽ 足球预测 · 数据中心</div>
   </div>
   <div class="s">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
@@ -241,6 +244,21 @@ function toggleLang() {
   lang = lang === "zh" ? "en" : "zh";
   try { localStorage.setItem("fp3_lang", lang); } catch (e) {}
   location.reload();
+}
+/* 深色/浅色主题：即时切换，不刷新 */
+let theme = "dark";
+try { theme = localStorage.getItem("fp3_theme") || document.documentElement.dataset.theme || "dark"; } catch (e) {}
+function applyThemeMeta() {
+  const b = $("themeBtn");
+  if (b) b.textContent = theme === "dark" ? "☀️" : "🌙";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = theme === "dark" ? "#0b1220" : "#f4f6fb";
+}
+function toggleTheme() {
+  theme = theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("fp3_theme", theme); } catch (e) {}
+  applyThemeMeta();
 }
 
 /* ---------- 缓存（节省免费额度：每天约100次） ---------- */
@@ -374,7 +392,7 @@ function matchRow(f, from) {
       <div class="mrow ${hw?"win":(done&&aw?"lose":"")}"><img src="${teamLogo(h.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nm">${esc(tcn(h.name))}</span><span class="sc">${done?g.home:""}</span></div>
       <div class="mrow ${aw?"win":(done&&hw?"lose":"")}"><img src="${teamLogo(a.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nm">${esc(tcn(a.name))}</span><span class="sc">${done?g.away:""}</span></div>
     </div>
-    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:#22304d;color:#8fa3c0">未开赛</span>':""}</div>
+    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:var(--line);color:var(--mut)">未开赛</span>':""}</div>
   </div>`;
 }
 function groupByLeague(list, from) {
@@ -763,6 +781,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
+applyThemeMeta();
 renderRegions();
 loadLive(); loadToday(); startLiveTimer();
 (function restoreView() {
