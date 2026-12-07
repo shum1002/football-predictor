@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""
+从 The Odds API v4（免费层 500 credits/月）拉取主流欧洲联赛国际机构 1X2（h2h）均赔，
+每次全量同步仅消耗 6 credits（6 个联赛 × 1 玩法 × 1 地区），每天跑 1 次约 180 credits/月，
+输出为静态 JSON 文件 intl_odds_cache.json。
+凭证通过环境变量 THE_ODDS_API_KEY 注入（GitHub Secrets），未配置时自动跳过不报错。
+"""
+import json
+import os
+import statistics
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+API_BASE = "https://api.the-odds-api.com/v4/sports"
+
+# 精选 6 个高频主流联赛，严格控制免费额度（6 credits/次）
+SPORTS = [
+    "soccer_epl",
+    "soccer_spain_la_liga",
+    "soccer_italy_serie_a",
+    "soccer_germany_bundesliga",
+    "soccer_france_ligue_one",
+    "soccer_uefa_champs_league",
+]
+
+
+def fetch_sport_odds(sport_key: str, api_key: str, timeout: int = 20):
+    url = f"{API_BASE}/{sport_key}/odds/?apiKey={api_key}&regions=eu&markets=h2h&oddsFormat=decimal"
+    req = urllib.request.Request(url, headers={"User-Agent": "football-predictor-sync/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def parse_events(events: list, sport_key: str) -> list:
+    out = []
+    for ev in events or []:
+        home = (ev.get("home_team") or "").strip()
+        away = (ev.get("away_team") or "").strip()
+        if not home or not away:
+            continue
+        hs, ds, aws = [], [], []
+        for bm in ev.get("bookmakers") or []:
+            for mk in bm.get("markets") or []:
+                if mk.get("key") != "h2h":
+                    continue
+                for oc in mk.get("outcomes") or []:
+                    nm = (oc.get("name") or "").strip()
+                    pr = oc.get("price")
+                    if not isinstance(pr, (int, float)) or pr <= 1.0:
+                        continue
+                    if nm == home:
+                        hs.append(float(pr))
+                    elif nm == away:
+                        aws.append(float(pr))
+                    elif nm.lower() == "draw":
+                        ds.append(float(pr))
+        if hs and ds and aws:
+            out.append({
+                "sport": sport_key,
+                "commence": ev.get("commence_time") or "",
+                "home": home,
+                "away": away,
+                "books": min(len(hs), len(ds), len(aws)),
+                "odds": [
+                    round(statistics.median(hs), 2),
+                    round(statistics.median(ds), 2),
+                    round(statistics.median(aws), 2),
+                ],
+            })
+    return out
+
+
+def main():
+    api_key = (os.environ.get("THE_ODDS_API_KEY") or "").strip()
+    if not api_key:
+        print("[SKIP] THE_ODDS_API_KEY not set; skipping The Odds API sync.")
+        return
+
+    out_path = Path(__file__).resolve().parent.parent / "intl_odds_cache.json"
+    all_matches = []
+    for sk in SPORTS:
+        try:
+            raw = fetch_sport_odds(sk, api_key)
+            parsed = parse_events(raw, sk)
+            all_matches.extend(parsed)
+            print(f"[OK] {sk}: {len(parsed)} matches")
+        except urllib.error.HTTPError as e:
+            print(f"[WARN] {sk} -> HTTP {e.code}", file=sys.stderr)
+        except Exception as e:
+            print(f"[WARN] {sk} -> {e}", file=sys.stderr)
+
+    payload = {
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "source": "The Odds API (EU 1X2 Median)",
+        "matches": all_matches,
+    }
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {out_path} with {len(all_matches)} matches.")
+
+
+if __name__ == "__main__":
+    main()

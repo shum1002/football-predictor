@@ -194,6 +194,12 @@
     table.edgetbl td{padding:6px 4px;border-bottom:1px solid var(--line2);text-align:center}
     table.edgetbl tr:last-child td{border-bottom:none}
     .epos{color:var(--grn);font-weight:700}.eneg{color:var(--mut)}.ehi{background:var(--grn-bg);color:var(--grn);padding:1.5px 6px;border-radius:5px;font-weight:700}
+    .conf{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:auto}
+    .conf.hi{background:var(--grn-bg);color:var(--grn)}.conf.md{background:var(--amb-bg);color:var(--amb)}.conf.lo{background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+    .trgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+    @media(max-width:480px){.trgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .trbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+    .trbox .l{font-size:11px;color:var(--mut)}.trbox .v{font-size:17px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
@@ -1040,17 +1046,19 @@ async function loadToday() {
     } catch (e) { afErr = e; }
   }
   if (!bsdList.length && !afList.length) {
-    const ofAll = await loadOpenFootballCache();
-    if (ofAll && ofAll.leagues) {
-      const todayStr = ymd(new Date());
-      let ofHtml = "";
-      Object.entries(ofAll.leagues).forEach(([lid, d]) => {
-        const ms = (d.recent || []).concat(d.upcoming || []).filter(m => m.date === todayStr);
-        if (!ms.length) return;
-        const lg = LG[Number(lid)] || { cn: d.name || ("联赛 " + lid), ct: "" };
-        ofHtml += `<div class="lghead"><img src="${leagueLogo(Number(lid))}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="n">共 ${ms.length} 场 · 开源缓存</span></div>` + ms.map(ofMatchRow).join("");
-      });
-      if (ofHtml) { box.innerHTML = ofHtml; return; }
+    const todayStr = ymd(new Date());
+    for (const [loader, label] of [[loadFootballDataCache, "football-data.org"], [loadOpenFootballCache, "开源缓存"]]) {
+      const cacheAll = await loader();
+      if (cacheAll && cacheAll.leagues) {
+        let cHtml = "";
+        Object.entries(cacheAll.leagues).forEach(([lid, d]) => {
+          const ms = (d.recent || []).concat(d.upcoming || []).filter(m => m.date === todayStr);
+          if (!ms.length) return;
+          const lg = LG[Number(lid)] || { cn: d.name || ("联赛 " + lid), ct: "" };
+          cHtml += `<div class="lghead"><img src="${leagueLogo(Number(lid))}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="n">共 ${ms.length} 场 · ${label}</span></div>` + ms.map(ofMatchRow).join("");
+        });
+        if (cHtml) { box.innerHTML = cHtml; return; }
+      }
     }
     if (!getBsdKey() && (!hasKey() || (afErr && afErr.message === "NO_KEY"))) {
       box.innerHTML = lang === "en" ? '<div class="empty">Today\'s hot matches need a BSD Token or API-Football key — see API Settings above.</div>' : '<div class="empty">今日热门赛事需要 BSD Token 或 API-Football Key，设置后自动显示（见上方接口设置）。</div>';
@@ -1110,7 +1118,7 @@ async function renderRegions() {
   grid.innerHTML = ids.map(id => `<div class="lgcard" onclick="openLeague(${id})"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'"><div class="n" title="${esc(lang === "en" ? LG[id].en : LG[id].cn)}">${lang === "en" ? LG[id].en : LG[id].cn}</div><div class="c">${lang === "en" ? (REGION_EN[LG[id].rg] || "") : LG[id].ct}</div></div>`).join("");
 }
 function setRegion(r) { curRegion = r; renderRegions(); }
-let OF_CACHE = undefined;
+let OF_CACHE = undefined, PI_INDEX = null;
 async function loadOpenFootballCache() {
   if (OF_CACHE !== undefined) return OF_CACHE;
   try {
@@ -1118,8 +1126,29 @@ async function loadOpenFootballCache() {
     if (!res.ok) { OF_CACHE = null; return null; }
     const j = await res.json();
     OF_CACHE = (j && j.leagues) ? j : null;
+    if (OF_CACHE && OF_CACHE.piRatings) {
+      PI_INDEX = {};
+      Object.entries(OF_CACHE.piRatings).forEach(([team, val]) => {
+        PI_INDEX[deacc(team).toLowerCase().replace(/[^a-z0-9]/g, "")] = { team, ...val };
+      });
+    }
   } catch (e) { OF_CACHE = null; }
   return OF_CACHE;
+}
+function lookupPi(name) {
+  if (!PI_INDEX || !name) return null;
+  const raw = String(name).trim();
+  const en = TEAM_EN[raw] || raw;
+  const norm = x => deacc(x).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const clean = deacc(en).toLowerCase().trim();
+  const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
+    .replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim();
+  for (const c of [clean, stripped]) {
+    if (!c) continue;
+    const hit = PI_INDEX[norm(c)];
+    if (hit) return hit;
+  }
+  return null;
 }
 function ofMatchRow(m) {
   const done = m.hg != null && m.ag != null;
@@ -1132,11 +1161,51 @@ function ofMatchRow(m) {
     ${m.ht ? `<div class="msub"><span><span class="htico">HT</span> ${esc(m.ht)}</span></div>` : ""}
   </div><div>${m.round ? `<span class="badge lgbadge">${esc(m.round)}</span>` : ""}</div></div>`;
 }
-function renderOpenFootballLeague(id, lg, data, updatedAt) {
-  let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${data.season ? " · " + esc(data.season) : ""} · 开源缓存${updatedAt ? " (" + esc(updatedAt) + ")" : ""}</span></div>`;
+let FD_CACHE = undefined, INTL_ODDS = undefined;
+async function loadFootballDataCache() {
+  if (FD_CACHE !== undefined) return FD_CACHE;
+  try {
+    const res = await fetch("football_data_cache.json?t=" + Math.floor(Date.now() / 300000));
+    if (!res.ok) { FD_CACHE = null; return null; }
+    const j = await res.json();
+    FD_CACHE = (j && j.leagues) ? j : null;
+  } catch (e) { FD_CACHE = null; }
+  return FD_CACHE;
+}
+async function loadIntlOddsCache() {
+  if (INTL_ODDS !== undefined) return INTL_ODDS;
+  try {
+    const res = await fetch("intl_odds_cache.json?t=" + Math.floor(Date.now() / 300000));
+    if (!res.ok) { INTL_ODDS = null; return null; }
+    const j = await res.json();
+    INTL_ODDS = (j && Array.isArray(j.matches)) ? j : null;
+  } catch (e) { INTL_ODDS = null; }
+  return INTL_ODDS;
+}
+function lookupIntlOdds(homeName, awayName) {
+  if (!INTL_ODDS || !INTL_ODDS.matches || !homeName || !awayName) return null;
+  const norm = x => {
+    const en = TEAM_EN[String(x || "").trim()] || String(x || "").trim();
+    return deacc(en).toLowerCase().replace(/\b(fc|cf|sc|ac|as|sv|afc|united|city|club|calcio|04|05|1899|1907)\b/g, "").replace(/[^a-z0-9]/g, "");
+  };
+  const nh = norm(homeName), na = norm(awayName);
+  if (!nh || !na) return null;
+  const match = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)));
+  return INTL_ODDS.matches.find(m => match(norm(m.home), nh) && match(norm(m.away), na)) || null;
+}
+function intlOddsLineHtml(io) {
+  if (!io || !Array.isArray(io.odds) || io.odds.length < 3) return "";
+  const dv = devigOdds(io.odds);
+  const tail = dv ? `（去水 胜 ${(dv.probs[0]*100).toFixed(1)}% / 平 ${(dv.probs[1]*100).toFixed(1)}% / 负 ${(dv.probs[2]*100).toFixed(1)}% · 返还率 ${dv.payout.toFixed(1)}%）` : "";
+  return `<div class="kv"><span>国际机构均赔 (${io.books || ""}家)</span><b>${io.odds[0].toFixed(2)} / ${io.odds[1].toFixed(2)} / ${io.odds[2].toFixed(2)}</b></div>` +
+    (tail ? `<p class="note" style="margin-top:2px">国际盘口${tail}</p>` : "");
+}
+function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
+  const tag = srcLabel || "开源缓存";
+  let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${data.season ? " · " + esc(data.season) : ""} · ${esc(tag)}${updatedAt ? " (" + esc(updatedAt) + ")" : ""}</span></div>`;
   const rows = data.standings || [];
   if (rows.length) {
-    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">来源 openfootball 免费公开数据</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
+    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">来源 ${esc(tag)}</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
       rows.map(r => `<tr><td><span class="rk">${r.position}</span></td><td class="tm">${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`).join("") + "</table></div></div>";
   }
   if ((data.recent || []).length) html += `<div class="card"><h3>最近赛果</h3>${data.recent.slice(0, 10).map(ofMatchRow).join("")}</div>`;
@@ -1156,6 +1225,12 @@ async function openLeague(id) {
       CUR_BSD_LG = id;
       try { box.innerHTML = await openLeagueBSD(id, lg, bid); return; } catch (e) {}
     }
+  }
+  const fdAll = await loadFootballDataCache();
+  const fdLg = fdAll && fdAll.leagues && fdAll.leagues[String(id)];
+  if (fdLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, fdLg, fdAll.updatedAt, "football-data.org");
+    return;
   }
   try {
     let season = 2026, firstErr = "";
@@ -1267,7 +1342,7 @@ async function loadCorners(teamId, btn, excludeId) {
 </script>
 
 <script>
-/* ---------- 预测模型（Dixon-Coles + 双变量泊松融合 + 市场去水对比） ---------- */
+/* ---------- 预测模型（Dixon-Coles + 双变量泊松 + 负二项三模型融合 + 贝叶斯市场融合） ---------- */
 const FACT = [1,1,2,6,24,120,720,5040,40320,362880];
 function pois(k, l) { return Math.exp(-l) * Math.pow(l, k) / (FACT[k] || 1); }
 function bivarPois(i, j, l1, l2, l3) {
@@ -1278,11 +1353,19 @@ function bivarPois(i, j, l1, l2, l3) {
   }
   return Math.exp(-(l1 + l2 + l3)) * s;
 }
+function nbVec(N, l, rDisp) {
+  const out = [Math.pow(rDisp / (rDisp + l), rDisp)];
+  const q = l / (rDisp + l);
+  for (let k = 1; k <= N; k++) out.push(out[k - 1] * ((k - 1 + rDisp) / k) * q);
+  return out;
+}
 function predict(lh, la, rq) {
-  const N = 8, rho = -0.13, M = [];
+  const N = 8, rho = -0.13, rDisp = 12, M = [];
   const l3 = Math.min(0.18, 0.08 * Math.min(lh, la));
   const l1 = Math.max(0.05, lh - l3), l2 = Math.max(0.05, la - l3);
-  let sum = 0;
+  const nbh = nbVec(N, lh, rDisp), nba = nbVec(N, la, rDisp);
+  let sum = 0, sDc = 0, sBp = 0, sNb = 0;
+  const sub = { dc: [0,0,0], bp: [0,0,0], nb: [0,0,0] };
   for (let i = 0; i <= N; i++) {
     M[i] = [];
     for (let j = 0; j <= N; j++) {
@@ -1292,10 +1375,17 @@ function predict(lh, la, rq) {
       else if (i===1&&j===0) pdc *= Math.max(0, 1 + la*rho);
       else if (i===1&&j===1) pdc *= Math.max(0, 1 - rho);
       const pbp = bivarPois(i, j, l1, l2, l3);
-      const p = 0.60 * pdc + 0.40 * pbp;
+      const pnb = nbh[i] * nba[j];
+      const idx = i > j ? 0 : (i === j ? 1 : 2);
+      sub.dc[idx] += pdc; sDc += pdc;
+      sub.bp[idx] += pbp; sBp += pbp;
+      sub.nb[idx] += pnb; sNb += pnb;
+      const p = 0.45 * pdc + 0.30 * pbp + 0.25 * pnb;
       M[i][j] = p; sum += p;
     }
   }
+  const norm3 = (arr, t) => ({ hw: arr[0]/(t||1), dr: arr[1]/(t||1), aw: arr[2]/(t||1) });
+  const models = { dc: norm3(sub.dc, sDc), bp: norm3(sub.bp, sBp), nb: norm3(sub.nb, sNb) };
   let hw = 0, dr = 0, aw = 0, o25 = 0, btts = 0, rhw = 0, rdr = 0, raw = 0;
   const hasRq = rq != null && !isNaN(Number(rq));
   const rqv = hasRq ? Number(rq) : 0;
@@ -1309,7 +1399,31 @@ function predict(lh, la, rq) {
     scores.push([i + ":" + j, p]);
   }
   scores.sort((a, b) => b[1] - a[1]);
-  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
+  const pickOf = o => [o.hw, o.dr, o.aw].indexOf(Math.max(o.hw, o.dr, o.aw));
+  const agree = pickOf(models.dc) === pickOf(models.bp) && pickOf(models.bp) === pickOf(models.nb);
+  const sorted3 = [hw, dr, aw].slice().sort((a, b) => b - a);
+  const gap = sorted3[0] - sorted3[1];
+  const conf = (agree && gap >= 0.16) ? { cls: "hi", txt: "高置信" } : (agree && gap >= 0.08) ? { cls: "md", txt: "中置信" } : { cls: "lo", txt: "胶着/谨慎" };
+  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
+}
+/* 贝叶斯对数池融合（Logarithmic Opinion Pool）：结合统计模型与去水市场隐含概率 */
+function bayesBlend(statProbs, mktProbs, wStat) {
+  const w = wStat == null ? 0.65 : wStat;
+  const raw = statProbs.map((p, i) => Math.pow(Math.max(1e-6, p), w) * Math.pow(Math.max(1e-6, mktProbs[i]), 1 - w));
+  const s = raw.reduce((a, b) => a + b, 0) || 1;
+  return raw.map(x => x / s);
+}
+function modelBreakdownHtml(r, hn, an) {
+  if (!r || !r.models) return "";
+  const ms = [
+    ["Dixon-Coles (45%)", r.models.dc],
+    ["双变量泊松 (30%)", r.models.bp],
+    ["负二项分布 (25%)", r.models.nb]
+  ];
+  return `<details class="jcall"><summary>🔬 3 大子模型分项对比（Dixon-Coles / 双变量泊松 / 负二项）</summary>
+    <table class="edgetbl"><tr><th style="text-align:left">子模型</th><th>${esc(hn)}胜</th><th>平局</th><th>${esc(an)}胜</th></tr>` +
+    ms.map(([nm, o]) => `<tr><td style="text-align:left">${nm}</td><td>${(o.hw*100).toFixed(1)}%</td><td>${(o.dr*100).toFixed(1)}%</td><td>${(o.aw*100).toFixed(1)}%</td></tr>`).join("") +
+    `</table></details>`;
 }
 /* 赔率去水（Power Method）：从竞彩 SP 还原真实市场隐含概率 */
 function devigOdds(odds) {
@@ -1333,18 +1447,19 @@ function devigOdds(odds) {
 function valueEdgeHtml(r, spf, hn, an) {
   const mkt = devigOdds(spf);
   if (!mkt) return "";
+  const bay = bayesBlend([r.hw, r.dr, r.aw], mkt.probs, 0.65);
   const rows = [
-    [hn + " 胜", r.hw, mkt.probs[0], spf[0]],
-    ["平局", r.dr, mkt.probs[1], spf[1]],
-    [an + " 胜", r.aw, mkt.probs[2], spf[2]]
+    [hn + " 胜", r.hw, mkt.probs[0], bay[0], spf[0]],
+    ["平局", r.dr, mkt.probs[1], bay[1], spf[1]],
+    [an + " 胜", r.aw, mkt.probs[2], bay[2], spf[2]]
   ];
-  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">模型 vs 市场去水隐含概率 <span style="font-size:11px;color:var(--mut);font-weight:400">竞彩返还率 ${mkt.payout.toFixed(1)}%</span></h3>
-    <table class="edgetbl"><tr><th style="text-align:left">结果</th><th>官方SP</th><th>市场去水</th><th>模型融合</th><th>偏离</th></tr>` +
-    rows.map(([lb, mp, kp, sp]) => {
+  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">模型 vs 市场去水 &amp; 贝叶斯融合 <span style="font-size:11px;color:var(--mut);font-weight:400">返还率 ${mkt.payout.toFixed(1)}%</span></h3>
+    <div class="tblwrap"><table class="edgetbl"><tr><th style="text-align:left">结果</th><th>SP</th><th>去水市场</th><th>纯模型</th><th>贝叶斯融合</th><th>偏离</th></tr>` +
+    rows.map(([lb, mp, kp, bp, sp]) => {
       const diff = (mp - kp) * 100;
       const cls = diff >= 3.0 ? "ehi" : diff > 0 ? "epos" : "eneg";
-      return `<tr><td style="text-align:left;font-weight:600">${esc(lb)}</td><td>${Number(sp).toFixed(2)}</td><td>${(kp*100).toFixed(1)}%</td><td><b>${(mp*100).toFixed(1)}%</b></td><td><span class="${cls}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%</span></td></tr>`;
-    }).join("") + `</table></div>`;
+      return `<tr><td style="text-align:left;font-weight:600">${esc(lb)}</td><td>${Number(sp).toFixed(2)}</td><td>${(kp*100).toFixed(1)}%</td><td>${(mp*100).toFixed(1)}%</td><td><b>${(bp*100).toFixed(1)}%</b></td><td><span class="${cls}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%</span></td></tr>`;
+    }).join("") + `</table></div></div>`;
 }
 function probRows(r, hn, an) {
   const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span></div>`;
@@ -1438,6 +1553,11 @@ function restDaysFrom(list, refMs) {
   const d = Math.round((refMs - t) / 86400000);
   return d >= 0 && d <= 21 ? d : null;
 }
+function piLineHtml(pi, hn, an) {
+  if (!pi) return "";
+  const sign = pi.diff > 0 ? "+" : "";
+  return `<div class="kv"><span>Pi-Rating 主/客实力分</span><b>${esc(hn)}(主) ${pi.h.toFixed(2)} vs ${esc(an)}(客) ${pi.a.toFixed(2)}（${sign}${pi.diff.toFixed(2)}）</b></div>`;
+}
 function restLineHtml(rest, hn, an) {
   if (!rest || rest.h == null || rest.a == null) return "";
   const note = rest.adj ? "（已纳入疲劳修正）" : "";
@@ -1447,7 +1567,9 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   const [hf, af] = await Promise.all([
     teamSeasonFx(homeId).then(l => fxLast(l, 10, excludeId)),
     teamSeasonFx(awayId).then(l => fxLast(l, 10, excludeId)),
-    loadEloCache()
+    loadEloCache(),
+    loadOpenFootballCache(),
+    loadIntlOddsCache()
   ]);
   const hr = teamRates(hf.filter(f => f.fixture.id !== excludeId), homeId);
   const ar = teamRates(af.filter(f => f.fixture.id !== excludeId), awayId);
@@ -1475,27 +1597,45 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
     lh *= (1 + rf); la *= (1 - rf);
     restAdj = true;
   }
+  let pi = null;
+  const ph = lookupPi(homeName || AF_TEAM_NAMES[homeId]);
+  const pa = lookupPi(awayName || AF_TEAM_NAMES[awayId]);
+  if (ph && pa) {
+    const pdiff = ph.h - pa.a;
+    const pfac = Math.max(-0.14, Math.min(0.14, pdiff * 0.08));
+    lh *= (1 + pfac); la *= (1 - pfac);
+    pi = { h: ph.h, a: pa.a, diff: pdiff };
+  }
   const rest = (hRest != null && aRest != null) ? { h: hRest, a: aRest, adj: restAdj } : null;
+  const intl = lookupIntlOdds(homeName || AF_TEAM_NAMES[homeId], awayName || AF_TEAM_NAMES[awayId]);
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-  return { r: predict(lh, la, rq), lh, la, elo, rest };
+  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl };
 }
 async function runCustomPredict() {
-  await loadEloCache();
+  await Promise.all([loadEloCache(), loadOpenFootballCache()]);
   const v = id => parseFloat($(id).value) || 0;
   const hn = $("pHomeName").value || "主队", an = $("pAwayName").value || "客队";
   let lh = Math.max(0.15, (v("pHomeGF") + v("pAwayGA"))/2 * 1.08);
   let la = Math.max(0.15, (v("pAwayGF") + v("pHomeGA"))/2 * 0.95);
-  let elo = null;
+  let elo = null, pi = null;
   const eh = lookupElo(hn), ea = lookupElo(an);
   if (eh && ea) {
     const diff = eh.elo - ea.elo;
     const fac = Math.max(-0.22, Math.min(0.22, diff / 1600));
-    lh = Math.min(4.2, Math.max(0.15, lh * (1 + fac)));
-    la = Math.min(4.2, Math.max(0.15, la * (1 - fac)));
+    lh *= (1 + fac); la *= (1 - fac);
     elo = { h: Math.round(eh.elo), a: Math.round(ea.elo), diff: Math.round(diff) };
   }
-  $("customOut").innerHTML = probRows(predict(lh, la), hn, an) + eloLineHtml(elo, hn, an) +
-    `<p class="note" style="margin-top:8px">期望进球：${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（含主场加成、Dixon-Coles 低比分修正${elo ? " + Club Elo 实力分修正" : ""}）</p>`;
+  const ph = lookupPi(hn), pa = lookupPi(an);
+  if (ph && pa) {
+    const pdiff = ph.h - pa.a;
+    const pfac = Math.max(-0.14, Math.min(0.14, pdiff * 0.08));
+    lh *= (1 + pfac); la *= (1 - pfac);
+    pi = { h: ph.h, a: pa.a, diff: pdiff };
+  }
+  lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
+  const res = predict(lh, la);
+  $("customOut").innerHTML = probRows(res, hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
+    `<p class="note" style="margin-top:8px">期望进球：${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（Dixon-Coles + 双变量泊松 + 负二项融合${elo ? " + Club Elo" : ""}${pi ? " + Pi-Rating" : ""}）</p>`;
 }
 
 /* ---------- 竞彩数据（matches.json，每30分钟自动同步） ---------- */
@@ -1538,7 +1678,7 @@ async function loadJingcai() {
       if (!(day.matches || []).length) return;
       html += `<div class="sec">📅 ${esc(day.dateLabel || day.salesDate || "")} · 提前在售 ${day.matches.length} 场</div>` + day.matches.map(jcRow).join("");
     });
-    if ((d.results || []).length) html += `<div class="sec">🏁 赛果复盘（近3个销售日）</div>` + d.results.map(jcResultRow).join("");
+    if ((d.results || []).length) html += `<div class="sec">🏁 赛果复盘（近3个销售日）</div>` + jcTrackRecordHtml(d.results) + d.results.map(jcResultRow).join("");
     html += `<p class="note">本页只展示赔率与计算，不提供购买渠道；实际出票以体彩实体店 SP 为准。</p>`;
     box.innerHTML = html;
   } catch (e) {
@@ -1546,6 +1686,36 @@ async function loadJingcai() {
   }
 }
 
+function jcTrackRecordHtml(results) {
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); } catch (e) {}
+  let n = 0, hits = 0, rpsSum = 0, brierSum = 0;
+  (results || []).forEach(r => {
+    const saved = store[`${r.salesDate}|${r.code}`];
+    if (!saved || !Array.isArray(saved.probs) || saved.probs.length < 3) return;
+    const parts = String(r.score || "").split(":");
+    const hg = Number(parts[0]), ag = Number(parts[1]);
+    if (isNaN(hg) || isNaN(ag)) return;
+    const out = hg > ag ? "H" : hg < ag ? "A" : "D";
+    const y = [out === "H" ? 1 : 0, out === "D" ? 1 : 0, out === "A" ? 1 : 0];
+    const p = saved.probs.map(x => Number(x) / 100);
+    n++;
+    if (saved.pick === out) hits++;
+    const c1 = p[0] - y[0], c2 = (p[0] + p[1]) - (y[0] + y[1]);
+    rpsSum += 0.5 * (c1 * c1 + c2 * c2);
+    brierSum += (p[0] - y[0]) ** 2 + (p[1] - y[1]) ** 2 + (p[2] - y[2]) ** 2;
+  });
+  if (!n) return "";
+  const rps = rpsSum / n, brier = brierSum / n, acc = (hits / n) * 100;
+  return `<div class="card"><h3>📊 本机模型历史复盘（近3日已预测场次）</h3>
+    <div class="trgrid">
+      <div class="trbox"><div class="l">已复盘</div><div class="v">${n} 场</div></div>
+      <div class="trbox"><div class="l">胜平负命中</div><div class="v" style="color:${acc>=50?'var(--grn)':'var(--txt)'}">${acc.toFixed(1)}%</div></div>
+      <div class="trbox"><div class="l">平均 RPS</div><div class="v" style="color:${rps<=0.20?'var(--grn)':'var(--txt)'}">${rps.toFixed(3)}</div></div>
+      <div class="trbox"><div class="l">Brier 评分</div><div class="v">${brier.toFixed(3)}</div></div>
+    </div>
+    <p class="note" style="margin-top:8px">RPS（分级概率评分）与 Brier 评分越低代表概率校准越精准（行业基准：RPS &lt; 0.20 为优秀）。</p></div>`;
+}
 function jcResultRow(r) {
   const parts = String(r.score || "").split(":");
   const hg = Number(parts[0]), ag = Number(parts[1]);
@@ -1650,8 +1820,8 @@ async function predictJC(i) {
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
-    out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3>${probRows(p.r, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。融合模型：Dixon-Coles (60%) + 双变量泊松 (40%)${p.elo ? " + Club Elo" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
@@ -1782,8 +1952,9 @@ async function loadPredictTab() {
   try {
     const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
-    el.innerHTML = `<div class="card"><h3>融合模型预测（Dixon-Coles + 双变量泊松${p.elo ? " · Elo" : ""}）</h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为 Dixon-Coles (60%) + 双变量泊松 (40%)${p.elo ? " + Club Elo 实力分修正" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+    const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
+    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
@@ -1835,7 +2006,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-25";
+const APP_VER = "20261207-26";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");

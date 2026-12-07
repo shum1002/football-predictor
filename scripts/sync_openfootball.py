@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """
-从开源公有领域数据集 openfootball/football.json（CC0）同步主流联赛赛程、赛果与积分榜，
+从开源公有领域数据集 openfootball/football.json（CC0）同步主流联赛赛程、赛果、积分榜，
+并基于 Constantinou & Fenton (2013) 算法计算各队主客场分离的 Pi-Rating 动态实力分，
 输出为前端可直接读取的静态文件 leagues_cache.json（无需 API Key，不改动 matches.json）。
 """
 import json
+import math
 import sys
 import urllib.error
 import urllib.request
@@ -37,6 +39,42 @@ def fetch_json(url: str, timeout: int = 20):
     req = urllib.request.Request(url, headers={"User-Agent": "football-predictor-sync/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def compute_pi_ratings(finished_matches: list, lam: float = 0.035, gamma: float = 0.70, c: float = 3.0) -> dict:
+    """
+    Constantinou & Fenton (2013) Pi-Rating:
+    每支球队维护独立的主场评分 R_h 与客场评分 R_a，按时间顺序逐场更新。
+    """
+    ratings = {}
+
+    def get_r(team: str):
+        if team not in ratings:
+            ratings[team] = [0.0, 0.0]  # [R_home, R_away]
+        return ratings[team]
+
+    chrono = sorted(finished_matches, key=lambda r: (r["date"], r["time"]))
+    for m in chrono:
+        rh = get_r(m["home"])
+        ra = get_r(m["away"])
+        # 预期净胜球差（基于主队主场分与客队客场分）
+        exp_h = (10 ** (abs(rh[0]) / c) - 1.0) * (1.0 if rh[0] >= 0 else -1.0)
+        exp_a = (10 ** (abs(ra[1]) / c) - 1.0) * (1.0 if ra[1] >= 0 else -1.0)
+        exp_gd = exp_h - exp_a
+        act_gd = m["hg"] - m["ag"]
+        err = abs(act_gd - exp_gd)
+        psi = c * math.log10(1.0 + err)
+        psi_h = psi if act_gd >= exp_gd else -psi
+        psi_a = -psi_h
+
+        dh = lam * psi_h
+        da = lam * psi_a
+        rh[0] += dh
+        rh[1] += gamma * dh
+        ra[1] += da
+        ra[0] += gamma * da
+
+    return {t: {"h": round(v[0], 3), "a": round(v[1], 3)} for t, v in ratings.items()}
 
 
 def parse_league_payload(data: dict, season: str) -> dict:
@@ -117,6 +155,8 @@ def parse_league_payload(data: dict, season: str) -> dict:
         else:
             upcoming.append(rec)
 
+    pi_ratings = compute_pi_ratings(finished)
+
     table = []
     for row in stats.values():
         row["gd"] = row["gf"] - row["ga"]
@@ -138,6 +178,7 @@ def parse_league_payload(data: dict, season: str) -> dict:
         "standings": table,
         "recent": finished[:15],
         "upcoming": upcoming[:20],
+        "piRatings": pi_ratings,
     }
 
 
@@ -147,6 +188,7 @@ def main():
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "source": "openfootball/football.json (CC0 Public Domain)",
         "leagues": {},
+        "piRatings": {},
     }
 
     for af_id, filename in LEAGUE_FILES.items():
@@ -157,6 +199,8 @@ def main():
                 raw = fetch_json(url)
                 parsed = parse_league_payload(raw, season)
                 if parsed["standings"] or parsed["recent"] or parsed["upcoming"]:
+                    result["piRatings"].update(parsed.get("piRatings") or {})
+                    parsed.pop("piRatings", None)
                     result["leagues"][af_id] = parsed
                     print(
                         f"[OK] league {af_id} ({filename}, {season}): "
@@ -173,7 +217,7 @@ def main():
             print(f"[SKIP] league {af_id} ({filename}) not available", file=sys.stderr)
 
     out_path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Wrote {out_path} with {len(result['leagues'])} leagues.")
+    print(f"Wrote {out_path} with {len(result['leagues'])} leagues and {len(result['piRatings'])} Pi-Ratings.")
 
 
 if __name__ == "__main__":
