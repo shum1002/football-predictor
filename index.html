@@ -34,6 +34,7 @@
     .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:5px;padding:1px;flex:0 0 auto}
     .lghead .c{color:var(--mut);font-weight:400;font-size:12px}
     .lghead .n{margin-left:auto;color:var(--mut);font-size:12px;font-weight:400;white-space:nowrap}
+    .jcp-slot{margin:-4px 0 10px}
     .match{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 10px;align-items:center;cursor:pointer;transition:border-color .15s,background-color .15s}
     @media(hover:hover){.match:hover,.lgcard:hover,.teamrow:hover{border-color:var(--acc)}}
     .match.sel{outline:2px solid var(--acc);outline-offset:-2px}
@@ -1251,7 +1252,7 @@ async function loadPredictHub() {
     $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" onclick="predictJC(${i})">
       <div class="mtime">${esc(m.code.replace("周",""))}<br>${esc(m.kickoff)}</div>
       <div class="mteams"><div class="mrow"><span class="nm">${esc(m.home)}</span></div><div class="mrow"><span class="nm">${esc(m.away)}</span></div></div>
-      <div><span class="badge lgbadge">${esc(m.league)}</span></div></div>`).join("");
+      <div><span class="badge lgbadge">${esc(m.league)}</span></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`).join("");
   } catch (e) { $("jcPredictList").innerHTML = `<div class="empty">竞彩场次加载失败：${esc(e.message)}</div>`; }
   try {
     const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
@@ -1269,10 +1270,11 @@ async function findTeamId(cnName) {
 }
 async function predictJC(i) {
   const m = (jcData._all || jcData.matches)[i];
-  const out = $("jcPredictOut");
+  const out = $("jcpSlot" + i) || $("jcPredictOut");
+  document.querySelectorAll(".jcp-slot").forEach(s => { if (s !== out) { s.innerHTML = ""; s.style.display = "none"; } });
+  out.style.display = "";
   out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
   document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
-  out.scrollIntoView({ behavior: "smooth", block: "start" });
   try {
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
     if (!hid || !aid) {
@@ -1467,7 +1469,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-19";
+const APP_VER = "20261207-20";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
