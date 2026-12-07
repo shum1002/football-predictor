@@ -317,10 +317,12 @@ const I18N = {
   "btnCustomPredict": "Predict"
 };
 const I18N_PH = { "teamSearch": "Search a team (Chinese or English, e.g. Arsenal)" };
+const I18N_VAL = { "pHomeName": "Home team", "pAwayName": "Away team" };
 function applyI18n() {
   if (lang !== "en") return;
   Object.keys(I18N).forEach(id => { const el = $(id); if (el) el.innerHTML = I18N[id]; });
   Object.keys(I18N_PH).forEach(id => { const el = $(id); if (el) el.placeholder = I18N_PH[id]; });
+  Object.keys(I18N_VAL).forEach(id => { const el = $(id); if (el && (el.value === "主队" || el.value === "客队")) el.value = I18N_VAL[id]; });
 }
 
 /* ---------- 缓存（节省免费额度：每天约100次） ---------- */
