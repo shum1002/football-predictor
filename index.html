@@ -244,7 +244,10 @@ async function api(path, ttlMs) {
   const res = await fetch(API_BASE + path, { headers: { "x-apisports-key": key } });
   if (!res.ok) throw new Error("API 请求失败 " + res.status);
   const json = await res.json();
-  if (json.errors && Object.keys(json.errors).length) throw new Error("API 额度或参数问题：" + JSON.stringify(json.errors));
+  if (json.errors && Object.keys(json.errors).length) {
+    if (json.errors.token) throw new Error("NO_KEY");
+    throw new Error("API 额度或参数问题：" + JSON.stringify(json.errors));
+  }
   cacheSet(path, json.response || []);
   return json.response || [];
 }
@@ -252,7 +255,8 @@ function keySetupHtml() {
   return `<div class="card" style="margin-top:14px"><h3>先填一次你的 API-Football Key</h3>
   <p class="note">实时比赛、联赛、球队、近况、角球罚牌这些数据来自 API-Football。把你在原版预测器里用的那个 Key 粘贴到下面，只需填一次 — 它只保存在这台设备的浏览器里，不会写进网站代码、不会公开。没有 Key 可去 dashboard.api-football.com 免费申请（每天 100 次免费额度，本页有缓存省着用）。竞彩赔率和计算器不需要 Key。</p>
   <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="粘贴你的 Key" />
-  <p style="margin-top:12px"><button class="btn" onclick="saveKey()">保存并加载数据</button></p></div>`;
+  <p style="margin-top:12px"><button class="btn" onclick="saveKey()">保存并加载数据</button></p>
+  <p class="note" style="margin-top:10px">如果刚填过还是报错：多半是没复制全，或者 Key 在后台被重置过（重置后旧的就作废了）。回后台 My Access 页，复制<b>当前显示的那一串</b>，回来重新粘贴保存即可。</p></div>`;
 }
 function saveKey() {
   const v = ($("keyInput").value || "").trim();
