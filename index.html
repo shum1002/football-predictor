@@ -678,6 +678,7 @@
   </div>
 </nav>
 
+<script src="./js/zh_translator.js"></script>
 <script>
 "use strict";
 const API_BASE = "https://v3.football.api-sports.io";
@@ -795,7 +796,7 @@ function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHt
 
 /* ---------- BSD（Bzzoiro）直播数据源：免费 7500 次/天 ---------- */
 function getBsdKey() { try { return localStorage.getItem("fp3_bsdkey") || ""; } catch (e) { return ""; } }
-let BSD_OK = null, BSD_LEAGUES = null, BSD_LEAGUES_LIST = null;
+let BSD_OK = null, BSD_LEAGUES = null, BSD_LEAGUES_LIST = null, BSD_LG_CT = {};
 function toggleApiSettings() {
   const el = $("apiSettings"); const open = el.style.display === "none";
   el.style.display = open ? "" : "none";
@@ -827,7 +828,7 @@ async function bsdLeagueList() {
     const ls = await bsdFetch("/api/v2/leagues/?limit=200");
     BSD_LEAGUES_LIST = Array.isArray(ls) ? ls.filter(l => l && l.id != null) : [];
     const m = {};
-    BSD_LEAGUES_LIST.forEach(l => { m[l.id] = l.name || ""; });
+    BSD_LEAGUES_LIST.forEach(l => { m[l.id] = l.name || ""; BSD_LG_CT[l.id] = l.country || l.country_name || ""; });
     BSD_LEAGUES = m;
   } catch (e) {
     BSD_LEAGUES_LIST = [];
@@ -1257,12 +1258,20 @@ async function bsdTodayGroupsHtml(items) {
     return bsdRow(ev, lcn(raw));
   }).join("");
 }
+function bsdLgCn(ev, raw) {
+  const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
+  const ct = String(BSD_LG_CT[lid] || "").toLowerCase();
+  const nl = deacc(String(raw || "")).toLowerCase().trim();
+  if (nl === "serie b" || nl === "serie bkt") { if (ct.includes("brazil")) return "巴乙"; if (ct.includes("ital")) return "意乙"; }
+  if (nl === "superliga" || nl === "3f superliga") { if (ct.includes("roman")) return "罗马尼亚超级联赛"; if (ct.includes("denmark") || ct.includes("danish")) return "丹超"; }
+  return lcn(raw);
+}
 async function bsdGroupsHtml(items) {
   const leagues = await bsdLeagues();
   return items.map(ev => {
     const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
     const raw = ev.league_name || (ev.league && ev.league.name) || leagues[lid] || ("联赛 " + lid);
-    return bsdRow(ev, lcn(raw));
+    return bsdRow(ev, bsdLgCn(ev, raw));
   }).join("");
 }
 
@@ -1374,6 +1383,7 @@ function lcn(name) {
   if (BSD_LG_CN[nl]) return BSD_LG_CN[nl];
   const hit = lgByName(n);
   if (hit) return hit.cn;
+  try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getLeagueName("", n); if (z && z !== n) return z; } } catch (e) {}
   const tr = leagueCN({ name: n });
   if (!tr || tr === "联赛") return n;
   return tr;
@@ -1404,6 +1414,7 @@ function tcn(n) {
   if (TEAM_CN[n]) return TEAM_CN[n];
   const hit = TEAM_CN_N[deacc(n).toLowerCase()];
   if (hit) return hit;
+  try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getTeamName("", n); if (z && z !== n) return z; } } catch (e) {}
   const stripped = deacc(n).toLowerCase().replace(/\s+(fc|tc|jk|cf|sc|afc|bk|sk|fk|ac|as|sv|if|ff|04|1907|1899|05)$/, "").trim();
   if (stripped !== deacc(n).toLowerCase() && TEAM_CN_N[stripped]) return TEAM_CN_N[stripped];
   let mm = n; const labs = [];
@@ -1436,6 +1447,7 @@ function jcLogo(cn){ const u = CREST[cn] || (TEAM_EN[cn] ? crestUrl(TEAM_EN[cn])
 let JC_TAGS = {}, BD_TAGS = {};
 async function loadJcTags(){ try{ const r = await fetch("matches.json?t=" + Date.now()); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) map[m.home + "|" + m.away] = m.code || ""; }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m)); try { if (typeof curView !== "undefined" && curView === "live") loadLive(); } catch(e){} }catch(e){} }
 loadJcTags();
+if (window.zhTranslator) { window.zhTranslator.init().then(() => { try { if (typeof curView !== "undefined" && curView === "live") loadLive(); } catch (e) {} }).catch(() => {}); }
 function jcTagsHtml(homeEn, awayEn){ const k = tcn(homeEn) + "|" + tcn(awayEn); let s = ""; if (JC_TAGS[k]) s += `<span class="tagcode">${esc(JC_TAGS[k])}</span><span class="sq">竞</span>`; if (BD_TAGS[k]) s += `<span class="sq">单</span>`; return s; }
 function jcName(cn){ const en = TEAM_EN[cn] || ""; return esc(cn) + (lang !== "en" && en && en !== cn ? `<span class="tn-en">${esc(en)}</span>` : ""); }
 /* 点击涟漪反馈（v32）：点页面任何位置都有触感扩散 */
@@ -1832,8 +1844,15 @@ async function fetchEspnBoard(force) {
   ESPN_CACHE = { t: Date.now(), items: flat };
   return flat;
 }
+function espnTeamCn(team) {
+  if (!team) return "";
+  const dn = team.displayName || "";
+  try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getTeamName(team.id || "", dn); if (z && z !== dn) return z; } } catch (e) {}
+  return tcn(dn);
+}
 function espnCardRow(item) {
   const { ev, lg } = item;
+  const lgCn = (() => { try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getLeagueName(lg.slug, lg.cn); if (z) return z; } } catch (e) {} return lg.cn; })();
   const comp = ev.competitions && ev.competitions[0];
   if (!comp) return "";
   const home = (comp.competitors || []).find(c => c.homeAway === "home") || comp.competitors[0];
@@ -1854,17 +1873,17 @@ function espnCardRow(item) {
   const lpHtml = isLive ? liveProbBar(minNum, hs, as, 0, 0) : "";
   const cdS = stType === "sched" ? fmtCountdown(ev.date) : "";
   const tagsHtml = jcTagsHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "");
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-hot="1" data-th="${esc(tcn(home.team && home.team.displayName || ""))}" data-ta="${esc(tcn(away.team && away.team.displayName || ""))}" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-hot="1" data-th="${esc(espnTeamCn(home.team))}" data-ta="${esc(espnTeamCn(away.team))}" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
     <div class="ls-top">
-      <div class="l"><span class="lg">${esc(lg.cn)}</span><span class="ko">${esc(ko)}</span></div>
+      <div class="l"><span class="lg">${esc(lgCn)}</span><span class="ko">${esc(ko)}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
       <div class="r"><span class="ls-tag">ESPN</span></div>
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${fkey}',this)" title="关注">${isFav ? "★" : "☆"}</button>
-      <div class="ls-tm h">${(home.team && home.team.logo) ? `<img class="tlogo" src="${esc(home.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(home.team && home.team.displayName || "")}<span class="tname">${esc(tcn(home.team && home.team.displayName || ""))}</span></div>
+      <div class="ls-tm h">${(home.team && home.team.logo) ? `<img class="tlogo" src="${esc(home.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(home.team && home.team.displayName || "")}<span class="tname">${esc(espnTeamCn(home.team))}</span></div>
       ${scHtml}
-      <div class="ls-tm a">${(away.team && away.team.logo) ? `<img class="tlogo" src="${esc(away.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(away.team && away.team.displayName || "")}<span class="tname">${esc(tcn(away.team && away.team.displayName || ""))}</span></div>
+      <div class="ls-tm a">${(away.team && away.team.logo) ? `<img class="tlogo" src="${esc(away.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(away.team && away.team.displayName || "")}<span class="tname">${esc(espnTeamCn(away.team))}</span></div>
       <div></div>
     </div>
     ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
@@ -3179,7 +3198,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261208-37";
+const APP_VER = "20261208-38";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
