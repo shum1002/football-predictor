@@ -13,16 +13,18 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
     :root {
-      --bg: #f4f6fb; --panel: #ffffff; --panel2: #f8fafc; --meta: #fdf3f2;
-      --line: #e2e8f0; --line2: #eef2f6; --txt: #1e293b; --mut: #64748b;
-      --red: #d92c1f; --red2: #e8443a; --grn: #16a34a; --datebg: #fff7f5; --dateline: #f3e2df;
-      --rq-zero-bg: #f1f5f9; --rq-zero-tx: #334155;
+      --bg: #edf2fa; --panel: rgba(255,255,255,.78); --panel2: rgba(240,245,252,.74); --meta: rgba(253,243,242,.78);
+      --line: rgba(21,34,56,.11); --line2: rgba(21,34,56,.07); --txt: #152238; --mut: #5b6b84;
+      --red: #d92c1f; --red2: #e8443a; --grn: #16a34a; --datebg: rgba(255,247,245,.82); --dateline: rgba(217,44,31,.14);
+      --rq-zero-bg: rgba(226,232,240,.72); --rq-zero-tx: #334155;
+      --shadow: 0 6px 20px rgba(15,23,42,.06); --inset: inset 0 1px 0 rgba(255,255,255,.85);
     }
     html[data-theme="dark"] {
-      --bg: #0b1220; --panel: #131c30; --panel2: #0e1626; --meta: #19243d;
-      --line: #22304d; --line2: #1b2947; --txt: #e8eef7; --mut: #8fa3c0;
-      --red: #e5484d; --red2: #e5484d; --grn: #30a46c; --datebg: #111b2e; --dateline: #22304d;
-      --rq-zero-bg: #1e2b45; --rq-zero-tx: #cbd5e1;
+      --bg: #070d1a; --panel: rgba(18,28,49,.68); --panel2: rgba(12,20,36,.60); --meta: rgba(25,36,61,.68);
+      --line: rgba(148,176,220,.16); --line2: rgba(148,176,220,.10); --txt: #edf2fb; --mut: #8fa3c0;
+      --red: #e5484d; --red2: #e5484d; --grn: #30a46c; --datebg: rgba(17,27,46,.76); --dateline: rgba(148,176,220,.14);
+      --rq-zero-bg: rgba(30,43,69,.78); --rq-zero-tx: #cbd5e1;
+      --shadow: 0 8px 24px rgba(0,0,0,.24); --inset: inset 0 1px 0 rgba(255,255,255,.07);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--txt); padding-bottom: calc(96px + env(safe-area-inset-bottom)); overflow-x: hidden; }
@@ -87,7 +89,7 @@
     .bottombar .info { flex: 1; font-size: 13px; color: var(--mut); line-height: 1.45; }
     .bottombar .info b { color: var(--red); font-size: 16px; }
     .clear-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--mut); padding: 4px; }
-    .next-btn { background: var(--red2); color: #fff; border: none; font-size: 15.5px; font-weight: 700; padding: 11px 24px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .next-btn { background: var(--red2); color: #fff; border: none; font-size: 15px; font-weight: 700; padding: 11px 24px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
     .next-btn:disabled { background: var(--line); color: var(--mut); cursor: not-allowed; }
     .panel { background: var(--panel); margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: none; }
     .panel.show { display: block; }
@@ -112,6 +114,14 @@
     .note { font-size: 12px; color: var(--mut); line-height: 1.7; padding: 10px 4px; }
     .toolbar { display: flex; gap: 8px; padding: 10px 0; }
     .toolbar button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 12% 8%, rgba(229,72,77,.10), transparent 42%), radial-gradient(circle at 88% 20%, rgba(59,130,246,.12), transparent 40%); }
+    .tabs, .datebar, .match, .panel, .bottombar, .toolbar button { backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+    .match, .panel { border-radius: 20px; box-shadow: var(--shadow), var(--inset); transition: transform .18s cubic-bezier(.22,.8,.28,1), border-color .18s ease, box-shadow .22s ease; }
+    .cell, .opt, .chip, .next-btn, .toolbar button, .stepper button { transition: transform .14s cubic-bezier(.22,.8,.28,1), background-color .16s ease, border-color .16s ease, color .16s ease; }
+    .cell:active, .opt:active, .chip:active, .next-btn:active, .toolbar button:active, .stepper button:active { transform: scale(.95); }
+    .panel.show { animation: cPanelIn .24s cubic-bezier(.22,.8,.28,1); }
+    @keyframes cPanelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-duration: .01ms !important; } }
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 </head>
