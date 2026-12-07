@@ -13,107 +13,136 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <style>
     :root{
-      --bg:#060a12;--panel:rgba(20,27,42,.72);--panel2:rgba(13,18,30,.66);--card2:rgba(13,18,30,.66);
-      --line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.06);
-      --txt:#f5f7fb;--mut:#8e9bb3;--acc:#2997ff;--acc-bg:rgba(41,151,255,.16);
-      --red:#ff453a;--red-bg:rgba(255,69,58,.16);--grn:#30d158;--grn-bg:rgba(48,209,88,.15);
-      --amb:#ff9f0a;--amb-bg:rgba(255,159,10,.16);--rad:20px;--rad-sm:14px;
-      --tabbg:rgba(18,24,38,.78);--head1:rgba(8,12,22,.82);--head2:rgba(8,12,22,.68);
-      --blbg:#263248;--bltx:#b9c6da;--baraway:#334668;--win:#ffffff;
-      --shadow:0 10px 30px rgba(0,0,0,.28);--shadow-h:0 16px 38px rgba(0,0,0,.38);
-      --inset:inset 0 1px 0 rgba(255,255,255,.08);
+      --bg:#040712;--panel:rgba(16,23,40,.62);--panel2:rgba(10,15,28,.56);--card2:rgba(10,15,28,.56);
+      --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.07);
+      --txt:#f8fafc;--mut:#94a3b8;--acc:#38bdf8;--acc2:#818cf8;--acc-bg:rgba(56,189,248,.16);
+      --red:#fb7185;--red-solid:#e11d48;--red-bg:rgba(244,63,94,.16);
+      --grn:#34d399;--grn-bg:rgba(52,211,153,.15);
+      --amb:#fbbf24;--amb-bg:rgba(251,191,36,.16);
+      --rad:22px;--rad-sm:14px;
+      --tabbg:rgba(14,20,36,.74);--head1:rgba(7,11,24,.74);--head2:rgba(7,11,24,.56);
+      --blbg:#26334d;--bltx:#cbd5e1;--baraway:#33476b;--win:#ffffff;
+      --shadow:0 12px 34px rgba(0,0,0,.32);--shadow-h:0 18px 42px rgba(0,0,0,.44);
+      --inset:inset 0 1px 0 rgba(255,255,255,.11);
       --ease:cubic-bezier(.22,1,.36,1);
     }
     html[data-theme="light"]{
-      --bg:#f5f5f7;--panel:rgba(255,255,255,.82);--panel2:rgba(242,244,248,.82);--card2:rgba(242,244,248,.82);
-      --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.05);
-      --txt:#1d1d1f;--mut:#6e6e73;--acc:#0071e3;--acc-bg:rgba(0,113,227,.10);
-      --red:#d92c1f;--red-bg:rgba(217,44,31,.10);--grn:#159947;--grn-bg:rgba(21,153,71,.10);
-      --amb:#c77700;--amb-bg:rgba(199,119,0,.12);
-      --tabbg:rgba(255,255,255,.84);--head1:rgba(255,255,255,.86);--head2:rgba(245,245,247,.76);
-      --blbg:#e2e8f0;--bltx:#475569;--baraway:#cbd5e1;--win:#000000;
-      --shadow:0 6px 24px rgba(0,0,0,.05);--shadow-h:0 12px 32px rgba(0,0,0,.09);
+      --bg:#eef2fb;--panel:rgba(255,255,255,.68);--panel2:rgba(241,245,253,.72);--card2:rgba(241,245,253,.72);
+      --line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.055);
+      --txt:#0f172a;--mut:#526077;--acc:#0071e3;--acc2:#6366f1;--acc-bg:rgba(0,113,227,.11);
+      --red:#e11d48;--red-solid:#e11d48;--red-bg:rgba(225,29,72,.10);
+      --grn:#059669;--grn-bg:rgba(5,150,105,.11);
+      --amb:#d97706;--amb-bg:rgba(217,119,6,.12);
+      --tabbg:rgba(255,255,255,.76);--head1:rgba(255,255,255,.76);--head2:rgba(244,247,254,.62);
+      --blbg:#e2e8f0;--bltx:#475569;--baraway:#cbd5e1;--win:#020617;
+      --shadow:0 10px 30px rgba(15,23,42,.07);--shadow-h:0 16px 38px rgba(15,23,42,.12);
       --inset:inset 0 1px 0 rgba(255,255,255,.92);
     }
     *{box-sizing:border-box;margin:0;padding:0}
     html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overflow-x:hidden;position:relative;min-height:100vh;-webkit-font-smoothing:antialiased}
-    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 18% 6%,rgba(41,151,255,.14),transparent 42%),radial-gradient(circle at 86% 14%,rgba(48,209,88,.10),transparent 38%),radial-gradient(circle at 50% 90%,rgba(255,69,58,.07),transparent 45%)}
-    html[data-theme="light"] body::before{background:radial-gradient(circle at 15% 5%,rgba(0,113,227,.07),transparent 42%),radial-gradient(circle at 88% 12%,rgba(48,209,88,.06),transparent 38%)}
+    body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overflow-x:hidden;position:relative;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+    /* ---------- 全站动态流动极光背景层（深浅双主题可见流动） ---------- */
+    .bg-flow{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:var(--bg)}
+    .bg-orb{position:absolute;border-radius:50%;filter:blur(72px);will-change:transform;opacity:.58}
+    .bg-orb.o1{width:76vw;max-width:620px;height:76vw;max-height:620px;left:-20%;top:-14%;background:radial-gradient(circle,rgba(56,189,248,.52),rgba(99,102,241,.28) 55%,transparent 75%);animation:orbDrift1 16s ease-in-out infinite alternate}
+    .bg-orb.o2{width:72vw;max-width:580px;height:72vw;max-height:580px;right:-22%;top:22%;background:radial-gradient(circle,rgba(168,85,247,.44),rgba(236,72,153,.20) 55%,transparent 75%);animation:orbDrift2 19s ease-in-out infinite alternate}
+    .bg-orb.o3{width:80vw;max-width:660px;height:80vw;max-height:660px;left:12%;bottom:-22%;background:radial-gradient(circle,rgba(16,185,129,.42),rgba(56,189,248,.22) 55%,transparent 75%);animation:orbDrift3 21s ease-in-out infinite alternate}
+    html[data-theme="light"] .bg-orb{opacity:.42;filter:blur(76px)}
+    html[data-theme="light"] .bg-orb.o1{background:radial-gradient(circle,rgba(56,189,248,.55),rgba(129,140,248,.32) 55%,transparent 75%)}
+    html[data-theme="light"] .bg-orb.o2{background:radial-gradient(circle,rgba(192,132,252,.48),rgba(244,114,182,.26) 55%,transparent 75%)}
+    html[data-theme="light"] .bg-orb.o3{background:radial-gradient(circle,rgba(52,211,153,.46),rgba(56,189,248,.28) 55%,transparent 75%)}
+    .bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(148,163,184,.12) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 85%);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 85%)}
+    @keyframes orbDrift1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14vw,8vh,0) scale(1.12)}100%{transform:translate3d(6vw,18vh,0) scale(.96)}}
+    @keyframes orbDrift2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-16vw,10vh,0) scale(1.15)}100%{transform:translate3d(-8vw,-12vh,0) scale(.95)}}
+    @keyframes orbDrift3{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(10vw,-14vh,0) scale(1.10)}100%{transform:translate3d(-12vw,-6vh,0) scale(1.04)}}
 
     /* ---------- 顶部极简毛玻璃栏 ---------- */
-    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--head1),var(--head2));padding:10px 16px;border-bottom:1px solid var(--line);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+    header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--head1),var(--head2));padding:10px 16px;border-bottom:1px solid var(--line);backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%)}
     .hdr-inner{max-width:860px;margin:0 auto}
     .hdr-top{display:flex;align-items:center;gap:10px}
-    header .t{flex:1;min-width:0;font-size:17px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    header .t{flex:1;min-width:0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-gem{width:24px;height:24px;border-radius:8px;flex:0 0 auto;background:linear-gradient(135deg,#38bdf8,#6366f1 55%,#34d399);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(99,102,241,.38)}
+    .brand-gem svg{width:14px;height:14px;fill:#fff}
     .hdr-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-    .hdr-btn{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.3;transition:transform .2s var(--ease),border-color .2s ease,background-color .2s ease}
-    .hdr-btn:active{transform:scale(.94)}
+    .hdr-btn{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.3;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s var(--ease),border-color .2s ease}
+    .hdr-btn:active{transform:scale(.93)}
     header .s{display:none}
 
-    /* ---------- Apple 风格极光 Hero 横幅 + 快捷联赛带 ---------- */
-    .hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 20px 22px;margin:10px 0 14px;background:linear-gradient(145deg,#070d1c 0%,#0b172c 55%,#07111f 100%);border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 44px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12);color:#f5f7fb}
-    .hero::before{content:"";position:absolute;width:280px;height:280px;right:-60px;top:-80px;border-radius:50%;background:radial-gradient(circle,rgba(41,151,255,.32),rgba(48,209,88,.14) 55%,transparent 72%);filter:blur(24px);pointer-events:none;animation:heroGlow 7s ease-in-out infinite alternate}
-    .hero::after{content:"";position:absolute;width:220px;height:220px;left:-50px;bottom:-90px;border-radius:50%;background:radial-gradient(circle,rgba(48,209,88,.22),transparent 70%);filter:blur(26px);pointer-events:none}
-    @keyframes heroGlow{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-14px,10px) scale(1.08)}}
-    .hero-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#c7d8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:4px 11px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-    .hero-dot{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 10px #30d158}
-    .hero h1{position:relative;font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin:12px 0 6px}
-    .hero h1 span{color:#8ea6c9;font-weight:600}
-    .hero p{position:relative;font-size:13px;color:#9cb0ce;line-height:1.6;max-width:520px}
-    .hero-acts{position:relative;display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
-    .hero-cta{background:#fff;color:#0b1220;border:none;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .2s var(--ease),opacity .2s ease}
-    .hero-cta:active{transform:scale(.95)}
-    .hero-link{background:rgba(255,255,255,.10);color:#e8f0fc;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .2s var(--ease),background-color .2s ease}
-    .hero-link:active{transform:scale(.95)}
-    .qstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .qstrip::-webkit-scrollbar{display:none}
-    .qitem{flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .2s var(--ease)}
-    .qitem:active{transform:scale(.93)}
-    .qico{width:46px;height:46px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow),var(--inset);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    .qico img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:7px;padding:2px}
-    .qlb{font-size:11px;color:var(--mut);font-weight:600;white-space:nowrap}
+    /* ---------- 四板块专属极光氛围头图（各具视觉识别度） ---------- */
+    .hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 20px;margin:10px 0 14px;color:#f8fafc;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 46px rgba(15,23,42,.26),inset 0 1px 0 rgba(255,255,255,.18)}
+    .hero.h-live{background:linear-gradient(135deg,#071326 0%,#0b2545 48%,#0a3d3f 100%)}
+    .hero.h-data{background:linear-gradient(135deg,#0d1030 0%,#241754 52%,#133357 100%)}
+    .hero.h-jc{background:linear-gradient(135deg,#240a18 0%,#52122b 52%,#6b2a14 100%)}
+    .hero.h-pred{background:linear-gradient(135deg,#081428 0%,#1d1b57 48%,#0e4254 100%)}
+    .hero::before{content:"";position:absolute;width:280px;height:280px;right:-65px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.42),rgba(129,140,248,.22) 55%,transparent 72%);filter:blur(26px);pointer-events:none;animation:heroGlow 7s ease-in-out infinite alternate}
+    .hero.h-jc::before{background:radial-gradient(circle,rgba(251,191,36,.38),rgba(244,63,94,.28) 55%,transparent 72%)}
+    .hero::after{content:"";position:absolute;width:220px;height:220px;left:-50px;bottom:-95px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.28),transparent 70%);filter:blur(28px);pointer-events:none}
+    @keyframes heroGlow{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-18px,12px) scale(1.1)}}
+    .hero-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#e2e8f0;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);padding:4px 11px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .hero-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+    .hero h1,.hero h2{position:relative;font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.25;margin:11px 0 6px}
+    .hero h1 span,.hero h2 span{color:rgba(226,232,240,.72);font-weight:600}
+    .hero p{position:relative;font-size:12.5px;color:rgba(226,232,240,.82);line-height:1.6;max-width:540px}
+    .hero-acts{position:relative;display:flex;align-items:center;gap:9px;margin-top:15px;flex-wrap:wrap}
+    .hero-cta{background:#fff;color:#0f172a;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s var(--ease),opacity .2s ease}
+    .hero-cta:active{transform:scale(.94)}
+    .hero-link{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 15px;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s var(--ease),background-color .2s ease}
+    .hero-link:active{transform:scale(.94)}
+    .hero-tags{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+    .hero-tags span{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.15);color:#e2e8f0}
 
-    /* ---------- 通用布局与毛玻璃卡片 ---------- */
+    /* ---------- 快捷联赛玻璃图标带 ---------- */
+    .qstrip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .qstrip::-webkit-scrollbar{display:none}
+    .qitem{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .2s var(--ease)}
+    .qitem:active{transform:scale(.92)}
+    .qico{width:48px;height:48px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow),var(--inset);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .qico img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+    .qlb{font-size:11px;color:var(--txt);font-weight:600;white-space:nowrap;opacity:.85}
+
+    /* ---------- 通用布局与高级磨砂玻璃卡片 ---------- */
     .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 4px;max-width:860px;margin:0 auto;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
-    .chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s var(--ease),background-color .2s ease,border-color .2s ease}
-    .chip.on{background:var(--txt);border-color:var(--txt);color:var(--bg);font-weight:700}
-    .chip:active{transform:scale(.94)}
+    .chip{flex:0 0 auto;padding:7px 15px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .2s var(--ease),background-color .2s ease,border-color .2s ease}
+    .chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.32)}
+    .chip:active{transform:scale(.93)}
     main{padding:10px 14px 18px;max-width:860px;margin:0 auto}
     .lghead{display:flex;align-items:center;gap:8px;margin:18px 4px 9px;font-size:14px;font-weight:700;flex-wrap:wrap;letter-spacing:-.01em}
     .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:6px;padding:1px;flex:0 0 auto}
     .lghead .c{color:var(--mut);font-weight:500;font-size:12px}
     .lghead .n{margin-left:auto;color:var(--mut);font-size:12px;font-weight:500;white-space:nowrap}
 
-    .card,.match,.lgcard,.teamrow,.jcrow,.dhead,.jcmeta{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);box-shadow:var(--shadow),var(--inset)}
-    .match{padding:12px 14px;margin-bottom:9px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 10px;align-items:center;cursor:pointer;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
+    .card,.match,.lgcard,.teamrow,.jcrow,.dhead,.jcmeta{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);backdrop-filter:blur(22px) saturate(185%);-webkit-backdrop-filter:blur(22px) saturate(185%);box-shadow:var(--shadow),var(--inset)}
+    .match{padding:13px 14px;margin-bottom:10px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:6px 10px;align-items:center;cursor:pointer;position:relative;overflow:hidden;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
     @media(hover:hover){.match:hover,.lgcard:hover,.teamrow:hover,.jcrow:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:var(--shadow-h),var(--inset)}}
     .match.sel{outline:2px solid var(--acc);outline-offset:-2px}
-    .match:active,.lgcard:active,.teamrow:active{transform:scale(.985)}
+    .match:active,.lgcard:active,.teamrow:active,.jcrow:active{transform:scale(.982)}
     .mtime{font-size:12px;color:var(--mut);text-align:center;line-height:1.45;font-variant-numeric:tabular-nums;word-break:keep-all}
-    .mtime .live{color:var(--red);font-weight:800;display:inline-flex;align-items:center;gap:3px}
-    .mtime .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,69,58,.65);animation:livePulse 1.8s ease-out infinite}
-    @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(255,69,58,.6)}70%{box-shadow:0 0 0 6px rgba(255,69,58,0)}100%{box-shadow:0 0 0 0 rgba(255,69,58,0)}}
+    .mtime .live{color:var(--red-solid);font-weight:800;display:inline-flex;align-items:center;gap:4px;background:var(--red-bg);padding:3px 8px;border-radius:999px;font-size:11.5px}
+    .mtime .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red-solid);box-shadow:0 0 0 0 rgba(225,29,72,.65);animation:livePulse 1.8s ease-out infinite}
+    @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(225,29,72,.6)}70%{box-shadow:0 0 0 6px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}
     .mteams{min-width:0}
-    .mrow{display:flex;align-items:center;gap:8px;padding:2.5px 0;font-size:14.5px;min-width:0}
+    .mrow{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14.5px;min-width:0}
     .mrow img{width:20px;height:20px;object-fit:contain;flex:0 0 auto}
-    .mrow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mrow .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:18px;text-align:right;flex:0 0 auto}
-    .mrow.win .nm,.mrow.win .sc{color:var(--win);font-weight:700}
+    .mrow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+    .mrow .sc{font-weight:800;font-variant-numeric:tabular-nums;min-width:24px;text-align:center;flex:0 0 auto;background:var(--panel2);border-radius:7px;padding:1px 5px;font-size:14px}
+    .mrow .sc:empty{display:none}
+    .mrow.win .nm{color:var(--win);font-weight:700}
+    .mrow.win .sc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
     .mrow.lose{color:var(--mut)}
-    .badge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:700;line-height:1.35;white-space:nowrap}
-    .lgbadge{background:var(--panel2);border:1px solid var(--line);color:var(--mut);font-weight:600}
-    .bW{background:var(--red);color:#fff}.bD{background:#64748b;color:#fff}.bL{background:var(--blbg);color:var(--bltx)}
+    .badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;line-height:1.35;white-space:nowrap}
+    .lgbadge{background:var(--acc-bg);color:var(--acc);font-weight:700}
+    .bW{background:var(--red-solid);color:#fff}.bD{background:#64748b;color:#fff}.bL{background:var(--blbg);color:var(--bltx)}
     .empty{color:var(--mut);text-align:center;padding:30px 14px;font-size:13.5px;line-height:1.85}
     .spin{color:var(--mut);text-align:center;padding:26px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:9px}
     .spin::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:fpSpin .75s linear infinite}
     @keyframes fpSpin{to{transform:rotate(360deg)}}
 
     /* ---------- 悬浮 iOS 毛玻璃胶囊底栏 ---------- */
-    nav.tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:520px;margin:0 auto;background:var(--tabbg);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);box-shadow:0 12px 34px rgba(0,0,0,.24),var(--inset);padding:5px 6px}
+    nav.tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:520px;margin:0 auto;background:var(--tabbg);border:1px solid var(--line);border-radius:30px;backdrop-filter:blur(28px) saturate(200%);-webkit-backdrop-filter:blur(28px) saturate(200%);box-shadow:0 14px 38px rgba(15,23,42,.22),var(--inset);padding:5px 6px}
     .tabbar-inner{display:flex;gap:4px}
-    nav.tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 0 5px;border-radius:22px;cursor:pointer;position:relative;transition:color .22s var(--ease),background-color .22s var(--ease),transform .18s var(--ease)}
+    nav.tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 0 5px;border-radius:24px;cursor:pointer;position:relative;transition:color .22s var(--ease),background-color .22s var(--ease),transform .18s var(--ease)}
     nav.tabbar button .ic{display:flex;align-items:center;justify-content:center;height:24px;margin-bottom:2px;transition:transform .24s var(--ease)}
     nav.tabbar button .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s ease}
     nav.tabbar button .ic svg .dt{fill:currentColor;stroke:none;opacity:0;transition:opacity .24s var(--ease)}
@@ -121,14 +150,15 @@
     nav.tabbar button.on{color:var(--acc);background:var(--acc-bg);font-weight:700}
     nav.tabbar button.on .ic{transform:translateY(-1px) scale(1.06)}
     nav.tabbar button.on .ic svg{stroke-width:2.05}
-    nav.tabbar button.on .ic svg .dt{opacity:.20}
+    nav.tabbar button.on .ic svg .dt{opacity:.22}
     nav.tabbar button:active{transform:scale(.93)}
 
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
     @media(max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}}
-    .lgcard{padding:14px 6px 11px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
-    .lgcard img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:11px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-    .lgcard .n{font-size:13px;font-weight:600;margin-top:7px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lgcard{padding:15px 6px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
+    .lgcard::before{content:"";position:absolute;top:0;left:18%;right:18%;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.38}
+    .lgcard img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+    .lgcard .n{font-size:13px;font-weight:700;margin-top:8px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .lgcard .c{font-size:11px;color:var(--mut);margin-top:2px}
     .card{padding:16px;margin-bottom:12px}
     .card h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:11px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -168,13 +198,13 @@
     .lucol .pl{padding:4px 0;border-top:1px solid var(--line2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bigscore{font-size:28px;font-weight:800;text-align:center;flex:none;font-variant-numeric:tabular-nums;min-width:80px}
     .teamlink{cursor:pointer;color:var(--acc)}
-    .ycard,.rcard{display:inline-block;width:8px;height:11px;border-radius:2px;margin-left:5px;vertical-align:-1px}
+    .ycard,.rcard{display:inline-block;width:8px;height:11px;border-radius:2px;flex:0 0 auto}
     .ycard{background:#f5c518}.rcard{background:#e03131}
-    .cnum{font-size:10px;color:var(--mut);margin-left:1px}
+    .cnum{font-size:10px;color:var(--mut)}
     .msub{font-size:11px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .htico{display:inline-block;border:1.5px solid var(--mut);border-radius:50%;font-size:8px;font-weight:800;padding:1.5px 2px;line-height:1;color:var(--mut);vertical-align:-1px}
     .ckflag{width:11px;height:13px;color:var(--mut);vertical-align:-2px}
-    .detbtn{padding:5px 12px;font-size:12px;border-radius:999px;white-space:nowrap}
+    .detbtn{padding:6px 13px;font-size:12px;border-radius:999px;white-space:nowrap}
     .evchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
     .evnote{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:12px;color:var(--mut);line-height:1.5}
     .evsum{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:var(--mut);background:var(--panel2);border-radius:10px;padding:8px 11px;margin-bottom:10px}
@@ -191,10 +221,10 @@
     .dhead .mid{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:88px}
     .dhead .mid .tm2{font-size:12px;color:var(--mut);font-weight:400;margin-top:5px;line-height:1.55}
     .dhead .meta{color:var(--mut);font-size:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2);line-height:1.65}
-    .dtabs{display:flex;gap:6px;margin-bottom:12px;background:var(--panel2);padding:4px;border-radius:14px;border:1px solid var(--line)}
-    .dtabs button{flex:1;min-width:0;padding:8px 4px;border-radius:10px;background:transparent;border:none;color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .2s var(--ease),color .2s ease,transform .16s var(--ease)}
+    .dtabs{display:flex;gap:5px;margin-bottom:12px;background:var(--panel2);padding:4px;border-radius:16px;border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .dtabs button{flex:1;min-width:0;padding:8px 4px;border-radius:12px;background:transparent;border:none;color:var(--mut);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .2s var(--ease),color .2s ease,transform .16s var(--ease)}
     @media(max-width:380px){.dtabs{gap:3px}.dtabs button{font-size:11.5px;padding:8px 2px}}
-    .dtabs button.on{background:var(--panel);color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .dtabs button.on{background:var(--panel);color:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.12)}
     .dtabs button:active{transform:scale(.95)}
     .prow{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:13px}
     .prow .lb{width:88px;flex:0 0 88px;color:var(--txt);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -216,10 +246,10 @@
     .statbar .tr{display:flex;gap:4px;height:7px}
     .statbar .tr i{display:block;height:100%;border-radius:99px;background:var(--baraway);transition:width .55s var(--ease)}
     .statbar .tr i.f{background:var(--acc)}
-    .btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .18s var(--ease),opacity .18s ease,border-color .18s ease}
+    .btn{display:inline-block;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;box-shadow:0 4px 14px rgba(56,189,248,.22);transition:transform .18s var(--ease),opacity .18s ease}
     .btn:active{transform:scale(.95);opacity:.9}
-    .btn.red{background:var(--red)}
-    .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--txt);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .btn.red{background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 6px 18px rgba(225,29,72,.28)}
+    .btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--txt);box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
     .btn.sm{padding:6px 12px;font-size:12px;border-radius:999px}
     .note{color:var(--mut);font-size:12px;line-height:1.75}
     label.fl{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px}
@@ -230,22 +260,23 @@
     .kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
     .kv:last-child{border-bottom:none}
     .kv b{font-variant-numeric:tabular-nums}
-    .searchrow{display:flex;gap:8px;margin-top:4px}
-    .searchrow input{flex:1;min-width:0;border-radius:999px;padding:10px 16px}
-    .searchrow button{flex:0 0 auto}
+    .searchrow{display:flex;gap:8px;margin-top:14px;position:relative}
+    .searchrow input{flex:1;min-width:0;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff}
+    .searchrow input::placeholder{color:rgba(226,232,240,.72)}
+    .searchrow button{flex:0 0 auto;background:#fff;color:#0f172a;box-shadow:none}
     .teamrow{display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:9px;cursor:pointer;font-size:14.5px;transition:transform .2s var(--ease),border-color .2s ease}
     .teamrow img{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
     .teamrow .c{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
     .jcmeta{color:var(--mut);font-size:12px;line-height:1.75;margin:4px 0 12px;padding:11px 14px}
-    .jcrow{padding:14px;margin-bottom:11px;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
+    .jcrow{padding:15px;margin-bottom:12px;transition:transform .22s var(--ease),border-color .2s ease,box-shadow .22s ease}
     .jcrow .top{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}
-    .jcrow .top .code{background:var(--red-bg);color:var(--red);padding:2px 7px;border-radius:999px;font-weight:700;font-size:11.5px}
-    .jcrow .teams{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:15.5px;font-weight:700;margin:8px 0 10px;line-height:1.4;letter-spacing:-.01em}
-    .jcrow .teams .rq{background:var(--amb-bg);color:var(--amb);font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
-    .jcrow .teams .predgo{margin-left:auto;background:var(--acc-bg);color:var(--acc);font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+    .jcrow .top .code{background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:999px;font-weight:700;font-size:11.5px}
+    .jcrow .teams{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:16px;font-weight:800;margin:9px 0 11px;line-height:1.4;letter-spacing:-.01em}
+    .jcrow .teams .rq{background:var(--amb-bg);color:var(--amb);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .jcrow .teams .predgo{margin-left:auto;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:11.5px;font-weight:700;padding:3.5px 11px;border-radius:999px;white-space:nowrap}
     .odrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
-    .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:7px 3px;font-size:11.5px;color:var(--mut)}
-    .od b{display:block;color:var(--txt);font-size:14.5px;margin-top:1px;font-variant-numeric:tabular-nums}
+    .od{flex:1;min-width:64px;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 3px;font-size:11.5px;color:var(--mut);position:relative;overflow:hidden}
+    .od b{display:block;color:var(--txt);font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
     details.jcall{margin-top:10px}
     details.jcall summary{color:var(--acc);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 0}
     details.jcall[open] > *:not(summary){animation:fadeSlide .22s var(--ease)}
@@ -255,10 +286,10 @@
     .jcbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
     @media(max-width:560px){.jcbg-grid{grid-template-columns:1fr}}
 
-    /* ---------- Apple 风格双色编辑部标题 ---------- */
+    /* ---------- Apple 双色编辑部标题 ---------- */
     .secttl,.sec{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:20px 2px 10px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-    .secttl .sub,.sec .sub{font-size:14px;font-weight:600;color:var(--mut)}
-    .impbar{margin-top:7px;font-size:11.5px;color:var(--mut);background:var(--panel2);border-radius:10px;padding:6px 10px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
+    .secttl .sub,.sec .sub{font-size:13.5px;font-weight:600;color:var(--mut)}
+    .impbar{margin-top:7px;font-size:11.5px;color:var(--mut);background:var(--panel2);border-radius:11px;padding:6px 10px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
     .impbar b{color:var(--txt)}
     table.edgetbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;font-variant-numeric:tabular-nums}
     table.edgetbl th{color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
@@ -272,39 +303,101 @@
     .trbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
     .trbox .l{font-size:11px;color:var(--mut)}.trbox .v{font-size:18px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
     .lpwrap{margin-top:6px}
-    .lpbar{display:flex;height:4.5px;border-radius:99px;overflow:hidden;background:var(--line2);gap:1.5px}
+    .lpbar{display:flex;height:5px;border-radius:99px;overflow:hidden;background:var(--line2);gap:1.5px}
     .lpbar i{display:block;height:100%;transition:width .55s var(--ease)}
     .lptxt{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
     .radar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.45}
     .radar.safe{background:var(--grn-bg);color:var(--grn)}.radar.norm{background:var(--panel2);border:1px solid var(--line);color:var(--mut)}.radar.warn{background:var(--red-bg);color:var(--red)}
     .radar b{font-weight:700}
 
-    /* ---------- 丝滑无跳跃极光足球开场动效（v29） ---------- */
-    #splash{position:fixed;inset:0;z-index:9999;background:#050811;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .52s var(--ease),transform .52s var(--ease)}
-    #splash.out{opacity:0;transform:scale(1.025);pointer-events:none}
-    .sp-aurora{position:absolute;width:min(94vw,520px);height:min(94vw,520px);border-radius:50%;background:radial-gradient(circle at 38% 42%,rgba(41,151,255,.34),rgba(48,209,88,.22) 45%,transparent 70%);filter:blur(46px);opacity:0;transform:scale(.82);animation:spAurora 1.4s var(--ease) forwards}
-    .sp-pitch{position:absolute;width:min(88vw,480px);height:auto;opacity:.22;pointer-events:none}
-    .sp-pitch .pl{fill:none;stroke:#38d39f;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:560;stroke-dashoffset:560;animation:spDraw 1.15s var(--ease) .06s forwards}
-    .sp-stage{position:relative;width:108px;height:108px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
-    .sp-ring{position:absolute;inset:8px;border-radius:50%;border:1.5px solid rgba(48,209,88,.48);opacity:0;transform:scale(.6);animation:spRipple 1.1s var(--ease) .35s forwards}
-    .sp-ball-wrap{width:74px;height:74px;opacity:0;transform:translateY(22px) scale(.86);animation:spFloatIn .82s var(--ease) .08s forwards}
-    .sp-ball{width:100%;height:100%;filter:drop-shadow(0 14px 28px rgba(41,151,255,.30));animation:spGentleSpin 1.5s var(--ease) .08s forwards}
-    .sp-title{position:relative;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#f5f7fb;opacity:0;transform:translateY(12px);animation:spText .62s var(--ease) .36s forwards;text-align:center}
-    .sp-sub{font-size:13px;color:#94a3b8;margin-top:6px;opacity:0;transform:translateY(8px);animation:spText .58s var(--ease) .50s forwards;letter-spacing:.04em}
-    .sp-skip{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));font-size:12px;color:rgba(148,163,184,.72);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:5px 15px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;animation:spFade .35s ease .3s forwards}
-    @keyframes spAurora{to{opacity:.95;transform:scale(1)}}
-    @keyframes spDraw{to{stroke-dashoffset:0}}
-    @keyframes spFloatIn{to{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes spGentleSpin{0%{transform:rotate(-42deg)}100%{transform:rotate(0deg)}}
-    @keyframes spRipple{0%{opacity:.75;transform:scale(.68)}100%{opacity:0;transform:scale(1.65)}}
+    /* ---------- 高级深空星空 + 流动北极光开场动画（v31，纯极光星辰美学） ---------- */
+    #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 35%,#0b1530 0%,#040712 72%,#02040a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .62s var(--ease),transform .62s var(--ease)}
+    #splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+    #spStars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .sp-ribbon{position:absolute;width:150vw;height:42vh;left:-25vw;top:14vh;filter:blur(44px);opacity:0;pointer-events:none;border-radius:50%}
+    .sp-ribbon.r1{background:linear-gradient(90deg,transparent,rgba(56,189,248,.48) 28%,rgba(52,211,153,.45) 54%,rgba(129,140,248,.42) 76%,transparent);transform:rotate(-11deg) scale(.92);animation:spRibbon1 2.2s var(--ease) forwards}
+    .sp-ribbon.r2{top:34vh;height:36vh;background:linear-gradient(90deg,transparent,rgba(168,85,247,.36) 30%,rgba(56,189,248,.38) 62%,transparent);transform:rotate(8deg) scale(.9);animation:spRibbon2 2.2s var(--ease) .14s forwards}
+    .sp-core{position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+    .sp-halo{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.38),rgba(168,85,247,.16) 50%,transparent 72%);filter:blur(12px);opacity:0;animation:spHalo 1.6s var(--ease) .1s forwards}
+    .sp-star{width:64px;height:64px;opacity:0;transform:scale(.68) rotate(-18deg);filter:drop-shadow(0 0 24px rgba(56,189,248,.55));animation:spStarIn 1.05s var(--ease) .12s forwards}
+    .sp-title{position:relative;font-size:26px;font-weight:800;letter-spacing:.04em;background:linear-gradient(135deg,#ffffff 15%,#bae6fd 55%,#c4b5fd 95%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(14px);animation:spText .68s var(--ease) .42s forwards;text-align:center}
+    .sp-sub{position:relative;font-size:13px;color:rgba(203,213,225,.78);margin-top:8px;letter-spacing:.14em;opacity:0;transform:translateY(10px);animation:spText .64s var(--ease) .58s forwards}
+    .sp-skip{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));font-size:12px;color:rgba(203,213,225,.75);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);padding:6px 16px;border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;animation:spFade .4s ease .35s forwards}
+    @keyframes spRibbon1{0%{opacity:0;transform:translateX(-8vw) rotate(-14deg) scale(.9)}45%{opacity:.92}100%{opacity:.78;transform:translateX(6vw) rotate(-8deg) scale(1.05)}}
+    @keyframes spRibbon2{0%{opacity:0;transform:translateX(8vw) rotate(11deg) scale(.9)}45%{opacity:.82}100%{opacity:.65;transform:translateX(-6vw) rotate(6deg) scale(1.06)}}
+    @keyframes spHalo{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}100%{opacity:.85;transform:scale(1)}}
+    @keyframes spStarIn{to{opacity:1;transform:scale(1) rotate(0deg)}}
     @keyframes spText{to{opacity:1;transform:translateY(0)}}
     @keyframes spFade{to{opacity:1}}
 
     /* ---------- 平滑无跳跃页面切换 ---------- */
-    section.v-in{animation:viewEnter .28s var(--ease)}
-    @keyframes viewEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    section.v-in{animation:viewEnter .32s var(--ease)}
+    @keyframes viewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
     @keyframes fadeSlide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+    /* ---------- v32 比赛对称列表 + 联赛/球队详情专业排版 ---------- */
+    .subtabs{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px;margin:6px 0 10px;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--shadow),var(--inset)}
+    .subtabs button{flex:1;background:none;border:none;color:var(--mut);font-size:13px;font-weight:600;padding:7px 4px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:background-color .2s var(--ease),color .2s ease,transform .15s var(--ease)}
+    .subtabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(99,102,241,.28)}
+    .subtabs button:active{transform:scale(.95)}
+    .ls-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px 9px;margin-bottom:9px;cursor:pointer;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow),var(--inset);transition:transform .2s var(--ease),border-color .2s ease}
+    @media(hover:hover){.ls-card:hover{transform:translateY(-2px);border-color:var(--acc)}}
+    .ls-card:active{transform:scale(.984)}
+    .ls-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:6px}
+    .ls-top .l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ls-top .lg{font-weight:700;color:var(--acc);max-width:110px;overflow:hidden;text-overflow:ellipsis}
+    .ls-top .ko{font-variant-numeric:tabular-nums;color:var(--mut)}
+    .ls-top .st{font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+    .ls-top .st.live{color:var(--red-solid)}
+    .ls-top .r{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+    .ls-tag{font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:999px;background:var(--acc-bg);color:var(--acc)}
+    .ls-tag.ai{background:var(--red-bg);color:var(--red-solid)}
+    .ls-mid{display:grid;grid-template-columns:26px minmax(0,1fr) auto minmax(0,1fr) 26px;align-items:center;gap:6px;margin:2px 0}
+    .ls-star{background:none;border:none;font-size:16px;line-height:1;color:var(--mut);cursor:pointer;padding:2px;opacity:.65;transition:transform .16s var(--ease),color .16s ease,opacity .16s ease}
+    .ls-star.on{color:#f59e0b;opacity:1;transform:scale(1.12)}
+    .ls-tm{display:flex;align-items:center;gap:4px;min-width:0;font-size:14.5px;font-weight:700}
+    .ls-tm.h{justify-content:flex-end;text-align:right}
+    .ls-tm.a{justify-content:flex-start;text-align:left}
+    .ls-tm .tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ls-sc{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;color:var(--txt)}
+    .ls-sc.live{color:var(--red-solid)}
+    .ls-sc.vs{color:var(--mut);font-size:13px;font-weight:700}
+    .ls-bot{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:var(--mut);margin-top:5px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+    .ls-fbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+    .ls-fbar::-webkit-scrollbar{display:none}
+    /* 联赛详情头图与分区高亮 */
+    .lg-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;margin-bottom:12px;color:#fff;text-align:center;background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 48%,#1e293b 100%);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+    .lg-hero img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:14px;padding:5px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+    .lg-hero .lgn{font-size:20px;font-weight:800;margin-top:8px}
+    .lg-hero .lge{font-size:12px;opacity:.82;margin-top:2px}
+    .lg-prog{margin-top:12px;background:rgba(255,255,255,.18);height:8px;border-radius:99px;overflow:hidden}
+    .lg-prog i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f87171);border-radius:99px}
+    .lg-pmeta{display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-top:4px;font-variant-numeric:tabular-nums}
+    .zrow-q{background:var(--acc-bg)}
+    .zrow-e{background:var(--grn-bg)}
+    .zrow-r{background:var(--red-bg)}
+    .ztag{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:1px}
+    .ztag.q{background:var(--acc);color:#fff}.ztag.e{background:var(--grn);color:#fff}.ztag.r{background:var(--red-solid);color:#fff}
+    /* 球队详情头图 + 下一场倒计时卡 + 月份分组 */
+    .tm-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 16px 16px;margin-bottom:12px;color:#fff;text-align:center;background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 52%,#0f766e 100%);border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.26)}
+    .tm-hero img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:16px;padding:5px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+    .tm-hero .tmn{font-size:21px;font-weight:800;margin-top:8px}
+    .tm-hero .tme{font-size:12px;opacity:.82;margin-top:2px}
+    .tm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
+    .tm-kpi .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+    .tm-kpi .l{font-size:10.5px;opacity:.78;margin-top:2px}
+    .next-card{background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(129,140,248,.14));border:1px solid var(--acc);border-radius:20px;padding:14px 15px;margin-bottom:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .next-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+    .cd-pill{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+    .next-vs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:800}
+    .mth-hd{text-align:center;font-size:12px;font-weight:700;color:var(--mut);background:var(--panel2);border-radius:999px;padding:4px 14px;margin:12px auto 8px;width:fit-content}
+    .tm-fx{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:13px}
+    .tm-fx:last-child{border-bottom:none}
+    .tm-fx .meta{font-size:11px;color:var(--mut);line-height:1.45;font-variant-numeric:tabular-nums}
+    .tm-fx .pair{min-width:0;line-height:1.55}
+    .tm-fx .pair div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tm-fx .pair .me{font-weight:800;color:var(--win)}
+    .tm-fx .rt{text-align:right;font-variant-numeric:tabular-nums}
     /* ===== 动效层（合并保留）：视图过场 / 展开收起 / 标签弹跳 ===== */
     .jcp-slot{margin:-4px 0 10px}
     @keyframes viewInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
@@ -330,8 +423,6 @@
     .teamlink .tlogo{vertical-align:-5px;margin-right:6px}
     .tn-en{display:block;font-size:10.5px;color:var(--mut);font-weight:400;line-height:1.3}
     .tn-en-i{font-size:10.5px;color:var(--mut);font-weight:400}
-    body::before{animation:bgDrift 30s ease-in-out infinite alternate}
-    @keyframes bgDrift{from{transform:translate3d(-1.5%,-1%,0) scale(1.02)}to{transform:translate3d(1.5%,1.2%,0) scale(1.07)}}
     .tap-rip{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:9990;background:radial-gradient(circle,rgba(41,151,255,.32) 0%,rgba(41,151,255,.10) 55%,transparent 70%);transform:translate(-50%,-50%) scale(0);opacity:.9;animation:tapRip .5s ease-out forwards}
     @keyframes tapRip{to{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
     /* ===== v33：积分榜放大排版 + 竞/单红方块标记 ===== */
@@ -348,49 +439,44 @@
     .tagcode{font-size:11px;color:var(--red);font-weight:700;white-space:nowrap}
     .tagrow{margin-top:6px;display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
     .tagcol{display:flex;flex-direction:column;align-items:flex-end;gap:4px;justify-content:center}
+    .tmn .tlogo{width:30px;height:30px;vertical-align:-7px;margin-right:8px}
+    .ls-tm .tlogo{width:20px;height:20px}
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
 </head>
 <body>
-<div id="splash" onclick="hideSplash()" role="presentation" aria-label="开场动画">
-  <div class="sp-aurora"></div>
-  <svg class="sp-pitch" viewBox="0 0 420 260" aria-hidden="true">
-    <rect class="pl" x="16" y="16" width="388" height="228" rx="12"/>
-    <line class="pl" x1="210" y1="16" x2="210" y2="244"/>
-    <circle class="pl" cx="210" cy="130" r="46"/>
-    <circle class="pl" cx="210" cy="130" r="3"/>
-  </svg>
-  <div class="sp-stage">
-    <div class="sp-ring"></div>
-    <div class="sp-ball-wrap">
-      <svg class="sp-ball" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <radialGradient id="spBallBg" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="68%" stop-color="#dce7f7"/>
-            <stop offset="100%" stop-color="#8fa3c0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="50" cy="50" r="46" fill="url(#spBallBg)" stroke="#1e293b" stroke-width="2.2"/>
-        <polygon points="50,31 66,43 60,62 40,62 34,43" fill="#0f172a"/>
-        <polygon points="50,4 61,14 50,21 39,14" fill="#0f172a"/>
-        <polygon points="94,36 84,48 77,38 86,25" fill="#0f172a"/>
-        <polygon points="79,86 66,81 71,70 84,74" fill="#0f172a"/>
-        <polygon points="21,86 16,74 29,70 34,81" fill="#0f172a"/>
-        <polygon points="6,36 14,25 23,38 16,48" fill="#0f172a"/>
-        <path d="M50,21 L50,31 M66,43 L77,38 M60,62 L71,70 M40,62 L29,70 M34,43 L23,38" stroke="#1e293b" stroke-width="2" fill="none"/>
-      </svg>
-    </div>
+<div class="bg-flow" aria-hidden="true">
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+</div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div id="splash" onclick="hideSplash()" role="presentation" aria-label="极光星空开场动画">
+  <canvas id="spStars"></canvas>
+  <div class="sp-ribbon r1"></div>
+  <div class="sp-ribbon r2"></div>
+  <div class="sp-core">
+    <div class="sp-halo"></div>
+    <svg class="sp-star" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="spStarG" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="48%" stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4 L38.5 25.5 L60 32 L38.5 38.5 L32 60 L25.5 38.5 L4 32 L25.5 25.5 Z" fill="url(#spStarG)"/>
+    </svg>
   </div>
   <div class="sp-title" id="spTitle">足球预测 · 数据中心</div>
-  <div class="sp-sub" id="spSub">看见每一场比赛背后的概率</div>
-  <div class="sp-skip" id="spSkip">轻触跳过</div>
+  <div class="sp-sub" id="spSub">AURORA · DATA · INSIGHTS</div>
+  <div class="sp-skip" id="spSkip">轻触进入</div>
 </div>
-<script>(function(){try{if(sessionStorage.getItem("fp3_skip_splash")){sessionStorage.removeItem("fp3_skip_splash");var el=document.getElementById("splash");if(el)el.remove();return;}if(localStorage.getItem("fp3_lang")==="en"){var t=document.getElementById("spTitle"),sb=document.getElementById("spSub"),sk=document.getElementById("spSkip");if(t)t.textContent="Football Predictions · Data Hub";if(sb)sb.textContent="See the probabilities behind every match";if(sk)sk.textContent="Tap to skip";}}catch(e){}})();function hideSplash(){var el=document.getElementById("splash");if(!el||el.classList.contains("out"))return;el.classList.add("out");setTimeout(function(){if(el&&el.parentNode)el.remove();},520);}setTimeout(hideSplash,1650);</script>
+<script>(function(){try{if(sessionStorage.getItem("fp3_skip_splash")){sessionStorage.removeItem("fp3_skip_splash");var el=document.getElementById("splash");if(el)el.remove();return;}if(localStorage.getItem("fp3_lang")==="en"){var t=document.getElementById("spTitle"),sk=document.getElementById("spSkip");if(t)t.textContent="Football Predictions · Data Hub";if(sk)sk.textContent="Tap to enter";}var cv=document.getElementById("spStars");if(cv&&cv.getContext){var dpr=Math.min(2,window.devicePixelRatio||1),w=cv.width=window.innerWidth*dpr,h=cv.height=window.innerHeight*dpr,ctx=cv.getContext("2d"),pts=[];for(var i=0;i<72;i++)pts.push({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.5+.4)*dpr,a:Math.random()*Math.PI*2,s:Math.random()*.04+.015});var raf=0;function draw(){if(!document.getElementById("splash"))return;ctx.clearRect(0,0,w,h);for(var j=0;j<pts.length;j++){var p=pts[j];p.a+=p.s;ctx.fillStyle="rgba(226,240,255,"+(0.25+0.65*Math.abs(Math.sin(p.a))).toFixed(2)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}raf=requestAnimationFrame(draw);}draw();window._spStop=function(){cancelAnimationFrame(raf);};}}catch(e){}})();function hideSplash(){var el=document.getElementById("splash");if(!el||el.classList.contains("out"))return;el.classList.add("out");setTimeout(function(){if(window._spStop)window._spStop();if(el&&el.parentNode)el.remove();},640);}setTimeout(hideSplash,1950);</script>
 <header>
   <div class="hdr-inner">
     <div class="hdr-top">
-      <div class="t" id="hdrTitle">⚽ 足球预测 · 数据中心</div>
+      <div class="t" id="hdrTitle"><span class="brand-gem"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg></span><span>足球预测 · 数据中心</span></div>
       <div class="hdr-acts">
         <button class="hdr-btn" onclick="showKeySetup()" title="接口设置">⚙️</button>
         <button id="langBtn" class="hdr-btn" onclick="toggleLang()">🌐 EN</button>
@@ -404,7 +490,7 @@
 <!-- ① 比赛（实时） -->
 <section id="view-live">
   <main>
-    <div class="hero">
+    <div class="hero h-live">
       <div class="hero-pill"><span class="hero-dot"></span><span id="heroPill">多模型融合引擎 · 实时同步</span></div>
       <h1 id="heroHead">足球预测。<span>看见比赛背后的概率。</span></h1>
       <p id="heroDesc">Dixon-Coles · 双变量泊松 · 负二项三模型融合，结合 Club Elo、Pi-Rating 与滚球实时胜率。</p>
@@ -422,8 +508,19 @@
       <div class="qitem" onclick="openLeague(2)"><div class="qico"><img src="https://media.api-sports.io/football/leagues/2.png" alt="" onerror="this.style.display='none'"></div><span class="qlb">欧冠</span></div>
       <div class="qitem" onclick="openLeague(169)"><div class="qico"><img src="https://media.api-sports.io/football/leagues/169.png" alt="" onerror="this.style.display='none'"></div><span class="qlb">中超</span></div>
     </div>
-    <div class="secttl" id="ttlLive">正在进行。<span class="sub">实时比分与滚球胜率</span> <span class="note" id="liveCount"></span></div>
-    <div style="margin:2px 0 6px"><button class="btn ghost" id="btnApiSettings" style="padding:5px 12px;font-size:12.5px" onclick="toggleApiSettings()">⚙️ 接口设置（Key / BSD Token）</button></div>
+    <div class="subtabs" id="liveSubTabs">
+      <button class="on" data-lt="all" onclick="setLiveTab('all')">全部</button>
+      <button data-lt="live" onclick="setLiveTab('live')">进行中</button>
+      <button data-lt="sched" onclick="setLiveTab('sched')">赛程</button>
+      <button data-lt="done" onclick="setLiveTab('done')">赛果</button>
+      <button data-lt="fav" onclick="setLiveTab('fav')">★ 关注</button>
+    </div>
+    <div class="ls-fbar">
+      <button class="chip on" data-lf="all" onclick="setLiveFilter('all',this)">全部赛事</button>
+      <button class="chip" data-lf="hot" onclick="setLiveFilter('hot',this)">一级热门</button>
+      <button class="chip" data-lf="jc" onclick="setLiveFilter('jc',this)">竞彩场次</button>
+      <button class="chip" id="btnApiSettings" onclick="toggleApiSettings()">⚙️ 接口设置</button>
+    </div>
     <div id="apiSettings" style="display:none">
       <div class="card">
         <h3 style="margin-top:0">数据接口设置</h3>
@@ -434,11 +531,12 @@
         <input id="bsdInput" type="password" placeholder="粘贴 BSD Token" />
         <p class="note" id="bsdState" style="margin-top:6px"></p>
         <p style="margin-top:8px"><button class="btn" onclick="saveBsdKey()">保存 BSD Token</button></p>
-        <p class="note" style="margin-top:10px">两个凭证都只保存在这台设备的浏览器里，不写进网站代码。填了 BSD 后，「正在进行」改走 BSD 每分钟刷新；BSD 临时不可用时自动回退 API-Football。</p>
+        <p class="note" style="margin-top:10px"><b>推荐免费组合：</b>主力填 <b>BSD Token</b>（7,500次/天，中超/日职/五大联赛均为 Full）；未填任何 Key 时自动启用 <b>ESPN 公开接口（免密钥，约1–2分钟延迟，含中超/J1）</b> 与 <b>OpenLigaDB（德甲开放授权）</b> 兜底；API-Football（100次/天）已自动限频为 15 分钟仅作交叉核对，避免烧光日额度。</p>
       </div>
     </div>
+    <div class="secttl" id="ttlLive" style="margin-top:8px">正在进行。<span class="sub">实时比分与开赛时间</span> <span class="note" id="liveCount"></span></div>
     <div id="liveList"><div class="spin">加载实时比赛…</div></div>
-    <div class="secttl" id="ttlToday">今日焦点。<span class="sub">全球热门联赛</span></div>
+    <div class="secttl" id="ttlToday">今日赛程。<span class="sub">全球热门赛事</span></div>
     <div id="todayList"><div class="spin">加载今日赛事…</div></div>
   </main>
 </section>
@@ -446,9 +544,14 @@
 <!-- ② 数据（联赛 + 球队） -->
 <section id="view-data" style="display:none">
   <main>
-    <div class="searchrow">
-      <input id="teamSearch" placeholder="搜索球队（中文英文都可以，如 阿森纳）" onkeydown="if(event.key==='Enter')searchTeams()" />
-      <button class="btn" id="btnSearchTeam" onclick="searchTeams()">搜球队</button>
+    <div class="hero h-data">
+      <div class="hero-pill"><span class="hero-dot" style="background:#818cf8;box-shadow:0 0 10px #818cf8"></span><span>全球联赛 · 四级数据源兜底</span></div>
+      <h2>数据情报。<span>积分、走势与赛程一览。</span></h2>
+      <p>覆盖 40+ 主流联赛与杯赛，支持 BSD 全量匹配、football-data 与开源零密钥缓存。</p>
+      <div class="searchrow">
+        <input id="teamSearch" placeholder="搜索球队（中英文均可，如 阿森纳 / Arsenal）" onkeydown="if(event.key==='Enter')searchTeams()" />
+        <button class="btn" id="btnSearchTeam" onclick="searchTeams()">搜球队</button>
+      </div>
     </div>
     <div id="teamResults"></div>
     <div class="secttl" id="ttlLeagues">按联赛探索。<span class="sub">积分榜与赛程</span></div>
@@ -478,6 +581,15 @@
 <!-- ③ 竞猜（竞彩表格 + 计算器） -->
 <section id="view-jingcai" style="display:none">
   <main>
+    <div class="hero h-jc">
+      <div class="hero-pill"><span class="hero-dot" style="background:#fbbf24;box-shadow:0 0 10px #fbbf24"></span><span>竞彩赔率 · 市场去水透视</span></div>
+      <h2>竞猜数据。<span>赔率拆解与串关测算。</span></h2>
+      <p>实时还原胜平负去水隐含概率与返还率，内置多玩法串关计算器（仅作数据分析，不提供下单）。</p>
+      <div class="hero-acts">
+        <a class="hero-cta" href="calculator.html">🧮 打开串关计算器</a>
+        <button class="hero-link" onclick="showView('predict')">查看模型推演 ›</button>
+      </div>
+    </div>
     <div id="jcBody"><div class="spin">加载竞彩数据…</div></div>
   </main>
 </section>
@@ -485,6 +597,12 @@
 <!-- ④ 预测 -->
 <section id="view-predict" style="display:none">
   <main>
+    <div class="hero h-pred">
+      <div class="hero-pill"><span class="hero-dot" style="background:#38bdf8;box-shadow:0 0 10px #38bdf8"></span><span>多模型融合 · 贝叶斯校准</span></div>
+      <h2>智能预测。<span>量化拆解每场胜负概率。</span></h2>
+      <p>融合三大进球分布模型、主客场分离评分与冷门预警雷达，自动对照官方 SP 与国际均赔。</p>
+      <div class="hero-tags"><span>Dixon-Coles</span><span>双变量泊松</span><span>负二项</span><span>Club Elo</span><span>Pi-Rating</span><span>冷门雷达</span></div>
+    </div>
     <div class="secttl" id="ttlJcPredict">竞彩推演。<span class="sub">模型与市场对照</span></div>
     <p class="note" id="noteJcPredict">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
     <div id="jcPredictList" style="margin-top:8px"><div class="spin">加载竞彩场次…</div></div>
@@ -593,9 +711,6 @@ const I18N = {
   "tabLbJingcai": "Odds",
   "tabLbPredict": "Predict",
   "ttlLive": "🔴 Live Now <span class=\"note\" id=\"liveCount\"></span>",
-  "heroPill": "Multi-Model Engine · Live Sync",
-  "heroHead": "Football Predictions. <span>See the probabilities behind every match.</span>",
-  "heroDesc": "Dixon-Coles · Bivariate Poisson · Negative Binomial fusion, with Club Elo, Pi-Ratings and live win probability.",
   "ttlToday": "📅 Today's Hot Matches",
   "btnApiSettings": "⚙️ API Settings (Key / BSD Token)",
   "btnSearchTeam": "Search",
@@ -804,22 +919,102 @@ async function refreshBsdLiveStats(events) {
     } catch (e) {}
   }));
 }
-function bsdRow(ev) {
-  const min = ev.current_minute != null ? `<span class="live">${ev.current_minute}'</span>` : esc(ev.period || "直播");
-  const hw = (ev.home_score ?? 0) > (ev.away_score ?? 0), aw = (ev.away_score ?? 0) > (ev.home_score ?? 0);
+/* ---------- 收藏关注、倒计时与雷速风格对称比赛卡 ---------- */
+let FAV_MATCHES = new Set();
+try { FAV_MATCHES = new Set(JSON.parse(localStorage.getItem("fp3_favs") || "[]")); } catch (e) {}
+function toggleFav(key, btn) {
+  if (FAV_MATCHES.has(key)) FAV_MATCHES.delete(key); else FAV_MATCHES.add(key);
+  try { localStorage.setItem("fp3_favs", JSON.stringify([...FAV_MATCHES])); } catch (e) {}
+  if (btn) { btn.classList.toggle("on", FAV_MATCHES.has(key)); btn.textContent = FAV_MATCHES.has(key) ? "★" : "☆"; }
+  if (LIVE_TAB === "fav") applyLiveFilters();
+}
+function fmtKickoff(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+}
+function fmtCountdown(iso) {
+  if (!iso) return "";
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return "";
+  const diff = t - Date.now();
+  if (diff <= 0) return "即将开赛";
+  const mins = Math.floor(diff / 60000);
+  const days = Math.floor(mins / 1440);
+  const hrs = Math.floor((mins % 1440) / 60);
+  const remM = mins % 60;
+  if (days > 0) return `距开赛 ${days}天${hrs}小时`;
+  if (hrs > 0) return `距开赛 ${hrs}小时${remM}分`;
+  return `距开赛 ${remM}分钟`;
+}
+let LIVE_TAB = "all", LIVE_FILTER = "all";
+function setLiveTab(t) {
+  LIVE_TAB = t;
+  document.querySelectorAll("#liveSubTabs button").forEach(b => b.classList.toggle("on", b.dataset.lt === t));
+  applyLiveFilters();
+}
+function setLiveFilter(f, btn) {
+  LIVE_FILTER = f;
+  document.querySelectorAll(".ls-fbar .chip[data-lf]").forEach(c => c.classList.toggle("on", c.dataset.lf === f));
+  if (f === "jc") { showView("jingcai"); return; }
+  applyLiveFilters();
+}
+function applyLiveFilters() {
+  const showLiveSec = LIVE_TAB === "all" || LIVE_TAB === "live" || LIVE_TAB === "fav";
+  const showTodaySec = LIVE_TAB === "all" || LIVE_TAB === "sched" || LIVE_TAB === "done" || LIVE_TAB === "fav";
+  if ($("ttlLive")) $("ttlLive").style.display = showLiveSec ? "" : "none";
+  if ($("liveList")) $("liveList").style.display = showLiveSec ? "" : "none";
+  if ($("ttlToday")) $("ttlToday").style.display = showTodaySec ? "" : "none";
+  if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
+  document.querySelectorAll("#liveList .ls-card, #todayList .ls-card").forEach(card => {
+    const st = card.dataset.st || "sched";
+    const fav = FAV_MATCHES.has(card.dataset.fkey || "");
+    const hot = card.dataset.hot === "1";
+    let ok = true;
+    if (LIVE_TAB === "live" && st !== "live") ok = false;
+    if (LIVE_TAB === "sched" && st !== "sched") ok = false;
+    if (LIVE_TAB === "done" && st !== "done") ok = false;
+    if (LIVE_TAB === "fav" && !fav) ok = false;
+    if (LIVE_FILTER === "hot" && !hot) ok = false;
+    card.style.display = ok ? "" : "none";
+  });
+}
+function bsdRow(ev, lgLabel) {
+  const isLive = ev.status !== "finished" && ev.status !== "notstarted";
+  const isDone = ev.status === "finished";
+  const stType = isLive ? "live" : (isDone ? "done" : "sched");
+  const stTxt = isLive ? (ev.current_minute != null ? `${ev.current_minute}'` : (periodCn(ev.period) || "直播")) : (isDone ? "完" : "未");
+  const ko = fmtKickoff(ev.event_date);
   const st = BSD_LIVE_STATS[ev.id];
   const ckH = st ? st.h.ck : (ev.home_corner_kicks ?? ev.home_corners), ckA = st ? st.a.ck : (ev.away_corner_kicks ?? ev.away_corners);
   const ycH = st ? st.h.yc : ev.home_yellow_cards, ycA = st ? st.a.yc : ev.away_yellow_cards;
   const rcH = st ? st.h.rc : ev.home_red_cards, rcA = st ? st.a.rc : ev.away_red_cards;
-  const htS = (ev.home_score_ht != null && ev.away_score_ht != null) ? `${ev.home_score_ht}-${ev.away_score_ht}` : "";
-  const ckS = (ckH != null && ckA != null) ? `${ckH}-${ckA}` : "";
-  const subHtml = liveSub(htS, ckS, periodCn(ev.period));
-  const lpHtml = liveProbBar(ev.current_minute ?? 45, ev.home_score, ev.away_score, rcH, rcA);
-  return `<div class="match" style="cursor:pointer" onclick="openBsdMatch(${ev.id})"><div class="mtime">${min}</div><div class="mteams">
-    <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}">${bsdLogoImg(ev.home_team_id || BSD_N2I[normTN(bsdTeamName(ev, "home"))])}<span class="nm">${tnm(bsdTeamName(ev, "home"))}${cardChips(ycH, rcH)}</span><span class="sc">${ev.home_score ?? ""}</span></div>
-    <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}">${bsdLogoImg(ev.away_team_id || BSD_N2I[normTN(bsdTeamName(ev, "away"))])}<span class="nm">${tnm(bsdTeamName(ev, "away"))}${cardChips(ycA, rcA)}</span><span class="sc">${ev.away_score ?? ""}</span></div>
-    ${subHtml}${lpHtml}
-  </div><div><button class="btn ghost detbtn" onclick="event.stopPropagation();openBsdMatch(${ev.id})">详情</button><div class="tagrow">${jcTagsHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"))}</div></div></div>`;
+  const htS = (ev.home_score_ht != null && ev.away_score_ht != null) ? `半:${ev.home_score_ht}-${ev.away_score_ht}` : "";
+  const ckS = (ckH != null && ckA != null) ? `角:${ckH}-${ckA}` : "";
+  const cdS = stType === "sched" ? fmtCountdown(ev.event_date) : "";
+  const fkey = "bsd:" + ev.id;
+  const isFav = FAV_MATCHES.has(fkey);
+  const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${ev.home_score ?? 0}-${ev.away_score ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
+  const lpHtml = isLive ? liveProbBar(ev.current_minute ?? 45, ev.home_score, ev.away_score, rcH, rcA) : "";
+  const botParts = [htS, ckS, cdS].filter(Boolean);
+  const tagsHtml = jcTagsHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"));
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-hot="1" onclick="openBsdMatch(${ev.id})">
+    <div class="ls-top">
+      <div class="l"><span class="lg">${esc(lgLabel || "赛事")}</span><span class="ko">${esc(ko)}</span></div>
+      <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
+      <div class="r"><span class="ls-tag">详情</span></div>
+    </div>
+    <div class="ls-mid">
+      <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${fkey}',this)" title="关注">${isFav ? "★" : "☆"}</button>
+      <div class="ls-tm h">${cardChips(ycH, rcH)}${bsdLogoImg(ev.home_team_id || BSD_N2I[normTN(bsdTeamName(ev, "home"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "home")))}</span></div>
+      ${scHtml}
+      <div class="ls-tm a">${bsdLogoImg(ev.away_team_id || BSD_N2I[normTN(bsdTeamName(ev, "away"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "away")))}</span>${cardChips(ycA, rcA)}</div>
+      <div></div>
+    </div>
+    ${botParts.length || tagsHtml ? `<div class="ls-bot">${botParts.map(x => `<span>${esc(x)}</span>`).join("")}${tagsHtml}</div>` : ""}
+    ${lpHtml}
+  </div>`;
 }
 const AF_TEAM_NAMES = {};
 function noteTeam(id, name) { if (id && name && !AF_TEAM_NAMES[id]) AF_TEAM_NAMES[id] = name; }
@@ -977,11 +1172,28 @@ async function openBsdTeam(teamId, fromStack) {
       const right = done ? (gf + ":" + ga) : new Date(ev.event_date).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
       return `<div class="fxrow clk" onclick="openBsdMatch(${ev.id})"><span class="dt">${mmdd(ev.event_date)}</span>${res}<span class="vs">${isH ? "vs" : "@ "}${bsdLogoImg(isH ? ev.away_team_id : ev.home_team_id)}${tnmI(opp)}</span><span class="rs">${right}</span></div>`;
     };
+    const nextEv = upS[0] || null;
+    const nextCard = nextEv ? `<div class="next-card" onclick="openBsdMatch(${nextEv.id})" style="cursor:pointer">
+      <div class="next-head"><span>⏱️ 下一场比赛</span><span class="cd-pill">${esc(fmtCountdown(nextEv.event_date))}</span></div>
+      <div class="next-vs"><span>${esc(tcn(nextEv.home_team))}</span><span style="color:var(--mut);font-size:13px">VS</span><span>${esc(tcn(nextEv.away_team))}</span></div>
+      <div class="note" style="margin-top:6px">开赛时间：${new Date(nextEv.event_date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"})}</div>
+    </div>` : "";
+    const formBadges = finS.slice(0, 5).map(ev => { const isH = ev.home_team_id === teamId; const gf = isH ? ev.home_score : ev.away_score, ga = isH ? ev.away_score : ev.home_score; const c = gf > ga ? "W" : gf === ga ? "D" : "L"; return `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c}</span>`; }).join(" ");
     box.innerHTML = `
       <button class="backbtn" onclick="navBack()">← 返回</button>
-      <div class="lghead" style="margin-top:0">${bsdLogoImg(teamId)}${esc(tcn(name))} <span class="c">近 ${finS.length} 场 ${w}胜 ${d}平 ${finS.length - w - d}负 · 数据源 BSD</span></div>
+      <div class="tm-hero">
+        <div class="tmn">${bsdLogoImg(teamId)}${esc(tcn(name))}</div>
+        <div class="tme">${esc(name)} · 数据源 BSD</div>
+        <div class="tm-kpis">
+          <div class="tm-kpi"><div class="v">${finS.length}</div><div class="l">近期场次</div></div>
+          <div class="tm-kpi"><div class="v">${w}/${d}/${finS.length - w - d}</div><div class="l">胜/平/负</div></div>
+          <div class="tm-kpi"><div class="v">${upS.length}</div><div class="l">后续赛程</div></div>
+          <div class="tm-kpi"><div class="v" style="font-size:11px;margin-top:3px">${formBadges || "—"}</div><div class="l">近5场</div></div>
+        </div>
+      </div>
+      ${nextCard}
+      ${upS.length ? `<div class="card"><h3>后续赛程（点击查看详情）</h3>${upS.map(row).join("")}</div>` : ""}
       ${finS.length ? `<div class="card"><h3>最近赛果</h3>${finS.map(row).join("")}</div>` : ""}
-      ${upS.length ? `<div class="card"><h3>后续赛程</h3>${upS.map(row).join("")}</div>` : ""}
       ${!finS.length && !upS.length ? '<div class="empty">这支球队近期没有比赛数据。</div>' : ""}`;
   } catch (e) {
     box.innerHTML = `<div class="empty">加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdTeam(${teamId}, true)">重试</button></div>`;
@@ -1033,22 +1245,18 @@ async function loadTodayBSD() {
 }
 async function bsdTodayGroupsHtml(items) {
   const leagues = await bsdLeagues();
-  const groups = {};
-  items.forEach(ev => { const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0; (groups[lid] = groups[lid] || []).push(ev); });
-  return Object.keys(groups).map(lid => {
-    const g = groups[lid], f0 = g[0];
-    const raw = f0.league_name || (f0.league && f0.league.name) || leagues[lid] || ("联赛 " + lid);
-    return `<div class="lghead">${esc(lcn(raw, ""))} <span class="n">共 ${g.length} 场 · BSD</span></div>` + g.map(bsdFxRow).join("");
+  return items.slice().sort((a, b) => new Date(a.event_date) - new Date(b.event_date)).map(ev => {
+    const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
+    const raw = ev.league_name || (ev.league && ev.league.name) || leagues[lid] || ("联赛 " + lid);
+    return bsdRow(ev, lcn(raw));
   }).join("");
 }
 async function bsdGroupsHtml(items) {
   const leagues = await bsdLeagues();
-  const groups = {};
-  items.forEach(ev => { const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0; (groups[lid] = groups[lid] || []).push(ev); });
-  return Object.keys(groups).map(lid => {
-    const g = groups[lid], f0 = g[0];
-    const raw = f0.league_name || (f0.league && f0.league.name) || leagues[lid] || ("联赛 " + lid);
-    return `<div class="lghead">${esc(lcn(raw, ""))} <span class="n">共 ${g.length} 场 · BSD</span></div>` + g.map(bsdRow).join("");
+  return items.map(ev => {
+    const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
+    const raw = ev.league_name || (ev.league && ev.league.name) || leagues[lid] || ("联赛 " + lid);
+    return bsdRow(ev, lcn(raw));
   }).join("");
 }
 
@@ -1081,12 +1289,18 @@ const LG = {
   1:{cn:"世界杯",en:"World Cup",ct:"国际",rg:"国际",aliases:["FIFA World Cup"]},
   4:{cn:"欧洲杯",en:"Euro Championship",ct:"国际",rg:"国际",aliases:["UEFA Euro"]},
   5:{cn:"欧国联",en:"Nations League",ct:"欧洲",rg:"国际",aliases:["UEFA Nations League"]},
-    218:{cn:"奥地利甲",en:"Bundesliga",ct:"奥地利",rg:"欧洲"},207:{cn:"瑞士超",en:"Super League",ct:"瑞士",rg:"欧洲"},
-  197:{cn:"希超",en:"Super League",ct:"希腊",rg:"欧洲"},106:{cn:"波兰甲",en:"Ekstraklasa",ct:"波兰",rg:"欧洲"},
-  345:{cn:"捷克甲",en:"1. Liga",ct:"捷克",rg:"欧洲"},262:{cn:"墨超",en:"Liga MX",ct:"墨西哥",rg:"美洲"},
-  41:{cn:"英甲",en:"League One",ct:"英格兰",rg:"欧洲"},42:{cn:"英乙",en:"League Two",ct:"英格兰",rg:"欧洲"},
-  95:{cn:"葡甲",en:"Segunda Liga",ct:"葡萄牙",rg:"欧洲"},89:{cn:"荷乙",en:"Eerste Divisie",ct:"荷兰",rg:"欧洲"},
-  11:{cn:"南美杯",en:"Copa Sudamericana",ct:"美洲",rg:"美洲"},72:{cn:"巴乙",en:"Serie B",ct:"巴西",rg:"美洲"},
+  218:{cn:"奥地利甲",en:"Bundesliga",ct:"奥地利",rg:"欧洲"},
+  207:{cn:"瑞士超",en:"Super League",ct:"瑞士",rg:"欧洲"},
+  197:{cn:"希超",en:"Super League",ct:"希腊",rg:"欧洲"},
+  106:{cn:"波兰甲",en:"Ekstraklasa",ct:"波兰",rg:"欧洲"},
+  345:{cn:"捷克甲",en:"1. Liga",ct:"捷克",rg:"欧洲"},
+  262:{cn:"墨超",en:"Liga MX",ct:"墨西哥",rg:"美洲"},
+  41:{cn:"英甲",en:"League One",ct:"英格兰",rg:"欧洲"},
+  42:{cn:"英乙",en:"League Two",ct:"英格兰",rg:"欧洲"},
+  95:{cn:"葡甲",en:"Segunda Liga",ct:"葡萄牙",rg:"欧洲"},
+  89:{cn:"荷乙",en:"Eerste Divisie",ct:"荷兰",rg:"欧洲"},
+  11:{cn:"南美杯",en:"Copa Sudamericana",ct:"美洲",rg:"美洲"},
+  72:{cn:"巴乙",en:"Serie B",ct:"巴西",rg:"美洲"},
   244:{cn:"芬超",en:"Veikkausliiga",ct:"芬兰",rg:"欧洲"}
 };
 const HOT = [39,140,135,78,61,2,3,848,88,94,40,45,48,143,81,137,66,169,98,292,17,307,253,71,128,13,1,4,5];
@@ -1095,7 +1309,7 @@ const TEAM_CN = {"Arsenal":"阿森纳","Aston Villa":"阿斯顿维拉","Bournemo
 /* 球队中文名（维基数据/Wikidata 公开中文词条批量匹配，繁转简；手工词条在后面覆盖） */
 Object.assign(TEAM_CN, {"1. CfR Pforzheim": "普福尔茨海姆草地体育", "1. FC Gievenbeck": "吉芬贝克", "1. FC Kaiserslautern": "凯泽斯劳滕", "1. FC Köln": "科隆", "1. FC Lok Stendal": "施滕达尔火车头", "1. FC Lokomotive Leipzig": "莱比锡二队", "1. FC Magdeburg": "马德堡", "1. FC Nürnberg": "纽伦堡", "1. FC Saarbrücken": "萨尔布吕肯", "1. FC Slovácko": "斯洛瓦茨科", "1. FC Tatran Prešov": "塔特兰普雷索夫", "1. SK Prostějov": "普罗斯捷约夫", "1.FC Phönix Lübeck": "吕贝克凤凰", "AC Horsens": "AC霍森斯", "AC Nagano Parceiro": "AC长野拍档", "AC Oulu": "AC奥卢", "AD Alcorcón": "阿尔科尔孔", "ADO Den Haag": "ADO海牙", "AFC Eskilstuna": "瓦斯比联", "AFC Fylde": "菲尔德", "AFC Telford United": "AFC泰福特联", "AFC Wimbledon": "AFC温布尔顿", "AS Cannes": "戛纳", "ASA Târgu Mureş": "塔古穆雷斯陆军", "Aalesunds FK": "奥勒松", "Abha": "艾伯哈", "Adanaspor": "艾丹拿斯堡", "Admira Wacker": "阿德米拉", "Akhisar Belediyespor": "阿克希萨尔", "Al-Ahli": "艾阿里安曼", "Al-Arabi SC": "阿尔阿拉比", "Al-Ittihad": "的黎波里伊蒂哈德", "Al-Kholood": "艾科鲁特球会", "Al-Nassr": "利雅得胜利", "Al-Rayyan": "阿尔拉扬", "Alanyaspor": "阿拉尼亚体育", "Albacete Balompié": "阿尔巴塞特", "Albirex Niigata": "新潟天鹅", "Alemannia Aachen": "亚琛", "Algeciras CF": "阿尔赫西拉斯", "Almere City FC": "阿梅尔城", "Amiens SC": "亚眠", "América de Cali": "卡利美洲", "Angoulême Charente FC": "昂古莱姆", "Ankaraspor": "奥斯曼里士邦", "Antalyaspor": "安塔利亚体育", "Arka Gdynia": "格丁尼亚阿尔卡", "Arminia Bielefeld": "比勒费尔德", "Assyriska FF": "阿西里斯卡", "Atlantis FC": "亚特兰蒂斯", "Atlético Bucaramanga": "布卡拉曼加竞技", "Atlético Madrid": "马德里竞技", "Atlético Malagueño": "马拉加竞技", "Atlético Mancha Real": "皇家曼查竞技", "Atlético Nacional": "民族竞技", "Atlético Saguntino": "萨古蒂诺", "Atlético Tucumán": "德土库曼", "Aubagne FC": "欧巴涅体育", "Auckland FC": "奥克兰", "Audax Italiano": "奥达克斯意大利人运动", "Austin FC": "FC奥斯汀", "Aviron Bayonnais FC": "阿维隆巴约纳", "Avispa Fukuoka": "福冈黄蜂", "BFC Daugavpils": "陶格夫匹尔斯", "BK Häcken": "赫肯", "BSC Young Boys": "伯尔尼年轻人体育", "BSG Chemie Leipzig": "莱比锡化学 (1997)", "BSV Schwarz-Weiß Rehden": "黑白雷登", "Bahlinger SC": "巴林根体育", "Balzan F.C.": "巴尔灿", "Barakaldo CF": "巴拉卡尔多", "Barbate CF": "巴尔瓦特", "Bay FC": "海湾", "Berliner AK 07": "AK柏林07", "Birmingham Legion FC": "伯明翰军团", "Boldklubben af 1893": "1913", "Boluspor": "布鲁斯堡", "Bonner SC": "波恩体育", "Borussia Neunkirchen": "诺因基兴", "Boston Legacy FC": "波士顿传承", "Botev Plovdiv": "博特夫", "Bourges Foot 18": "布尔日", "Bremer SV": "不来梅体育", "Bryne FK": "布莱恩", "Brøndby IF": "布伦德比", "Bucaspor": "布卡斯波尔", "Bucheon FC 1995": "富川", "Bursaspor": "布尔萨体育", "Békéscsaba 1912 Előre": "贝凯什乔包", "C.F. Os Belenenses": "贝伦人", "CA Bastia": "CA巴斯蒂亚", "CD Alcoyano": "阿尔科亚诺体育", "CD Arenteiro": "阿伦泰罗", "CD Arnedo": "阿内多", "CD Atletico Baleares": "巴利阿里", "CD Atlético Paso": "帕索竞技", "CD Aurrerá De Vitoria": "奥雷拉维多利亚体育", "CD Burriana": "布里亚纳", "CD Castellón": "卡斯特伦", "CD Cinfães": "辛方伊体育", "CD Coria": "CD科里亚", "CD Covadonga": "科瓦东卡", "CD Ebro": "埃布罗体育", "CD Eldense": "埃登斯", "CD Ibiza Islas Pitiusas": "伊比萨岛", "CD Izarra": "伊扎拉运动", "CD Lealtad": "利阿达", "CD Marino": "马里诺体育", "CD Mensajero": "门萨杰罗", "CD Quintanar del Rey": "金塔纳尔德尔雷伊", "CD Teruel": "特鲁埃尔竞技", "CD Toledo": "托莱多竞技", "CD Tudelano": "杜迪兰奴", "CDA Navalcarnero": "纳瓦尔卡内罗", "CE Manresa": "曼雷萨", "CF Badalona": "巴达洛纳", "CF Fuenlabrada": "丰拉夫拉达", "CF La Nucía": "拉努西亚CF", "CF Montréal": "蒙特利尔", "CF Pachuca": "帕丘卡", "CF Pozuelo De Alarcón": "波苏埃洛·德·阿拉尔孔", "CP Cacereño": "卡塞雷诺竞技", "CS Hammam-Lif": "哈曼利弗", "CS Sfaxien": "斯法西恩队", "CSM Unirea Alba Iulia": "乌尼雷亚阿尔巴尤利亚", "Central Español": "中央西班牙人", "Cerezo Osaka": "大阪樱花", "Cerro Porteño": "波特诺山丘", "Charleston Battery": "查尔斯顿电池", "Charlotte FC": "FC夏洛特", "Chemnitzer FC": "开姆尼茨", "Chicago Stars FC": "新泽西州红星", "Chrobry Głogów": "格沃古夫英勇", "Cienciano": "施恩施雅奴", "Ciudad de Murcia": "穆尔西亚城", "Club Africain": "非洲", "Club Always Ready": "时刻准备", "Club América": "美洲", "Club Atlético Morelia": "莫雷利亚君主竞技", "Club Atlético Peñarol": "佩纳罗尔竞技", "Club León": "莱昂", "Club Necaxa": "墨西哥内萨那", "Club Portugalete": "波图加莱特", "Club Sporting Cristal": "竞技水晶", "Club Tijuana": "蒂华纳", "Cobresal": "科布雷萨尔体育", "Colorado Rapids": "科罗拉多急流", "Colorado Springs Switchbacks FC": "科罗拉多泉转折", "Columbus Crew": "哥伦布机员", "Coquimbo Unido": "科金博尤尼多体育", "Coruxo FC": "克鲁肖", "Cruz Azul": "蓝十字", "Cusco FC": "皇家加斯拿素", "Cúcuta Deportivo": "库库塔体育", "De Graafschap": "格拉夫夏普", "Debreceni VSC": "德布勒森VSC", "Defensa y Justicia": "国防与司法社会体育", "Degerfors IF": "代格福什IF", "Denizlispor": "丹尼斯尼士邦", "Denver Summit FC": "丹佛顶峰", "Deportes Iquique": "伊基克", "Deportivo Alavés": "阿拉维斯竞技", "Deportivo Alavés B": "阿拉维斯B队", "Deportivo Cali": "卡利体育", "Deportivo Fabril": "拉科鲁尼亚B队", "Deportivo Pasto": "帕斯托竞技", "Deportivo Táchira": "塔奇拉竞技", "Deportivo de A Coruña": "拉科鲁尼亚竞技", "Detroit City FC": "底特律城", "Diósgyőri VTK": "迪欧斯捷尔VTK", "Djoliba AC": "葛里巴", "Duhok SC": "杜胡克", "Eimsbütteler TV": "埃姆斯比特勒体操", "Eintracht Braunschweig": "布伦瑞克", "Eintracht Braunschweig II": "和睦不伦瑞克二队", "Eintracht Frankfurt II": "和睦法兰克福二队", "Eintracht Nordhorn": "和睦诺德霍恩", "El Paso Locomotive FC": "艾尔帕索火车头", "Emirates Club": "酋长文化和体育", "Enköpings SK": "安高平", "Erzurumspor": "埃祖姆士邦", "Esbjerg FB": "埃斯比约联合", "Eskisehirspor": "埃斯基谢希尔体育", "Espérance Sportive De Tunis": "突尼斯希望体育", "Etoile Sportive Du Sahel": "沙希尔星队", "Everton de Viña del Mar": "比尼亚德尔马埃弗顿体育", "Extremadura UD": "埃斯特雷马杜拉体育联盟", "Eyupspor": "埃于普体育", "Eyüpspor": "埃于普体育", "F91 Dudelange": "迪德朗日", "FC 08 Homburg": "洪堡", "FC 08 Villingen": "菲林根", "FC Aarau": "阿劳", "FC Ajka": "奥伊考", "FC Alga Bishkek": "艾尔加比什凯克", "FC Andorra": "FC安道尔", "FC Anyang": "安养", "FC Ararat-Armenia": "艾拉华特亚美利亚", "FC Botoșani": "博托沙尼", "FC CSKA 1948 Sofia": "索菲亚1948中央陆军", "FC Carl Zeiss Jena": "卡尔蔡斯耶拿", "FC Cartagena": "卡塔赫纳", "FC Cincinnati": "FC辛辛那提", "FC Dallas": "达拉斯", "FC Den Bosch": "邓伯什", "FC Dieppe": "迪耶普", "FC Dila Gori": "哥里迪拉", "FC Dordrecht": "多德雷赫特", "FC Eilenburg": "艾伦堡", "FC Eindhoven": "FC埃因霍温", "FC Emmen": "埃门", "FC Fleury 91": "弗勒里91", "FC Fredericia": "腓特烈西亚", "FC Gagra": "加格拉", "FC Gießen": "条顿尼亚瓦岑伯恩-施泰因贝格", "FC Gifu": "FC岐阜", "FC Groningen": "格罗宁根", "FC Gütersloh": "居特斯洛", "FC Haka": "哈卡", "FC Halifax Town": "FC哈利法克斯镇", "FC Hegelmann": "赫格尔曼", "FC Hermannstadt": "赫曼施塔特", "FC Honka": "洪卡", "FC Hradec Králové": "赫拉德茨克拉洛韦", "FC Iberia 1999": "伊比利亚1999", "FC Imabari": "今治", "FC Ingolstadt 04": "因戈尔施塔特", "FC Jazz": "爵士", "FC Juárez": "华雷斯", "FC Kempten": "肯普滕", "FC Kilia Kiel": "基利亚基尔", "FC Koper": "科佩尔", "FC Košice": "科希策", "FC Krasnodar": "克拉斯诺达尔", "FC Kryvbas Kryvyi Rih": "克里沃罗格克里夫巴斯", "FC Lahti": "拉赫蒂", "FC Lausanne-Sport": "洛桑竞技", "FC Liefering": "利菲林", "FC Lokomotíva Košice": "科希策火车头", "FC Lugano": "卢加诺", "FC Luzern": "卢塞恩", "FC Memmingen": "梅明根", "FC Minsk": "FC明斯克", "FC Noah": "诺亚", "FC Nordsjælland": "北西兰", "FC Nöttingen": "讷廷根", "FC Ordabasy": "奥达巴斯", "FC Orenburg": "奥伦堡", "FC Osaka": "FC大阪", "FC Petrocub Hîncesti": "亨切什蒂佩特罗库布", "FC Petrolul Ploiești": "普罗耶什蒂佩特罗鲁", "FC Prishtina": "普里什蒂纳", "FC Rapid București": "布加勒斯特迅速", "FC Rapperswil-Jona": "拉珀斯维尔", "FC Rostov": "罗斯托夫", "FC Rot-Weiß Erfurt": "红白埃尔福特", "FC Rouen": "鲁昂", "FC Rustavi": "鲁斯塔维", "FC Samgurali Tskhaltubo": "茨卡尔图博萨姆古拉利", "FC Seoul": "首尔", "FC Silon Táborsko": "塔博尔斯科摩拉维亚人", "FC Sion": "锡永", "FC Slovan Liberec": "利贝雷茨", "FC Spartak Trnava": "特纳瓦斯巴达", "FC Thun": "图恩", "FC Tokyo": "FC东京", "FC Torpedo Kutaisi": "库塔伊西鱼雷", "FC Tulsa": "图尔萨", "FC Twente": "特温特", "FC Ufa": "乌法", "FC Universitatea Cluj": "克鲁日大学", "FC Utrecht": "乌得勒支", "FC Vaduz": "瓦杜兹", "FC Van": "凡恩", "FC Viktoria Köln": "科隆胜利", "FC Viktoria Plzeň": "比尔森胜利", "FC Volendam": "禾宁丹", "FC Voluntari": "沃伦塔里", "FC Wacker Innsbruck": "瓦克尔因斯布鲁克", "FC Wegberg-Beeck": "韦格贝格-贝克", "FC Wil 1900": "韦尔", "FC Wiltz 71": "维尔茨71", "FC Winterthur": "温特图尔", "FC Zbrojovka Brno": "布尔诺", "FC Zimbru Chişinău": "基希讷乌野牛", "FC Zlín": "兹林", "FC Zürich": "苏黎世", "FC ŠTK 1914 Šamorín": "沙莫林体育", "FF Jaro": "雅罗", "FK Auda": "FK奥达", "FK Austria Wien": "奥地利维也纳", "FK Banga Gargždai": "班加", "FK Borac Banja Luka": "巴尼亚卢卡战士", "FK Budućnost Podgorica": "布杜克诺斯特", "FK Crvena zvezda": "贝尔格莱德红星", "FK Grobiņa": "格罗比尼亚", "FK Iskra Danilovgrad": "伊斯克拉", "FK Jablonec": "亚布洛内茨", "FK Javor Ivanjica": "伊万尼察枫树", "FK Jedinstvo Bijelo Polje": "耶丁斯托沃", "FK Jezero": "查些路", "FK Kauno Žalgiris": "考纳斯扎尔吉里斯", "FK Liepaja": "FK利耶帕亚", "FK Mačva Šabac": "沙巴茨之剑", "FK Metta": "梅塔", "FK Mladost Lučani": "卢卡尼", "FK Napredak Kruševac": "克鲁舍瓦茨进步", "FK Novi Pazar": "新帕扎尔", "FK Panevėžys": "帕内韦日斯", "FK Pardubice": "帕尔杜比斯", "FK Partizan": "游击队", "FK Pirmasens": "皮尔马森斯", "FK Radnik Bijeljina": "比耶利纳工人", "FK Radnik Hadžići": "拉德尼克FK", "FK Radnik Surdulica": "苏尔杜利察工人", "FK Radnički 1923": "拉德尼基", "FK Radnički Niš": "尼什拉德尼奇基", "FK Riteriai": "骑士", "FK Rudar Prijedor": "普里耶多尔矿工", "FK Sarajevo": "萨拉热窝", "FK Sloboda Tuzla": "图兹拉斯洛博达", "FK Sloga Doboj": "多博伊斯洛加", "FK Smederevo 1924": "斯梅德拉沃萨蒂德", "FK Spartak Subotica": "兹拉蒂博沃达斯巴达克", "FK Sutjeska Nikšić": "尼克希奇", "FK Teplice": "特普利采", "FK Velež Mostar": "莫斯塔尔韦莱日", "FK Viktoria Žižkov": "日兹科夫胜利", "FK Vojvodina": "伏伊伏丁那", "FK Voždovac": "沃日多瓦茨", "FK Zemun": "FK泽蒙", "FK Čukarički": "丘卡里奇基", "FK Žalgiris": "扎尔吉里斯", "FK Železničar Pančevo": "潘切沃泽伦斯尼卡", "FS Jelgava": "叶尔加瓦足球学校", "FSV Budissa Bautzen": "包岑布迪萨", "FSV Frankfurt": "FSV法兰克福", "FSV Hollenbach": "霍伦巴赫足球体育", "FSV Optik Rathenow": "拉特诺光学", "FSV Zwickau": "茨维考", "FV Illertissen": "伊莱尔蒂森", "FV Ravensburg": "拉芬斯堡", "Fagiano Okayama": "冈山绿雉", "Falkenbergs FF": "法尔肯贝里", "FeralpiSalo": "菲拉皮沙洛", "First Vienna FC": "第一维也纳", "Floridsdorfer AC": "FAC维也纳", "Fort Wayne FC": "FC韦恩堡", "Fortuna Dusseldorf": "杜塞尔多夫", "Fortuna Düsseldorf": "杜塞尔多夫", "Forward Madison FC": "麦迪逊前锋", "Fredrikstad FK": "腓特烈斯塔", "Fujieda MYFC": "藤枝MYFC", "GAIS": "加尔斯", "GIF Sundsvall": "GIF松兹瓦尔", "GKS Bełchatów": "贝查托", "GKS Katowice": "卡托维兹GKS", "GKS Tychy": "GKS蒂黑", "GNK Dinamo Zagreb": "萨格勒布迪纳摩", "Gamba Osaka": "大阪飞脚", "Gangwon FC": "江原", "Gaziantepspor": "加济安体育", "Gefle IF": "加弗莱IF", "Gernika Club": "格尔尼卡", "Gimcheon Sangmu FC": "尚州尚武不死鸟", "Gimnàstic de Tarragona": "塔拉戈纳体操", "Giravanz Kitakyushu": "北九州向日葵", "Giresunspor": "基利森亚", "Girondins de Bordeaux": "波尔多吉伦特人", "Gold Coast Knights": "黄金海岸骑士", "Grasshopper Club Zürich": "苏黎世草蜢", "Greenville Triumph SC": "格林维尔胜利", "Grenoble Foot 38": "格勒诺布尔", "Grêmio Novorizontino": "新沃里松蒂诺格雷米奥", "Gwangju FC": "光州", "Górnik Zabrze": "扎布热矿工", "Górnik Łęczna": "戈尼克文奇纳", "HB Køge": "赫福尔格", "HIFK Fotboll": "赫尔辛基体育会足球队", "HNK Gorica": "戈里察", "HNK Hajduk Split": "哈伊杜克", "HNK Rijeka": "里耶卡", "HNK Segesta": "塞格斯达", "Hallescher FC": "哈雷斯彻", "Halmstads BK": "哈尔姆斯塔德BK", "Hannover 96": "汉诺威96", "Hapoel Jerusalem": "耶路撒冷夏普尔", "Hartford Athletic": "哈特福德", "Hatayspor": "哈塔伊斯波尔", "Helsingborgs IF": "赫尔辛堡", "Heracles Almelo": "阿尔梅罗赫拉克勒斯", "Hertha BSC": "柏林赫塔", "Hokkaido Consadole Sapporo": "札幌冈萨多", "Holstein Kiel": "荷尔斯泰因基尔", "Hércules CF": "埃尔库莱斯", "Hønefoss BK": "赫讷福斯", "HŠK Posušje": "波苏谢克族体育", "HŠK Zrinjski Mostar": "莫斯塔尔兹里尼斯基克族体育", "IF Brommapojkarna": "布洛马波卡纳", "IF Elfsborg": "IF埃尔夫斯堡", "IF Gnistan": "格尼斯坦", "IFK Göteborg": "哥德堡体育", "IFK Luleå": "吕勒奥", "IFK Mariehamn": "玛丽港", "IFK Norrköping": "北雪平", "IFK Värnamo": "华纳模", "IK Brage": "布莱格", "IK Oddevold": "奥迪沃特", "IK Sleipner": "斯莱坡尼尔", "IK Start": "斯达", "Independiente Santa Fe": "圣菲独立", "Independiente del Valle": "从山谷独立", "Indy Eleven": "印地十一", "Inter Club d'Escaldes": "艾斯卡迪斯国际", "Inter Miami CF": "迈阿密国际", "Iwaki FC": "磐城FC", "JEF United Chiba": "千叶市原", "JJK Jyväskylä": "于韦斯屈莱", "Jagiellonia Białystok": "比亚韦斯托克雅盖隆", "Jeunesse Esch": "埃施青年", "Jong Ajax": "阿贾克斯青年队", "Jong FC Utrecht": "乌德勒支青年队", "Jubilo Iwata": "磐田喜悦", "Juventud de Las Piedras": "尤文提度", "KAA Gent": "KAA根特", "KF Ballkani": "巴尔干尼", "KF Drenica": "达伦尼卡", "KF Egnatia": "伊纳迪亚", "KF Laçi": "KF拉奇", "KF Llapi": "勒拉比", "KF Skënderbeu": "科尔察斯坎德培", "KF Teuta Durrës": "KS都拉斯图塔", "KF Trepça '89": "查比卡89", "KR Reykjavík": "雷克雅未克", "KS Lechia Gdańsk": "格但斯克莱吉亚", "KSV Hessen Kassel": "黑森卡塞尔", "KV Mechelen": "梅赫伦", "Kalmar FF": "卡尔马", "Kamatamare Sanuki": "讃岐釜玉乌冬海", "Kapfenberger SV": "卡芬堡", "Karlbergs BK": "卡尔堡斯", "Karlsruher SC": "卡尔斯鲁厄体育", "Kashima Antlers": "鹿岛鹿角", "Kashiwa Reysol": "柏太阳神", "Kataller Toyama": "富山胜利", "Kawasaki Frontale": "川崎前锋", "Kayserispor": "开赛利体育", "Kazincbarcikai SC": "考津茨包尔齐考", "Kelty Hearts F.C.": "凯尔蒂赫斯", "Kickers Emden": "埃姆登踢球者", "Kickers Offenbach": "奥芬巴赫踢球者", "Kisvárda FC": "基斯华达", "Kocaelispor": "科贾埃利", "Konyaspor": "科尼亚体育", "Kozakken Boys": "哥萨克年轻人", "Kristianstad FC": "克里斯蒂安斯塔德", "Kristiansund BK": "克里斯蒂安松", "Kuopion Palloseura": "库奥皮奥", "Kyoto Sanga FC": "京都不死鸟", "LA Galaxy": "洛杉矶银河", "Landskrona BoIS": "兰斯克鲁纳", "Las Rozas CF": "拉斯罗萨斯", "Lech Poznań": "波兹南莱赫", "Lechia Dzierżoniów": "杰尔若纽夫莱吉亚", "Lillestrøm SK": "利勒斯特伦体育", "Linares Deportivo": "力纳雷斯", "Ljungskile SK": "隆斯基尔", "Lokomotiv Tashkent": "塔什干火车头", "Lommel SK": "隆梅尔", "Los Angeles FC": "洛杉矶", "Loudoun United FC": "劳登联", "Louisville City FC": "路易维尔城", "Lunds BK": "隆德BK", "MFK Karviná": "卡维纳", "MFK Ružomberok": "鲁容贝罗克", "MFK Skalica": "斯卡利察", "MFK Zemplín Michalovce": "MFK米哈洛夫采", "MSV Duisburg": "杜伊斯堡", "MVV Maastricht": "马斯特里赫特", "Maardu Linnameeskond": "马尔杜市队", "Macarthur FC": "麦克阿瑟", "Malatyaspor": "马拉蒂亚体育", "Malmö FF": "马尔默FF", "Manisa FK": "马尼萨FK", "Manisaspor": "科尼亚体育", "Matsumoto Yamaga FC": "松本山雅", "Miami FC": "迈阿密FC", "Miedź Legnica": "莱格尼卡", "Millonarios": "百万富翁", "Mineros de Zacatecas": "萨卡特卡斯矿工", "Mito Hollyhock": "水户蜀葵", "Mjällby AIF": "米亚尔比AIF", "Moghreb Atlético Tetuán": "马格里布得土安", "Molde FK": "莫尔德", "Montedio Yamagata": "山形山神", "Monterey Bay FC": "蒙特雷湾", "Montevideo City Torque": "蒙得维的亚城扭矩", "Montilla CF": "蒙蒂利亚", "Montréal Roses FC": "蒙特利尔玫瑰", "Moreton City Excelsior FC": "莫顿湾联队", "Moss FK": "莫斯", "MyPa": "迈帕", "Málaga CF": "马拉加", "Mérida AD": "美利达", "MŠK Žilina": "日利纳", "NAC Breda": "NAC布雷达", "NK Bravo": "布拉沃", "NK Celje": "采列", "NK Istra 1961": "伊斯特拉1961", "NK Maribor": "马里博尔", "NK Olimpija Ljubljana": "卢布尔雅那奥林匹亚", "NK Osijek": "奥西耶克", "NK Rudeš": "鲁德什", "NK Slaven Belupo": "斯拉文贝鲁波", "NK Veres Rivne": "罗夫诺石楠人民", "NK Široki Brijeg": "希罗基布里耶格", "Nagoya Grampus": "名古屋鲸鱼", "Nasaf Qarshi": "卡尔希纳萨夫", "Nashville SC": "SC纳什维尔", "Navbahor Namangan": "纳曼干新春天", "Neom SC": "尼奥姆", "New England Revolution": "新英格兰革命", "New Mexico United": "新墨西哥联", "New York City FC": "纽约城", "Nykøbing FC": "洛兰-法尔斯岛联盟", "Nîmes Olympique": "尼姆奥林匹克", "OFK Petrovac": "OFK彼得罗瓦茨", "Oakland Roots SC": "奥克兰根源", "Odds BK": "奥德", "Odense Boldklub": "欧登塞", "Oita Trinita": "大分三神", "Okinawa SV": "冲绳体育", "Olimpia Grudziądz": "奥林匹亚格鲁琼兹", "Olympic FC": "奥林匹克FC", "Olympique Béja": "奥林比亚贝尔", "Once Caldas": "卡尔达斯十一人", "Orange County SC": "洛杉矶蔚蓝", "Orduspor": "奥杜斯普尔", "Orlando City SC": "奥兰多城", "Osasuna B": "奥萨苏纳B队", "Oskarshamns AIK": "奥斯卡港", "Oud-Heverlee Leuven": "旧海弗莱鲁汶", "Pafos FC": "帕福斯", "Paide Linnameeskond": "派德市队", "Paksi FC": "帕克斯", "Pallo-Iirot": "伊洛特", "Paris 13 Atletico": "巴黎13竞技", "Pelikan Łowicz": "百利金沃维奇", "Pendikspor": "佩迪卡斯堡", "Persija Jakarta": "佩西贾", "Philadelphia Union": "费城联", "Phoenix Rising FC": "亚利桑那联", "Piast Gliwice": "皮亚斯特", "Podbeskidzie Bielsko-Biała": "波德比斯基", "Pogoń Szczecin": "什切青波贡", "Polonia Bytom": "比托姆波兰人", "Pontevedra CF": "蓬特韦德拉", "Portland Timbers": "波特兰木材", "Pumas UNAM": "国民大学", "Putnok FC": "普特诺克", "Pyramids FC": "金字塔", "Qarabağ FK": "卡拉巴赫", "RAAL La Louviere": "RAAL拉路维尔", "RAAL La Louvière": "RAAL拉路维尔", "RB Omiya Ardija": "大宫松鼠", "RCD Espanyol de Barcelona": "皇家西班牙人体育", "RFC Seraing": "瑟兰皇家", "RFK Grafičar Beograd": "加菲卡", "RKC Waalwijk": "RKC瓦尔韦克", "RS Berkane": "贝尔卡内", "RSD Alcalá": "阿尔卡拉", "RWDM Brussels": "RWD莫伦比克", "Racing Club": "阿韦亚内达竞赛", "Racing Club Harelbeke": "哈勒尔贝克", "Racing Club Portuense": "波图恩斯", "Racing FC Union Luxembourg": "竞技", "Radomiak Radom": "拉多米亚克", "Raja Club Athletic": "卡萨布兰卡拉贾竞技", "Raków Częstochowa": "琴斯托霍瓦", "Randers FC": "兰讷斯", "Rayo Cantabria": "桑坦德B队", "Real Jaén": "皇家哈恩", "Real Madrid C": "皇家马德里C队", "Real Murcia": "皇家穆尔西亚", "Real Murcia Imperial": "梅西亚B", "Real Oviedo Vetusta": "奥维耶多B队", "Real Salt Lake": "皇家盐湖城", "Real Sociedad B": "皇家社会二队", "Real Union": "皇家伊伦联", "Real Valladolid": "皇家巴利亚多利德", "Real Zaragoza": "皇家萨拉戈萨", "Real Ávila CF": "皇家阿维拉", "Recreativo de Huelva": "皇家韦尔瓦娱乐", "Red Bull Bragantino": "布拉甘蒂诺红牛", "Richmond Kickers": "里士满踢球者", "RoPS": "罗瓦涅米", "Roasso Kumamoto": "熊本罗亚素", "Roda JC Kerkrade": "洛达JC", "Rodez AF": "罗德兹", "Rosenborg BK": "罗森博格BK", "Rot-Weiss Essen": "红白埃森", "Royale Union Tubize-Braine": "杜比兹", "Rubin Kazan": "喀山红宝石", "Ruch Chorzów": "霍茹夫鲁赫", "SC Austria Lustenau": "奥地利卢斯特瑙体育", "SC Bastia": "巴斯蒂亚运动", "SC Cambuur": "坎布尔", "SC Fortuna Köln": "幸运科隆体育", "SC Heerenveen": "海伦芬体育", "SC Kriens": "克伦斯", "SC Oțelul Galați": "加拉茨", "SC Paderborn 07": "帕德博恩07", "SC Staaken": "斯塔肯体育", "SC Telstar": "特尔斯达", "SC Verl": "费尔", "SC Vianense": "维亚嫩塞体育", "SC Victoria Hamburg": "维多利亚汉堡", "SC Weiz": "维兹", "SC Wiedenbrück": "维登布吕克体育", "SCM Râmnicu Vâlcea": "勒姆尼库沃尔恰", "SD Amorebieta": "阿莫雷维耶塔", "SD Eibar": "埃瓦尔", "SD Leioa": "莱奥阿", "SG Arheilgen": "阿海尔根体育协会", "SG Barockstadt Fulda-Lehnerz": "勒内尔兹体操及体育", "SG Sonnenhof Großaspach": "索嫩霍夫大阿斯帕赫", "SG Wattenscheid 09": "瓦滕沙伊德09", "SK Brann": "布兰", "SK Dynamo České Budějovice": "布德约维茨迪纳摩", "SK Kladno": "SK克拉德诺", "SK Rapid Wien": "维也纳迅速", "SK Sigma Olomouc": "奥洛穆茨西格马体育", "SK Sturm Graz": "格拉兹风暴", "SK Super Nova": "SK超级星", "SKN St. Pölten": "圣帕尔滕", "SKU Amstetten": "阿姆施泰滕", "SP Tre Penne": "圣马力诺三笔", "SSV Jahn Regensburg": "雷根斯堡", "SSV Jeddeloh": "耶德洛竞赛及体育", "SSVg Velbert": "费尔贝特体育", "SU Sintrense": "科瓦彼达迪体育", "SV Babelsberg 03": "巴贝尔斯堡03体育", "SV Bergisch Gladbach 09": "贝尔吉施格拉德巴赫09", "SV Drochtersen/Assel": "德罗赫特森/阿瑟尔体育", "SV Fortuna Magdeburg": "福尔图娜马格德堡", "SV Lichtenberg 47": "利希滕贝格47", "SV Lippstadt 08": "布鲁赫鲍姆体育场", "SV Mattersburg": "马特斯堡", "SV Meppen": "梅彭体育", "SV Ried": "里德", "SV Rödinghausen": "罗迪豪森", "SV Sandhausen": "桑德豪森二队", "SV Tasmania Berlin": "柏林塔斯马尼亚", "SV Waldhof Mannheim": "瓦德霍夫曼海姆", "SV Wehen Wiesbaden": "韦恩威斯巴登", "SV Wilhelmshaven": "威廉港", "Sacramento Republic FC": "萨克拉门托共和", "Sakaryaspor": "阿达帕扎勒体育", "San Antonio FC": "FC圣安东尼奥", "San Diego FC": "圣地牙哥", "San Jose Earthquakes": "圣何塞地震", "Sandefjord Fotball": "桑讷菲尤尔", "Sandnes Ulf": "桑内斯Ulf", "Sandvikens IF": "桑德维肯", "Sanfrecce Hiroshima": "广岛三箭", "Santos Laguna": "桑托斯拉古纳", "Schalke 04": "沙尔克04", "Seattle Sounders FC": "西雅图鸣响器", "Servette FC": "塞尔维特", "Sevilla Atlético": "塞维利亚竞技", "Shimizu S-Pulse": "清水心跳", "Shonan Bellmare": "湘南比马", "Silkeborg IF": "锡尔克堡体育协会", "Sivasspor": "锡瓦斯体育", "SpVgg Ansbach": "安斯巴赫体育", "SpVgg Bayreuth": "拜罗伊特", "SpVgg Greuther Fürth": "菲尔特", "SpVgg Greuther Fürth II": "格雷特霍夫体育会二队", "SpVgg Unterhaching": "翁特哈兴", "Sport Boys": "体育生", "Sport Huancayo": "胡安卡尤体育", "Sportfreunde Baumberg": "鲍姆贝格体育之友", "Sportfreunde Lotte": "洛特体育之友", "Sporting Kansas City": "堪萨斯城", "Stabæk Fotball": "斯塔贝克", "Stade Briochin": "布里奥尚", "Stade Lavallois": "拉瓦勒", "Stade Malherbe Caen": "卡昂", "Stade Tunisien": "突尼斯人体育", "Stade de Reims": "兰斯", "Stal Mielec": "梅莱茨钢铁", "Stal Stalowa Wola": "实达斯塔洛瓦沃拉", "Standard Liège": "标准列日", "Strømmen IF": "史托曼", "Stuttgarter Kickers": "斯图加特踢球者", "Sydney FC": "悉尼", "Szeged-Csanád Grosics Akadémia": "塞格德2011", "Sønderjyske Fodbold": "桑德捷斯基", "TOP Oss": "奥斯", "TSG Balingen": "巴林根体育", "TSG Neustrelitz": "诺伊斯特雷利茨", "TSG Pfeddersheim": "普菲德斯海姆体操及体育", "TSV 1860 München": "慕尼黑1860", "TSV Aindling": "艾恩德灵", "TSV Hartberg": "哈特贝格", "TSV Havelse": "哈费尔塞", "TSV Schott Mainz": "肖特美因茨", "TSV Steinbach Haiger": "施泰因巴赫体育", "TUS Mechtersheim": "梅希特斯海姆体操及体育", "Tampere United": "坦佩雷联合", "Tegevajaro Miyazaki": "宫崎棒牛鸟", "Tennis Borussia Berlin": "柏林普鲁士网球", "The Strongest": "最强者", "Thespa Gunma": "草津温泉", "Tigres UANL": "新莱昂自治大学老虎", "Tochigi City FC": "栃木市", "Tokyo Verdy": "东京绿茵", "Toronto FC": "多伦多", "Trabzonspor": "特拉布宗体育", "Trelleborgs FF": "特雷勒堡FF", "Tromsø IL": "特罗姆瑟", "TuS Dassendorf": "达森多夫体育", "Técnico Universitario": "理工大学竞技", "UD Ibiza": "伊比萨体育联盟", "UD Lanzarote": "兰沙路迪", "UD Las Palmas": "拉斯帕尔马斯竞技联盟", "UD Logroñés": "洛格罗内斯", "UD Melilla": "梅利利亚体育联盟", "UE Olot": "奥洛特体育", "UE Sant Andreu": "圣安德鲁", "US Ben Guerdane": "宾古达尼体育联盟", "US Concarneau": "孔卡尔诺", "US Granville": "格朗维尔体育", "US Livorno 1915": "利沃诺", "US Monastir": "莫纳斯提尔", "US Orléans": "奥尔良体育联盟", "US Rumelange": "吕姆朗日", "US Saint-Malo": "圣马洛体育", "USL Dunkerque": "登卡尔克海滨联合体育", "Unionistas de Salamanca CF": "萨拉曼卡联", "Universidad Católica del Ecuador": "厄瓜多尔天主教大学", "Unión Española": "艾斯潘诺拉联合体育", "Unión La Calera": "卡拉雷联", "Urawa Red Diamonds": "浦和红钻", "Utebo FC": "乌特沃", "V-Varen Nagasaki": "长崎航海", "VFC Plauen": "普劳恩", "VV Gemert": "海莫特", "VVV-Venlo": "芬洛", "Valmiera FC": "瓦尔米耶拉", "Vancouver FC": "温哥华", "Vanraure Hachinohe": "八户于南乡", "Vasco da Gama": "华斯高(南非)", "Veertien Mie": "三重十四", "Vegalta Sendai": "仙台维加泰", "Vendsyssel FF": "文叙瑟尔联", "Vendée Fontenay Foot": "旺代丰特奈", "Ventforet Kofu": "甲府风林", "Verspah Oita": "红温泉大分", "VfB Gaggenau": "加格瑙运动竞赛", "VfB Germania Halberstadt": "哈尔贝尔斯塔特", "VfB Lübeck": "吕贝克二队", "VfB Oldenburg": "奥尔登堡", "VfL Osnabrück": "奥斯纳布吕克", "VfR Aalen": "阿伦", "VfR Mannheim": "曼海姆", "VfR Neumünster": "新明斯特", "Viborg FF": "维堡", "Vierzon FC": "维耶尔宗体育", "Viking FK": "维京", "Virtus Entella": "恩特拉", "Vissel Kobe": "神户胜利船", "WSG Tirol": "WSG斯瓦洛夫斯基蒂洛尔", "Warta Poznań": "波兹南瓦塔", "Westfalia Rhynern": "威斯特法伦里讷恩", "Willem II": "蒂尔堡威廉二世", "Willem II ": "蒂尔堡威廉二世", "Wisła Kraków": "维斯瓦克拉科夫", "Wisła Płock": "维斯拉普沃茨克", "Wolfsberger AC": "沃尔夫斯贝格", "Wuppertaler SV": "伍珀塔尔", "Wurzburger Kickers": "维尔茨堡踢球者", "Yeclano Deportivo": "耶克拉诺", "Yeni Malatyaspor": "新马拉蒂亚体育", "Yokohama F. Marinos": "横滨水手", "Yokohama FC": "横滨FC", "Yverdon-Sport FC": "伊韦尔东体育", "ZFC Meuselwitz": "莫伊塞尔维茨", "Zagłębie Lubin": "路宾扎格勒比", "Zagłębie Sosnowiec": "索斯诺维茨", "Zalaegerszegi TE": "佐洛埃格塞格体操", "Zamora CF": "萨莫拉", "Zawisza Bydgoszcz": "比得哥什", "Znicz Pruszków": "普鲁斯科夫火炬", "Zweigen Kanazawa": "金泽共进", "Ängelholms FF": "安祖荷姆斯", "Åtvidabergs FF": "奥特维达贝里", "Çaykur Rizespor": "里泽体育", "Étoile Carouge FC": "卡鲁日", "Örebro SK": "奥雷布洛体育", "Örgryte IS": "奥尔格里特", "Östers IF": "奥斯达", "Östersunds FK": "厄斯特松德", "ŁKS Łódź": "罗兹体育", "Śląsk Wrocław": "弗罗茨瓦克", "ŠK Slovan Bratislava": "布拉迪斯拉发斯洛万体育", "Borussia Mönchengladbach": "门兴格拉德巴赫", "Frosinone Calcio": "弗罗西诺内", "MFK Karvina": "卡维纳", "Szombathelyi Haladás": "松博特海伊"});
 Object.assign(TEAM_CN, {"Dynamo Kyiv":"基辅迪纳摩","Veres Rivne":"罗夫诺维雷斯","Livyi Bereh":"利维贝雷赫","Oleksandriya":"亚历山德里亚","Rukh Lviv":"利沃夫鲁赫","Kryvbas":"克里沃罗格","Polissya":"波利西亚","Zorya":"卢甘斯克佐亚","Kolos Kovalivka":"科洛斯","Vorskla":"沃尔斯克拉","Obolon":"奥博隆","LNZ Cherkasy":"切尔卡瑟LNZ","Chornomorets":"敖德萨黑海人","Minai":"米奈","Epicentr":"埃皮岑特尔","Da Nang":"岘港","Viettel":"越南体工","Hanoi FC":"河内","Ho Chi Minh City":"胡志明市","Hai Phong":"海防","Nam Dinh":"南定","Binh Duong":"平阳","Thanh Hoa":"清化","Hong Linh Ha Tinh":"河静红林","Quang Nam":"广南","Khanh Hoa":"庆和","Song Lam Nghe An":"乂安蓝江","Cong An Hanoi":"河内公安","Hoang Anh Gia Lai":"嘉莱黄英","Araz":"阿拉兹","Neftchi Baku":"内夫特奇","Sabah":"萨巴赫","Zira":"齐拉","Turan":"图兰托武兹","Kapaz":"卡帕兹","Sumqayit":"苏姆盖特","Shamakhi":"沙马赫","Gabala":"加巴拉","Imisli":"伊米什利","Karvan":"卡尔万","Celtic":"凯尔特人","Hearts":"哈茨","Hibernian":"希伯尼安","Aberdeen":"阿伯丁","Dundee United":"邓迪联","Motherwell":"马瑟韦尔","Kilmarnock":"基尔马诺克","St Mirren":"圣米伦","Falkirk":"福尔柯克","FC Porto":"波尔图","Braga":"布拉加","Vitoria Guimaraes":"吉马良斯","Rio Ave":"里奥阿维","Moreirense":"摩雷伦斯","Gil Vicente":"吉尔维森特","Famalicao":"法马利康","Arouca":"阿罗卡","Estoril":"埃斯托里尔","Santa Clara":"圣克拉拉","Nacional":"国民队","AVS":"阿维斯","Alverca":"阿尔维卡","Tondela":"通德拉","Estrela":"阿马多拉之星","Casa Pia":"卡萨皮亚","PSV Eindhoven":"埃因霍温","Utrecht":"乌得勒支","AZ Alkmaar":"阿尔克马尔","Twente":"特温特","Groningen":"格罗宁根","Heerenveen":"海伦芬","NEC Nijmegen":"奈梅亨","Sparta Rotterdam":"鹿特丹斯巴达","Go Ahead Eagles":"前进之鹰","PEC Zwolle":"兹沃勒","Fortuna Sittard":"锡塔德幸运","Heracles":"赫拉克勒斯","Excelsior":"精英队","Volendam":"福伦丹","Telstar":"特尔斯达","Anderlecht":"安德莱赫特","Genk":"亨克","Union St. Gilloise":"圣吉罗斯联合","Gent":"根特","Standard Liege":"标准列日","Antwerp":"安特卫普","Charleroi":"沙勒鲁瓦","Mechelen":"梅赫伦","Westerlo":"韦斯特洛","Leuven":"鲁汶","Panathinaikos":"帕纳辛奈科斯","PAOK":"塞萨洛尼基","AEK Athens":"雅典AEK","Aris":"阿里斯","FCSB":"布加勒斯特星","CFR Cluj":"克卢日","Dinamo Bucuresti":"布加勒斯特迪纳摩","Rapid Bucuresti":"布加勒斯特快速","Universitatea Craiova":"克拉约瓦大学","Ludogorets":"卢多戈雷茨","Levski Sofia":"索菲亚列夫斯基","CSKA Sofia":"索菲亚中央陆军","Slovan Bratislava":"布拉迪斯拉发斯拉夫人","Sparta Praha":"布拉格斯巴达","Viktoria Plzen":"比尔森胜利","Banik Ostrava":"俄斯特拉发巴尼克","Legia Warszawa":"华沙莱吉亚","Lech Poznan":"波兹南莱赫","Rakow":"琴斯托霍瓦","Jagiellonia":"比亚韦斯托克雅盖隆","APOEL Nicosia":"希腊人竞技","Omonia Nicosia":"奥莫尼亚","Aris Limassol":"利马索尔阿里斯","AEK Larnaca":"拉纳卡AEK","Maccabi Haifa":"海法马卡比","Maccabi Tel Aviv":"特拉维夫马卡比","Hapoel Beer Sheva":"贝尔谢巴工人","Beitar Jerusalem":"耶路撒冷比达","Malmo FF":"马尔默","Djurgarden":"佐加顿斯","Hammarby":"哈马比","AIK Stockholm":"AIK索尔纳","Hacken":"赫根","Elfsborg":"埃尔夫斯堡","Mjallby":"米亚尔比","FC Midtjylland":"中日德兰","Brondby":"布隆德比","Nordsjaelland":"北西兰","AGF":"奥胡斯","Viborg":"维堡","Rosenborg":"罗森博格","Molde":"莫尔德","Viking":"维京","Brann":"布兰","Tromso":"特罗姆瑟","Valerenga":"瓦勒伦加","HJK Helsinki":"赫尔辛基","KuPS":"库奥皮奥","Ilves":"坦佩雷山猫","RFS":"里加足球学校","Riga FC":"里加","Zalgiris":"扎尔吉里斯","Shamrock Rovers":"沙姆洛克流浪","Derry City":"德里城","Shelbourne":"谢尔本","Lincoln Red Imps":"林肯红魔","Rijeka":"里耶卡","Dinamo Zagreb":"萨格勒布迪纳摩","Hajduk Split":"哈伊杜克","Crvena Zvezda":"贝尔格莱德红星","Partizan":"贝尔格莱德游击队","Ferencvaros":"费伦茨瓦罗斯","Puskas Academy":"普斯卡什学院","Levadia":"莱瓦迪亚","Flora Tallinn":"塔林弗洛拉","Celje":"采列","Olimpija Ljubljana":"奥林匹亚","Maribor":"马里博尔","Drita":"德里塔","Ballkani":"巴尔干尼","Egnatia":"埃格纳蒂亚","Dynamo Kiev":"基辅迪纳摩","FC Porto B":"波尔图B队","Benfica B":"本菲卡B队"});
-Object.assign(TEAM_CN, {"Zorya Luhansk":"卢甘斯克索尔亚","Zorya":"卢甘斯克索尔亚","Kudrivka":"库德里夫卡"});
+Object.assign(TEAM_CN, {"Zorya Luhansk":"卢甘斯克索尔亚","Zorya":"卢甘斯克索尔亚","Kudrivka":"库德里夫卡","Cherno More Varna":"瓦尔纳黑海","Cherno More":"瓦尔纳黑海","ACS Sepsi OSK Sfântu Gheorghe":"塞普西","FC Corvinul Hunedoara":"科尔维努尔"});
 /* 国家中文名 */
 const COUNTRY_CN = {"England":"英格兰","Scotland":"苏格兰","Wales":"威尔士","Ireland":"爱尔兰","Northern Ireland":"北爱尔兰","Spain":"西班牙","Italy":"意大利","Germany":"德国","France":"法国","Portugal":"葡萄牙","Netherlands":"荷兰","Belgium":"比利时","Ukraine":"乌克兰","Russia":"俄罗斯","Turkey":"土耳其","Greece":"希腊","Poland":"波兰","Czech Republic":"捷克","Czechia":"捷克","Austria":"奥地利","Switzerland":"瑞士","Denmark":"丹麦","Sweden":"瑞典","Norway":"挪威","Finland":"芬兰","Iceland":"冰岛","Romania":"罗马尼亚","Bulgaria":"保加利亚","Croatia":"克罗地亚","Serbia":"塞尔维亚","Hungary":"匈牙利","Slovakia":"斯洛伐克","Slovenia":"斯洛文尼亚","Bosnia and Herzegovina":"波黑","Montenegro":"黑山","North Macedonia":"北马其顿","Albania":"阿尔巴尼亚","Kosovo":"科索沃","Moldova":"摩尔多瓦","Belarus":"白俄罗斯","Lithuania":"立陶宛","Latvia":"拉脱维亚","Estonia":"爱沙尼亚","Georgia":"格鲁吉亚","Armenia":"亚美尼亚","Azerbaijan":"阿塞拜疆","Kazakhstan":"哈萨克斯坦","Cyprus":"塞浦路斯","Israel":"以色列","Malta":"马耳他","Luxembourg":"卢森堡","Faroe Islands":"法罗群岛","Gibraltar":"直布罗陀","Andorra":"安道尔","San Marino":"圣马力诺","Liechtenstein":"列支敦士登","China":"中国","Japan":"日本","South Korea":"韩国","Korea Republic":"韩国","Vietnam":"越南","Thailand":"泰国","Indonesia":"印度尼西亚","Malaysia":"马来西亚","Singapore":"新加坡","India":"印度","Iran":"伊朗","Iraq":"伊拉克","Saudi Arabia":"沙特阿拉伯","Qatar":"卡塔尔","UAE":"阿联酋","Uzbekistan":"乌兹别克斯坦","Jordan":"约旦","Oman":"阿曼","Kuwait":"科威特","Bahrain":"巴林","Lebanon":"黎巴嫩","Syria":"叙利亚","Palestine":"巴勒斯坦","Yemen":"也门","Kyrgyzstan":"吉尔吉斯斯坦","Tajikistan":"塔吉克斯坦","Turkmenistan":"土库曼斯坦","Hong Kong":"中国香港","Taiwan":"中国台北","Philippines":"菲律宾","Myanmar":"缅甸","Cambodia":"柬埔寨","Laos":"老挝","Mongolia":"蒙古","Bangladesh":"孟加拉国","Nepal":"尼泊尔","Pakistan":"巴基斯坦","Sri Lanka":"斯里兰卡","Maldives":"马尔代夫","Australia":"澳大利亚","New Zealand":"新西兰","USA":"美国","United States":"美国","Mexico":"墨西哥","Canada":"加拿大","Brazil":"巴西","Argentina":"阿根廷","Chile":"智利","Colombia":"哥伦比亚","Peru":"秘鲁","Uruguay":"乌拉圭","Paraguay":"巴拉圭","Ecuador":"厄瓜多尔","Bolivia":"玻利维亚","Venezuela":"委内瑞拉","Costa Rica":"哥斯达黎加","Panama":"巴拿马","Honduras":"洪都拉斯","Jamaica":"牙买加","Egypt":"埃及","Morocco":"摩洛哥","Algeria":"阿尔及利亚","Tunisia":"突尼斯","Nigeria":"尼日利亚","Ghana":"加纳","Senegal":"塞内加尔","Cameroon":"喀麦隆","Ivory Coast":"科特迪瓦","South Africa":"南非","Kenya":"肯尼亚","Angola":"安哥拉","Zambia":"赞比亚","Mali":"马里","Burkina Faso":"布基纳法索","DR Congo":"刚果（金）","Congo":"刚果（布）","Ethiopia":"埃塞俄比亚","Tanzania":"坦桑尼亚","Uganda":"乌干达","Mozambique":"莫桑比克","Zimbabwe":"津巴布韦","World":"国际","Europe":"欧洲"};
 const countryCN = c => lang === "en" ? (c || "") : (COUNTRY_CN[c] || c || "");
@@ -1115,6 +1329,28 @@ function leagueCN(lgObj) {
   if (!n || /^\d+$/.test(n)) n = "联赛";
   return (ct && !n.startsWith(ct) ? ct : "") + n;
 }
+/* BSD 联赛名（字符串）→ 中文名：已知英文名优先查 LG，否则走联赛名规则翻译 */
+const BSD_LG_CN = {
+  "parva liga":"保加利亚甲级联赛","first professional football league":"保加利亚甲级联赛","efbet liga":"保加利亚甲级联赛",
+  "superliga":"丹超","3f superliga":"丹超","1st division":"丹麦甲级联赛",
+  "liga 1":"罗马尼亚甲级联赛","superliga romania":"罗马尼亚甲级联赛","liga 2":"罗马尼亚乙级联赛","liga ii":"罗马尼亚乙级联赛",
+  "ekstraklasa":"波兰超级联赛","i liga":"波兰甲级联赛",
+  "fortuna liga":"捷克甲级联赛","chance liga":"捷克甲级联赛",
+  "hnl":"克罗地亚甲级联赛","supersport hnl":"克罗地亚甲级联赛",
+  "super liga":"塞尔维亚超级联赛","prva liga":"塞尔维亚甲级联赛",
+  "super league 1":"希腊超级联赛","stoiximan super league":"希腊超级联赛",
+  "premyer liqa":"阿塞拜疆超级联赛","ukrainian premier league":"乌超","v.league 1":"越南甲级联赛",
+  "admiral bundesliga":"奥地利超级联赛","credit suisse super league":"瑞士超级联赛","swiss super league":"瑞士超级联赛",
+  "scottish premiership":"苏超","scottish championship":"苏冠",
+  "jupiler pro league":"比甲","challenger pro league":"比乙",
+  "trendyol super lig":"土超","1. lig":"土甲",
+  "laliga 2":"西乙","laliga hypermotion":"西乙","segunda division":"西乙",
+  "serie bkt":"意乙","2. bundesliga":"德乙","ligue 2 bkt":"法乙",
+  "keuken kampioen divisie":"荷乙","liga portugal 2":"葡甲","liga portugal betclic":"葡超",
+  "efl championship":"英冠","efl league one":"英甲","efl league two":"英乙","national league":"英议联",
+  "copa del rey":"西班牙国王杯","dfb-pokal":"德国杯","coppa italia":"意大利杯","coupe de france":"法国杯",
+  "uefa champions league":"欧冠","uefa europa league":"欧联","uefa conference league":"欧协联"
+};
 function lgByName(name){
   if (!name) return null;
   const nn = normTN(name);
@@ -1123,15 +1359,18 @@ function lgByName(name){
   for (const l of entries) { const keys = [l.en].concat(l.aliases || []).map(normTN); if (keys.some(k => k && nn.startsWith(k + " "))) return l; }
   return null;
 }
-/* BSD 联赛名（字符串）→ 中文名：已知英文名优先查 LG，否则走联赛名规则翻译 */
 function lcn(name) {
   if (!name) return "";
   if (lang === "en") return name;
-  const n = String(name);
+  const n = String(name).trim();
   if (n === "1. Lig") return "土甲";
+  const nl = deacc(n).toLowerCase();
+  if (BSD_LG_CN[nl]) return BSD_LG_CN[nl];
   const hit = lgByName(n);
   if (hit) return hit.cn;
-  return leagueCN({ name: n });
+  const tr = leagueCN({ name: n });
+  if (!tr || tr === "联赛") return n;
+  return tr;
 }
 /* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
 const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli"};
@@ -1144,15 +1383,13 @@ Object.assign(TEAM_CN, {"Real Racing Club":"桑坦德竞技","Racing de Santande
 Object.assign(TEAM_CN, {"Pirin Blagoevgrad":"皮林","Radnicki NIS":"尼什拉德尼奇基","Radnički Niš":"尼什拉德尼奇基","IMT Novi Beograd":"新贝尔格莱德IMT","Fard Alborz":"法德阿尔博尔兹","Novin Ahvaz":"诺文阿瓦兹"});
 Object.assign(TEAM_CN, {"Willem II Tilburg":"威廉二世","Willem II":"威廉二世","Sporting Braga":"布拉加","SC Braga":"布拉加","FC Arouca":"阿罗卡","Arouca":"阿罗卡","Académico Viseu FC":"维塞乌学院","Académico Viseu":"维塞乌学院","FC Alverca":"阿尔韦卡","Alverca":"阿尔韦卡","CF Estrela Amadora":"阿马多拉星","Estrela Amadora":"阿马多拉星","CD Nacional":"马德拉国民","Nacional":"马德拉国民","Vitória SC":"吉马良斯胜利","Vitoria Guimaraes":"吉马良斯胜利","CS Marítimo":"马里迪莫","Marítimo":"马里迪莫","Estoril Praia":"埃斯托里尔","Estoril":"埃斯托里尔"});
 Object.assign(TEAM_CN, {"Frosinone":"弗罗西诺内","Monza":"蒙扎","Venezia":"威尼斯","FC Bayern München":"拜仁慕尼黑","Bayern München":"拜仁慕尼黑","SV 07 Elversberg":"埃尔弗斯贝格","Elversberg":"埃尔弗斯贝格","FC Schalke 04":"沙尔克04","Schalke 04":"沙尔克04","Borussia M'gladbach":"门兴格拉德巴赫","LOSC Lille":"里尔","Le Mans":"勒芒","RC Strasbourg":"斯特拉斯堡","Strasbourg":"斯特拉斯堡","Troyes":"特鲁瓦","Club Brugge KV":"布鲁日","Club Brugge":"布鲁日","Bodø/Glimt":"博德闪耀","LASK":"林茨","SK Slavia Praha":"布拉格斯拉维亚","Slavia Praha":"布拉格斯拉维亚","Fenerbahce":"费内巴切","Fenerbahçe":"费内巴切","FC Basel 1893":"巴塞尔","Basel":"巴塞尔","SK Sturm Graz":"格拉茨风暴","Sturm Graz":"格拉茨风暴","FCSB":"布加勒斯特星","Feyenoord":"费耶诺德","Wolverhampton":"狼队","Bolton Wanderers":"博尔顿","Lincoln City":"林肯城","Fleetwood Town":"弗利特伍德"});
-/* 韩K联/日职联/澳超主要球队中文名（2026-12-07 验证时补） */
+Object.assign(TEAM_CN, {"Daejeon Hana Citizen":"大田韩亚市民","Ulsan HD":"蔚山HD","Machida Zelvia":"町田泽维亚","FC Machida Zelvia":"町田泽维亚","Wellington Phoenix":"惠灵顿凤凰","Western Sydney Wanderers":"西悉尼流浪者","Adelaide United":"阿德莱德联","Melbourne Victory":"墨尔本胜利","Melbourne City":"墨尔本城","Brisbane Roar":"布里斯班狮吼","Central Coast Mariners":"中央海岸水手","Newcastle Jets":"纽卡斯尔喷气机","Perth Glory":"珀斯光荣","Western United":"西部联","Seoul E-Land FC":"首尔依恋","Jeonbuk Hyundai Motors":"全北现代","Incheon United":"仁川联","Pohang Steelers":"浦项制铁","Jeju SK":"济州SK","Suwon FC":"水原FC","Gimcheon Sangmu":"金泉尚武","Daegu FC":"大邱FC"});
 Object.assign(TEAM_CN, {"Daejeon Hana Citizen":"大田韩亚市民","Ulsan HD":"蔚山HD","Machida Zelvia":"町田泽维亚","FC Machida Zelvia":"町田泽维亚","Wellington Phoenix":"惠灵顿凤凰","Western Sydney Wanderers":"西悉尼流浪者","Adelaide United":"阿德莱德联","Melbourne Victory":"墨尔本胜利","Melbourne City":"墨尔本城","Brisbane Roar":"布里斯班狮吼","Central Coast Mariners":"中央海岸水手","Newcastle Jets":"纽卡斯尔喷气机","Perth Glory":"珀斯光荣","Western United":"西部联","Seoul E-Land FC":"首尔依恋","Jeonbuk Hyundai Motors":"全北现代","Incheon United":"仁川联","Pohang Steelers":"浦项制铁","Jeju SK":"济州SK","Suwon FC":"水原FC","Gimcheon Sangmu":"金泉尚武","Daegu FC":"大邱FC"});
 /* 国家队中文名（v32） */
 Object.assign(TEAM_CN, {"Poland":"波兰","Sweden":"瑞典","Bosnia & Herzegovina":"波黑","Bosnia and Herzegovina":"波黑","Romania":"罗马尼亚","Israel":"以色列","Austria":"奥地利","Ireland":"爱尔兰","Republic of Ireland":"爱尔兰","Kosovo":"科索沃","Ukraine":"乌克兰","Georgia":"格鲁吉亚","Norway":"挪威","England":"英格兰","Scotland":"苏格兰","Wales":"威尔士","Northern Ireland":"北爱尔兰","France":"法国","Germany":"德国","Spain":"西班牙","Italy":"意大利","Portugal":"葡萄牙","Netherlands":"荷兰","Belgium":"比利时","Croatia":"克罗地亚","Denmark":"丹麦","Switzerland":"瑞士","Czech Republic":"捷克","Czechia":"捷克","Slovakia":"斯洛伐克","Hungary":"匈牙利","Serbia":"塞尔维亚","Slovenia":"斯洛文尼亚","Albania":"阿尔巴尼亚","Greece":"希腊","Turkey":"土耳其","Türkiye":"土耳其","Russia":"俄罗斯","Finland":"芬兰","Iceland":"冰岛","Estonia":"爱沙尼亚","Latvia":"拉脱维亚","Lithuania":"立陶宛","Belarus":"白俄罗斯","Moldova":"摩尔多瓦","Montenegro":"黑山","North Macedonia":"北马其顿","Bulgaria":"保加利亚","Cyprus":"塞浦路斯","Malta":"马耳他","Luxembourg":"卢森堡","Liechtenstein":"列支敦士登","Andorra":"安道尔","San Marino":"圣马力诺","Gibraltar":"直布罗陀","Faroe Islands":"法罗群岛","Armenia":"亚美尼亚","Azerbaijan":"阿塞拜疆","Kazakhstan":"哈萨克斯坦","USA":"美国","United States":"美国","Mexico":"墨西哥","Canada":"加拿大","Brazil":"巴西","Argentina":"阿根廷","Uruguay":"乌拉圭","Chile":"智利","Colombia":"哥伦比亚","Peru":"秘鲁","Ecuador":"厄瓜多尔","Paraguay":"巴拉圭","Venezuela":"委内瑞拉","Bolivia":"玻利维亚","Japan":"日本","South Korea":"韩国","Korea Republic":"韩国","China":"中国","China PR":"中国","Australia":"澳大利亚","Iran":"伊朗","Iraq":"伊拉克","Saudi Arabia":"沙特阿拉伯","Qatar":"卡塔尔","United Arab Emirates":"阿联酋","UAE":"阿联酋","Uzbekistan":"乌兹别克斯坦","Thailand":"泰国","Vietnam":"越南","Indonesia":"印度尼西亚","Malaysia":"马来西亚","Singapore":"新加坡","India":"印度","Hong Kong":"中国香港","New Zealand":"新西兰","Egypt":"埃及","Morocco":"摩洛哥","Nigeria":"尼日利亚","Senegal":"塞内加尔","Cameroon":"喀麦隆","Ghana":"加纳","Algeria":"阿尔及利亚","Tunisia":"突尼斯","South Africa":"南非","Ivory Coast":"科特迪瓦","Mali":"马里","Angola":"安哥拉","Zambia":"赞比亚","Kenya":"肯尼亚","Ethiopia":"埃塞俄比亚","DR Congo":"刚果金","Congo DR":"刚果金","Honduras":"洪都拉斯","Panama":"巴拿马","Costa Rica":"哥斯达黎加","Jamaica":"牙买加","Haiti":"海地","Curacao":"库拉索","Curaçao":"库拉索","Suriname":"苏里南","Cape Verde":"佛得角","Gabon":"加蓬","Burkina Faso":"布基纳法索","Guinea":"几内亚","Benin":"贝宁","Mozambique":"莫桑比克","Uganda":"乌干达","Tanzania":"坦桑尼亚","Namibia":"纳米比亚","Botswana":"博茨瓦纳","Zimbabwe":"津巴布韦","Togo":"多哥","Sudan":"苏丹","Libya":"利比亚","Mauritania":"毛里塔尼亚","Comoros":"科摩罗","Madagascar":"马达加斯加","Jordan":"约旦","Syria":"叙利亚","Lebanon":"黎巴嫩","Palestine":"巴勒斯坦","Oman":"阿曼","Bahrain":"巴林","Kuwait":"科威特","Yemen":"也门","Kyrgyzstan":"吉尔吉斯斯坦","Tajikistan":"塔吉克斯坦","Turkmenistan":"土库曼斯坦","Afghanistan":"阿富汗","Pakistan":"巴基斯坦","Bangladesh":"孟加拉国","Myanmar":"缅甸","Cambodia":"柬埔寨","Laos":"老挝","Philippines":"菲律宾","Mongolia":"蒙古","North Korea":"朝鲜","Korea DPR":"朝鲜","Chinese Taipei":"中国台北","Guam":"关岛","Fiji":"斐济","Solomon Islands":"所罗门群岛","Vanuatu":"瓦努阿图","Tahiti":"塔希提","New Caledonia":"新喀里多尼亚","Papua New Guinea":"巴布亚新几内亚","El Salvador":"萨尔瓦多","Guatemala":"危地马拉","Trinidad and Tobago":"特立尼达和多巴哥","Dominican Republic":"多米尼加","Nicaragua":"尼加拉瓜","Belize":"伯利兹","Guyana":"圭亚那","Grenada":"格林纳达","Bermuda":"百慕大","Puerto Rico":"波多黎各","Cuba":"古巴"});
-/* 截图反馈补名（v32） */
 Object.assign(TEAM_CN, {"ACS Sepsi OSK Sfântu Gheorghe":"塞普西","ACS Sepsi OSK Sfantu Gheorghe":"塞普西","Sepsi OSK":"塞普西","FC Corvinul Hunedoara":"科尔维努尔","Corvinul Hunedoara":"科尔维努尔","Burgos CF":"布尔戈斯","Burgos Club de Fútbol":"布尔戈斯","Burgos Club de Futbol":"布尔戈斯","Cádiz CF":"加的斯","Cadiz CF":"加的斯","Cádiz":"加的斯","Cadiz":"加的斯","Iğdır FK":"伊迪尔","Igdir FK":"伊迪尔"});
-Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
-/* 土超/墨超等补名（v33） */
 Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"艾科鲁特球会","Abha Club":"艾伯哈","Rangers FC":"流浪者"});
+Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
 function tcn(n) {
@@ -1270,6 +1507,40 @@ function matchRow(f, from) {
     const ckRec = AF_CK[f.fixture.id];
     sub = liveSub(htS, ckRec ? ckRec.s : "", periodCn(f.fixture.status.short)) + liveProbBar(f.fixture.status.elapsed ?? 45, g.home, g.away, c.h.r, c.a.r);
   }
+  if (from === "live") {
+    const isLive = LIVE_ST.includes(f.fixture.status.short);
+    const isFin = FINISHED.includes(f.fixture.status.short);
+    const stType = isLive ? "live" : (isFin ? "done" : "sched");
+    const stTxt = isLive ? `${f.fixture.status.elapsed || ""}'` : (isFin ? "完" : "未");
+    const ko = fmtKickoff(f.fixture.date);
+    const ht = f.score && f.score.halftime;
+    const htS = (ht && ht.home != null && ht.away != null) ? `半:${ht.home}-${ht.away}` : "";
+    const ckRec = AF_CK[f.fixture.id];
+    const ckS = ckRec && ckRec.s ? `角:${ckRec.s}` : "";
+    const cdS = stType === "sched" ? fmtCountdown(f.fixture.date) : "";
+    const fkey = "af:" + f.fixture.id;
+    const isFav = FAV_MATCHES.has(fkey);
+    const scHtml = (isLive || isFin) ? `<div class="ls-sc ${isLive ? "live" : ""}">${g.home ?? 0}-${g.away ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
+    const lpHtml = isLive ? liveProbBar(f.fixture.status.elapsed ?? 45, g.home, g.away, afCards(f).h.r, afCards(f).a.r) : "";
+    const botParts = [htS, ckS, cdS].filter(Boolean);
+    const tagsHtml = jcTagsHtml(h.name, a.name);
+    return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-hot="${HOT.includes(f.league.id) ? "1" : "0"}" onclick="openMatch(${f.fixture.id},'live','${isLive ? "events" : "predict"}')">
+      <div class="ls-top">
+        <div class="l"><span class="lg">${esc(leagueCN(f.league))}</span><span class="ko">${esc(ko)}</span></div>
+        <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
+        <div class="r"><span class="ls-tag ai">AI</span></div>
+      </div>
+      <div class="ls-mid">
+        <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${fkey}',this)" title="关注">${isFav ? "★" : "☆"}</button>
+        <div class="ls-tm h">${chipsH}<img class="tlogo" src="${teamLogo(h.id)}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="tname">${esc(tcn(h.name))}</span></div>
+        ${scHtml}
+        <div class="ls-tm a"><img class="tlogo" src="${teamLogo(a.id)}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="tname">${esc(tcn(a.name))}</span>${chipsA}</div>
+        <div></div>
+      </div>
+      ${botParts.length || tagsHtml ? `<div class="ls-bot">${botParts.map(x => `<span>${esc(x)}</span>`).join("")}${tagsHtml}</div>` : ""}
+      ${lpHtml}
+    </div>`;
+  }
   return `<div class="match" onclick="openMatch(${f.fixture.id},'${from || "live"}')">
     <div class="mtime">${fxStatus(f)}</div>
     <div class="mteams">
@@ -1277,7 +1548,7 @@ function matchRow(f, from) {
       <div class="mrow ${aw?"win":(done&&hw?"lose":"")}"><img src="${teamLogo(a.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nm">${tnm(a.name)}${chipsA}</span><span class="sc">${done?g.away:""}</span></div>
       ${sub}
     </div>
-    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:var(--line);color:var(--mut)">未开赛</span>':(from === "live" && LIVE_ST.includes(f.fixture.status.short) ? `<button class="btn ghost detbtn" onclick="event.stopPropagation();openMatch(${f.fixture.id},'live','events')">详情</button>` : "")}<div class="tagrow">${jcTagsHtml(h.name, a.name)}</div></div>
+    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:var(--line);color:var(--mut)">未开赛</span>':""}<div class="tagrow">${jcTagsHtml(h.name, a.name)}</div></div>
   </div>`;
 }
 function groupByLeague(list, from) {
@@ -1294,14 +1565,173 @@ function groupByLeague(list, from) {
 let liveTimer = null;
 let AF_LIVE_CACHE = [], AF_LIVE_AT = 0, AF_LIVE_DEAD = false;
 let LIVE_OK_AT = 0, LIVE_RETRY_N = 0;
+/* ---------- ESPN 免密钥公开接口（零注册兜底，含五大联赛/欧冠/中超/J1）+ OpenLigaDB ---------- */
+const ESPN_SLUGS = [
+  { id: 39, slug: "eng.1", cn: "英超" },
+  { id: 140, slug: "esp.1", cn: "西甲" },
+  { id: 135, slug: "ita.1", cn: "意甲" },
+  { id: 78, slug: "ger.1", cn: "德甲" },
+  { id: 61, slug: "fra.1", cn: "法甲" },
+  { id: 2, slug: "uefa.champions", cn: "欧冠" },
+  { id: 169, slug: "chn.1", cn: "中超" },
+  { id: 98, slug: "jpn.1", cn: "日职联" }
+];
+const ESPN_BY_ID = { 39:"eng.1", 140:"esp.1", 135:"ita.1", 78:"ger.1", 61:"fra.1", 2:"uefa.champions", 3:"uefa.europa", 88:"ned.1", 94:"por.1", 169:"chn.1", 98:"jpn.1", 253:"usa.1", 307:"ksa.1", 1:"fifa.world" };
+let ESPN_CACHE = { t: 0, items: [] };
+async function fetchEspnBoard(force) {
+  if (!force && ESPN_CACHE.items.length && Date.now() - ESPN_CACHE.t < 90 * 1000) return ESPN_CACHE.items;
+  const ds = ymd(new Date()).replace(/-/g, "");
+  const resList = await Promise.all(ESPN_SLUGS.map(async lg => {
+    try {
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${ds}`, {}, 9000);
+      if (!r.ok) return [];
+      const j = await r.json();
+      return (j.events || []).map(ev => ({ ev, lg }));
+    } catch (e) { return []; }
+  }));
+  const flat = resList.flat();
+  ESPN_CACHE = { t: Date.now(), items: flat };
+  return flat;
+}
+function espnCardRow(item) {
+  const { ev, lg } = item;
+  const comp = ev.competitions && ev.competitions[0];
+  if (!comp) return "";
+  const home = (comp.competitors || []).find(c => c.homeAway === "home") || comp.competitors[0];
+  const away = (comp.competitors || []).find(c => c.homeAway === "away") || comp.competitors[1];
+  if (!home || !away) return "";
+  const state = ev.status && ev.status.type && ev.status.type.state; // pre, in, post
+  const isLive = state === "in", isDone = state === "post";
+  const stType = isLive ? "live" : (isDone ? "done" : "sched");
+  const clock = (ev.status && ev.status.displayClock) || "";
+  const stTxt = isLive ? (clock || "进行中") : (isDone ? "完" : "未");
+  const ko = fmtKickoff(ev.date);
+  const hs = home.score != null ? Number(home.score) : null;
+  const as = away.score != null ? Number(away.score) : null;
+  const fkey = "espn:" + ev.id;
+  const isFav = FAV_MATCHES.has(fkey);
+  const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${hs ?? 0}-${as ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
+  const minNum = parseInt(String(clock).replace(/[^0-9]/g, ""), 10) || 45;
+  const lpHtml = isLive ? liveProbBar(minNum, hs, as, 0, 0) : "";
+  const cdS = stType === "sched" ? fmtCountdown(ev.date) : "";
+  const tagsHtml = jcTagsHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "");
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-hot="1" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
+    <div class="ls-top">
+      <div class="l"><span class="lg">${esc(lg.cn)}</span><span class="ko">${esc(ko)}</span></div>
+      <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
+      <div class="r"><span class="ls-tag">ESPN</span></div>
+    </div>
+    <div class="ls-mid">
+      <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${fkey}',this)" title="关注">${isFav ? "★" : "☆"}</button>
+      <div class="ls-tm h">${(home.team && home.team.logo) ? `<img class="tlogo" src="${esc(home.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(home.team && home.team.displayName || "")}<span class="tname">${esc(tcn(home.team && home.team.displayName || ""))}</span></div>
+      ${scHtml}
+      <div class="ls-tm a">${(away.team && away.team.logo) ? `<img class="tlogo" src="${esc(away.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(away.team && away.team.displayName || "")}<span class="tname">${esc(tcn(away.team && away.team.displayName || ""))}</span></div>
+      <div></div>
+    </div>
+    ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
+    ${lpHtml}
+  </div>`;
+}
+async function openEspnMatch(slug, eventId, lgCn) {
+  showView("league");
+  if ($("backLeague")) $("backLeague").style.display = "none";
+  const box = $("leagueDetail");
+  box.innerHTML = '<div class="spin">正在从 ESPN 免密钥接口加载比赛详情…</div>';
+  try {
+    const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${encodeURIComponent(eventId)}`, {}, 12000);
+    if (!r.ok) throw new Error("ESPN 接口返回 " + r.status);
+    const j = await r.json();
+    const comp = j.header && j.header.competitions && j.header.competitions[0];
+    const h = comp && (comp.competitors || []).find(c => c.homeAway === "home");
+    const a = comp && (comp.competitors || []).find(c => c.homeAway === "away");
+    const hName = h && h.team ? h.team.displayName : "主队";
+    const aName = a && a.team ? a.team.displayName : "客队";
+    const stObj = comp && comp.status && comp.status.type;
+    const isLive = stObj && stObj.state === "in";
+    const isDone = stObj && stObj.state === "post";
+    const scoreStr = (isLive || isDone) ? `${h.score ?? 0} : ${a.score ?? 0}` : "VS";
+    const ko = comp && comp.date ? new Date(comp.date).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }) : "";
+    let html = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button>
+      <div class="dhead">
+        <div class="vs">
+          <div class="tm"><div class="n">${tnm(hName)}</div></div>
+          <div class="mid">${scoreStr}<div class="tm2">${esc(lgCn || slug)}<br>${esc(ko)}<br>${esc((stObj && stObj.shortDetail) || "")}</div></div>
+          <div class="tm"><div class="n">${tnm(aName)}</div></div>
+        </div>
+        ${isLive ? `<div style="margin-top:10px;text-align:left">${liveProbBar(parseInt(String(comp.status.displayClock||"45"),10)||45, Number(h.score||0), Number(a.score||0), 0, 0)}</div>` : ""}
+      </div>`;
+    const evs = j.keyEvents || [];
+    if (evs.length) {
+      html += `<div class="card"><h3>比赛关键事件（ESPN 免密钥源）</h3>` + evs.map(e => {
+        const min = (e.clock && e.clock.displayValue) || "";
+        const txt = e.text || (e.type && e.type.text) || "";
+        return `<div class="tlrow"><span class="min">${esc(min)}</span><span class="evic">📌</span><span class="evtxt">${esc(txt)}</span></div>`;
+      }).join("") + `</div>`;
+    }
+    const bs = j.boxscore && j.boxscore.teams;
+    if (Array.isArray(bs) && bs.length === 2) {
+      const hSt = bs[0].statistics || [], aSt = bs[1].statistics || [];
+      const rows = hSt.slice(0, 10).map((st, idx) => {
+        const av = aSt[idx] ? aSt[idx].displayValue : "-";
+        return `<div class="kv"><span>${esc(st.label || st.name)}</span><b>${esc(st.displayValue)} vs ${esc(av)}</b></div>`;
+      }).join("");
+      if (rows) html += `<div class="card"><h3>技术统计</h3>${rows}</div>`;
+    }
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button><div class="empty">ESPN 详情加载失败：${esc(e.message)}</div>`;
+  }
+}
+/* OpenLigaDB（ODbL 1.0 开放授权免密钥兜底：德甲 bl1 / 德乙 bl2） */
+async function loadOpenLigaDB(id, lg) {
+  const code = id === 78 ? "bl1" : (id === 79 ? "bl2" : null);
+  if (!code) return null;
+  const yr = new Date().getMonth() >= 6 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+  const [tbl, mxs] = await Promise.all([
+    fetchT(`https://api.openligadb.de/getbltable/${code}/${yr}`, {}, 9000).then(r => r.ok ? r.json() : []).catch(() => []),
+    fetchT(`https://api.openligadb.de/getmatchdata/${code}`, {}, 9000).then(r => r.ok ? r.json() : []).catch(() => [])
+  ]);
+  if (!Array.isArray(tbl) || !tbl.length) return null;
+  const standings = tbl.map((t, i) => ({
+    position: i + 1, team_name: t.shortName || t.teamName || "",
+    played: t.matches || 0, won: t.won || 0, drawn: t.draw || 0, lost: t.lost || 0,
+    gf: t.goals || 0, ga: t.opponentGoals || 0, gd: t.goalDiff || 0, pts: t.points || 0, form: ""
+  }));
+  const recent = [], upcoming = [];
+  (Array.isArray(mxs) ? mxs : []).forEach(m => {
+    const dt = (m.matchDateTimeUTC || m.matchDateTime || "").slice(0, 10);
+    const tm = (m.matchDateTimeUTC || m.matchDateTime || "").slice(11, 16);
+    const h = m.team1 && (m.team1.shortName || m.team1.teamName) || "";
+    const a = m.team2 && (m.team2.shortName || m.team2.teamName) || "";
+    const finRes = (m.matchResults || []).find(x => x.resultTypeID === 2) || (m.matchResults || [])[0];
+    const rec = { date: dt, time: tm, round: (m.group && m.group.groupName) || "", home: h, away: a };
+    if (m.matchIsFinished && finRes) { rec.hg = finRes.pointsTeam1; rec.ag = finRes.pointsTeam2; recent.push(rec); }
+    else upcoming.push(rec);
+  });
+  return renderOpenFootballLeague(id, lg, { season: `${yr}-${String(yr+1).slice(2)}`, standings, recent, upcoming }, "实时", "OpenLigaDB (ODbL)");
+}
+
 async function loadLive() {
   const box = $("liveList");
-  if (!getBsdKey() && !hasKey()) { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; $("liveCount").textContent = ""; return; }
+  if (!getBsdKey() && !hasKey()) {
+    try {
+      const items = await fetchEspnBoard(false);
+      const liveItems = items.filter(it => it.ev.status && it.ev.status.type && it.ev.status.type.state === "in");
+      $("liveCount").textContent = liveItems.length ? `（${liveItems.length} 场进行中 · ESPN 免密钥）` : "（ESPN 免密钥模式）";
+      box.innerHTML = liveItems.length
+        ? liveItems.map(espnCardRow).join("") + `<p class="note" style="margin-top:6px">免密钥模式：数据源 ESPN（延迟约 1–2 分钟）；填入 BSD Token 可解锁 7,500 次/天全量秒级直播。</p>`
+        : `<div class="empty">当前五大联赛/欧冠/中超/日职暂无进行中比赛。<br><span class="note">可查看下方今日赛程，或在「⚙️ 接口设置」中填入免费 BSD Token 解锁全球 100+ 联赛实时直播。</span></div>`;
+      applyLiveFilters();
+    } catch (e) {
+      box.innerHTML = keySetupHtml();
+    }
+    return;
+  }
   let bsd = null, bsdFailed = false;
   if (getBsdKey() && BSD_OK !== false) {
     try { bsd = await loadLiveBSD(); BSD_OK = true; } catch (e) { BSD_OK = false; bsdFailed = true; }
   }
-  if (hasKey() && !AF_LIVE_DEAD && Date.now() - AF_LIVE_AT > 5 * 60 * 1000) {
+  if (hasKey() && !AF_LIVE_DEAD && Date.now() - AF_LIVE_AT > 15 * 60 * 1000) {
     try { AF_LIVE_CACHE = await api("/fixtures?live=all", 45 * 1000); AF_LIVE_AT = Date.now(); }
     catch (e) { if (e.message === "NO_KEY" && !getBsdKey()) { box.innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; return; } AF_LIVE_DEAD = true; }
   }
@@ -1331,6 +1761,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   }
   if (html) html += `<p class="note" style="margin-top:6px">更新于 ${new Date().toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" })} · 每分钟自动刷新，异常自动重试</p>`;
   box.innerHTML = html;
+  applyLiveFilters();
   LIVE_OK_AT = Date.now(); LIVE_RETRY_N = 0;
   try { localStorage.setItem("fp3_livehtml", JSON.stringify({ t: LIVE_OK_AT, h: html })); } catch (e) {}
 }
@@ -1347,6 +1778,14 @@ async function loadToday() {
     } catch (e) { afErr = e; }
   }
   if (!bsdList.length && !afList.length) {
+    try {
+      const espnItems = await fetchEspnBoard(false);
+      if (espnItems.length) {
+        box.innerHTML = espnItems.map(espnCardRow).join("") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）。</p>`;
+        applyLiveFilters();
+        return;
+      }
+    } catch (e) {}
     const todayStr = ymd(new Date());
     for (const [loader, label] of [[loadFootballDataCache, "football-data.org"], [loadOpenFootballCache, "开源缓存"]]) {
       const cacheAll = await loader();
@@ -1377,6 +1816,7 @@ async function loadToday() {
   if (afList.length) html += groupByLeague(afList, "live");
   if (bsdOnly.length) html += await bsdTodayGroupsHtml(bsdOnly).catch(() => "");
   box.innerHTML = html || '<div class="empty">今天热门联赛暂无比赛。</div>';
+  applyLiveFilters();
   try { localStorage.setItem("fp3_todayhtml", JSON.stringify({ t: Date.now(), h: box.innerHTML })); } catch (e) {}
 }
 function startLiveTimer() {
@@ -1501,17 +1941,100 @@ function intlOddsLineHtml(io) {
   return `<div class="kv"><span>国际机构均赔 (${io.books || ""}家)</span><b>${io.odds[0].toFixed(2)} / ${io.odds[1].toFixed(2)} / ${io.odds[2].toFixed(2)}</b></div>` +
     (tail ? `<p class="note" style="margin-top:2px">国际盘口${tail}</p>` : "");
 }
+function switchLgSub(tab, btn) {
+  document.querySelectorAll(".lg-subpane").forEach(el => { el.style.display = el.dataset.lgp === tab ? "" : "none"; });
+  if (btn) { btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("on")); btn.classList.add("on"); }
+}
+function renderZoneCls(pos, total) {
+  if (pos <= 4) return ["zrow-q", pos === 1 ? '<span class="ztag q">欧冠正赛</span>' : ""];
+  if (pos === 5) return ["zrow-e", '<span class="ztag e">欧联</span>'];
+  if (total >= 16 && pos > total - 3) return ["zrow-r", pos === total - 2 ? '<span class="ztag r">降级区</span>' : ""];
+  return ["", ""];
+}
 function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
   const tag = srcLabel || "开源缓存";
-  let html = `<div class="lghead" style="margin-top:4px"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${data.season ? " · " + esc(data.season) : ""} · ${esc(tag)}${updatedAt ? " (" + esc(updatedAt) + ")" : ""}</span></div>`;
   const rows = data.standings || [];
+  const maxP = rows.reduce((m, r) => Math.max(m, r.played || 0), 0);
+  const totR = rows.length >= 18 ? (rows.length - 1) * 2 : 34;
+  const pct = Math.min(100, Math.round((maxP / (totR || 34)) * 100));
+  let html = `<div class="lg-hero">
+    <img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">
+    <div class="lgn">${esc(lg.cn)}</div>
+    <div class="lge">${esc(lg.en || "")}${data.season ? " · " + esc(data.season) : ""} · ${esc(tag)}</div>
+    ${maxP ? `<div class="lg-prog"><i style="width:${pct}%"></i></div><div class="lg-pmeta"><span>已赛 ${maxP}/${totR} 轮</span><span>${esc(updatedAt || "")}</span></div>` : ""}
+  </div>
+  <div class="subtabs">
+    <button class="on" onclick="switchLgSub('stand',this)">积分榜</button>
+    <button onclick="switchLgSub('fx',this)">赛程 / 赛果</button>
+  </div>`;
   if (rows.length) {
-    html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">来源 ${esc(tag)}</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-      rows.map(r => `<tr><td><span class="rk">${r.position}</span></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`).join("") + "</table></div></div>";
+    html += `<div class="lg-subpane" data-lgp="stand"><div class="card"><h3>总榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th></tr>` +
+      rows.map(r => {
+        const [zcls, ztag] = renderZoneCls(r.position, rows.length);
+        const safeTm = esc(r.team_name).replace(/'/g, "\'");
+        return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${r.position}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${r.pts}</b></td></tr>`;
+      }).join("") + "</table></div></div></div>";
   }
-  if ((data.recent || []).length) html += `<div class="card"><h3>最近赛果</h3>${data.recent.slice(0, 10).map(ofMatchRow).join("")}</div>`;
-  if ((data.upcoming || []).length) html += `<div class="card"><h3>后续赛程</h3>${data.upcoming.slice(0, 12).map(ofMatchRow).join("")}</div>`;
+  html += `<div class="lg-subpane" data-lgp="fx" style="display:none">
+    ${(data.upcoming || []).length ? `<div class="card"><h3>后续赛程</h3>${data.upcoming.slice(0, 15).map(ofMatchRow).join("")}</div>` : ""}
+    ${(data.recent || []).length ? `<div class="card"><h3>最近赛果</h3>${data.recent.slice(0, 15).map(ofMatchRow).join("")}</div>` : ""}
+  </div>`;
   return html;
+}
+/* 免费缓存球队详情页（雷速风格：头图 + 4大指标 + 下一场倒计时 + 月份分组赛程） */
+async function openCacheTeam(teamName, leagueId) {
+  showView("team");
+  const box = $("teamDetail");
+  box.innerHTML = '<div class="spin">正在从免费数据库聚合球队资料…</div>';
+  const [fdAll, ofAll, eloAll] = await Promise.all([loadFootballDataCache(), loadOpenFootballCache(), loadEloCache()]);
+  const src = (fdAll && fdAll.leagues && fdAll.leagues[String(leagueId)]) || (ofAll && ofAll.leagues && ofAll.leagues[String(leagueId)]);
+  const lg = LG[leagueId] || { cn: "联赛" };
+  const row = src && (src.standings || []).find(r => r.team_name === teamName);
+  const recent = (src && src.recent || []).filter(m => m.home === teamName || m.away === teamName);
+  const upcoming = (src && src.upcoming || []).filter(m => m.home === teamName || m.away === teamName);
+  const elo = lookupElo(teamName);
+  const nextM = upcoming[0] || null;
+  const nextIso = nextM ? (nextM.date + (nextM.time ? "T" + nextM.time + ":00Z" : "T12:00:00Z")) : "";
+  const formHtml = row && row.form ? row.form.split("").map(c => `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c}</span>`).join(" ") : "—";
+  let html = `<div class="tm-hero">
+    <div class="tmn">${esc(tcn(teamName))}</div>
+    <div class="tme">${esc(teamName)} · ${esc(lg.cn)}</div>
+    <div class="tm-kpis">
+      <div class="tm-kpi"><div class="v">${row ? row.position : "—"}</div><div class="l">${esc(lg.cn)}排名</div></div>
+      <div class="tm-kpi"><div class="v">${elo ? Math.round(elo.elo) : "—"}</div><div class="l">Club Elo</div></div>
+      <div class="tm-kpi"><div class="v">${row ? `${row.won}/${row.drawn}/${row.lost}` : "—"}</div><div class="l">联赛战绩</div></div>
+      <div class="tm-kpi"><div class="v" style="font-size:12px;margin-top:3px">${formHtml}</div><div class="l">近5场</div></div>
+    </div>
+  </div>`;
+  if (nextM) {
+    html += `<div class="next-card">
+      <div class="next-head"><span>⏱️ 下一场比赛 · ${esc(lg.cn)} ${esc(nextM.round || "")}</span><span class="cd-pill">${esc(fmtCountdown(nextIso))}</span></div>
+      <div class="next-vs"><span>${esc(tcn(nextM.home))}</span><span style="color:var(--mut);font-size:13px">VS</span><span>${esc(tcn(nextM.away))}</span></div>
+      <div class="note" style="margin-top:6px">开赛时间：${esc(nextM.date)} ${esc(nextM.time || "待定")}</div>
+    </div>`;
+  }
+  const allMs = upcoming.map(m => ({ ...m, _up: true })).concat(recent.map(m => ({ ...m, _up: false })));
+  const byMonth = {};
+  allMs.forEach(m => { const mk = (m.date || "").slice(0, 7).replace("-", "/") || "近期"; (byMonth[mk] = byMonth[mk] || []).push(m); });
+  if (Object.keys(byMonth).length) {
+    html += `<div class="card"><h3>全部比赛（后续赛程 &amp; 近期赛果）</h3>` + Object.keys(byMonth).sort().reverse().map(mk => {
+      return `<div class="mth-hd">${esc(mk)}</div>` + byMonth[mk].map(m => {
+        const isH = m.home === teamName;
+        const done = !m._up && m.hg != null && m.ag != null;
+        const win = done && (isH ? m.hg > m.ag : m.ag > m.hg);
+        const draw = done && m.hg === m.ag;
+        const badge = done ? `<span class="badge ${win?"bW":draw?"bD":"bL"}">${win?"W":draw?"D":"L"}</span>` : `<span class="badge lgbadge">${esc(fmtCountdown(m.date + (m.time ? "T" + m.time + ":00Z" : "T12:00:00Z")))}</span>`;
+        return `<div class="tm-fx">
+          <div class="meta">${esc(m.round || lg.cn)}<br>${esc(m.date)}<br>${esc(m.time || "")}</div>
+          <div class="pair"><div class="${isH?"me":""}">${esc(tcn(m.home))}</div><div class="${!isH?"me":""}">${esc(tcn(m.away))}</div></div>
+          <div class="rt">${done ? `<div style="font-weight:800;font-size:15px">${m.hg} : ${m.ag}</div>` : ""}<div style="margin-top:3px">${badge}</div></div>
+        </div>`;
+      }).join("");
+    }).join("") + `</div>`;
+  } else {
+    html += `<div class="empty">当前免费缓存中暂无该队更多赛程，可配置 BSD Token 或 API-Football Key 获取实时全量数据。</div>`;
+  }
+  box.innerHTML = html;
 }
 async function openLeague(id) {
   try { localStorage.setItem("fp3_league", id); } catch (e) {}
@@ -1553,6 +2076,8 @@ async function openLeague(id) {
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (!table && !(recent||[]).length && !(upcoming||[]).length) {
+      const olHtml = await loadOpenLigaDB(id, lg).catch(() => null);
+      if (olHtml) { box.innerHTML = olHtml; return; }
       const ofAll = await loadOpenFootballCache();
       const ofLg = ofAll && ofAll.leagues && ofAll.leagues[String(id)];
       if (ofLg) { box.innerHTML = renderOpenFootballLeague(id, lg, ofLg, ofAll.updatedAt); return; }
@@ -1560,6 +2085,8 @@ async function openLeague(id) {
     }
     box.innerHTML = html;
   } catch (e) {
+    const olHtml = await loadOpenLigaDB(id, lg).catch(() => null);
+    if (olHtml) { box.innerHTML = olHtml; return; }
     const ofAll = await loadOpenFootballCache();
     const ofLg = ofAll && ofAll.leagues && ofAll.leagues[String(id)];
     if (ofLg) { box.innerHTML = renderOpenFootballLeague(id, lg, ofLg, ofAll.updatedAt); return; }
@@ -1608,11 +2135,31 @@ async function openTeam(id) {
     const done = recent.filter(f => FINISHED.includes(f.fixture.status.short)).sort((x,y)=>new Date(y.fixture.date)-new Date(x.fixture.date));
     const w = done.filter(f => (f.teams.home.id===id ? f.goals.home>f.goals.away : f.goals.away>f.goals.home)).length;
     const d = done.filter(f => f.goals.home===f.goals.away).length;
-    let html = `<div class="dhead"><div class="vs"><div class="tm" style="width:100%"><img src="${teamLogo(t.id)}" alt="" onerror="this.style.display='none'"><div class="n">${tnm(t.name)}</div><div class="tm2" style="color:var(--mut);font-size:12px">${lang==="en" ? esc(t.name) + " · " : ""}${esc(countryCN(t.country || ""))}${t.founded ? " · 成立于 " + t.founded + " 年" : ""}</div></div></div>
-      <div class="meta">${v && v.name ? "主场：" + esc(v.name) + (v.city ? "（" + esc(v.city) + "）" : "") + (v.capacity ? " · 容量 " + Number(v.capacity).toLocaleString() : "") : ""}</div></div>`;
+    await loadEloCache();
+    const elo = lookupElo(t.name);
+    const formBadges = done.slice(0, 5).map(f => { const isH = f.teams.home.id === id; const gf = isH ? f.goals.home : f.goals.away, ga = isH ? f.goals.away : f.goals.home; const c = gf > ga ? "W" : gf === ga ? "D" : "L"; return `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c}</span>`; }).join(" ");
+    let html = `<div class="tm-hero">
+      <img src="${teamLogo(t.id)}" alt="" onerror="this.style.display='none'">
+      <div class="tmn">${tnm(t.name)}</div>
+      <div class="tme">${esc(t.name)}${v && v.name ? " | " + esc(v.name) : ""}</div>
+      <div class="tm-kpis">
+        <div class="tm-kpi"><div class="v">${elo ? Math.round(elo.elo) : "—"}</div><div class="l">Club Elo</div></div>
+        <div class="tm-kpi"><div class="v">${w}/${d}/${done.length-w-d}</div><div class="l">近${done.length}场战绩</div></div>
+        <div class="tm-kpi"><div class="v">${next ? next.length : 0}</div><div class="l">后续赛程</div></div>
+        <div class="tm-kpi"><div class="v" style="font-size:11px;margin-top:3px">${formBadges || "—"}</div><div class="l">近5场</div></div>
+      </div>
+    </div>`;
+    if (next && next.length) {
+      const nf = next[0];
+      html += `<div class="next-card" onclick="openMatch(${nf.fixture.id},'team')" style="cursor:pointer">
+        <div class="next-head"><span>⏱️ 下一场比赛 · ${esc(leagueCN(nf.league))}</span><span class="cd-pill">${esc(fmtCountdown(nf.fixture.date))}</span></div>
+        <div class="next-vs"><span>${esc(tcn(nf.teams.home.name))}</span><span style="color:var(--mut);font-size:13px">VS</span><span>${esc(tcn(nf.teams.away.name))}</span></div>
+        <div class="note" style="margin-top:6px">开赛时间：${new Date(nf.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"})}</div>
+      </div>`;
+    }
+    if (next && next.length) html += `<div class="card"><h3>后续赛程</h3>${next.map(f=>matchRow(f,"data")).join("")}</div>`;
     html += `<div class="card"><h3>近 ${done.length} 场战绩（${w}胜 ${d}平 ${done.length-w-d}负）</h3>${done.map(f=>fxLine(f, id)).join("")}
       <p style="margin-top:10px"><button class="btn ghost" onclick="loadCorners(${id}, this, 0)">加载近5场角球 / 罚牌数据</button></p><div id="corners-${id}"></div></div>`;
-    if (next && next.length) html += `<div class="card"><h3>后续赛程</h3>${next.map(f=>matchRow(f,"data")).join("")}</div>`;
     box.innerHTML = html;
   } catch (e) {
     if (e.message === "NO_KEY") { box.innerHTML = keySetupHtml(); return; }
@@ -1983,7 +2530,7 @@ function jcRow(m) {
   const od = (lb, v) => `<span class="od">${lb}<b>${v != null ? Number(v).toFixed(2) : "--"}</b></span>`;
   const grid = (obj, keys) => `<div class="odgrid">${keys.map(k => `<span>${k} <b>${obj && obj[k] != null ? Number(obj[k]).toFixed(2) : "--"}</b></span>`).join("")}</div>`;
   return `<div class="jcrow">
-    <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(m.deadline || "")} 截止</span></div>
+    <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(String(m.deadline || "").replace(/\s*截止$/, ""))} 截止</span></div>
     <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer"><span>${jcLogo(m.home)}${jcName(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${jcLogo(m.away)}${jcName(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><span class="predgo">预测 ›</span></div>
     <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
     ${(() => { const mv = devigOdds(m.spf); return mv ? `<div class="impbar"><span>去水隐含</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
@@ -2004,8 +2551,7 @@ async function loadJingcai() {
     Object.keys(JC_BY_CODE).forEach(k => delete JC_BY_CODE[k]);
     (d.matches || []).forEach(m => JC_BY_CODE[m.code] = m);
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => JC_BY_CODE[m.code] = m));
-    let html = `<div class="jcmeta">销售日：${esc(d.dateLabel || d.salesDate || "")} · 更新于 ${esc(d.updatedAt || "")}<br>数据来源：${esc(d.source || "")} · 每 30 分钟自动同步官网最新场次与赔率</div>
-    <p style="margin-bottom:12px"><a class="btn red" href="calculator.html" style="display:block;text-align:center;padding:13px">🧮 打开串关计算器（选赔率算奖金）</a></p>` +
+    let html = `<div class="jcmeta">销售日：${esc(d.dateLabel || d.salesDate || "")} · 更新于 ${esc(d.updatedAt || "")}<br>数据来源：${esc(d.source || "")} · 每 30 分钟自动同步官网最新场次与赔率</div>` +
     d.matches.map(jcRow).join("");
     (d.upcomingDays || []).forEach(day => {
       if (!(day.matches || []).length) return;
@@ -2378,7 +2924,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261208-33";
+const APP_VER = "20261208-34";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
