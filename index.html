@@ -93,6 +93,11 @@
     .msub{font-size:11px;color:var(--mut);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .htico{display:inline-block;border:1.5px solid var(--mut);border-radius:50%;font-size:8px;font-weight:800;padding:1.5px 2px;line-height:1;color:var(--mut);vertical-align:-2px}
     .ckflag{width:11px;height:13px;color:var(--mut);vertical-align:-2px}
+    .detbtn{padding:3px 10px;font-size:12px;border-radius:999px;white-space:nowrap}
+    .evchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .evnote{padding:8px 0;border-top:1px solid var(--line2);font-size:12.5px;color:var(--mut)}
+    .evsum{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:8px}
+    .evsum b{color:var(--txt)}
     .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;margin:8px 0 4px}
     .dhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px 12px;text-align:center;margin-bottom:12px}
     .dhead .vs{display:flex;align-items:center;justify-content:space-around;gap:6px}
@@ -476,7 +481,7 @@ function bsdRow(ev) {
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "home")))}${cardChips(ycH, rcH)}</span><span class="sc">${ev.home_score ?? ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}"><span class="nm">${esc(tcn(bsdTeamName(ev, "away")))}${cardChips(ycA, rcA)}</span><span class="sc">${ev.away_score ?? ""}</span></div>
     ${subHtml}
-  </div><div></div></div>`;
+  </div><div><button class="btn ghost detbtn" onclick="event.stopPropagation();openBsdMatch(${ev.id})">详情</button></div></div>`;
 }
 const AF_TEAM_NAMES = {};
 function noteTeam(id, name) { if (id && name && !AF_TEAM_NAMES[id]) AF_TEAM_NAMES[id] = name; }
@@ -522,6 +527,10 @@ function regBsdTeam(id, name) { if (id && name) BSD_TEAM_REG[id] = name; }
 let CUR_BSD_LG = 0;
 const NAVS = [];
 function navBack() { NAVS.pop(); const f = NAVS[NAVS.length - 1]; if (f) f(); else openLeague(CUR_BSD_LG || Number(localStorage.getItem("fp3_league") || 39)); }
+function bsdEvFilter(kind, btn) {
+  document.querySelectorAll("#bsdEvList .tlrow").forEach(r => { r.style.display = (kind === "all" || r.dataset.et === kind) ? "" : "none"; });
+  if (btn) { btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); btn.classList.add("on"); }
+}
 async function openBsdMatch(evId, fromStack) {
   if (!fromStack) NAVS.push(() => openBsdMatch(evId, true));
   showView("league");
@@ -574,14 +583,15 @@ async function openBsdMatch(evId, fromStack) {
     }
     const incs = inc && Array.isArray(inc.incidents) ? inc.incidents.filter(x => ["goal", "card", "substitution"].includes(x.type)).slice().sort((a, b) => (a.minute - b.minute) || ((a.added_time || 0) - (b.added_time || 0))) : [];
     if (incs.length) {
-      html += `<div class="card"><h3>比赛事件</h3>` + incs.map(x => {
+      const nG = incs.filter(x => x.type === "goal").length, nC = incs.filter(x => x.type === "card").length, nS = incs.filter(x => x.type === "substitution").length;
+      html += `<div class="card"><h3>比赛事件</h3><div class="evchips"><button class="chip on" onclick="bsdEvFilter('all', this)">全部 ${incs.length}</button><button class="chip" onclick="bsdEvFilter('goal', this)">⚽ 进球 ${nG}</button><button class="chip" onclick="bsdEvFilter('card', this)">🟨 罚牌 ${nC}</button><button class="chip" onclick="bsdEvFilter('substitution', this)">🔄 换人 ${nS}</button></div><div id="bsdEvList">` + incs.map(x => {
         const min = x.minute + (x.added_time ? "+" + x.added_time : "") + "'";
         let icon = "🔄", text = "";
         if (x.type === "goal") { icon = "⚽"; text = `${esc(x.player || "")}${x.assist ? ` <span style="color:var(--mut)">(助攻 ${esc(x.assist)})</span>` : ""} <b>${x.home_score}:${x.away_score}</b>`; }
         else if (x.type === "card") { icon = x.card_type === "red" ? "🟥" : "🟨"; text = `${esc(x.player || "")} <span style="color:var(--mut)">${x.card_type === "red" ? "红牌" : "黄牌"}${x.reason ? " · " + esc(x.reason) : ""}</span>`; }
         else { text = `<span style="color:var(--grn)">${esc(x.player_in || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(x.player_out || "")}`; }
-        return `<div class="tlrow"><span class="min">${min}</span><span>${icon}</span><span>${text}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
-      }).join("") + "</div>";
+        return `<div class="tlrow" data-et="${x.type}"><span class="min">${min}</span><span>${icon}</span><span>${text}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
+      }).join("") + "</div></div>";
     }
     const L = lu && lu.lineups;
     if (L && L.home && L.away) {
@@ -838,7 +848,7 @@ function matchRow(f, from) {
       <div class="mrow ${aw?"win":(done&&hw?"lose":"")}"><img src="${teamLogo(a.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="nm">${esc(tcn(a.name))}${chipsA}</span><span class="sc">${done?g.away:""}</span></div>
       ${sub}
     </div>
-    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:var(--line);color:var(--mut)">未开赛</span>':""}</div>
+    <div>${f.fixture.status.short==="NS"?'<span class="badge" style="background:var(--line);color:var(--mut)">未开赛</span>':(from === "live" && LIVE_ST.includes(f.fixture.status.short) ? `<button class="btn ghost detbtn" onclick="event.stopPropagation();openMatch(${f.fixture.id},'live','events')">详情</button>` : "")}</div>
   </div>`;
 }
 function groupByLeague(list, from) {
@@ -1275,7 +1285,7 @@ showView = function (v) {
 
 /* ---------- 比赛详情 ---------- */
 let curFx = null;
-async function openMatch(id, from) {
+async function openMatch(id, from, tab) {
   detailReturn = from || "live";
   try { localStorage.setItem("fp3_detail", id); localStorage.setItem("fp3_detail_from", detailReturn); } catch (e) {}
   showView("detail");
@@ -1284,7 +1294,7 @@ async function openMatch(id, from) {
     const arr = await api(`/fixtures?id=${id}`, 60*1000);
     if (!arr.length) throw new Error("比赛不存在");
     curFx = arr[0];
-    renderDetail("predict");
+    renderDetail(tab || "predict");
   } catch (e) { $("detailBody").innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">加载失败：${esc(e.message)}</div>`; }
 }
 function dtab(name) { renderDetail(name); }
@@ -1296,19 +1306,75 @@ function renderDetail(tab) {
   $("detailBody").innerHTML = `<div class="dhead">
     <div class="vs">
       <div class="tm"><img src="${teamLogo(h.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(h.name))}</div></div>
-      <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}</div></div>
+      <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}${f.score && f.score.halftime && f.score.halftime.home != null ? `<br>半场 ${f.score.halftime.home} - ${f.score.halftime.away}` : ""}</div></div>
       <div class="tm"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${esc(tcn(a.name))}</div></div>
     </div>
     <div class="meta">${f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : ""}${f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : ""}</div>
   </div>
   <div class="dtabs">
+    <button class="${tab==="events"?"on":""}" onclick="dtab('events')">📋 事件</button>
     <button class="${tab==="predict"?"on":""}" onclick="dtab('predict')">🔮 预测</button>
     <button class="${tab==="form"?"on":""}" onclick="dtab('form')">📈 近况</button>
     <button class="${tab==="h2h"?"on":""}" onclick="dtab('h2h')">⚔️ 交锋</button>
     <button class="${tab==="stats"?"on":""}" onclick="dtab('stats')">📊 数据</button>
   </div>
   <div id="dtabBody"><div class="spin">加载中…</div></div>`;
-  ({ predict: loadPredictTab, form: loadFormTab, h2h: loadH2hTab, stats: loadStatsTab })[tab]();
+  ({ events: loadEventsTab, predict: loadPredictTab, form: loadFormTab, h2h: loadH2hTab, stats: loadStatsTab })[tab]();
+}
+let EV_FILTER = "all";
+function evFilter(kind, btn) {
+  EV_FILTER = kind;
+  document.querySelectorAll("#evList .tlrow, #evList .evnote").forEach(r => { r.style.display = (kind === "all" || r.dataset.et === kind) ? "" : "none"; });
+  if (btn) { btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); btn.classList.add("on"); }
+}
+async function loadEventsTab() {
+  const el = $("dtabBody"); if (!el || !curFx) return;
+  const f = curFx, hid = f.teams.home.id;
+  const started = FINISHED.includes(f.fixture.status.short) || LIVE_ST.includes(f.fixture.status.short);
+  if (!started) { el.innerHTML = '<div class="empty">比赛尚未开始，开赛后这里按时间列出每个进球、罚牌和换人。</div>'; return; }
+  let evs = Array.isArray(f.events) ? f.events : [];
+  if (!evs.length) { try { evs = await api(`/fixtures/events?fixture=${f.fixture.id}`, 60 * 1000); } catch (e) {} }
+  let ckS = "";
+  try {
+    const st = await api(`/fixtures/statistics?fixture=${f.fixture.id}`, 60 * 1000);
+    const get = (s, t) => { const it = (s.statistics || []).find(x => x.type === t); return it ? it.value : null; };
+    const hr = (st || []).find(r => r.team.id === hid), ar = (st || []).find(r => r.team.id !== hid);
+    if (hr && ar) { const ch = get(hr, "Corner Kicks"), ca = get(ar, "Corner Kicks"); if (ch != null && ca != null) ckS = `${ch} - ${ca}`; }
+  } catch (e) {}
+  let hs = 0, as = 0, yh = 0, ya = 0, rh = 0, ra = 0, g1 = 0, g2 = 0;
+  const sorted = (evs || []).slice().sort((x, y) => (x.time.elapsed - y.time.elapsed) || ((x.time.extra || 0) - (y.time.extra || 0)));
+  const items = [];
+  sorted.forEach(e => {
+    const home = e.team && e.team.id === hid;
+    const min = e.time.elapsed + (e.time.extra ? "+" + e.time.extra : "") + "'";
+    if (e.type === "Goal") {
+      if (home) hs++; else as++;
+      if (e.time.elapsed <= 45) g1++; else g2++;
+      const sub = e.detail === "Penalty" ? "点球" : e.detail === "Own Goal" ? "乌龙球" : (e.assist && e.assist.name ? `助攻 ${esc(e.assist.name)}` : "");
+      items.push({ min, et: "goal", html: `<span>⚽</span><span>${esc(e.player && e.player.name || "")}${sub ? ` <span style="color:var(--mut)">${sub}</span>` : ""}</span><span style="margin-left:auto;flex:none"><b>${hs} : ${as}</b></span><span style="color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+    } else if (e.type === "Card") {
+      const red = /Red/i.test(e.detail || "") || /Second Yellow/i.test(e.detail || "");
+      if (red) { home ? rh++ : ra++; } else { home ? yh++ : ya++; }
+      items.push({ min, et: "card", html: `<span>${red ? "🟥" : "🟨"}</span><span>${esc(e.player && e.player.name || "")} <span style="color:var(--mut)">${red ? "红牌" : "黄牌"}</span></span><span style="margin-left:auto;flex:none"><b>${red ? rh + " : " + ra : yh + " : " + ya}</b></span><span style="color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+    } else if (e.type === "Subst") {
+      items.push({ min, et: "subst", html: `<span>🔄</span><span><span style="color:var(--grn)">${esc(e.player && e.player.name || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(e.assist && e.assist.name || "")}</span><span style="margin-left:auto;color:var(--mut);flex:none">${esc(tcn(home ? f.teams.home.name : f.teams.away.name))}</span>` });
+    }
+  });
+  const nGoal = items.filter(i => i.et === "goal").length, nCard = items.filter(i => i.et === "card").length;
+  const ht = f.score && f.score.halftime;
+  el.innerHTML = `<div class="card"><h3>比赛事件（进球 / 罚牌 / 换人 · 带分钟）</h3>
+    <div class="evsum"><span>半场 <b>${ht && ht.home != null ? ht.home + " - " + ht.away : "—"}</b></span><span>进球分布 <b>上半场 ${g1} · 下半场 ${g2}</b></span><span>角球 <b>${ckS || "暂无"}</b></span><span>黄牌 <b>${yh} - ${ya}</b></span><span>红牌 <b>${rh} - ${ra}</b></span></div>
+    <div class="evchips">
+      <button class="chip on" onclick="evFilter('all', this)">全部 ${items.length}</button>
+      <button class="chip" onclick="evFilter('goal', this)">⚽ 进球 ${nGoal}</button>
+      <button class="chip" onclick="evFilter('corner', this)">🚩 角球 ${ckS || "暂无"}</button>
+      <button class="chip" onclick="evFilter('card', this)">🟨 罚牌 ${nCard}</button>
+      <button class="chip" onclick="evFilter('subst', this)">🔄 换人</button>
+    </div>
+    <div id="evList">
+      <div class="evnote" data-et="corner">🚩 角球全场 ${ckS || "暂无数据"} — 数据源只提供角球总数，不提供每个角球发生的分钟。</div>
+      ${items.length ? items.slice().reverse().map(i => `<div class="tlrow" data-et="${i.et}"><span class="min">${i.min}</span>${i.html}</div>`).join("") : '<div class="empty">这场比赛暂时没有事件记录（进球/罚牌/换人）。</div>'}
+    </div></div>`;
 }
 async function loadPredictTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
@@ -1350,7 +1416,7 @@ async function loadStatsTab() {
   if (!started) { el.innerHTML = '<div class="empty">比赛尚未开始，开赛后这里显示控球、射门、角球、罚牌等实时数据。</div>'; return; }
   try {
     const st = await api(`/fixtures/statistics?fixture=${curFx.fixture.id}`, 60*1000);
-    if (!st.length) { el.innerHTML = '<div class="empty">本场暂无统计数据。</div>'; return; }
+    if (!st.length) { el.innerHTML = '<div class="empty">本场数据源未提供统计（控球/射门/角球等）。<br>进球、罚牌的分钟时间线在「📋 事件」页。<br><button class="btn ghost" style="margin-top:8px" onclick="dtab(\'events\')">查看事件时间线</button></div>'; return; }
     const [hs, as] = [st[0], st[1]];
     const get = (s,t) => { const it = (s.statistics||[]).find(x=>x.type===t); return it ? it.value : null; };
     const TYPES = [["控球率","Ball Possession"],["总射门","Total Shots"],["射正","Shots on Goal"],["射偏","Shots off Goal"],["角球","Corner Kicks"],["犯规","Fouls"],["越位","Offsides"],["黄牌","Yellow Cards"],["红牌","Red Cards"],["扑救","Goalkeeper Saves"],["传球","Total passes"],["传球成功率","Passes %"]];
@@ -1368,7 +1434,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261207-17";
+const APP_VER = "20261207-18";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
