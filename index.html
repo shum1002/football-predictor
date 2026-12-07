@@ -578,7 +578,8 @@ function teamRates(fixtures, teamId) {
 }
 /* 免费版套餐禁用 last/next 参数：改按赛季拉全量赛程，本地筛选近场/后续 */
 async function teamSeasonFx(teamId) {
-  const one = async y => { try { return await api(`/fixtures?team=${teamId}&season=${y}&timezone=Asia/Shanghai`, 30*60*1000); } catch (e) { if (e.message === "NO_KEY") throw e; return []; } };
+  let firstErr = null;
+  const one = async y => { try { return await api(`/fixtures?team=${teamId}&season=${y}&timezone=Asia/Shanghai`, 30*60*1000); } catch (e) { if (e.message === "NO_KEY") throw e; if (!firstErr) firstErr = e; return []; } };
   const y = new Date().getFullYear();
   let list = await one(y);
   if (list.filter(f => FINISHED.includes(f.fixture.status.short)).length < 5) {
@@ -586,6 +587,7 @@ async function teamSeasonFx(teamId) {
     const seen = new Set(list.map(f => f.fixture.id));
     list = list.concat(prev.filter(f => !seen.has(f.fixture.id)));
   }
+  if (!list.length && firstErr) throw firstErr;
   return list;
 }
 const fxLast = (list, n, excl) => (list || []).filter(f => FINISHED.includes(f.fixture.status.short) && f.fixture.id !== excl).sort((x, y) => new Date(y.fixture.date) - new Date(x.fixture.date)).slice(0, n);
