@@ -472,7 +472,16 @@
       const mi = document.getElementById('multInput');
       if (mi && document.activeElement !== mi) mi.value = mult;
       const mc = document.getElementById('multChips');
-      if (mc) mc.innerHTML = [5, 10, 20, 50, 100].map(n => `<span class="chip${mult === n ? ' on' : ''}" data-mult="${n}">${n} 倍</span>`).join('');
+      if (mc) {
+        // 倍数片固定为 5/10/20/50/100：节点已存在时只切换 on，避免每次 render 重建节点导致点按瞬间丢失（首次点击未生效）
+        const wanted = [5, 10, 20, 50, 100];
+        const kids = [...mc.querySelectorAll('[data-mult]')];
+        if (kids.length === wanted.length && kids.every((k, i) => Number(k.dataset.mult) === wanted[i])) {
+          kids.forEach(k => k.classList.toggle('on', Number(k.dataset.mult) === mult));
+        } else {
+          mc.innerHTML = wanted.map(n => `<span class="chip${mult === n ? ' on' : ''}" data-mult="${n}">${n} 倍</span>`).join('');
+        }
+      }
     }
     function stepMult(d) { mult = Math.min(999, Math.max(1, mult + d)); save(); render(); }
     function setMult(v) { mult = Math.min(999, Math.max(1, parseInt(v, 10) || 1)); save(); render(); }

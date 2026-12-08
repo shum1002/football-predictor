@@ -54,7 +54,8 @@ class FootballZhTranslator {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-      .replace(/[.\-_'"/()]/g, ' ')
+      .replace(/\./g, '')
+      .replace(/[\-_'"/()]/g, ' ')
       .replace(/\b(fc|sc|cf|cd|ac|as|fk|sk|bk|if|ik|sv|ud|sd|rc|ca|cs|ss|us|uc|afc|sad|club|deportivo|futebol|futbol|sport|calcio)\b/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();

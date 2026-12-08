@@ -1,5 +1,5 @@
 /* 足球预测 PWA service worker v34: 页面网络直达(不缓存HTML防旧版), 静态资源网络优先, 新版激活自动刷新已打开页面 */
-const CACHE = 'football-predictor-v39';
+const CACHE = 'football-predictor-v40';
 const CORE = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

@@ -43,7 +43,9 @@
     "ligue 1": "法甲",
     "girabola": "安哥拉甲",
     "afc champions league elite": "亚冠精英",
-    "fifa u17 world cup": "U17世界杯"
+    "fifa u17 world cup": "U17世界杯",
+    "nigeria premier football league": "尼日利亚超级联赛",
+    "nigeria premier league": "尼日利亚超级联赛"
   },
   "teams_by_id": {
     "4059": "贝内文托",
@@ -95,6 +97,14 @@
     "spain u17": "西班牙青年队",
     "argentina u17": "阿根廷青年队",
     "mali u17": "马里青年队",
-    "senegal u17": "塞内加尔青年队"
+    "senegal u17": "塞内加尔青年队",
+    "ascoli": "阿斯科利",
+    "sampdoria": "桑普多利亚",
+    "madrid cff": "马德里CFF",
+    "al nasr": "纳斯尔",
+    "dalian yingbo": "大连英博",
+    "shandong taishan": "山东泰山",
+    "club atletico de madrid": "马德里竞技",
+    "atletico de madrid": "马德里竞技"
   }
 }
