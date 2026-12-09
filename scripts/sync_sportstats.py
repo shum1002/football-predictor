@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 SportStatsAPI（sportstatsapi.com）长尾联赛补充源。
-背景：2026-12-09 雷速对照巡检发现本站直播列表缺印尼超/印尼丙级/柬杯/缅甸联/
+背景：2026-12-09 雷速对照巡检发现本站直播列表缺印尼超/印尼丁级联赛/柬杯/缅甸联/
 日职丙/欧青联等长尾场次。SportStatsAPI 官方目录（GET /api/v1/soccer/leagues，
 2262 个赛事）含 Indonesia: Super League（l3z）等目标联赛；实测其当日赛程与
 直播端点能查到 Arema FC vs Java United、PSIM Yogyakarta vs PSS Sleman（均为
