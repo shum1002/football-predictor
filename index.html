@@ -2707,7 +2707,7 @@ async function loadGoalapiCache() {
   if (GOALAPI_CACHE !== undefined) return GOALAPI_CACHE;
   return _loadCacheJson("goalapi_cache.json", j => !!(j && j.leagues), v => { GOALAPI_CACHE = v; });
 }
-/* v65：Football Charts（免 Key 公开基线模型概率）与 Bet Better（CC BY 4.0 开放模型主胜率）缓存。
+/* v65：Football Charts（基线模型概率）与 Bet Better（CC BY 4.0 开放模型主胜率）缓存；v67：FC 升级 Key 层（200 次/日、全联赛）。
    两者都只是外部模型对照，仅展示、不参与本站 λ 与概率计算；缓存缺失时行为与此前一致。 */
 let FC_CACHE = undefined, BB_CACHE = undefined;
 async function loadFcCache() {
@@ -4796,7 +4796,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-66";
+const APP_VER = "20261209-67";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
