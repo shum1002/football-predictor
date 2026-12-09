@@ -1546,6 +1546,8 @@ Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨",
 /* v52：补低级别联赛队名中文（浏览器实测：BSD 数据区显示英文原名） */
 /* v53：BSD 全名为 Enugu Rangers International，v52 只补了简称仍显示英文 */
 Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德","LASK Linz":"林茨","PSV":"埃因霍温"}); /* v55：补 BSD/ESPN 短名与全名（LASK Linz/PSV），否则 tcn 原样返回英文，竞彩红标查表不到 */
+/* v60：补竞彩队名中文（F12：tcn 查不到 Palmeiras/Toluca/Jagiellonia Bialystok，ESPN 行显示英文且丢竞标） */
+Object.assign(TEAM_CN, {"Palmeiras":"帕尔梅拉斯","Toluca":"托卢卡","Jagiellonia Bialystok":"比亚韦斯托克","Internazionale":"国际米兰","Hoffenheim":"霍芬海姆"});
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -2086,6 +2088,31 @@ function espnCardRow(item) {
     ${lpHtml}
   </div>`;
 }
+/* v60：竞彩在售场次在 ESPN 记分板漏回时的补齐卡片（F12）——与 espnCardRow 同壳，便于筛选/关注复用；无 ESPN event id，开不了 ESPN 详情页，点卡片进预测 */
+function jcLiveRow(m) {
+  const enH = jcEnName(m.home), enA = jcEnName(m.away);
+  const tags = jcTagsHtml(enH, enA);
+  const koMs = jcKickoffMs(m);
+  const koPast = koMs ? Date.now() - koMs > 30 * 60 * 1000 : false;
+  const cdS = (!koPast && koMs) ? fmtCountdown(new Date(koMs).toISOString()) : "";
+  const fk = "jc:" + m.code;
+  const isFav = FAV_MATCHES.has(fk);
+  return `<div class="ls-card" data-st="sched" data-fkey="${esc(fk)}" data-hot="0" data-th="${esc(m.home)}" data-ta="${esc(m.away)}" onclick="predictJCByCode('${esc(m.code)}')">
+    <div class="ls-top">
+      <div class="l"><span class="lg">${esc(m.league)}</span><span class="ko">${esc(m.kickoff)}</span></div>
+      <div class="st">${koPast ? "待定" : "未"}</div>
+      <div class="r"><span class="ls-tag">预测</span></div>
+    </div>
+    <div class="ls-mid">
+      <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fk)}',this)" title="关注">${isFav ? "★" : "☆"}</button>
+      <div class="ls-tm h">${jcLogo(m.home)}<span class="tname">${jcName(m.home)}</span></div>
+      <div class="ls-sc vs">VS</div>
+      <div class="ls-tm a">${jcLogo(m.away)}<span class="tname">${jcName(m.away)}</span></div>
+      <div></div>
+    </div>
+    ${cdS || tags ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tags}</div>` : ""}
+  </div>`;
+}
 async function openEspnMatch(slug, eventId, lgCn) {
   showView("league");
   if ($("backLeague")) $("backLeague").style.display = "none";
@@ -2309,7 +2336,18 @@ async function loadToday() {
       if (espnItems.length) {
         /* v46：今日赛程只放未开赛/已完赛，进行中场次归「正在进行」区，避免同一场在两区重复出现 */
         const schedItems = espnItems.filter(it => { const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state; if (st2 !== "in") return true; return !sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live; });
-        box.innerHTML = schedItems.map(espnCardRow).join("") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）。</p>`;
+        /* v60：ESPN 按联赛拉取记分板，个别杯赛（如洲际杯）源站偶发漏回，在售竞彩场次会因此在比赛列表缺席（F12：周三001 帕尔梅拉斯-托卢卡缺失，竞彩筛选只剩 9 场）；用 matches.json 当日竞彩场次补齐 ESPN 未覆盖场次（中/英文双键去重，防重复），点卡片进预测 */
+        let jcMiss = [];
+        try {
+          const jd = await loadJC();
+          const keyN = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "").replace(/女足|男足|女子|男子|womens|women|female|femenina|femeni|femen|male/g, "");
+          const stripPre = s => String(s || "").replace(/^[A-Za-z0-9 .'\-\/]+/, "");
+          const keysOf = (h, a) => { const out = [keyN(h) + "|" + keyN(a)]; const sh = stripPre(h), sa = stripPre(a); if (sh && sa) out.push(keyN(sh) + "|" + keyN(sa)); return out; };
+          const seenK = new Set();
+          schedItems.forEach(it => { const comp = it.ev.competitions && it.ev.competitions[0]; if (!comp) return; const cs = comp.competitors || []; const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1]; if (!hh || !aa || !hh.team || !aa.team) return; keysOf(espnTeamCn(hh.team), espnTeamCn(aa.team)).forEach(k => seenK.add(k)); keysOf(hh.team.displayName, aa.team.displayName).forEach(k => seenK.add(k)); });
+          (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } });
+        } catch (e) {}
+        box.innerHTML = schedItems.map(espnCardRow).join("") + jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。` : ""}</p>`;
         applyLiveFilters();
         return;
       }
@@ -4490,7 +4528,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-59";
+const APP_VER = "20261209-60";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };

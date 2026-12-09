@@ -260,7 +260,7 @@ def main():
         by_day[sd].sort(key=lambda x: (re.sub(r"\D", "", x["code"]).zfill(4), x["code"]))
 
     # 源站联赛名纠错（2026-12-09 实测：500彩票网把洲际杯标为笼统“杯赛”，
-    # ESPN fifa.intercontinental.cup 记分板已核实帕尔梅拉斯vs托卢卡；仅当源站写“杯赛”时才纠正）
+    # ESPN fifa.intercontinental_cup（下划线）记分板已核实帕尔梅拉斯vs托卢卡；仅当源站写“杯赛”时才纠正）
     LEAGUE_FIX = {("帕尔梅拉斯", "托卢卡"): "洲际杯"}
     for _day in by_day.values():
         for _m in _day:
