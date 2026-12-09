@@ -2500,7 +2500,7 @@ async function detailComputePrediction(hEn, aEn, lgCn, koMs) {
   try {
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
     if (hid && aid) {
-      const p = await computePrediction(hid, aid, 0, m.home, m.away, null, null, lgCn);
+      const p = await computePrediction(hid, aid, 0, m.home, m.away, koMs || null, null, lgCn);
       if (p) return p;
     }
   } catch (e) { /* NO_KEY 等，落到 ESPN 通道 */ }
@@ -3093,12 +3093,14 @@ function lookupPi(name) {
   const clean = deacc(en).toLowerCase().trim();
   const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
     .replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim();
-  for (const c of [clean, stripped]) {
+  /* v90：ESPN 缩写 "St."（Union St. Gilloise）与缓存全称 "Saint"（Union Saint-Gilloise）互查不到，补一个 st→saint 候选 */
+  const saint = clean.replace(/\bst\.?(?=\s|$)/g, "saint");
+  for (const c of [clean, stripped, saint]) {
     if (!c) continue;
     const hit = PI_INDEX[norm(c)];
     if (hit) return hit;
   }
-  return clubFallback49(PI_INDEX, [clean, stripped]);
+  return clubFallback49(PI_INDEX, [clean, stripped, saint]);
 }
 function ofMatchRow(m) {
   const done = m.hg != null && m.ag != null;
@@ -3948,7 +3950,9 @@ function lookupElo(name) {
   const clean = deacc(en).toLowerCase().trim();
   const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rkc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
     .replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|united|city|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim();
-  const cands = [ELO_ALIAS[clean], clean, stripped].filter(Boolean);
+  /* v90：与 lookupPi 同理，补 st→saint 候选（如 St Etienne ↔ Saint-Etienne） */
+  const saint = clean.replace(/\bst\.?(?=\s|$)/g, "saint");
+  const cands = [ELO_ALIAS[clean], clean, stripped, saint].filter(Boolean);
   for (const c of cands) {
     const hit = ELO_INDEX[norm(c)];
     if (hit) return hit;
@@ -4079,8 +4083,15 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   const hr = teamRates(hf.filter(f => f.fixture.id !== excludeId), homeId);
   const ar = teamRates(af.filter(f => f.fixture.id !== excludeId), awayId);
   if (!hr.all || !ar.all) return null;
-  const hGF = hr.home && hr.home.n >= 2 ? hr.home.gf : hr.all.gf, hGA = hr.home && hr.home.n >= 2 ? hr.home.ga : hr.all.ga;
-  const aGF = ar.away && ar.away.n >= 2 ? ar.away.gf : ar.all.gf, aGA = ar.away && ar.away.n >= 2 ? ar.away.ga : ar.all.ga;
+  /* v90：主客拆分小样本收缩——拆分场次 n≥2 时向总样本收缩（先验权重 2 场），避免 2 场 0 球把 λ 钉到 0.15 底
+     或 2 场狂胜把 λ 顶到封顶；n<2 时沿用旧逻辑直接取总样本 */
+  const shrinkSplit = (sp, all) => {
+    if (!sp || sp.n == null || sp.n < 2) return { gf: all.gf, ga: all.ga };
+    const w = sp.n / (sp.n + 2);
+    return { gf: sp.gf * w + all.gf * (1 - w), ga: sp.ga * w + all.ga * (1 - w) };
+  };
+  const hR = shrinkSplit(hr.home, hr.all), aR = shrinkSplit(ar.away, ar.all);
+  const hGF = hR.gf, hGA = hR.ga, aGF = aR.gf, aGA = aR.ga;
   /* v52：分联赛基准归一化——攻防率先除以各自样本联赛基准、再乘本场联赛基准（同联赛时退化为原逻辑的分拆分版） */
   const bh = lgBaseOf(hr.lg && hr.lg.name, hr.lg && hr.lg.country);
   const ba = lgBaseOf(ar.lg && ar.lg.name, ar.lg && ar.lg.country);
@@ -4599,6 +4610,38 @@ async function espnTeamFx(slug, teamId) {
   } catch (e) { out = []; }
   return espnLsSet(ck, out);
 }
+/* v90：多赛事取数——ESPN 免 Key 通道此前只取本场联赛赛程，导致两处可信度问题：
+   (a) 休息天数取自欧战赛程：欧战球队统一显示 13–15 天，实际国内联赛刚踢完仅 3–6 天；
+   (b) 样本只剩 5 场欧战、主客拆分 n=2 时 λ 被钉死（006 米兰主场 0 球 → λh 触底 0.15，模型 6.6% 对市场 59.8%；
+       007 圣吉尔联合客场 2 场进 5 球 → λa 偏高，模型 19.9% 对市场 45.4%），且 006/007 样本经逐场核对并未颠倒、是小样本问题。
+   修法：同时取该队国内联赛赛程并合并去重（ESPN teamId 全联赛通用），近 10 场按所有赛事取；
+   国内联赛取不到（pol.1/cze.1 未提供球队/赛程接口；Elo 缺失且无兜底映射的球队）时静默回退单赛事样本。 */
+const ESPN_DOMESTIC_BY_COUNTRY = { ENG: "eng.1", ESP: "esp.1", ITA: "ita.1", GER: "ger.1", FRA: "fra.1", NED: "ned.1", POR: "por.1", TUR: "tur.1", BEL: "bel.1", SCO: "sco.1", GRE: "gre.1", AUT: "aut.1", MEX: "mex.1", BRA: "bra.1", RUS: "rus.1", NOR: "nor.1", DEN: "den.1", SWE: "swe.1", SUI: "sui.1", JPN: "jpn.1", CHN: "chn.1", USA: "usa.1", ARG: "arg.1", ROU: "rou.1" };
+/* 键用 normTN 形式（保留空格，如 "union st gilloise"）；Elo 缓存缺失的球队走此兜底 */
+const ESPN_DOMESTIC_BY_TEAM = { "union st gilloise": "bel.1", "royale union saint gilloise": "bel.1", "toluca": "mex.1", "palmeiras": "bra.1", "bodo glimt": "nor.1" };
+function espnDomesticSlug(enName) {
+  try {
+    const e = lookupElo(enName);
+    if (e && e.country && ESPN_DOMESTIC_BY_COUNTRY[e.country]) return ESPN_DOMESTIC_BY_COUNTRY[e.country];
+  } catch (err) {}
+  const n = normTN(enName);
+  if (!n) return null;
+  return ESPN_DOMESTIC_BY_TEAM[n] || ESPN_DOMESTIC_BY_TEAM[n.replace(/ /g, "")] || null;
+}
+async function espnTeamFxAll(slug, domSlug, teamId) {
+  const main = await espnTeamFx(slug, teamId);
+  /* 本场联赛无样本时返回空（保留跨源数据档/估算卡的回退链，不让国内联赛样本把 ESPN 档“撑活”、挤掉专为杯赛建的 xs 档） */
+  if (!main || !main.length) return [];
+  const lists = [main,
+    (domSlug && domSlug !== slug) ? await espnTeamFx(domSlug, teamId).catch(() => []) : []];
+  const seen = new Set(), out = [];
+  lists.forEach(l => (l || []).forEach(f => {
+    const k = f.fixture && f.fixture.id;
+    if (k == null || seen.has(k)) return;
+    seen.add(k); out.push(f);
+  }));
+  return out;
+}
 async function espnComputePrediction(m) {
   const enH = jcEnName(m.home), enA = jcEnName(m.away);
   if (!enH || !enA) return null;
@@ -4610,8 +4653,14 @@ async function espnComputePrediction(m) {
   if (hid == null) hid = await espnTeamIdByName(slug, enH).catch(() => null);
   if (aid == null) aid = await espnTeamIdByName(slug, enA).catch(() => null);
   if (hid == null || aid == null) return null;
-  const fxOf = id => espnTeamFx(slug, id);
-  const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league, fxOf);
+  /* v90：多赛事取数——国内联赛赛程并入样本（见 espnTeamFxAll 注释）；Elo 缓存提供球队所属国家 */
+  await loadEloCache().catch(() => null);
+  const domById = {};
+  domById[hid] = espnDomesticSlug(enH);
+  domById[aid] = espnDomesticSlug(enA);
+  const fxOf = id => espnTeamFxAll(slug, domById[id] || null, id);
+  /* v90：休息天数以开赛时间为基准（“到本场开赛时已休息 X 天”，与最近比赛日/开赛日直接可核对） */
+  const p = await computePrediction(hid, aid, 0, m.home, m.away, jcKickoffMs(m), m.rq, m.league, fxOf);
   if (!p) return null;
   p.srcEspn = Math.min((p.hf || []).length, (p.af || []).length);
   if (!p.srcEspn) return null;
@@ -4642,7 +4691,7 @@ async function xsComputePrediction(m) {
   byId[eh.id] = eh.fixtures || [];
   byId[ea.id] = ea.fixtures || [];
   const fxOf = id => Promise.resolve(byId[id] || []);
-  const p = await computePrediction(eh.id, ea.id, 0, m.home, m.away, null, m.rq, m.league, fxOf);
+  const p = await computePrediction(eh.id, ea.id, 0, m.home, m.away, jcKickoffMs(m), m.rq, m.league, fxOf);
   if (!p) return null;
   p.srcXs = Math.min((p.hf || []).length, (p.af || []).length);
   if (!p.srcXs) return null;
@@ -5245,7 +5294,7 @@ async function predictJC(i, forceOpen) {
     } catch (e) { if (e.message === "NO_KEY") idErr = e; else throw e; }
     if (gen !== jcpGen) return;
     if (hid && aid) {
-      p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league);
+      p = await computePrediction(hid, aid, 0, m.home, m.away, jcKickoffMs(m), m.rq, m.league);
       if (gen !== jcpGen) return;
     }
     if (!p) {
@@ -5544,7 +5593,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261209-89";
+const APP_VER = "20261209-90";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
