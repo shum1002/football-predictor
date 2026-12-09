@@ -793,7 +793,7 @@ function saveKey() {
   try { localStorage.setItem("fp3_apikey", v); localStorage.removeItem(CKEY); } catch (e) {}
   location.reload();
 }
-function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHtml(); $("todayList").innerHTML = ""; }
+function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHtml(); /* v44：不再清空今日赛程——此前清空后没有任何定时任务会重载它，赛程子标签会一直显示“今日暂无赛程。”直到手动刷新 */ }
 
 /* ---------- BSD（Bzzoiro）直播数据源：免费 7500 次/天 ---------- */
 function getBsdKey() { try { return localStorage.getItem("fp3_bsdkey") || ""; } catch (e) { return ""; } }
@@ -815,7 +815,7 @@ function saveBsdKey() {
   try { localStorage.setItem("fp3_bsdkey", v); } catch (e) {}
   BSD_OK = null;
   $("bsdState").textContent = "当前状态：已保存 BSD Token（直播走 BSD）";
-  loadLive();
+  loadLive(); loadToday(); /* v44：保存 Token 后今日赛程也刷新为 BSD 数据 */
 }
 async function bsdFetch(path) {
   const r = await fetchT("https://sports.bzzoiro.com" + path, { headers: { "Authorization": "Token " + getBsdKey() } }, 12000);
@@ -1166,6 +1166,8 @@ async function openBsdMatch(evId, fromStack) {
         return `<div class="strow"><span class="v">${hv}</span><span class="bar"><i style="left:0;width:${hp}%;background:var(--acc)"></i></span><span class="lb">${lb}</span><span class="bar"><i style="right:0;width:${Math.max(2, 100 - hp)}%;background:var(--baraway)"></i></span><span class="v r">${av}</span></div>`;
       }).join("") + "</div>";
     }
+    /* v44：BSD 罚牌原因多为英文原文（如 Foul），常见原因译中文 */
+    const reasonCn = r => ({"Foul":"犯规","Handball":"手球","Unsporting behaviour":"非体育行为","Unsporting behavior":"非体育行为","Professional foul":"战术犯规","Time wasting":"拖延时间","Dissent":"抗议裁判","Serious foul play":"严重犯规","Violent conduct":"暴力行为","Second yellow card":"两黄变一红","Delaying the restart":"拖延开球","Simulation":"假摔","Holding":"拉拽","Pushing":"推搡","Tripping":"绊倒","Kicking":"踢人","Elbowing":"肘击","Spitting":"吐口水","Offensive language":"辱骂","Entering the field":"擅自入场","Leaving the field":"擅自离场"}[r] || r);
     const incs = inc && Array.isArray(inc.incidents) ? inc.incidents.filter(x => ["goal", "card", "substitution"].includes(x.type)).slice().sort((a, b) => (a.minute - b.minute) || ((a.added_time || 0) - (b.added_time || 0))) : [];
     if (incs.length) {
       const nG = incs.filter(x => x.type === "goal").length, nC = incs.filter(x => x.type === "card").length, nS = incs.filter(x => x.type === "substitution").length;
@@ -1173,7 +1175,7 @@ async function openBsdMatch(evId, fromStack) {
         const min = x.minute + (x.added_time ? "+" + x.added_time : "") + "'";
         let icon = "🔄", text = "";
         if (x.type === "goal") { icon = "⚽"; text = `${esc(x.player || "")}${x.assist ? ` <span style="color:var(--mut)">(助攻 ${esc(x.assist)})</span>` : ""} <b>${x.home_score}:${x.away_score}</b>`; }
-        else if (x.type === "card") { icon = x.card_type === "red" ? "🟥" : "🟨"; text = `${esc(x.player || "")} <span style="color:var(--mut)">${x.card_type === "red" ? "红牌" : "黄牌"}${x.reason ? " · " + esc(x.reason) : ""}</span>`; }
+        else if (x.type === "card") { icon = x.card_type === "red" ? "🟥" : "🟨"; text = `${esc(x.player || "")} <span style="color:var(--mut)">${x.card_type === "red" ? "红牌" : "黄牌"}${x.reason ? " · " + esc(reasonCn(x.reason)) : ""}</span>`; }
         else { text = `<span style="color:var(--grn)">${esc(x.player_in || "")}</span> <span style="color:var(--mut)">换下</span> ${esc(x.player_out || "")}`; }
         return `<div class="tlrow" data-et="${x.type}"><span class="min">${min}</span><span class="evic">${icon}</span><span class="evtxt">${text}</span><span class="evteam">${esc(tcn(x.is_home ? ev.home_team : ev.away_team))}</span></div>`;
       }).join("") + "</div></div>";
@@ -2009,19 +2011,21 @@ async function openEspnMatch(slug, eventId, lgCn) {
       }).join("") + `</div>`;
     }
     const bs = j.boxscore && j.boxscore.teams;
+    /* v44：技术统计卡常驻——无 boxscore（如未开赛）时也显示空态，而不是整个区消失 */
+    let statRows = "";
     if (Array.isArray(bs) && bs.length === 2) {
       /* v43：ESPN 低级别联赛常无真实统计（全 0），双边为 0 的行不展示；一行有效数据都没有时给空态，避免“射门 0-0”误导 */
       const statCn = { "Fouls": "犯规", "Yellow Cards": "黄牌", "Red Cards": "红牌", "Offsides": "越位", "Corner Kicks": "角球", "Saves": "扑救", "Possession": "控球率", "SHOTS": "射门", "ON GOAL": "射正", "On Target %": "射正率", "Penalty Goals": "点球进球", "Penalty Kicks Taken": "点球数", "Passes": "传球", "Pass Accuracy": "传球成功率", "Duels Won": "对抗成功", "Tackles": "抢断", "Interceptions": "拦截", "Clearances": "解围", "Crosses": "传中", "Free Kicks": "任意球", "Goal Kicks": "球门球", "Throw Ins": "界外球", "Hit Woodwork": "中框" };
       const isZero = v => v == null || ["0", "0.0", "0.00", "0%", "-", ""].includes(String(v).trim());
       const hSt = bs[0].statistics || [], aSt = bs[1].statistics || [];
-      const rows = hSt.map((st, idx) => {
+      statRows = hSt.map((st, idx) => {
         const av = aSt[idx] ? aSt[idx].displayValue : "-";
         if (isZero(st.displayValue) && isZero(av)) return "";
         const lb = statCn[st.label || st.name] || (st.label || st.name);
         return `<div class="kv"><span>${esc(lb)}</span><b>${esc(st.displayValue)} vs ${esc(av)}</b></div>`;
       }).filter(Boolean).slice(0, 12).join("");
-      html += `<div class="card"><h3>技术统计</h3>${rows || `<div class="empty">暂无技术统计（ESPN 暂未提供本场数据）。</div>`}</div>`;
     }
+    html += `<div class="card"><h3>技术统计</h3>${statRows || `<div class="empty">暂无技术统计（ESPN 暂未提供本场数据）。</div>`}</div>`;
     /* v43：ESPN 详情补阵容与交锋（summary 自带 rosters / seasonseries，此前未渲染） */
     const rosters = j.rosters || [];
     if (Array.isArray(rosters) && rosters.length === 2) {
@@ -2031,7 +2035,9 @@ async function openEspnMatch(slug, eventId, lgCn) {
         const nm = p => (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || "";
         const pos = p => (p.position && p.position.abbreviation) || "";
         const line = p => `<div class="pl">${p.jersey ?? ""} ${esc(nm(p))} <span style="color:var(--mut)">${esc(pos(p))}</span></div>`;
-        return `<div class="lucol"><div style="font-weight:700;margin-bottom:2px">${esc(tcn(rt.team && rt.team.displayName || ""))}</div>${starters.map(line).join("")}${subs.length ? `<div style="color:var(--mut);font-size:11px;margin-top:6px">替补</div>` + subs.map(line).join("") : ""}</div>`;
+        /* v44：ESPN 对未开赛场次常不标 starter（全员都在替补列），此时不分首发/替补、整队标“首发未公布” */
+        const body = starters.length ? starters.map(line).join("") + (subs.length ? `<div style="color:var(--mut);font-size:11px;margin-top:6px">替补</div>` + subs.map(line).join("") : "") : `<div style="color:var(--mut);font-size:11px;margin:2px 0 4px">首发未公布</div>` + (rt.roster || []).map(line).join("");
+        return `<div class="lucol"><div style="font-weight:700;margin-bottom:2px">${esc(tcn(rt.team && rt.team.displayName || ""))}</div>${body}</div>`;
       };
       html += `<div class="card"><h3>首发阵容</h3><div class="lucols">${rosters.map(col).join("")}</div></div>`;
     }
@@ -2117,7 +2123,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   if (bsd) bsd = bsd.filter(ev => ev.status !== "finished" && ev.status !== "notstarted" && ev.period !== "NS");
   const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   /* 去重用两把钥匙：原始英文名 + 翻译后中文名（BSD 与 ESPN/AF 常给同一球队的不同英文写法，如 Athletic Bilbao 与 Athletic Club、Deportivo Alavés 与 Alavés，raw key 对不上） */
-  const normCn = s => (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
+  const normCn = s => (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "").replace(/女足|男足|女子|男子|womens|women|female|femenina|femeni|femen|male/g, ""); /* v44：去重键去掉性别后缀——BSD 女队名常带 Femeni/Women（如 Badalona Femeni→巴达洛纳（女足）），ESPN 同队无后缀，去不掉会把同一场算成两场 */
   const cnKey = (h, a) => normCn(tcn(h)) + "|" + normCn(tcn(a));
   const bsdKeys = new Set((bsd || []).map(ev => norm(bsdTeamName(ev, "home")) + "|" + norm(bsdTeamName(ev, "away"))));
   const bsdCnKeys = new Set((bsd || []).map(ev => cnKey(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"))));
@@ -2208,7 +2214,7 @@ async function loadToday() {
     return;
   }
   const norm = x => (x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const normCn = s => (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
+  const normCn = s => (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "").replace(/女足|男足|女子|男子|womens|women|female|femenina|femeni|femen|male/g, ""); /* v44：同 loadLiveInner，性别后缀不参与去重 */
   const cnKey = (h, a) => normCn(tcn(h)) + "|" + normCn(tcn(a));
   const afKeys = new Set(afList.map(f => norm(f.teams.home.name) + "|" + norm(f.teams.away.name)));
   const afCnKeys = new Set(afList.map(f => cnKey(f.teams.home.name, f.teams.away.name)));
@@ -2222,7 +2228,7 @@ async function loadToday() {
 }
 function startLiveTimer() {
   if (liveTimer) clearInterval(liveTimer);
-  liveTimer = setInterval(() => { if ($("view-live").style.display !== "none") loadLive(); }, 60*1000);
+  liveTimer = setInterval(() => { if ($("view-live").style.display !== "none") { loadLive(); loadToday(); } }, 60*1000); /* v44：今日赛程同分钟刷新，否则进行中场次在两区的分钟数会不同步 */
   setInterval(() => { if (!document.hidden && $("view-live").style.display !== "none" && LIVE_OK_AT && Date.now() - LIVE_OK_AT > 90000) loadLive(); }, 5000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && $("view-live").style.display !== "none") loadLive(); });
 }
@@ -3327,7 +3333,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261208-43";
+const APP_VER = "20261208-44";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
