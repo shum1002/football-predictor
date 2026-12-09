@@ -107,6 +107,10 @@
     .chip{flex:0 0 auto;padding:7px 15px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .2s var(--ease),background-color .2s ease,border-color .2s ease}
     .chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.32)}
     .chip:active{transform:scale(.93)}
+    .predseg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin:14px 0 2px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .predseg button{flex:1;padding:8px 10px;border-radius:999px;background:transparent;border:none;color:var(--mut);font-size:13.5px;font-weight:700;cursor:pointer;transition:background-color .2s ease,color .2s ease,transform .18s var(--ease)}
+    .predseg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.32)}
+    .predseg button:active{transform:scale(.97)}
     main{padding:10px 14px 18px;max-width:860px;margin:0 auto}
     .lghead{display:flex;align-items:center;gap:8px;margin:18px 4px 9px;font-size:14px;font-weight:700;flex-wrap:wrap;letter-spacing:-.01em}
     .lghead img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:6px;padding:1px;flex:0 0 auto}
@@ -612,8 +616,12 @@
       <p>融合三大进球分布模型、主客场分离评分与冷门预警雷达，自动对照官方 SP 与国际均赔。</p>
       <div class="hero-tags"><span>Dixon-Coles</span><span>双变量泊松</span><span>负二项</span><span>Club Elo</span><span>Pi-Rating</span><span>冷门雷达</span><span>复盘自学习</span></div>
     </div>
-    <div style="margin:14px 0 2px"><button class="btn ghost" onclick="toggleReview()">📚 近30天复盘 · 模型自学习</button></div>
+    <div class="predseg" role="tablist">
+      <button id="segToday" class="on" onclick="setPredTab('today')">🎯 今日预测</button>
+      <button id="segPast" onclick="setPredTab('past')">📚 往期复盘</button>
+    </div>
     <div id="reviewBox" style="display:none;margin-top:10px"></div>
+    <div id="predTodayWrap">
     <div class="secttl" id="ttlJcPredict">竞彩推演。<span class="sub">模型与市场对照</span></div>
     <p class="note" id="noteJcPredict">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
     <div id="jcPredictList" style="margin-top:8px"><div class="spin">加载竞彩场次…</div></div>
@@ -637,6 +645,7 @@
       </div>
       <p style="margin-top:13px"><button class="btn" id="btnCustomPredict" onclick="runCustomPredict()">开始预测</button></p>
       <div id="customOut" style="margin-top:12px"></div>
+    </div>
     </div>
   </main>
 </section>
@@ -742,7 +751,9 @@ const I18N = {
   "lbAwayName": "Away team",
   "lbAwayGF": "Away goals scored / match",
   "lbAwayGA": "Away goals conceded / match",
-  "btnCustomPredict": "Predict"
+  "btnCustomPredict": "Predict",
+  "segToday": "🎯 Today's Predictions",
+  "segPast": "📚 Past Reviews"
 };
 const I18N_PH = { "teamSearch": "Search a team (Chinese or English, e.g. Arsenal)" };
 const I18N_VAL = { "pHomeName": "Home team", "pAwayName": "Away team" };
@@ -3293,14 +3304,27 @@ async function loadPredictHub() {
   try {
     const d = await loadJC();
     const all = [];
-    (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate })));
-    (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate }))));
+    (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate, _dl: d.dateLabel || d.salesDate })));
+    (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate, _dl: day.dateLabel || day.salesDate }))));
     jcData._all = all;
     jcpOpen = -1; jcpGen++;
-    $("jcPredictList").innerHTML = all.map((m, i) => `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
+    /* v59：按销售日插入日期分隔头（格式与竞猜板块 .sec 分组一致），组内保持原顺序与全局下标，逐场展开逻辑不变 */
+    const wkEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let lastSd = null, hubHtml = "";
+    all.forEach((m, i) => {
+      if (m._sd !== lastSd) {
+        lastSd = m._sd;
+        const n = all.filter(x => x._sd === lastSd).length;
+        hubHtml += lang === "en"
+          ? `<div class="sec">📅 ${esc(lastSd)} ${wkEN[new Date(lastSd + "T12:00:00").getDay()] || ""} · ${n} matches</div>`
+          : `<div class="sec">📅 ${esc(m._dl)} · ${n} 场</div>`;
+      }
+      hubHtml += `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
       <div class="mtime">${esc(m.code)}<br>${esc(m.kickoff)}</div>
       <div class="mteams"><div class="mrow">${jcLogo(m.home)}<span class="nm">${jcName(m.home)}</span></div><div class="mrow">${jcLogo(m.away)}<span class="nm">${jcName(m.away)}</span></div></div>
-      <div><span class="badge lgbadge">${esc(m.league)}</span></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`).join("");
+      <div><span class="badge lgbadge">${esc(m.league)}</span></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`;
+    });
+    $("jcPredictList").innerHTML = hubHtml;
   } catch (e) { $("jcPredictList").innerHTML = `<div class="empty">竞彩场次加载失败：${esc(e.message)}</div>`; }
   try {
     const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
@@ -4072,13 +4096,21 @@ function savePredSnapshot(m, p) {
 }
 /* ---------- 复盘视图 ---------- */
 let reviewOpen = false, reviewDate = null;
-function toggleReview() {
-  reviewOpen = !reviewOpen;
+/* v59：预测板块分段页签「今日预测 / 往期复盘」——往期复盘即原近30天复盘视图，统一以页签为正式入口（toggleReview 保留为兼容别名） */
+function setPredTab(t) {
+  const past = t === "past";
+  reviewOpen = past;
+  const tw = $("predTodayWrap");
+  if (tw) tw.style.display = past ? "none" : "";
+  const sT = $("segToday"), sP = $("segPast");
+  if (sT) sT.classList.toggle("on", !past);
+  if (sP) sP.classList.toggle("on", past);
   const box = $("reviewBox");
   if (!box) return;
-  box.style.display = reviewOpen ? "" : "none";
-  if (reviewOpen) { box.innerHTML = '<div class="spin">加载复盘…</div>'; reviewRefresh().then(() => renderReview()).catch(() => renderReview()); }
+  box.style.display = past ? "" : "none";
+  if (past) { box.innerHTML = '<div class="spin">加载复盘…</div>'; reviewRefresh().then(() => renderReview()).catch(() => renderReview()); }
 }
+function toggleReview() { setPredTab(reviewOpen ? "today" : "past"); }
 function setReviewDate(d) { reviewDate = d; renderReview(); }
 function learnSummaryHtml(learn) {
   const s = (learn && learn.stats) || { n: 0, wdl: 0, rq: 0, rqN: 0, ou: 0, score: 0 };
@@ -4115,7 +4147,7 @@ function renderReview() {
   const box = $("reviewBox"); if (!box) return;
   const arch = archLoad(), learn = learnLoad();
   const dates = [...new Set(Object.values(arch).map(s => s.salesDate))].sort().reverse();
-  if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3><p class="note">还没有预测存档。你在下方点开任意一场比赛的预测后，它会自动存档到这里；比赛结束后自动对照比分评分，并把结果学习进模型。</p>${learnSummaryHtml(learn)}</div>`; return; }
+  if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3><p class="note">还没有预测存档。在「今日预测」页签点开任意一场比赛的预测后，它会自动存档到这里；比赛结束后自动对照比分评分，并把结果学习进模型。</p>${learnSummaryHtml(learn)}</div>`; return; }
   if (!reviewDate || !dates.includes(reviewDate)) reviewDate = dates[0];
   const chips = dates.map(d => `<button class="btn ${d === reviewDate ? "" : "ghost"} sm" style="flex:0 0 auto" onclick="setReviewDate('${d}')">${esc(d)}</button>`).join("");
   const dayMatches = Object.values(arch).filter(s => s.salesDate === reviewDate).sort((a, b) => String(a.code).localeCompare(String(b.code), "zh"));
@@ -4458,7 +4490,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-58";
+const APP_VER = "20261209-59";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
