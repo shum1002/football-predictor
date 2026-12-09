@@ -1091,7 +1091,7 @@ async function bsdTeamFx(teamId) {
     if (!match(ev.home_team) && !match(ev.away_team)) return null;
     const isH = match(ev.home_team);
     return { fixture: { id: -ev.id, date: ev.event_date, status: { short: ev.status === "finished" ? "FT" : "NS" } },
-      league: { id: 0, name: leagues[ev.league_id] || "" },
+      league: { id: 0, name: leagues[ev.league_id] || "", country: BSD_LG_CT[ev.league_id] || "" },
       teams: { home: { id: isH ? teamId : -(ev.home_team_id || ev.id), name: ev.home_team }, away: { id: !isH ? teamId : -(ev.away_team_id || ev.id), name: ev.away_team } },
       goals: { home: ev.home_score, away: ev.away_score },
       score: { halftime: ev.home_score_ht != null && ev.away_score_ht != null ? { home: ev.home_score_ht, away: ev.away_score_ht } : null, fulltime: { home: ev.home_score, away: ev.away_score } } };
@@ -1277,9 +1277,12 @@ async function openLeagueBSD(id, lg, bidOverride) {
   let html = `<div class="lghead" style="margin-top:4px">${logoImg}${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${seasonName ? " · " + esc(seasonName) : ""} · 数据源 BSD</span></div>`;
   let rows = [];
   if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.values(stand.standings).flat();
+  /* v52：BSD 积分榜上游不保证按积分排序（如中超国安 55 分排第 3），按 胜*3+平 重算后排序展示 */
+  const bsdPts = r => { const w = Number(r.won), d = Number(r.drawn); return (Number.isFinite(w) && Number.isFinite(d)) ? w * 3 + d : (Number(r.pts) || 0); };
+  rows.sort((a, b) => bsdPts(b) - bsdPts(a) || (Number(b.gd) || 0) - (Number(a.gd) || 0) || String(a.team_name || "").localeCompare(String(b.team_name || "")));
   if (rows.length) {
     html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div></div>";
+      rows.map((r, ix) => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${ix + 1}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div></div>";
   }
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
   const upS = up.filter(ev => ev.status === "notstarted").slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
@@ -1511,6 +1514,8 @@ Object.assign(TEAM_CN, {"Daejeon Hana Citizen":"大田韩亚市民","Ulsan HD":"
 Object.assign(TEAM_CN, {"Poland":"波兰","Sweden":"瑞典","Bosnia & Herzegovina":"波黑","Bosnia and Herzegovina":"波黑","Romania":"罗马尼亚","Israel":"以色列","Austria":"奥地利","Ireland":"爱尔兰","Republic of Ireland":"爱尔兰","Kosovo":"科索沃","Ukraine":"乌克兰","Georgia":"格鲁吉亚","Norway":"挪威","England":"英格兰","Scotland":"苏格兰","Wales":"威尔士","Northern Ireland":"北爱尔兰","France":"法国","Germany":"德国","Spain":"西班牙","Italy":"意大利","Portugal":"葡萄牙","Netherlands":"荷兰","Belgium":"比利时","Croatia":"克罗地亚","Denmark":"丹麦","Switzerland":"瑞士","Czech Republic":"捷克","Czechia":"捷克","Slovakia":"斯洛伐克","Hungary":"匈牙利","Serbia":"塞尔维亚","Slovenia":"斯洛文尼亚","Albania":"阿尔巴尼亚","Greece":"希腊","Turkey":"土耳其","Türkiye":"土耳其","Russia":"俄罗斯","Finland":"芬兰","Iceland":"冰岛","Estonia":"爱沙尼亚","Latvia":"拉脱维亚","Lithuania":"立陶宛","Belarus":"白俄罗斯","Moldova":"摩尔多瓦","Montenegro":"黑山","North Macedonia":"北马其顿","Bulgaria":"保加利亚","Cyprus":"塞浦路斯","Malta":"马耳他","Luxembourg":"卢森堡","Liechtenstein":"列支敦士登","Andorra":"安道尔","San Marino":"圣马力诺","Gibraltar":"直布罗陀","Faroe Islands":"法罗群岛","Armenia":"亚美尼亚","Azerbaijan":"阿塞拜疆","Kazakhstan":"哈萨克斯坦","USA":"美国","United States":"美国","Mexico":"墨西哥","Canada":"加拿大","Brazil":"巴西","Argentina":"阿根廷","Uruguay":"乌拉圭","Chile":"智利","Colombia":"哥伦比亚","Peru":"秘鲁","Ecuador":"厄瓜多尔","Paraguay":"巴拉圭","Venezuela":"委内瑞拉","Bolivia":"玻利维亚","Japan":"日本","South Korea":"韩国","Korea Republic":"韩国","China":"中国","China PR":"中国","Australia":"澳大利亚","Iran":"伊朗","Iraq":"伊拉克","Saudi Arabia":"沙特阿拉伯","Qatar":"卡塔尔","United Arab Emirates":"阿联酋","UAE":"阿联酋","Uzbekistan":"乌兹别克斯坦","Thailand":"泰国","Vietnam":"越南","Indonesia":"印度尼西亚","Malaysia":"马来西亚","Singapore":"新加坡","India":"印度","Hong Kong":"中国香港","New Zealand":"新西兰","Egypt":"埃及","Morocco":"摩洛哥","Nigeria":"尼日利亚","Senegal":"塞内加尔","Cameroon":"喀麦隆","Ghana":"加纳","Algeria":"阿尔及利亚","Tunisia":"突尼斯","South Africa":"南非","Ivory Coast":"科特迪瓦","Mali":"马里","Angola":"安哥拉","Zambia":"赞比亚","Kenya":"肯尼亚","Ethiopia":"埃塞俄比亚","DR Congo":"刚果金","Congo DR":"刚果金","Honduras":"洪都拉斯","Panama":"巴拿马","Costa Rica":"哥斯达黎加","Jamaica":"牙买加","Haiti":"海地","Curacao":"库拉索","Curaçao":"库拉索","Suriname":"苏里南","Cape Verde":"佛得角","Gabon":"加蓬","Burkina Faso":"布基纳法索","Guinea":"几内亚","Benin":"贝宁","Mozambique":"莫桑比克","Uganda":"乌干达","Tanzania":"坦桑尼亚","Namibia":"纳米比亚","Botswana":"博茨瓦纳","Zimbabwe":"津巴布韦","Togo":"多哥","Sudan":"苏丹","Libya":"利比亚","Mauritania":"毛里塔尼亚","Comoros":"科摩罗","Madagascar":"马达加斯加","Jordan":"约旦","Syria":"叙利亚","Lebanon":"黎巴嫩","Palestine":"巴勒斯坦","Oman":"阿曼","Bahrain":"巴林","Kuwait":"科威特","Yemen":"也门","Kyrgyzstan":"吉尔吉斯斯坦","Tajikistan":"塔吉克斯坦","Turkmenistan":"土库曼斯坦","Afghanistan":"阿富汗","Pakistan":"巴基斯坦","Bangladesh":"孟加拉国","Myanmar":"缅甸","Cambodia":"柬埔寨","Laos":"老挝","Philippines":"菲律宾","Mongolia":"蒙古","North Korea":"朝鲜","Korea DPR":"朝鲜","Chinese Taipei":"中国台北","Guam":"关岛","Fiji":"斐济","Solomon Islands":"所罗门群岛","Vanuatu":"瓦努阿图","Tahiti":"塔希提","New Caledonia":"新喀里多尼亚","Papua New Guinea":"巴布亚新几内亚","El Salvador":"萨尔瓦多","Guatemala":"危地马拉","Trinidad and Tobago":"特立尼达和多巴哥","Dominican Republic":"多米尼加","Nicaragua":"尼加拉瓜","Belize":"伯利兹","Guyana":"圭亚那","Grenada":"格林纳达","Bermuda":"百慕大","Puerto Rico":"波多黎各","Cuba":"古巴"});
 Object.assign(TEAM_CN, {"ACS Sepsi OSK Sfântu Gheorghe":"塞普西","ACS Sepsi OSK Sfantu Gheorghe":"塞普西","Sepsi OSK":"塞普西","FC Corvinul Hunedoara":"科尔维努尔","Corvinul Hunedoara":"科尔维努尔","Burgos CF":"布尔戈斯","Burgos Club de Fútbol":"布尔戈斯","Burgos Club de Futbol":"布尔戈斯","Cádiz CF":"加的斯","Cadiz CF":"加的斯","Cádiz":"加的斯","Cadiz":"加的斯","Iğdır FK":"伊迪尔","Igdir FK":"伊迪尔"});
 Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"艾科鲁特球会","Abha Club":"艾伯哈","Rangers FC":"流浪者"});
+/* v52：补低级别联赛队名中文（浏览器实测：BSD 数据区显示英文原名） */
+Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德"});
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -1985,7 +1990,7 @@ async function estimatePredCard(hName, aName, rq) {
     if (ph0 && pa0) { const pd0 = ph0.h - pa0.a; const pf0 = Math.max(-0.14, Math.min(0.14, pd0 * 0.08)); lh0 *= (1 + pf0); la0 *= (1 - pf0); pi0 = { h: ph0.h, a: pa0.a, diff: pd0 }; }
     lh0 = Math.min(4.2, Math.max(0.15, lh0)); la0 = Math.min(4.2, Math.max(0.15, la0));
     const pr0 = predict(lh0, la0, rq);
-    return `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`;
+    return `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`;
   } catch (e) { return ""; }
 }
 function espnCardRow(item) {
@@ -2845,10 +2850,15 @@ function teamRates(fixtures, teamId) {
   const W = i => Math.pow(0.5, i/10);
   function agg(atHome) {
     let gf=0, ga=0, w=0, pts=0, n=0;
-    done.forEach((f,i) => { const isH = f.teams.home.id===teamId; if (atHome !== null && isH !== atHome) return; const s = isH?f.goals.home:f.goals.away, c = isH?f.goals.away:f.goals.home; gf+=s*W(i); ga+=c*W(i); w+=W(i); pts += (s>c?3:s===c?1:0)*W(i); n++; });
+    done.forEach((f,i) => { const isH = f.teams.home.id===teamId; if (atHome !== null && isH !== atHome) return; const s0 = isH?f.goals.home:f.goals.away, c0 = isH?f.goals.away:f.goals.home; const s = Math.min(s0, 4), c = Math.min(c0, 4); gf+=s*W(i); ga+=c*W(i); w+=W(i); pts += (s0>c0?3:s0===c0?1:0)*W(i); n++; });
     return w ? { gf: gf/w, ga: ga/w, ppg: pts/w, n } : null;
   }
-  return { all: agg(null), home: agg(true), away: agg(false) };
+  /* v52：样本众数联赛（供联赛基准归一化取两队各自联赛基准） */
+  const lgCount = {};
+  done.forEach(f => { const nm = f.league && f.league.name; if (!nm) return; const k = nm + "|" + ((f.league && f.league.country) || ""); lgCount[k] = (lgCount[k] || 0) + 1; });
+  let lg = null, lgN = 0;
+  Object.keys(lgCount).forEach(k => { if (lgCount[k] > lgN) { lgN = lgCount[k]; const p = k.split("|"); lg = { name: p[0], country: p[1] || "" }; } });
+  return { all: agg(null), home: agg(true), away: agg(false), lg };
 }
 /* 免费版套餐禁用 last/next 参数：改按赛季拉全量赛程，本地筛选近场/后续 */
 async function teamSeasonFx(teamId) {
@@ -2972,7 +2982,59 @@ function restLineHtml(rest, hn, an) {
   const note = rest.adj ? "（已纳入疲劳修正）" : "";
   return `<div class="kv"><span>距上场休息天数</span><b>${esc(hn)} ${rest.h}天 vs ${esc(an)} ${rest.a}天${note}</b></div>`;
 }
-async function computePrediction(homeId, awayId, excludeId, homeName, awayName, refDate, rq) {
+/* ================= v52：分联赛进球基准归一化 + 极端比分截尾 =================
+   标定口径：本地收割数据集近3季（football-data 总表 2023-08 起 / openfootball 2023-24~2026-27 / 其他联赛赛果CSV 2023-2026），
+   h=主场进球均值、a=客场进球均值。无标定联赛回退 GLOBAL；欧罗巴暂以欧冠标定为代理；杯赛等无标定赛事用两队基准均值。 */
+const LEAGUE_BASE = {
+  ENG1: { h: 1.608, a: 1.356 },
+  ENG2: { h: 1.458, a: 1.151 },
+  ENG3: { h: 1.438, a: 1.182 },
+  ENG4: { h: 1.47, a: 1.215 },
+  ESP1: { h: 1.51, a: 1.175 },
+  ESP2: { h: 1.429, a: 1.069 },
+  ITA1: { h: 1.383, a: 1.206 },
+  ITA2: { h: 1.402, a: 1.13 },
+  GER1: { h: 1.775, a: 1.447 },
+  GER2: { h: 1.668, a: 1.336 },
+  FRA1: { h: 1.556, a: 1.295 },
+  FRA2: { h: 1.383, a: 1.155 },
+  NED1: { h: 1.752, a: 1.427 },
+  POR1: { h: 1.473, a: 1.224 },
+  TUR1: { h: 1.576, a: 1.245 },
+  NOR1: { h: 1.761, a: 1.458 },
+  SCO1: { h: 1.596, a: 1.276 },
+  SCO2: { h: 1.385, a: 1.159 },
+  BEL1: { h: 1.569, a: 1.224 },
+  GRE1: { h: 1.481, a: 1.184 },
+  AUT1: { h: 1.435, a: 1.239 },
+  UCL: { h: 1.84, a: 1.42 },
+  CHN1: { h: 1.741, a: 1.331 },
+  JPN1: { h: 1.397, a: 1.182 },
+  KOR1: { h: 1.753, a: 1.364 },
+  USA1: { h: 1.728, a: 1.3 },
+  BRA1: { h: 1.472, a: 1.057 },
+  ARG1: { h: 1.18, a: 0.885 },
+  MEX1: { h: 1.616, a: 1.232 },
+  RUS1: { h: 1.48, a: 1.162 },
+  AUS1: { h: 1.657, a: 1.633 },
+  GLOBAL: { h: 1.518, a: 1.236 }
+};
+const LGB_CN = { "英超":"ENG1","英冠":"ENG2","英甲":"ENG3","英乙":"ENG4","西甲":"ESP1","西乙":"ESP2","意甲":"ITA1","意乙":"ITA2","德甲":"GER1","德乙":"GER2","法甲":"FRA1","法乙":"FRA2","荷甲":"NED1","葡超":"POR1","土超":"TUR1","挪超":"NOR1","苏超":"SCO1","比甲":"BEL1","奥甲":"AUT1","希超":"GRE1","欧冠":"UCL","欧罗巴":"UCL","中超":"CHN1","日职联":"JPN1","日职":"JPN1","韩K联":"KOR1","韩职":"KOR1","美职联":"USA1","美职":"USA1","巴甲":"BRA1","阿甲":"ARG1","墨西超":"MEX1","墨超":"MEX1","俄超":"RUS1","澳超":"AUS1","瑞典超":"GLOBAL","芬超":"GLOBAL","丹超":"GLOBAL","瑞士超":"GLOBAL","捷克甲":"GLOBAL","波兰甲":"GLOBAL","欧协联":"GLOBAL" };
+const LGB_EN = { "premierleague":"ENG1","championship":"ENG2","leagueone":"ENG3","leaguetwo":"ENG4","laliga":"ESP1","primeradivision":"ESP1","segundadivision":"ESP2","laliga2":"ESP2","seriea":"ITA1","serieb":"ITA2","bundesliga":"GER1","2bundesliga":"GER2","ligue1":"FRA1","ligue2":"FRA2","eredivisie":"NED1","primeiraliga":"POR1","ligaportugal":"POR1","superlig":"TUR1","eliteserien":"NOR1","premiership":"SCO1","scottishpremiership":"SCO1","scottishchampionship":"SCO2","proleague":"BEL1","jupilerproleague":"BEL1","firstdivisiona":"BEL1","championsleague":"UCL","uefachampionsleague":"UCL","europaleague":"UCL","uefaeuropaleague":"UCL","aleague":"AUS1","aleaguemen":"AUS1","mls":"USA1","majorleaguesoccer":"USA1","ligamx":"MEX1","j1league":"JPN1","kleague1":"KOR1","kleague":"KOR1","brasileirao":"BRA1","campeonatobrasileiro":"BRA1" };
+function lgNormName(s) { return deacc(String(s || "")).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function lgBaseKeyOf(name, country) {
+  const raw = String(name || "").trim();
+  if (!raw) return null;
+  if (LGB_CN[raw]) return LGB_CN[raw];
+  const n = lgNormName(raw), c = lgNormName(country);
+  if (c === "austria" && n === "bundesliga") return "AUT1";
+  if (c === "brazil" && n === "seriea") return "BRA1";
+  if (c === "china" && n === "superleague") return "CHN1";
+  if (c === "greece" && n.indexOf("superleague") === 0) return "GRE1";
+  return LGB_EN[n] || null;
+}
+function lgBaseOf(name, country) { const k = lgBaseKeyOf(name, country); return k ? LEAGUE_BASE[k] : LEAGUE_BASE.GLOBAL; }
+async function computePrediction(homeId, awayId, excludeId, homeName, awayName, refDate, rq, mLeague) {
   const [hf, af] = await Promise.all([
     teamSeasonFx(homeId).then(l => fxLast(l, 10, excludeId)),
     teamSeasonFx(awayId).then(l => fxLast(l, 10, excludeId)),
@@ -2983,10 +3045,17 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   const hr = teamRates(hf.filter(f => f.fixture.id !== excludeId), homeId);
   const ar = teamRates(af.filter(f => f.fixture.id !== excludeId), awayId);
   if (!hr.all || !ar.all) return null;
-  const BASE = 1.35;
   const hGF = hr.home && hr.home.n >= 2 ? hr.home.gf : hr.all.gf, hGA = hr.home && hr.home.n >= 2 ? hr.home.ga : hr.all.ga;
   const aGF = ar.away && ar.away.n >= 2 ? ar.away.gf : ar.all.gf, aGA = ar.away && ar.away.n >= 2 ? ar.away.ga : ar.all.ga;
-  let lh = hGF * (aGA / BASE), la = aGF * (hGA / BASE);
+  /* v52：分联赛基准归一化——攻防率先除以各自样本联赛基准、再乘本场联赛基准（同联赛时退化为原逻辑的分拆分版） */
+  const bh = lgBaseOf(hr.lg && hr.lg.name, hr.lg && hr.lg.country);
+  const ba = lgBaseOf(ar.lg && ar.lg.name, ar.lg && ar.lg.country);
+  const bmK = mLeague ? lgBaseKeyOf(typeof mLeague === "string" ? mLeague : mLeague.name, typeof mLeague === "string" ? "" : mLeague.country) : null;
+  const bm = bmK ? LEAGUE_BASE[bmK] : { h: (bh.h + ba.h) / 2, a: (bh.a + ba.a) / 2 };
+  let lh = (hGF / bh.h) * (aGA / ba.a) * bm.h, la = (aGF / ba.a) * (hGA / bh.h) * bm.a;
+  const lgTot = b => (b.h + b.a).toFixed(2);
+  const cnLg = (nm, ct) => { try { return nm ? lcn(nm, ct || "") : "—"; } catch (e) { return nm || "—"; } };
+  const baseTxt = `联赛基准归一化：主队样本联赛 ${cnLg(hr.lg && hr.lg.name, hr.lg && hr.lg.country)} 场均 ${lgTot(bh)} 球 · 客队样本联赛 ${cnLg(ar.lg && ar.lg.name, ar.lg && ar.lg.country)} 场均 ${lgTot(ba)} 球 · 本场联赛 ${mLeague ? cnLg(typeof mLeague === "string" ? mLeague : mLeague.name, typeof mLeague === "string" ? "" : mLeague.country) : "两队基准均值"} 场均 ${lgTot(bm)} 球（近3季标定，单场进失球 >4 已截尾）`;
   const formDiff = hr.all.ppg - ar.all.ppg;
   lh *= 1 + 0.03 * formDiff; la *= 1 - 0.03 * formDiff;
   let elo = null;
@@ -3018,7 +3087,7 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   const rest = (hRest != null && aRest != null) ? { h: hRest, a: aRest, adj: restAdj } : null;
   const intl = lookupIntlOdds(homeName || AF_TEAM_NAMES[homeId], awayName || AF_TEAM_NAMES[awayId]);
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl, hf, af };
+  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl, hf, af, baseTxt };
 }
 async function runCustomPredict() {
   await Promise.all([loadEloCache(), loadOpenFootballCache()]);
@@ -3755,7 +3824,7 @@ function scorePending(results) {
 }
 function mergeLogEntries(entries) {
   const arch = archLoad(); let changed = false;
-  (entries || []).forEach(e => { if (!e || !e.salesDate || !e.code) return; const k = snapKeyOf(e); if (!arch[k]) { arch[k] = e; changed = true; } });
+  (entries || []).forEach(e => { if (!e || !e.salesDate || !e.code) return; const k = snapKeyOf(e); if (!arch[k]) { arch[k] = Object.assign({}, e, { src: "syslog" }); changed = true; } });
   if (changed) archStore(arch);
   return changed;
 }
@@ -3802,7 +3871,7 @@ function savePredSnapshot(m, p) {
     ou25: r1(p.r.o25 * 100), btts: r1(p.r.btts * 100),
     lamH: r2(p.lh), lamA: r2(p.la),
     modelVer: (typeof APP_VER !== "undefined" ? APP_VER : "v51"),
-    ts: Date.now(), scored: old ? !!old.scored : false
+    ts: Date.now(), scored: old ? !!old.scored : false, src: "page"
   };
   if (old && old.scored) { snap.actualScore = old.actualScore; snap.hits = old.hits; snap.learnDelta = old.learnDelta; snap.scoredAt = old.scoredAt; }
   arch[key] = snap;
@@ -3836,6 +3905,8 @@ function learnDeltaHtml(s) {
   return `<div style="font-size:12px;margin-top:4px;color:var(--mut)">🧠 赛后学习：${fmt(d.home)}；${fmt(d.away)}</div>`;
 }
 function reviewRowHtml(s) {
+  /* v52：标明当时预测的来源——系统日志（VM 整合模型重预测）与本机快照口径不同，避免与页面无密钥估算混淆 */
+  const srcLb = s.src === "syslog" ? "（系统日志·VM整合模型）" : s.src === "page" ? "（本机快照）" : (s.lamH == null && s.lamA == null ? "（系统日志·VM整合模型）" : "（本机快照）");
   const pickCN = { H: "主胜", D: "平局", A: "客胜" }[pickLetterOf(s.probs)] || "";
   const badge = (lb, v) => v == null ? "" : ` <span class="badge" style="background:${v ? "rgba(34,197,94,.18)" : "rgba(239,68,68,.15)"};color:${v ? "var(--grn)" : "var(--red)"}">${lb} ${v ? "✓" : "✗"}</span>`;
   let body;
@@ -3845,7 +3916,7 @@ function reviewRowHtml(s) {
   } else body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">待赛果（${esc(s.kickoff || "")} 开赛）</div>`;
   return `<div class="jcrow"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)}</span></div>
     <div class="teams">${jcLogo(s.home)}${esc(s.home)} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(s.away)}${esc(s.away)}</div>
-    <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b> · 最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
+    <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测${srcLb}：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b> · 最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
 }
 function renderReview() {
   const box = $("reviewBox"); if (!box) return;
@@ -3858,7 +3929,7 @@ function renderReview() {
   box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3>${learnSummaryHtml(learn)}
     <div style="display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px">${chips}</div>
     ${dayMatches.map(reviewRowHtml).join("")}
-    <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。</p></div>`;
+    <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。系统日志条目来自 VM 整合模型重预测（ESPN 近10场数据），与页面无密钥估算口径不同，仅供对照。</p></div>`;
 }
 /* 页面加载即合并系统日志并自动评分，保证 results[] 滚出 3 天窗口前已评分入库 */
 if (typeof document !== "undefined") {
@@ -3897,7 +3968,7 @@ async function predictJC(i, forceOpen) {
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
     }
-    const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq);
+    const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league);
     if (gen !== jcpGen) return;
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     /* v51：自学习修正——用历史复盘学到的两队攻防偏置先行修正 λ（封顶 ±12%），之后伤停/战术/MC 全部基于修正后的 λ */
@@ -3937,7 +4008,7 @@ async function predictJC(i, forceOpen) {
     const tacHtml = p.tacAdj ? `<div class="kv"><span>战术调整</span><b>总进球期望 ${pctS((p.tacAdj.s - 1) * 100)}：${p.tacAdj.reasons.map(esc).join("；")}</b></div>` : "";
     const lrnHtml = p.learnAdj ? `<div class="kv"><span>学习修正</span><b>${p.learnAdj.lines.map(esc).join("；")}</b></div>` : "";
     out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${mcHtml(mc, mm, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${tacHtml}${lrnHtml}${ct ? coachTacHtml(ct, m.home, m.away) : ""}${av ? availabilityHtml(av, m.home, m.away) : ""}${scorerHtml(scH, scA, p.lh, p.la, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p></div>`;
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (gen !== jcpGen) return;
     if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
@@ -4084,11 +4155,11 @@ async function loadEventsTab() {
 async function loadPredictTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
-    const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date);
+    const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date, null, curFx.league ? { name: curFx.league.name, country: curFx.league.country } : null);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
     const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
     el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
@@ -4140,7 +4211,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-51";
+const APP_VER = "20261209-52";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
