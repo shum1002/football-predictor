@@ -490,6 +490,7 @@
       </div>
     </div>
     <div class="s" id="hdrSub">实时比赛 · 全球联赛与球队数据 · 竞彩赔率与计算器 · 泊松分布预测 · <a href="#" onclick="showKeySetup();return false;">设置密钥</a></div>
+    <div class="s" id="appVerTag" style="opacity:.65;font-size:11px"></div>
   </div>
 </header>
 
@@ -538,6 +539,7 @@
         <p class="note" id="bsdState" style="margin-top:6px"></p>
         <p style="margin-top:8px"><button class="btn" onclick="saveBsdKey()">保存 BSD Token</button></p>
         <p class="note" style="margin-top:10px"><b>推荐免费组合：</b>主力填 <b>BSD Token</b>（7,500次/天，中超/日职/五大联赛均为 Full）；未填任何 Key 时自动启用 <b>ESPN 公开接口（免密钥，约1–2分钟延迟，含中超/J1）</b> 与 <b>OpenLigaDB（德甲开放授权）</b> 兜底；API-Football（100次/天）已自动限频为 15 分钟仅作交叉核对，避免烧光日额度。</p>
+        <p class="note" id="appVerLine" style="margin-top:10px"></p>
       </div>
     </div>
     <div class="secttl" id="ttlLive" style="margin-top:8px">正在进行。<span class="sub">实时比分与开赛时间</span> <span class="note" id="liveCount"></span></div>
@@ -1497,7 +1499,7 @@ function lcn(name, country) {
   return tr;
 }
 /* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
-const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli","PSV埃因霍温":"PSV Eindhoven","LASK林茨":"LASK Linz","帕尔梅拉斯":"Palmeiras","托卢卡":"Toluca","南安普敦":"Southampton","维戈塞尔塔":"Celta Vigo","比亚韦斯托克":"Jagiellonia Bialystok","圣吉尔联合":"Union St. Gilloise","比尔森":"Viktoria Plzen"};
+const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli","PSV埃因霍温":"PSV Eindhoven","LASK林茨":"LASK Linz","帕尔梅拉斯":"Palmeiras","托卢卡":"Toluca","南安普敦":"Southampton","维戈塞尔塔":"Celta Vigo","比亚韦斯托克":"Jagiellonia Bialystok","圣吉尔联合":"Union St. Gilloise","比尔森":"Viktoria Plzen","首尔衣恋":"Seoul E-Land FC","光州FC":"Gwangju FC","贝蒂斯":"Real Betis","普利茅斯":"Plymouth Argyle","彼得堡联":"Peterborough United","卡坦扎罗":"Catanzaro","卡斯特利翁":"CD Castellon","凯拉特":"Kairat Almaty","雅盖隆":"Jagiellonia Bialystok","阿拉拉特亚美尼亚":"FC Ararat-Armenia","库普斯":"Kuopion Palloseura","索非亚中央陆军":"CSKA Sofia","里加FC":"Riga FC","OFI克里特":"OFI Crete","圣吉罗斯":"Royale Union Saint-Gilloise","圣图尔登":"Sint-Truidense VV","谢周三":"Sheffield Wednesday"};
 const TEAM_EN = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
 Object.assign(TEAM_EN, JC_EN);
@@ -1517,7 +1519,7 @@ Object.assign(TEAM_CN, {"ACS Sepsi OSK Sfântu Gheorghe":"塞普西","ACS Sepsi 
 Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"艾科鲁特球会","Abha Club":"艾伯哈","Rangers FC":"流浪者"});
 /* v52：补低级别联赛队名中文（浏览器实测：BSD 数据区显示英文原名） */
 /* v53：BSD 全名为 Enugu Rangers International，v52 只补了简称仍显示英文 */
-Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德"});
+Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德","LASK Linz":"林茨","PSV":"埃因霍温"}); /* v55：补 BSD/ESPN 短名与全名（LASK Linz/PSV），否则 tcn 原样返回英文，竞彩红标查表不到 */
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -1558,7 +1560,27 @@ function tnm(en){ const cn = tcn(en); if (lang === "en") return esc(en) + (cn !=
 function tnmI(en){ const cn = tcn(en); if (lang === "en") return esc(en) + (cn !== en ? ` <span class="tn-en-i">${esc(cn)}</span>` : ""); return esc(cn) + (cn !== en ? ` <span class="tn-en-i">${esc(en)}</span>` : ""); }
 function jcLogo(cn){ const u = CREST[cn] || (TEAM_EN[cn] ? crestUrl(TEAM_EN[cn]) : ""); return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
 let JC_TAGS = {}, BD_TAGS = {};
-async function loadJcTags(){ try{ const r = await fetch("matches.json?t=" + Date.now()); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) map[m.home + "|" + m.away] = m.code || ""; }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m)); try { if (typeof curView !== "undefined" && curView === "live") { loadLive(); loadToday(); } } catch(e){} }catch(e){} }
+async function loadJcTags(){ try{ const r = await fetch("matches.json?t=" + Date.now()); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) map[m.home + "|" + m.away] = m.code || ""; }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m));
+/* v55：竞彩/北单中文名有全称与简称两种写法（PSV埃因霍温/埃因霍温、LASK林茨/林茨、南安普敦/南安普顿、皇家贝蒂斯/贝蒂斯），按英文名展开全部中文别名组合建索引，避免比赛列表丢“竞”“单”红标 */
+try {
+  const normK55 = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const aliasByEn55 = {};
+  Object.entries(TEAM_EN).forEach(([cn, en]) => { const k = normK55(en); if (!k) return; (aliasByEn55[k] = aliasByEn55[k] || []).push(cn); });
+  const stripPre55 = cn => String(cn).replace(/^[A-Za-z0-9 .'\-\/]+/, "");
+  const cnAliases55 = cn => {
+    const out = [cn];
+    let en = TEAM_EN[cn];
+    if (!en) { const zh = stripPre55(cn); if (zh && zh !== cn) en = TEAM_EN[zh]; }
+    if (en) { (aliasByEn55[normK55(en)] || []).forEach(c => { if (!out.includes(c)) out.push(c); }); const t = tcn(en); if (t && !out.includes(t)) out.push(t); }
+    return out;
+  };
+  [JC_TAGS, BD_TAGS].forEach(map => {
+    const extra = {};
+    Object.entries(map).forEach(([k, v]) => { const sp = k.split("|"); cnAliases55(sp[0]).forEach(hh => cnAliases55(sp[1]).forEach(aa => { const kk = hh + "|" + aa; if (!(kk in map)) extra[kk] = v; })); });
+    Object.assign(map, extra);
+  });
+} catch (e) {}
+try { if (typeof curView !== "undefined" && curView === "live") { loadLive(); loadToday(); } } catch(e){} }catch(e){} }
 loadJcTags();
 if (window.zhTranslator) { window.zhTranslator.init().then(() => { try { if (typeof curView !== "undefined" && curView === "live") { loadLive(); loadToday(); } } catch (e) {} }).catch(() => {}); }
 function jcTagsHtml(homeEn, awayEn){ const k = tcn(homeEn) + "|" + tcn(awayEn); let s = ""; if (JC_TAGS[k]) s += `<span class="tagcode">${esc(JC_TAGS[k])}</span><span class="sq">竞</span>`; if (BD_TAGS[k]) s += `<span class="sq">单</span>`; return s; }
@@ -4220,7 +4242,8 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-54";
+const APP_VER = "20261209-55";
+try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
@@ -4246,6 +4269,13 @@ loadLive(); loadToday(); startLiveTimer();
   else if (v === "league" && lid) openLeague(Number(lid));
   else if (v === "team" && tid) openTeam(Number(tid));
   else if (["data","jingcai","predict"].includes(v)) showView(v);
+})();
+/* v55：计算器“分析”入口深链：index.html?pred=周三002 跳预测板块并展开该场 */
+(function predParam() {
+  try {
+    const code = new URLSearchParams(location.search).get("pred");
+    if (code) setTimeout(() => { try { predictJCByCode(code); } catch (e) {} }, 600);
+  } catch (e) {}
 })();
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>

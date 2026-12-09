@@ -259,6 +259,15 @@ def main():
     for sd in days_sorted:
         by_day[sd].sort(key=lambda x: (re.sub(r"\D", "", x["code"]).zfill(4), x["code"]))
 
+    # 源站联赛名纠错（2026-12-09 实测：500彩票网把洲际杯标为笼统“杯赛”，
+    # ESPN fifa.intercontinental.cup 记分板已核实帕尔梅拉斯vs托卢卡；仅当源站写“杯赛”时才纠正）
+    LEAGUE_FIX = {("帕尔梅拉斯", "托卢卡"): "洲际杯"}
+    for _day in by_day.values():
+        for _m in _day:
+            _fix = LEAGUE_FIX.get((_m.get("home"), _m.get("away")))
+            if _fix and _m.get("league") == "杯赛":
+                _m["league"] = _fix
+
     def day_label(sd):
         dt = datetime.strptime(sd, "%Y-%m-%d")
         return f"{sd} {WEEK_CN[dt.weekday()]}"

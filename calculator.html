@@ -56,6 +56,7 @@
     .body { display: flex; gap: 8px; align-items: stretch; }
     .meta { width: 72px; flex: none; text-align: center; color: var(--mut); font-size: 11.5px; background: var(--meta); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 3px; line-height: 1.65; display: flex; flex-direction: column; justify-content: center; }
     .meta .code { color: var(--txt); font-size: 12.5px; font-weight: 700; }
+    .meta .anabtn { cursor: pointer; color: var(--red); font-weight: 700; text-decoration: underline; }
     .grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 38px repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
     .cell { padding: 9px 2px; text-align: center; font-size: 13.5px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--txt); cursor: pointer; user-select: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .cell:nth-child(4n) { border-right: none; }
@@ -292,6 +293,8 @@
         localStorage.setItem('jc-calc-v5', JSON.stringify({ byCode, play, passSel, freeN, mult }));
       } catch (e) {}
     }
+    /* v55：点“分析”跳回主页预测板块并展开该场（index.html?pred=场次编号） */
+    function analyzeMatch(idx) { const m = matches[idx]; if (m && m.code) location.href = "index.html?pred=" + encodeURIComponent(m.code); }
     function applySaved() {
       try {
         const raw = localStorage.getItem('jc-calc-v5');
@@ -396,7 +399,7 @@
             <span class="team">${clogo(m.away)}${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
           </div>
           <div class="body">
-            <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div>分析</div></div>
+            <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div class="anabtn" onclick="analyzeMatch(${idx})" title="查看预测">分析 ›</div></div>
             ${inner}
           </div>`;
         wrap.appendChild(div);
