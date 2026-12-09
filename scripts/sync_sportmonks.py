@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-从 Sportmonks v3（免费档仅丹麦超 + 苏超）同步这两个联赛的积分榜与近期/未来赛程，
-输出 sportmonks_cache.json，结构与 openfootball 缓存对齐（{leagues: {AF联赛ID: {...}}}），
-作数据板块这两个联赛的第二数据源（前端 openLeague 在 football-data.org 缓存后消费）。
+从 Sportmonks v3 同步积分榜与近期/未来赛程，输出 sportmonks_cache.json，
+结构与 openfootball 缓存对齐（{leagues: {AF联赛ID: {...}}}），
+作数据板块这些联赛的第二数据源（前端 openLeague 在 football-data.org 缓存后消费）。
 凭证通过环境变量 SPORTMONKS_TOKEN 注入（api_token 查询参数），未配置时自动跳过不报错。
-Sportmonks 联赛 ID：丹麦超 271、苏超 501（官方目录）。
+覆盖范围（以 token 实际可访问为准，运行前经 /leagues/{id} 实测）：
+免费档长期含丹麦超（SM 271）+ 苏超（SM 501），外加每两周轮换的顶级联赛
+（2026-12-09 实测轮换为英超 SM 8 + 德甲 SM 82；轮换联赛若到期不可取会自动跳过）。
+Sportmonks -> 本站 AF ID：271->119、501->179、8->39、82->78。
 """
 import json
 import os
@@ -15,24 +18,32 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API_BASE = "https://api.sportmonks.com/v3/football"
-LEAGUES = {271: "119", 501: "179"}  # Sportmonks ID -> 本站 LG 的 AF ID（丹超/苏超）
+LEAGUES = {271: "119", 501: "179", 8: "39", 82: "78"}  # Sportmonks ID -> 本站 LG 的 AF ID
 
 
-def api_get(path, token, timeout=25):
+def api_get(path, token, timeout=45, retries=1):
     sep = "&" if "?" in path else "?"
     req = urllib.request.Request(
         f"{API_BASE}{path}{sep}api_token={token}",
         headers={"User-Agent": "football-predictor-sync/1.0"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last = None
+    for _ in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:  # 网络抖动（超时等）重试一次
+            last = e
+    raise last
 
 
-def current_season_id(league_id, token):
+def league_info(league_id, token):
     data = api_get(f"/leagues/{league_id}?include=currentSeason", token)
     d = data.get("data") or {}
     cs = d.get("currentseason") or d.get("currentSeason") or {}
-    return cs.get("id")
+    return cs.get("id"), cs.get("name") or "", d.get("name") or ""
 
 
 def parse_standings(payload):
@@ -40,13 +51,14 @@ def parse_standings(payload):
     for r in (payload.get("data") or []):
         part = (r.get("participant") or {})
         det = {d.get("type_id"): d.get("value") for d in (r.get("details") or [])}
-        # Sportmonks v3 details type: 129=胜 130=平 131=负 187/188=进/失（以实际返回为准，缺失则回退总场次推导）
+        # Sportmonks v3 standings details type（2026-12-09 实测，Arsenal 14场9胜4平1负进21失11）：
+        # 129=总场次 130=胜 131=平 132=负 133=进球 134=失球（135起为分主客场明细）
         rows.append({
             "position": r.get("position"),
             "team_name": part.get("name") or "",
-            "played": r.get("played") or det.get(119) or 0,
-            "won": det.get(129) or 0, "drawn": det.get(130) or 0, "lost": det.get(131) or 0,
-            "gf": det.get(187) or 0, "ga": det.get(188) or 0,
+            "played": det.get(129) or 0,
+            "won": det.get(130) or 0, "drawn": det.get(131) or 0, "lost": det.get(132) or 0,
+            "gf": det.get(133) or 0, "ga": det.get(134) or 0,
             "pts": r.get("points") or 0, "form": "",
         })
     rows.sort(key=lambda x: x["position"] or 999)
@@ -96,14 +108,23 @@ def main():
     hi = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%d")
     for sm_id, af_id in LEAGUES.items():
         try:
-            season_id = current_season_id(sm_id, token)
+            season_id, season_name, league_name = league_info(sm_id, token)
             standings = []
             if season_id:
-                standings = parse_standings(api_get(f"/standings/seasons/{season_id}?include=participant", token))
-            fx = api_get(f"/fixtures/between/{lo}/{hi}?filter[league_id]={sm_id}&include=participants;scores;state", token)
+                standings = parse_standings(api_get(f"/standings/seasons/{season_id}?include=participant;details", token))
+            fx = {"data": []}
+            page = 1
+            while page <= 6:  # 60 天窗口单联赛最多约百场，分页上限保护
+                payload = api_get(f"/fixtures/between/{lo}/{hi}?filters=fixtureLeagues:{sm_id}"
+                                  f"&include=participants;scores;state&page={page}", token)
+                fx["data"].extend(payload.get("data") or [])
+                pag = payload.get("pagination") or {}
+                if not pag.get("has_more"):
+                    break
+                page += 1
             recent, upcoming = parse_fixtures(fx)
             if standings or recent or upcoming:
-                out["leagues"][af_id] = {"season": "", "name": "", "standings": standings,
+                out["leagues"][af_id] = {"season": season_name, "name": league_name, "standings": standings,
                                          "recent": recent, "upcoming": upcoming}
                 print(f"[OK] sportmonks {sm_id} (af={af_id}): {len(standings)} teams, {len(recent)} recent, {len(upcoming)} upcoming")
         except urllib.error.HTTPError as e:
