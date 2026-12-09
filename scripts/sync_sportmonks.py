@@ -4,10 +4,13 @@
 结构与 openfootball 缓存对齐（{leagues: {AF联赛ID: {...}}}），
 作数据板块这些联赛的第二数据源（前端 openLeague 在 football-data.org 缓存后消费）。
 凭证通过环境变量 SPORTMONKS_TOKEN 注入（api_token 查询参数），未配置时自动跳过不报错。
-覆盖范围（以 token 实际可访问为准，运行前经 /leagues/{id} 实测）：
-免费档长期含丹麦超（SM 271）+ 苏超（SM 501），外加每两周轮换的顶级联赛
-（2026-12-09 实测轮换为英超 SM 8 + 德甲 SM 82；轮换联赛若到期不可取会自动跳过）。
-Sportmonks -> 本站 AF ID：271->119、501->179、8->39、82->78。
+覆盖范围（2026-12-09 起 Starter 试用，至 2026-12-23；账号选定 5 个联赛）：
+英超 SM 8、西甲 SM 564、德甲 SM 82、意甲 SM 384、法甲 SM 301。
+Sportmonks -> 本站 AF ID：8->39、564->140、82->78、384->135、301->61。
+免费档时期的丹麦超（SM 271->AF 119）与苏超（SM 501->AF 179）在 Starter 计划下
+已不可访问（实测 401/空数据）：脚本仍会尝试，取不到时把旧缓存条目原样保留并标
+stale=true（不伪造更新时间），待后续计划变更再恢复刷新。
+限额：Starter 2000 calls/小时；本脚本单次运行硬顶 40 次调用。
 """
 import json
 import os
@@ -18,10 +21,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API_BASE = "https://api.sportmonks.com/v3/football"
-LEAGUES = {271: "119", 501: "179", 8: "39", 82: "78"}  # Sportmonks ID -> 本站 LG 的 AF ID
+LEAGUES = {8: "39", 564: "140", 82: "78", 384: "135", 301: "61"}  # Starter 选定五大联赛
+LEGACY_LEAGUES = {271: "119", 501: "179"}  # 免费档时期联赛，新计划下大概率不可达
+MAX_CALLS = 40
+_calls = 0
 
 
 def api_get(path, token, timeout=45, retries=1):
+    global _calls
     sep = "&" if "?" in path else "?"
     req = urllib.request.Request(
         f"{API_BASE}{path}{sep}api_token={token}",
@@ -29,6 +36,9 @@ def api_get(path, token, timeout=45, retries=1):
     )
     last = None
     for _ in range(retries + 1):
+        _calls += 1
+        if _calls > MAX_CALLS:
+            raise RuntimeError(f"call budget exceeded ({MAX_CALLS})")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
@@ -67,7 +77,6 @@ def parse_standings(payload):
 
 def parse_fixtures(payload):
     recent, upcoming = [], []
-    now = datetime.now(timezone.utc)
     for f in (payload.get("data") or []):
         parts = {p.get("meta", {}).get("location"): p for p in (f.get("participants") or [])}
         home = (parts.get("home") or {}).get("name") or ""
@@ -94,49 +103,68 @@ def parse_fixtures(payload):
     return recent[:15], upcoming[:20]
 
 
+def fetch_league(sm_id, token, lo, hi):
+    season_id, season_name, league_name = league_info(sm_id, token)
+    if not season_id or not league_name:
+        raise RuntimeError("league not accessible under current plan")
+    standings = parse_standings(api_get(f"/standings/seasons/{season_id}?include=participant;details", token))
+    fx = {"data": []}
+    page = 1
+    while page <= 6:  # 60 天窗口单联赛最多约百场，分页上限保护
+        payload = api_get(f"/fixtures/between/{lo}/{hi}?filters=fixtureLeagues:{sm_id}"
+                          f"&include=participants;scores;state&page={page}", token)
+        fx["data"].extend(payload.get("data") or [])
+        pag = payload.get("pagination") or {}
+        if not pag.get("has_more"):
+            break
+        page += 1
+    recent, upcoming = parse_fixtures(fx)
+    return {"season": season_name, "name": league_name, "standings": standings,
+            "recent": recent, "upcoming": upcoming}
+
+
 def main():
     token = (os.environ.get("SPORTMONKS_TOKEN") or "").strip()
     if not token:
         print("[SKIP] SPORTMONKS_TOKEN not set; skipping Sportmonks sync.")
         return
-    out = {
-        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "source": "Sportmonks",
-        "leagues": {},
-    }
+    out_path = Path(__file__).resolve().parent.parent / "sportmonks_cache.json"
+    prev = {}
+    if out_path.exists():
+        try:
+            prev = (json.loads(out_path.read_text(encoding="utf-8")).get("leagues") or {})
+        except Exception:
+            prev = {}
+    now_s = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    out = {"updatedAt": now_s, "source": "Sportmonks", "leagues": {}}
     lo = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
     hi = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%d")
-    for sm_id, af_id in LEAGUES.items():
+    fresh = 0
+    for sm_id, af_id in list(LEAGUES.items()) + list(LEGACY_LEAGUES.items()):
         try:
-            season_id, season_name, league_name = league_info(sm_id, token)
-            standings = []
-            if season_id:
-                standings = parse_standings(api_get(f"/standings/seasons/{season_id}?include=participant;details", token))
-            fx = {"data": []}
-            page = 1
-            while page <= 6:  # 60 天窗口单联赛最多约百场，分页上限保护
-                payload = api_get(f"/fixtures/between/{lo}/{hi}?filters=fixtureLeagues:{sm_id}"
-                                  f"&include=participants;scores;state&page={page}", token)
-                fx["data"].extend(payload.get("data") or [])
-                pag = payload.get("pagination") or {}
-                if not pag.get("has_more"):
-                    break
-                page += 1
-            recent, upcoming = parse_fixtures(fx)
-            if standings or recent or upcoming:
-                out["leagues"][af_id] = {"season": season_name, "name": league_name, "standings": standings,
-                                         "recent": recent, "upcoming": upcoming}
-                print(f"[OK] sportmonks {sm_id} (af={af_id}): {len(standings)} teams, {len(recent)} recent, {len(upcoming)} upcoming")
-        except urllib.error.HTTPError as e:
-            print(f"[WARN] sportmonks {sm_id} -> HTTP {e.code}", file=sys.stderr)
+            entry = fetch_league(sm_id, token, lo, hi)
+            if entry["standings"] or entry["recent"] or entry["upcoming"]:
+                entry["fetchedAt"] = now_s
+                out["leagues"][af_id] = entry
+                fresh += 1
+                print(f"[OK] sportmonks {sm_id} (af={af_id}): {len(entry['standings'])} teams, "
+                      f"{len(entry['recent'])} recent, {len(entry['upcoming'])} upcoming")
+                continue
+            raise RuntimeError("empty payload")
         except Exception as e:
             print(f"[WARN] sportmonks {sm_id} -> {e}", file=sys.stderr)
-    if not out["leagues"]:
-        print("[WARN] Sportmonks returned nothing usable; cache not written.")
+            old = prev.get(af_id)
+            if old:  # 取不到时保留旧条目并标注 stale，不伪造新鲜度
+                old = dict(old)
+                old["stale"] = True
+                out["leagues"][af_id] = old
+                print(f"[KEEP] sportmonks {sm_id} (af={af_id}): carried over previous entry (stale)")
+    print(f"[INFO] api calls used: {_calls}/{MAX_CALLS}")
+    if not fresh:
+        print("[WARN] Sportmonks returned nothing fresh; cache not written.")
         return
-    out_path = Path(__file__).resolve().parent.parent / "sportmonks_cache.json"
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Wrote {out_path} with {len(out['leagues'])} leagues.")
+    print(f"Wrote {out_path} with {len(out['leagues'])} leagues ({fresh} fresh).")
 
 
 if __name__ == "__main__":
