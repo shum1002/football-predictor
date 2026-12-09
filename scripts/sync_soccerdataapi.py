@@ -22,7 +22,9 @@ API_BASE = "https://api.soccerdataapi.com"
 def norm(s):
     s = unicodedata.normalize("NFD", str(s or ""))
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return "".join(ch for ch in s.lower() if ch.isalnum())
+    s = s.lower()
+    s = re.sub(r"\b(fc|cf|sc|ac|as|sv|afc|united|city|club|calcio|04|05|1899|1907)\b", " ", s)
+    return "".join(ch for ch in s if ch.isalnum())
 
 
 def api_get(path, token, timeout=20):
@@ -64,14 +66,28 @@ def jc_pairs():
     cn2en = {}
     for cn, en in re.findall(r'"([\u4e00-\u9fa5][^"]*)":\s*"([A-Za-z][^"]*)"', html):
         cn2en.setdefault(cn, en)
-    pairs = set()
+    # 反向词典（TEAM_CN 等英→中映射）补齐 JC_EN 未覆盖的队名
+    for en, cn in re.findall(r'"([A-Za-z][^"]*)":\s*"([\u4e00-\u9fa5][^"]*)"', html):
+        cn2en.setdefault(cn, en)
+    def resolve(cn):
+        if cn in cn2en:
+            return cn2en[cn]
+        # 复合名兜底（与前端 findTeamId v48 同逻辑）：剥掉开头拉丁前缀，用中文余部反查
+        m = re.match(r"^[A-Za-z][A-Za-z .]*?(?=[\u4e00-\u9fa5])", cn or "")
+        if m:
+            rest = cn[m.end():]
+            if rest in cn2en:
+                return cn2en[rest]
+        return cn
+
+    pairs = {}
     groups = list(mj.get("matches") or [])
     for day in mj.get("upcomingDays") or []:
         groups += list(day.get("matches") or [])
     for g in groups:
         h, a = g.get("home"), g.get("away")
         if h and a:
-            pairs.add((norm(cn2en.get(h, h)), norm(cn2en.get(a, a))))
+            pairs[(norm(resolve(h)), norm(resolve(a)))] = (h, a)
     return pairs
 
 
@@ -105,7 +121,8 @@ def main():
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "source": "SoccerDataAPI",
         "checked": len(pairs), "matched": len(hit),
-        "mismatches": [{"home": h, "away": a} for (h, a) in sorted(pairs - hit)][:20],
+        "mismatches": [{"home": pairs[k][0], "away": pairs[k][1]}
+                       for k in sorted(set(pairs) - hit)][:20],
     }
     out_path = ROOT / "soccerdataapi_cache.json"
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
