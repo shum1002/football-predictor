@@ -2114,8 +2114,7 @@ function ssRow(m) {
   const lpHtml = isLive ? liveProbBar(minNum != null ? minNum : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
-  const url = m.url ? ("https://sportscore.com" + String(m.url)).replace(/['"<>]/g, "") : "";
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="${m.competition_popular ? "1" : "0"}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}"${url ? ` onclick="window.open('${url}','_blank')"` : ""}>
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="${m.competition_popular ? "1" : "0"}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ss','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(ssCompCn(m))}</span><span class="ko">${esc(fmtKickoff(m.time))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
@@ -2176,11 +2175,11 @@ function tsdbRow(m) {
   const lpHtml = isLive ? liveProbBar(minNum != null ? minNum : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="0" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}">
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="0" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('tsdb','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(TSDB_LG_CN[m.leagueId] || m.league || "")}</span><span class="ko">${esc(fmtKickoff(m.time))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
-      <div class="r"><span class="ls-tag">TSDB</span></div>
+      <div class="r"><span class="ls-tag">详情</span></div>
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fkey)}',this)" title="关注">${isFav ? "★" : "☆"}</button>
@@ -2240,11 +2239,11 @@ function sstatsRow(m) {
   const lpHtml = isLive ? liveProbBar(minNum != null ? minNum : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="0" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}">
+  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="0" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ssapi','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(sstatsLgCn(m))}</span><span class="ko">${esc(fmtKickoff(m.time))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
-      <div class="r"><span class="ls-tag">SStats</span></div>
+      <div class="r"><span class="ls-tag">详情</span></div>
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fkey)}',this)" title="关注">${isFav ? "★" : "☆"}</button>
@@ -2275,6 +2274,59 @@ function sstatsPick(cache, status, seenKeys) {
     out.push(m);
   });
   return out;
+}
+/* v83：长尾补齐场次的站内详情（大风反馈：点 SportScore 卡片整卡跳 sportscore.com、TSDB/SStats
+   卡片带指针手型却点了没反应——要求全部在本站展示、不要跳转）。三源统一进本站详情视图
+   （leagueDetail 容器，模式同 openEspnMatch），用各源已有字段渲染基础信息；各源均无事件/
+   阵容/统计接口，故详情只展示基础信息并给出空态说明，绝不跳出本站 */
+function liteLookup(src, key) {
+  const num = v => (v === "" || v == null ? null : Number(v));
+  if (src === "ss") {
+    const m = ((SS_CACHE && SS_CACHE.items) || []).find(x => x && ("ss:" + (x.home_slug || ssNorm(x.home)) + "|" + (x.away_slug || ssNorm(x.away)) + "|" + String(x.time || "").slice(0, 10)) === key);
+    if (!m) return null;
+    const minTxt = String(m.live_minute || "");
+    const mm = minTxt.match(/\d+/);
+    return { srcName: "SportScore", lgCn: ssCompCn(m), home: m.home || "", away: m.away || "", homeLogo: m.home_logo || "", awayLogo: m.away_logo || "", hs: num(m.home_score), as: num(m.away_score), status: m.status, statusTxt: minTxt || m.status_text || "", minNum: mm ? Number(mm[0]) : (minTxt === "HT" ? 45 : null), time: m.time || "", venue: "", round: "" };
+  }
+  if (src === "tsdb") {
+    const m = (((TSDB_LIVE || {}).matches) || []).find(x => x && ("tsdb:" + (x.id || (ssNorm(x.home) + "|" + ssNorm(x.away)))) === key);
+    if (!m) return null;
+    const prog = String(m.progress || "");
+    return { srcName: "TheSportsDB", lgCn: TSDB_LG_CN[m.leagueId] || m.league || "", home: m.home || "", away: m.away || "", homeLogo: m.homeBadge || "", awayLogo: m.awayBadge || "", hs: num(m.hs), as: num(m.as), status: m.status, statusTxt: m.statusTxt || "", minNum: /^\d+$/.test(prog) ? Number(prog) : (m.statusTxt === "HT" ? 45 : null), time: m.time || "", venue: m.venue || "", round: m.round && m.round !== "0" ? String(m.round) : "" };
+  }
+  const m = (((SSTATS_LIVE || {}).matches) || []).find(x => x && ("ssapi:" + (x.id || (ssNorm(x.home) + "|" + ssNorm(x.away)))) === key);
+  if (!m) return null;
+  const prog = String(m.progress || "");
+  return { srcName: "SportStatsAPI", lgCn: sstatsLgCn(m), home: m.home || "", away: m.away || "", homeLogo: m.homeBadge || "", awayLogo: m.awayBadge || "", hs: num(m.hs), as: num(m.as), status: m.status, statusTxt: m.statusTxt || "", minNum: /^\d+$/.test(prog) ? Number(prog) : (m.statusTxt === "HT" ? 45 : null), time: m.time || "", venue: m.venue || "", round: m.round && m.round !== "0" ? String(m.round) : "" };
+}
+function openLiteMatch(src, key) {
+  showView("league");
+  if ($("backLeague")) $("backLeague").style.display = "none";
+  const box = $("leagueDetail");
+  const d = liteLookup(src, key);
+  if (!d) { box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button><div class="empty">这场比赛的数据刚刚刷新，请返回列表重新进入。</div>`; return; }
+  const isLive = d.status === "live", isDone = d.status === "finished";
+  const scoreStr = (isLive || isDone) ? `${d.hs ?? 0} : ${d.as ?? 0}` : "VS";
+  const ko = d.time ? new Date(d.time).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }) : "";
+  const stTxt = isLive ? (d.statusTxt === "HT" || d.statusTxt === "中场" ? "中场" : (d.minNum != null ? d.minNum + "'" : (d.statusTxt || "进行中"))) : (isDone ? "完场" : "未开赛");
+  const logoOr = (u, name) => u ? `<img class="tlogo" src="${esc(u)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(name);
+  box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button>
+    <div class="dhead">
+      <div class="vs">
+        <div class="tm">${logoOr(d.homeLogo, d.home)}<div class="n">${tnm(d.home)}</div></div>
+        <div class="mid">${scoreStr}<div class="tm2">${esc(d.lgCn)}<br>${esc(ko)}<br>${esc(stTxt)}</div></div>
+        <div class="tm">${logoOr(d.awayLogo, d.away)}<div class="n">${tnm(d.away)}</div></div>
+      </div>
+      ${isLive ? `<div style="margin-top:10px;text-align:left">${liveProbBar(d.minNum != null ? d.minNum : 45, d.hs, d.as, 0, 0)}</div>` : ""}
+    </div>
+    <div class="card"><h3>比赛信息</h3>
+      <div class="kv"><span>联赛</span><b>${esc(d.lgCn)}</b></div>
+      <div class="kv"><span>开赛时间</span><b>${esc(ko)}</b></div>
+      ${d.round ? `<div class="kv"><span>轮次</span><b>第 ${esc(d.round)} 轮</b></div>` : ""}
+      ${d.venue ? `<div class="kv"><span>球场</span><b>${esc(d.venue)}</b></div>` : ""}
+      <div class="kv"><span>数据来源</span><b>${esc(d.srcName)}（长尾联赛补充）</b></div>
+    </div>
+    <div class="empty">该长尾数据源暂未提供事件、阵容、技术统计等更细数据，基础信息如上。</div>`;
 }
 function cstDay(iso) { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }); } catch (e) { return ""; } }
 function espnTeamCn(team) {
@@ -5405,7 +5457,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-82";
+const APP_VER = "20261209-83";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
