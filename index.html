@@ -1573,6 +1573,8 @@ Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨",
 Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德","LASK Linz":"林茨","PSV":"埃因霍温"}); /* v55：补 BSD/ESPN 短名与全名（LASK Linz/PSV），否则 tcn 原样返回英文，竞彩红标查表不到 */
 /* v60：补竞彩队名中文（F12：tcn 查不到 Palmeiras/Toluca/Jagiellonia Bialystok，ESPN 行显示英文且丢竞标） */
 Object.assign(TEAM_CN, {"Palmeiras":"帕尔梅拉斯","Toluca":"托卢卡","Jagiellonia Bialystok":"比亚韦斯托克","Internazionale":"国际米兰","Hoffenheim":"霍芬海姆"});
+/* v82：长尾三层补齐（SportScore/TSDB/SportStats）球队中文名——大风实测仍是英文且被截断，逐一补齐（女足带「女足」、U19 带 U19） */
+Object.assign(TEAM_CN, {"Alajuelense Women": "阿拉胡埃伦斯女足", "Albirex Niigata Ladies Women": "新潟天鹅女足", "Amedspor Women": "阿梅德体育女足", "Angkor Tiger FC": "吴哥虎", "Angkor tiger FC": "吴哥虎", "Arema": "阿雷马", "Arema FC": "阿雷马", "Aseb Sport": "阿塞布体育", "Aseb Sports": "阿塞布体育", "Aseb Sports Club": "阿塞布体育", "BG Pathum United": "巴吞联", "Beyoglu Yeni Carsi FK U19": "贝伊奥卢新集市U19", "Bhayangkara Presisi Lampung": "巴扬卡拉楠榜", "Boeung Ket": "波恩凯特", "Bursa Yildirimspor U19": "布尔萨耶尔德勒姆U19", "CISF": "中央工业安全部队", "Carlos Mannucci": "卡洛斯曼努奇", "Cekmekoy BilgiDoga(W)": "切克梅柯伊女足", "Chainat Hornbill": "猜那犀鸟", "Chiangmai United": "清迈联", "Chongqing Pannikesi": "重庆帕尼克思", "DPMM": "文莱DPMM", "Deportivo Union Comercio": "商业联盟", "Dewa United": "德瓦联", "Dewa United Banten": "德瓦联万丹", "Dewa United FC (W)": "德瓦联女足", "Dimas Escazu Women": "迪马斯埃斯卡苏女足", "Donggala United": "栋加拉联", "Donggala United FC": "栋加拉联", "Dudulluspor Women": "杜杜卢斯波尔女足", "EI Salvador U16 Women": "萨尔瓦多U16女足", "El Salvador U16 Women": "萨尔瓦多U16女足", "Eswatini U17": "斯威士兰U17", "FC Bhayangkara": "巴扬卡拉", "FC Chernigiv": "切尔尼戈夫", "Ferroviaria SP U20 (W)": "费罗维亚里亚U20女足", "Flamengo RJ  U20 Women": "弗拉门戈U20女足", "Flamengo RJ U20 Women": "弗拉门戈U20女足", "Foshan Chuancheng": "佛山传承", "Foshan Heritage FC": "佛山传承", "Friends United": "朋友联", "Fujian Nanqiang": "福建南强", "GUANGZHOU INSTITUTE OF SCIENCE AND TECHNOLOGY": "广州科技学院", "Galatasaray SK Women": "加拉塔萨雷女足", "Gamba Osaka": "大阪钢巴", "Garhwal Diamond": "加瓦尔钻石", "Garudayaksa": "加鲁达亚克萨", "Garudayaksa (W)": "加鲁达亚克萨女足", "Guangdong Industry University": "广东工业大学", "Guangdong Jiahan": "广东嘉汉", "Guangdong Jiahan Technology Stars": "广东嘉汉科技明星", "Guangdong Medical University": "广东医科大学", "Guangdong Polytechnic College": "广东理工职业学院", "Guangdong Vocational and Technical University of Business and Technology": "广东工商职业技术大学", "Guangxi Heritage Football All-Star FC": "广西传承明星", "Guangzhou University of Chinese Medicine": "广州中医药大学", "Guzeltepe Genclikspor U19": "古泽尔特佩青年体育U19", "Hang Yuen FC": "航源", "Hantharwady United": "汉达瓦迪联", "Hantharwady Utd": "汉达瓦迪联", "Haymanaspor (W)": "海马纳斯波尔女足", "Hindustan Aeronautics Limited": "印度斯坦航空", "Honduras  U16 Women": "洪都拉斯U16女足", "Honduras U16 Women": "洪都拉斯U16女足", "Hradec Kralove U19": "赫拉德茨克拉洛韦U19", "Huaian Qingnian": "淮安青年", "INAC Kobe Leonessa": "INAC神户雌狮", "Iron Born FC": "铁生FC", "Java United": "爪哇联", "Jiangsu Xuanyuan": "江苏轩辕", "Johor Darul Ta'zim": "柔佛达鲁塔克欣", "Kairat Almaty U19": "阿拉木图凯拉特U19", "Kalina Rangers": "卡利纳流浪者", "Kuala Lumpur City": "吉隆坡城", "Kumamoto": "熊本深红", "Lokomotiv Kyiv": "基辅火车头", "MOI Kompong Dewa": "MOI磅德瓦", "Machida Zelvia": "町田泽维亚", "Malut United": "马鲁特联", "Nantong Luohua": "南通落花", "Northeast United": "东北联", "Northeast United Youth": "东北联青年队", "PSIM Yogyakarta": "PSIM日惹", "PSPS Pekanbaru": "PSPS北干巴鲁", "PSS Sleman": "PSS斯莱曼", "Pasuruan United": "巴苏鲁安联", "Pekanbaru FC": "北干巴鲁", "Pekanbaru United": "北干巴鲁联", "Persebaya": "佩尔塞巴亚", "Persebaya Surabaya": "泗水佩尔塞巴亚", "Persekabpas": "帕瑟卡帕斯", "Persekabpas Pasuruan": "帕瑟卡帕斯巴苏鲁安", "Persiba Balikpapan": "佩西巴巴厘巴板", "Persikad Depok (W)": "佩西卡德德波女足", "Persinab FC": "佩西纳布", "Persinab Nabire": "佩西纳布纳比雷", "Persis Solo": "佩西斯梭罗", "Persita Tangerang (W)": "佩西塔坦格朗女足", "Pesik Kuningan": "佩西克库宁甘", "Phnom Penh City FC": "金边城", "Phnom Penh Crown FC": "金边皇冠", "Prachuap": "巴蜀", "Qingdao Hailang": "青岛海浪", "Qingdao Hailang Star United FC": "青岛海浪明星联", "Quy Nhơn United": "归仁联", "Quảng Ninh": "广宁", "Renofa Yamaguchi": "山口雷法", "Roasso Kumamoto": "熊本深红", "Saprissa Women": "萨普里萨女足", "Semen Padang": "塞门巴东", "Shaanxi Jiaxin Weiye Football FC": "陕西嘉信伟业", "Shandong Taishan Heritage All-Star FC": "山东泰山传承", "Shandong Taiyao": "山东泰耀", "Shanghai Old Boys All-Star FC": "上海老甲A明星", "Shenzhen Heritage All-Star FC": "深圳传承明星", "Sichuan Quanxing Jia A All-Star FC": "四川全兴甲A明星", "Siem Reap": "暹粒", "Sporting FC Women": "斯波廷女足", "Suqian Chuwang": "宿迁楚王", "Svay Rieng": "斯韦林", "Taiwan Power Company FC": "台湾电力", "Telsizspor Women": "泰尔西斯波尔女足", "Thể Công Viettel": "体工越电信", "Union Bank of India": "印度联合银行", "Urawa Red Diamonds": "浦和红钻", "Urawa Reds": "浦和红钻", "Visakha": "维沙卡", "Yangjiang Zhaixing": "阳江兆兴", "Yangon United": "仰光联", "Yangon Utd": "仰光联", "Yunnan Fenghuang": "云南凤凰", "Yunnan Kunming Phoenix Rubber Heritage All-Star FC": "云南昆明凤凰橡胶传承明星", "Zimbabw U17": "津巴布韦U17", "Zimbabwe U17": "津巴布韦U17", "Đà Nẵng": "岘港"});
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -2067,8 +2069,19 @@ const SS_COMP_CN = {
   "Heritage Football Star League": "老甲A明星联赛",
   "Indonesian Women's Liga 1": "印尼女足联赛",
   "Chinese Workers' Football League": "中国职工足球联赛",
-  "Myanmar Professional League": "缅甸联赛", "Japanese J3 League": "日丙",
-  "Japanese Emperor's Cup": "日本天皇杯"
+  "Myanmar Professional League": "缅甸联", "Japanese J3 League": "日职丙",
+  "Japanese Emperor's Cup": "天皇杯",
+  /* v82：补齐长尾联赛中文名（大风实测仍显示英文：欧青联/土U19联/土女乙/IND-G PL 等） */
+  "UEFA Youth League": "欧青联", "Turkish U19 A2 League": "土U19联",
+  "Turkish Women's Second Football League": "土女乙", "Turkish Women's Super League": "土女超",
+  "IND-G PL": "印度古瓦哈提联赛", "IND DSD": "印度德里联赛",
+  "Categoría Primera A": "哥伦比亚甲", "Peruvian Liga 2": "秘鲁乙",
+  "International Friendly": "国际友谊赛", "Ukrainian First League": "乌甲",
+  "CostaRica Women's Primera Division": "哥斯达黎加女甲",
+  "Women Empowerment League": "日本WE联赛", "Mumbai Premier League": "孟买超级联赛",
+  "China.University League Guangdong": "广东大学生联赛",
+  "Chinese Taipei Intercity League": "中国台北城市联赛",
+  "CAF U17 Championship": "非洲U17锦标赛", "BP C W": "巴西圣保罗女子杯"
 };
 let SS_CACHE = { t: 0, items: null };
 async function fetchSportScore() {
@@ -2203,7 +2216,10 @@ function tsdbPick(cache, status, seenKeys) {
 /* v81：SportStatsAPI 长尾联赛再补充（sync_sportstats.py 落库 sportstats_cache.json；
    官方目录 2262 个赛事，直播端点实测覆盖印尼超/印尼丙级/缅甸联/日职丙/欧青联/天皇杯，
    为 SportScore、TheSportsDB 之后的第三层兜底，双键去重） */
-const SSTATS_LG_CN = { "l3z": "印尼超", "lkg": "印尼甲", "ls60": "印尼乙级", "lk0u": "印尼联赛杯", "lle": "印尼总统杯", "l1jb": "印尼丙级", "l1jc": "印尼女足", "li4": "柬埔寨超", "lee": "柬埔寨杯", "lg8": "柬埔寨超级杯", "lkz": "缅甸联", "ljvx": "缅甸M联赛", "ll4": "日职丙", "l1a1": "日本足球联赛", "lkba": "日本足球联赛", "l89": "日本天皇杯", "lkd": "印度超", "l3y": "印度甲", "l7r": "越南甲", "l7q": "越南乙", "l74": "泰超", "ll5": "泰甲", "l4w": "马来超", "ll0": "马来西亚杯", "l6h": "新加坡超", "llp": "菲律宾超", "lag": "老挝超", "ljh": "欧青联" };
+const SSTATS_LG_CN = { "l3z": "印尼超", "lkg": "印尼甲", "ls60": "印尼乙级", "lk0u": "印尼联赛杯", "lle": "印尼总统杯", "l1jb": "印尼丙级", "l1jc": "印尼女足", "li4": "柬埔寨超", "lee": "柬埔寨杯", "lg8": "柬埔寨超级杯", "lkz": "缅甸联", "ljvx": "缅甸M联赛", "ll4": "日职丙", "l1a1": "日本足球联赛", "lkba": "日本足球联赛", "l89": "天皇杯", "lkd": "印度超", "l3y": "印度甲", "l7r": "越南甲", "l7q": "越南乙", "l74": "泰超", "ll5": "泰甲", "l4w": "马来超", "ll0": "马来西亚杯", "l6h": "新加坡超", "llp": "菲律宾超", "lag": "老挝超", "ljh": "欧青联" };
+/* v82：直播端点会带回未预登记的 leagueId，届时以 league 长名兜底中文化，避免回退英文 */
+const SSTATS_LGNAME_CN = { "Indonesia: Super League": "印尼超", "Indonesia: Liga Nusantara": "印尼丙级", "Japan: Emperors Cup": "天皇杯", "Japan: J3 League": "日职丙", "Myanmar: M League": "缅甸联", "Europe: Uefa Youth League - Winners Play Offs": "欧青联", "Cambodia: Premier League": "柬埔寨超", "Cambodia: Hun Sen Cup": "柬埔寨杯" };
+function sstatsLgCn(m) { return SSTATS_LG_CN[m.leagueId] || SSTATS_LGNAME_CN[m.league] || m.league || ""; }
 let SSTATS_LIVE = null;
 async function fetchSstats() {
   if (SSTATS_LIVE) return SSTATS_LIVE;
@@ -2226,7 +2242,7 @@ function sstatsRow(m) {
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
   return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-hot="0" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}">
     <div class="ls-top">
-      <div class="l"><span class="lg">${esc(SSTATS_LG_CN[m.leagueId] || m.league || "")}</span><span class="ko">${esc(fmtKickoff(m.time))}</span></div>
+      <div class="l"><span class="lg">${esc(sstatsLgCn(m))}</span><span class="ko">${esc(fmtKickoff(m.time))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
       <div class="r"><span class="ls-tag">SStats</span></div>
     </div>
@@ -2243,7 +2259,7 @@ function sstatsRow(m) {
 }
 function sstatsGroupsHtml(list) {
   const groups = new Map();
-  list.forEach(m => { const k = SSTATS_LG_CN[m.leagueId] || m.league || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
+  list.forEach(m => { const k = sstatsLgCn(m); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
   return [...groups.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), "zh")).map(([cn, ms]) => {
     const rows = ms.slice().sort((x, y) => new Date(x.time || 0) - new Date(y.time || 0)).map(sstatsRow).join("");
     return `<div class="lghead">${esc(cn)}<span class="n">共 ${ms.length} 场</span></div>` + rows;
@@ -5389,7 +5405,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-81";
+const APP_VER = "20261209-82";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
