@@ -2610,10 +2610,12 @@ async function loadExtHlCache() {
 }
 async function loadCrosscheckCache() {
   if (XCHK_CACHE !== undefined) return XCHK_CACHE;
-  const [a, b, c] = await Promise.all([
+  const [a, b, c, d, e] = await Promise.all([
     _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+    _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("goalapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("openfoot_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
   ]);
   const parts = [];
   if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
@@ -2621,6 +2623,10 @@ async function loadCrosscheckCache() {
   /* v63：SportScore 为实时 feed 核对，仅在确有命中时展示（避免非直播时段 0 命中误导），展示时按其条款挂署名链接 */
   const ssHit = !!(c && c.matched > 0);
   if (ssHit) parts.push(`SportScore ${c.matched}/${c.checked}`);
+  /* v64：GOAL API 同为 feed 核对，仅命中时展示 */
+  if (d && d.matched > 0) parts.push(`GOAL API ${d.matched}/${d.checked}`);
+  /* v64：OpenFoot 同为覆盖型 feed，仅命中时展示 */
+  if (e && e.matched > 0) parts.push(`OpenFoot ${e.matched}/${e.checked}`);
   XCHK_CACHE = parts.length ? { text: parts.join(" · "), ss: ssHit } : null;
   return XCHK_CACHE;
 }
@@ -2647,11 +2653,23 @@ async function fplNoteInto(m, gen) {
     if (lines.length) slot.insertAdjacentHTML("beforeend", `<div style="margin-top:6px">${lines.join("")}<p class="note" style="margin-top:2px">球员状态来自 Fantasy Premier League 官方（仅英超）</p></div>`);
   } catch (e) {}
 }
+/* v64：OpenFoot 积分榜缓存（免费 Starter 档，VM 脚本生成） */
+let OPENFOOT_CACHE = undefined;
+async function loadOpenfootCache() {
+  if (OPENFOOT_CACHE !== undefined) return OPENFOOT_CACHE;
+  return _loadCacheJson("openfoot_cache.json", j => !!(j && j.leagues), v => { OPENFOOT_CACHE = v; });
+}
 /* v63：GOLMUN TV（thesportswave）K 联赛官方积分榜缓存（免 Key，署名制） */
 let KLEAGUE_CACHE = undefined;
 async function loadKleagueCache() {
   if (KLEAGUE_CACHE !== undefined) return KLEAGUE_CACHE;
   return _loadCacheJson("kleague_cache.json", j => !!(j && j.leagues), v => { KLEAGUE_CACHE = v; });
+}
+/* v64：GOAL API（goal-api.com）主要联赛积分榜缓存（免费档 1,000 次/天，VM 脚本生成） */
+let GOALAPI_CACHE = undefined;
+async function loadGoalapiCache() {
+  if (GOALAPI_CACHE !== undefined) return GOALAPI_CACHE;
+  return _loadCacheJson("goalapi_cache.json", j => !!(j && j.leagues), v => { GOALAPI_CACHE = v; });
 }
 function _pairNorm62(x) {
   const en = TEAM_EN[String(x || "").trim()] || String(x || "").trim();
@@ -2821,6 +2839,20 @@ async function openLeague(id) {
   if (klLg) {
     box.innerHTML = renderOpenFootballLeague(id, lg, klLg, klAll.updatedAt, "GOLMUN TV") +
       `<p class="note" style="margin-top:8px">Data: <a href="https://thesportswave.net/k-league-standings" target="_blank" rel="noopener">GOLMUN TV</a></p>`;
+    return;
+  }
+  /* v64：GOAL API 主要联赛积分榜（五大联赛/欧冠/欧联等 13 个）作缓存兜底链尾 */
+  const gaAll = await loadGoalapiCache();
+  const gaLg = gaAll && gaAll.leagues && gaAll.leagues[String(id)];
+  if (gaLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, gaLg, gaAll.updatedAt, "GOAL API");
+    return;
+  }
+  /* v64：OpenFoot 积分榜（38 个联赛）作缓存兜底链最尾，覆盖 GOAL API 未含的联赛 */
+  const oftAll = await loadOpenfootCache();
+  const oftLg = oftAll && oftAll.leagues && oftAll.leagues[String(id)];
+  if (oftLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, oftLg, oftAll.updatedAt, "OpenFoot");
     return;
   }
   try {
@@ -4691,7 +4723,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-63";
+const APP_VER = "20261209-64";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
