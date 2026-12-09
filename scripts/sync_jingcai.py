@@ -182,7 +182,7 @@ def parse_beidan(html):
     """解析北京单场页 → [{code, home, away}]（仅在售 disabled='no'）。
     队名优先用页面可见的简称（链接文本，与旧数据口径一致），缺失时用 value 属性全名。"""
     rows = []
-    for m in re.finditer(r'<tr class="vs_lines"[^>]*value="\{([^}]*)\}"[^>]*>(.*?)(?=<tr class="vs_lines"|\Z)',
+    for m in re.finditer(r'<tr class="vs_lines(?: even)?"[^>]*value="\{([^}]*)\}"[^>]*>(.*?)(?=<tr class="vs_lines(?: even)?"|\Z)',
                          html, re.S):
         kv = dict(re.findall(r"(\w+):'([^']*)'", m.group(1)))
         if kv.get("disabled") != "no":
