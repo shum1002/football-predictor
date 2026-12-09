@@ -1490,7 +1490,7 @@ function lcn(name, country) {
   return tr;
 }
 /* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
-const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli","PSV埃因霍温":"PSV Eindhoven","LASK林茨":"LASK Linz"};
+const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli","PSV埃因霍温":"PSV Eindhoven","LASK林茨":"LASK Linz","帕尔梅拉斯":"Palmeiras","托卢卡":"Toluca","南安普敦":"Southampton","维戈塞尔塔":"Celta Vigo","比亚韦斯托克":"Jagiellonia Bialystok","圣吉尔联合":"Union St. Gilloise","比尔森":"Viktoria Plzen"};
 const TEAM_EN = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
 Object.assign(TEAM_EN, JC_EN);
@@ -2355,11 +2355,45 @@ async function loadOpenFootballCache() {
     if (OF_CACHE && OF_CACHE.piRatings) {
       PI_INDEX = {};
       Object.entries(OF_CACHE.piRatings).forEach(([team, val]) => {
-        PI_INDEX[deacc(team).toLowerCase().replace(/[^a-z0-9]/g, "")] = { team, ...val };
+        const k = deacc(team).toLowerCase().replace(/[^a-z0-9]/g, "");
+        PI_INDEX[k] = { team, ...val };
+        /* v49：索引键带 FC 等后缀时查不到（如 Arsenal FC），同步存一份去前后缀的键，与 lookupPi 的剥离规则一致 */
+        const ks = deacc(team).toLowerCase().trim().replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "").replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim().replace(/[^a-z0-9]/g, "");
+        if (ks && ks !== k) PI_INDEX[ks] = { team, ...val };
       });
     }
   } catch (e) { OF_CACHE = null; }
   return OF_CACHE;
+}
+/* v49：俱乐部名模糊匹配回退——Pi/Elo 索引键带后缀、或缓存用全称时，精确查不到就按前后缀/包含/词元子集回退；此前无密钥估算因 Elo/Pi 全部查不到，对所有场次输出同一组联赛均值 */
+const CLUB_FILL49 = new Set(["de","la","di","van","der","dos","das","do","del","degli","delle","club","fc","cf","sc","ac","afc","rc","rcd","osc","losc","kv","sv","fk","sk","as","ss","us","cs","cd","sd","sp","acf","ogc"]);
+function clubFallback49(INDEX, cands) {
+  const norm = x => deacc(x).toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const c of cands) {
+    const nc = norm(c);
+    if (!nc || nc.length < 4) continue;
+    let best = null;
+    for (const k in INDEX) {
+      if (k.indexOf(nc) >= 0 || nc.indexOf(k) >= 0) { if (!best || k.length > best.length) best = k; }
+    }
+    if (best) return INDEX[best];
+  }
+  for (const c of cands) {
+    const ct = new Set(deacc(c).toLowerCase().split(/[^a-z0-9]+/).filter(t => t && !CLUB_FILL49.has(t)));
+    if (ct.size < 2) continue;
+    let best = null, bestN = null;
+    for (const k in INDEX) {
+      const nm = INDEX[k].team || INDEX[k].club || "";
+      const tt = new Set(deacc(nm).toLowerCase().split(/[^a-z0-9]+/).filter(t => t && !CLUB_FILL49.has(t)));
+      if (!tt.size) continue;
+      const sub = (a, b) => { for (const x of a) if (!b.has(x)) return false; return true; };
+      if (sub(ct, tt) || sub(tt, ct)) {
+        if (!bestN || tt.size < bestN[0] || (tt.size === bestN[0] && k.length > bestN[1])) { best = k; bestN = [tt.size, k.length]; }
+      }
+    }
+    if (best) return INDEX[best];
+  }
+  return null;
 }
 function lookupPi(name) {
   if (!PI_INDEX || !name) return null;
@@ -2367,14 +2401,14 @@ function lookupPi(name) {
   const en = TEAM_EN[raw] || raw;
   const norm = x => deacc(x).toLowerCase().replace(/[^a-z0-9]/g, "");
   const clean = deacc(en).toLowerCase().trim();
-  const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
+  const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
     .replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim();
   for (const c of [clean, stripped]) {
     if (!c) continue;
     const hit = PI_INDEX[norm(c)];
     if (hit) return hit;
   }
-  return null;
+  return clubFallback49(PI_INDEX, [clean, stripped]);
 }
 function ofMatchRow(m) {
   const done = m.hg != null && m.ag != null;
@@ -2854,7 +2888,11 @@ async function loadEloCache() {
       ELO_CACHE = j;
       ELO_INDEX = {};
       Object.entries(j.ratings).forEach(([club, info]) => {
-        ELO_INDEX[deacc(club).toLowerCase().replace(/[^a-z0-9]/g, "")] = { club, ...info };
+        const k = deacc(club).toLowerCase().replace(/[^a-z0-9]/g, "");
+        ELO_INDEX[k] = { club, ...info };
+        /* v49：同 Pi 索引，同步存一份去前后缀的键，与 lookupElo 的剥离规则一致 */
+        const ks = deacc(club).toLowerCase().trim().replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rkc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "").replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|united|city|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim().replace(/[^a-z0-9]/g, "");
+        if (ks && ks !== k) ELO_INDEX[ks] = { club, ...info };
       });
     } else { ELO_CACHE = null; }
   } catch (e) { ELO_CACHE = null; }
@@ -2866,14 +2904,14 @@ function lookupElo(name) {
   const en = TEAM_EN[raw] || raw;
   const norm = x => deacc(x).toLowerCase().replace(/[^a-z0-9]/g, "");
   const clean = deacc(en).toLowerCase().trim();
-  const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|rkc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
+  const stripped = clean.replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rkc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "")
     .replace(/\s+(fc|cf|sc|ac|as|sv|fk|sk|afc|united|city|cf|bc|cfc|calcio|04|05|1899|1907)$/i, "").trim();
   const cands = [ELO_ALIAS[clean], clean, stripped].filter(Boolean);
   for (const c of cands) {
     const hit = ELO_INDEX[norm(c)];
     if (hit) return hit;
   }
-  return null;
+  return clubFallback49(ELO_INDEX, cands);
 }
 /* 冷门预警雷达：综合模型分歧、盘口剪刀差、国际机构离散度与比赛胶着度 */
 function upsetRadar(r, spf, intl) {
@@ -3170,6 +3208,237 @@ async function findTeamId(cnName) {
   if (hit) noteTeam(hit.team.id, hit.team.name);
   return hit ? hit.team.id : null;
 }
+/* ---------- 伤停与官方阵容：球员可用性调整（v49，原创实现） ----------
+   业界通用的可用性加权思路：缺阵球员按位置影响期望进球 λ——前锋/中场缺阵压低本队进攻，
+   后卫/门将缺阵抬高对方进攻；单人基准 2.5%，单队进攻乘数封顶 ±15%（[0.85, 1.15]）。
+   官方首发公布后，再拿本场首发与上一场首发 diff：缺席的常规主力按同一规则计入，与伤停名单去重。
+   数据源：API-Football（伤停/首发，需 Key）为主，ESPN（无密钥）与 BSD（有 Token 时）补阵容。 */
+const AV_CACHE = {};
+function avCacheGet(k, ttl) { const h = AV_CACHE[k]; return h && Date.now() - h.t < ttl ? h.v : undefined; }
+function avCacheSet(k, v) { AV_CACHE[k] = { t: Date.now(), v }; return v; }
+const normPlayer = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function posGroupOf(p) {
+  const s = String(p || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (!s) return "M";
+  if (s === "G" || s === "GK" || s.indexOf("GOALKEEPER") === 0) return "G";
+  if (s === "D" || s === "DF" || s === "SW" || s.indexOf("CD") === 0 || s.indexOf("DEF") === 0 || /(CB|LB|RB|LWB|RWB)$/.test(s)) return "D";
+  if (s === "F" || s === "FW" || s === "CF" || s === "SS" || s === "LW" || s === "RW" || s.indexOf("ST") === 0 || s.indexOf("FORWARD") === 0 || s.indexOf("STRIKER") === 0) return "F";
+  return "M";
+}
+function jcEnName(cn) { let en = TEAM_EN[cn]; if (!en) { const zh = cn.replace(/^[A-Za-z0-9 .'\-\/]+/, ""); if (zh && zh !== cn) en = TEAM_EN[zh]; } return en || ""; }
+function jcKickoffMs(m) {
+  const mt = String((m && m.kickoff) || "").match(/(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+  if (!mt) return 0;
+  const now = new Date(), y = now.getFullYear();
+  let t = new Date(y, +mt[1] - 1, +mt[2], +mt[3], +mt[4]).getTime();
+  if (t < now.getTime() - 6 * 3600 * 1000) t = new Date(y + 1, +mt[1] - 1, +mt[2], +mt[3], +mt[4]).getTime();
+  return t;
+}
+async function afFixtureFor(hid, aid, koMs) {
+  const base = koMs || Date.now();
+  for (const off of [0, -1, 1]) {
+    try {
+      const ds = ymd(new Date(base + off * 864e5));
+      const res = await api(`/fixtures?date=${ds}&team=${hid}&timezone=Asia/Shanghai`, 30 * 60 * 1000);
+      const hit = (res || []).find(f => f.teams && ((f.teams.home.id === hid && f.teams.away.id === aid) || (f.teams.home.id === aid && f.teams.away.id === hid)));
+      if (hit) return hit.fixture.id;
+    } catch (e) { if (e.message === "NO_KEY") return null; }
+  }
+  return null;
+}
+async function afInjuriesBySide(fid, hid, aid) {
+  try {
+    const res = await api(`/injuries?fixture=${fid}`, 6 * 3600 * 1000);
+    const out = { home: [], away: [] };
+    (res || []).forEach(r => {
+      if (!r.team || !r.player || !r.player.name) return;
+      const side = r.team.id === hid ? "home" : r.team.id === aid ? "away" : null;
+      if (!side) return;
+      out[side].push({ name: r.player.name, kind: /suspend/i.test((r.reason || "") + " " + (r.type || "")) ? "停赛" : "伤病", reason: r.reason || "" });
+    });
+    return out;
+  } catch (e) { return null; }
+}
+async function afLineupsBySide(fid, hid, aid, koMs) {
+  const ttl = koMs && koMs - Date.now() <= 90 * 60 * 1000 && koMs > Date.now() - 2 * 3600 * 1000 ? 5 * 60 * 1000 : 3600 * 1000;
+  try {
+    const res = await api(`/fixtures/lineups?fixture=${fid}`, ttl);
+    const byId = {};
+    (res || []).forEach(t => { if (t.team) byId[t.team.id] = { formation: t.formation || "", xi: (t.startXI || []).map(x => ({ name: (x.player && x.player.name) || "", pos: posGroupOf(x.player && x.player.pos) })).filter(x => x.name) }; });
+    if (!byId[hid] || !byId[aid]) return null;
+    return { home: byId[hid], away: byId[aid] };
+  } catch (e) { return null; }
+}
+async function afPrevStarters(teamId, excludeFid) {
+  const ck = "prevXI" + teamId;
+  const c = avCacheGet(ck, 24 * 3600 * 1000);
+  if (c !== undefined) return c;
+  let out = null;
+  try {
+    const list = await teamSeasonFx(teamId);
+    const last = fxLast(list, 1, excludeFid)[0];
+    if (last && last.fixture && last.fixture.id > 0) {
+      const res = await api(`/fixtures/lineups?fixture=${last.fixture.id}`, 24 * 3600 * 1000);
+      const t = (res || []).find(x => x.team && x.team.id === teamId);
+      if (t) { out = {}; (t.startXI || []).forEach(x => { if (x.player && x.player.name) out[normPlayer(x.player.name)] = { name: x.player.name, pos: posGroupOf(x.player.pos) }; }); }
+    }
+  } catch (e) {}
+  return avCacheSet(ck, out);
+}
+let ESPN_UCL = null, ESPN_UCL_T = 0;
+async function espnUclEvents() {
+  if (ESPN_UCL && Date.now() - ESPN_UCL_T < 10 * 60 * 1000) return ESPN_UCL;
+  const byId = {};
+  for (const off of [0, 1, -1]) {
+    try {
+      const ds = ymd(new Date(Date.now() + off * 864e5)).replace(/-/g, "");
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=${ds}`, {}, 9000);
+      if (r.ok) { const j = await r.json(); (j.events || []).forEach(ev => { byId[ev.id] = ev; }); }
+    } catch (e) {}
+  }
+  ESPN_UCL = Object.values(byId); ESPN_UCL_T = Date.now();
+  return ESPN_UCL;
+}
+async function espnSummaryFor(enH, enA, koMs) {
+  try {
+    if (!enH || !enA) return null;
+    const evs = await espnUclEvents();
+    const nh = normTN(enH), na = normTN(enA);
+    const ev = (evs || []).find(e => { const cs = (e.competitions && e.competitions[0] && e.competitions[0].competitors) || []; const names = cs.map(c => normTN(c.team && c.team.displayName)); return names.indexOf(nh) >= 0 && names.indexOf(na) >= 0; });
+    if (!ev) return null;
+    const ttl = koMs && koMs - Date.now() <= 90 * 60 * 1000 && koMs > Date.now() - 2 * 3600 * 1000 ? 5 * 60 * 1000 : 3600 * 1000;
+    const ck = "espnSum" + ev.id;
+    const c = avCacheGet(ck, ttl);
+    if (c !== undefined) return c;
+    const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=${ev.id}`, {}, 12000);
+    if (!r.ok) return avCacheSet(ck, null);
+    return avCacheSet(ck, await r.json());
+  } catch (e) { return null; }
+}
+function espnLineupsFrom(j) {
+  if (!j || !Array.isArray(j.rosters)) return null;
+  const out = { home: null, away: null };
+  j.rosters.forEach(r => {
+    const ros = (r.roster || []).filter(x => x.starter);
+    if (ros.length < 7) return;
+    out[r.homeAway === "home" ? "home" : "away"] = { formation: r.formation || "", xi: ros.map(x => ({ name: (x.athlete && x.athlete.displayName) || "", pos: posGroupOf(x.position && x.position.abbreviation) })).filter(x => x.name) };
+  });
+  return out.home && out.away ? out : null;
+}
+function espnInjuriesFrom(j, enH, enA) {
+  try {
+    if (!j || !Array.isArray(j.injuries) || !j.injuries.length) return null;
+    const out = { home: [], away: [] };
+    let any = false;
+    j.injuries.forEach(g => {
+      const tn = normTN(g.team && (g.team.displayName || g.team.name || ""));
+      const side = tn === normTN(enH) ? "home" : tn === normTN(enA) ? "away" : null;
+      if (!side) return;
+      (g.injuries || g.entries || []).forEach(en => {
+        const ath = en.athlete || en.player || {};
+        const nm = ath.displayName || ath.name || "";
+        if (!nm) return;
+        const reason = (en.details && (en.details.detail || en.details.type)) || en.status || "";
+        out[side].push({ name: nm, kind: /suspend/i.test(reason) ? "停赛" : "伤病", reason });
+        any = true;
+      });
+    });
+    return any ? out : null;
+  } catch (e) { return null; }
+}
+async function bsdLineupsFor(enH, enA) {
+  if (!getBsdKey() || !enH || !enA) return null;
+  try {
+    const evs = await bsdFetch(`/api/v2/events/?team_name=${encodeURIComponent(enH)}&status=notstarted&date_from=${ymd(new Date())}&date_to=${ymd(new Date(Date.now() + 2 * 864e5))}&limit=30`);
+    const ev = (evs || []).find(e => { const h = normTN(e.home_team), a = normTN(e.away_team); return (h === normTN(enH) && a === normTN(enA)) || (h === normTN(enA) && a === normTN(enH)); });
+    if (!ev) return null;
+    const lu = await bsdJson(`/api/v2/events/${ev.id}/lineups/`).catch(() => null);
+    const L = lu && lu.lineups;
+    if (!L || !L.home || !L.away) return null;
+    const okSide = (side, en) => { const a = normTN(side && side.team_name), b = normTN(en); return !!(a && b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); };
+    const flip = normTN(L.home.team_name) !== normTN(enH);
+    const hS = flip ? L.away : L.home, aS = flip ? L.home : L.away;
+    if (!okSide(hS, enH) || !okSide(aS, enA)) return null;
+    const mapSide = s => ({ formation: s.formation || "", xi: (s.players || []).map(pl => ({ name: pl.short_name || pl.name || "", pos: posGroupOf(pl.position) })).filter(x => x.name) });
+    const out = { home: mapSide(hS), away: mapSide(aS) };
+    return out.home.xi.length >= 7 && out.away.xi.length >= 7 ? out : null;
+  } catch (e) { return null; }
+}
+function buildMissList(injList, prevMap, xiNames) {
+  const seen = new Set(), out = [];
+  (injList || []).forEach(p => {
+    const k = normPlayer(p.name);
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    if (xiNames && xiNames.has(k)) return;
+    const pv = prevMap && prevMap[k];
+    out.push({ name: p.name, kind: p.kind || "伤病", reason: p.reason || "", pos: pv ? pv.pos : "M", posKnown: !!pv });
+  });
+  if (xiNames && prevMap) Object.keys(prevMap).forEach(k => {
+    if (seen.has(k) || xiNames.has(k)) return;
+    seen.add(k);
+    out.push({ name: prevMap[k].name, kind: "首发缺席", reason: "上一场首发、本场未进首发", pos: prevMap[k].pos, posKnown: true });
+  });
+  return out;
+}
+function calcAvailAdj(missH, missA) {
+  let fH = 1, fA = 1;
+  missH.forEach(p => { if (p.pos === "F" || p.pos === "M") fH -= 0.025; else fA += 0.025; });
+  missA.forEach(p => { if (p.pos === "F" || p.pos === "M") fA -= 0.025; else fH += 0.025; });
+  const cl = v => Math.max(0.85, Math.min(1.15, v));
+  return { fH: cl(fH), fA: cl(fA) };
+}
+async function loadAvailability(hid, aid, m) {
+  const koMs = jcKickoffMs(m);
+  const enH = jcEnName(m.home), enA = jcEnName(m.away);
+  const av = { injKnown: false, lineups: null, sources: [], miss: { home: [], away: [] }, adj: { fH: 1, fA: 1 } };
+  let injSide = null, luSide = null, prevH = null, prevA = null;
+  if (getKey()) {
+    const fid = await afFixtureFor(hid, aid, koMs);
+    if (fid) {
+      const [inj, lu] = await Promise.all([afInjuriesBySide(fid, hid, aid), afLineupsBySide(fid, hid, aid, koMs)]);
+      if (inj) { injSide = inj; av.injKnown = true; av.sources.push("API-Football 伤停"); }
+      if (lu) { luSide = lu; av.sources.push("API-Football 首发"); }
+      [prevH, prevA] = await Promise.all([afPrevStarters(hid, fid), afPrevStarters(aid, fid)]);
+    }
+  }
+  const sum = await espnSummaryFor(enH, enA, koMs);
+  if (sum) {
+    const ei = espnInjuriesFrom(sum, enH, enA);
+    if (ei) {
+      injSide = injSide || { home: [], away: [] };
+      ["home", "away"].forEach(s => { const seen = new Set(injSide[s].map(p => normPlayer(p.name))); ei[s].forEach(p => { if (!seen.has(normPlayer(p.name))) injSide[s].push(p); }); });
+      av.injKnown = true; av.sources.push("ESPN 伤停");
+    }
+    if (!luSide) { const el = espnLineupsFrom(sum); if (el) { luSide = el; av.sources.push("ESPN 首发"); } }
+  }
+  if (!luSide && getBsdKey() && koMs && koMs - Date.now() < 2 * 3600 * 1000 && koMs > Date.now() - 2 * 3600 * 1000) {
+    const bl = await bsdLineupsFor(enH, enA);
+    if (bl) { luSide = bl; av.sources.push("BSD 首发"); }
+  }
+  av.lineups = luSide;
+  if (luSide) av.injKnown = true;
+  const xiNames = side => luSide && luSide[side] ? new Set(luSide[side].xi.map(x => normPlayer(x.name))) : null;
+  av.miss.home = buildMissList(injSide ? injSide.home : [], prevH, xiNames("home"));
+  av.miss.away = buildMissList(injSide ? injSide.away : [], prevA, xiNames("away"));
+  av.adj = calcAvailAdj(av.miss.home, av.miss.away);
+  return av;
+}
+function availabilityHtml(av, hn, an) {
+  if (!av) return "";
+  const posCn = { G: "门将", D: "后卫", M: "中场", F: "前锋" };
+  const missHtml = list => list.length
+    ? `<div style="margin:3px 0">🚑 缺阵：${list.map(p => `${esc(p.name)}<span style="color:var(--mut)">（${posCn[p.pos] || "中场"}·${esc(p.kind)}${p.reason ? "：" + esc(p.reason) : ""}）</span>`).join("、")}</div>`
+    : `<div style="margin:3px 0">🚑 缺阵：${av.injKnown ? "无伤停/缺席记录" : "暂无可用数据"}</div>`;
+  const teamBlock = (side, nm) => {
+    const lu = av.lineups && av.lineups[side];
+    const luHtml = lu
+      ? `<div style="margin:3px 0">📋 官方首发${lu.formation ? `（${esc(lu.formation)}）` : ""}：${lu.xi.map(x => esc(x.name)).join("、")}</div>`
+      : `<div style="margin:3px 0">📋 官方首发尚未公布（通常开赛前约 1 小时公布）</div>`;
+    return `<div style="margin-top:6px"><b>${esc(nm)}</b>${missHtml(av.miss[side])}${luHtml}</div>`;
+  };
+  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🩹 伤停与阵容${av.sources.length ? ` <span style="font-size:11px;color:var(--mut);font-weight:400">数据：${av.sources.join(" / ")}</span>` : ""}</h3>${teamBlock("home", hn)}${teamBlock("away", an)}</div>`;
+}
 /* 竞彩预测展开状态：再点已展开的同一场 → 收起；jcpGen 用来作废进行中的计算，防止收起后结果又写回来 */
 let jcpOpen = -1, jcpGen = 0;
 async function predictJC(i, forceOpen) {
@@ -3206,10 +3475,22 @@ async function predictJC(i, forceOpen) {
     const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq);
     if (gen !== jcpGen) return;
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
+    let av = null, rBase = null;
+    try { av = await loadAvailability(hid, aid, m); } catch (e) { av = null; }
+    if (gen !== jcpGen) return;
+    if (av && (av.adj.fH !== 1 || av.adj.fA !== 1)) {
+      rBase = p.r;
+      p.lh0 = p.lh; p.la0 = p.la;
+      p.lh = Math.min(4.2, Math.max(0.15, p.lh * av.adj.fH));
+      p.la = Math.min(4.2, Math.max(0.15, p.la * av.adj.fA));
+      p.r = predict(p.lh, p.la, m.rq);
+    }
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
+    const pctS = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+    const adjHtml = rBase ? `<div class="kv"><span>伤停调整</span><b>${esc(m.home)} 进攻 ${pctS((av.adj.fH - 1) * 100)} · ${esc(m.away)} 进攻 ${pctS((av.adj.fA - 1) * 100)}</b></div><div class="kv"><span>调整前概率</span><b>主胜 ${(rBase.hw*100).toFixed(1)}% · 平 ${(rBase.dr*100).toFixed(1)}% · 客胜 ${(rBase.aw*100).toFixed(1)}%</b></div>` : "";
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${av ? availabilityHtml(av, m.home, m.away) : ""}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (gen !== jcpGen) return;
     if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
@@ -3412,7 +3693,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-48";
+const APP_VER = "20261209-49";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
