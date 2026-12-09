@@ -2387,6 +2387,19 @@ async function loadToday() {
   let html = "";
   if (afSched.length) html += groupByLeague(afSched, "live");
   if (bsdSched.length) html += await bsdTodayGroupsHtml(bsdSched).catch(() => "");
+  /* v61：BSD/AF 当日赛事同样可能漏掉个别杯赛（F12：云端浏览器已保存 BSD Token，列表走 BSD 路径，洲际杯未被 BSD 返回；v60 只修了 ESPN 分支故未生效）；与 ESPN 分支同理，用 matches.json 当日竞彩场次补齐 BSD/AF 未覆盖场次（中/英文双键去重，防重复），点卡片进预测 */
+  try {
+    const jd = await loadJC();
+    const keyN = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "").replace(/女足|男足|女子|男子|womens|women|female|femenina|femeni|femen|male/g, "");
+    const stripPre = s => String(s || "").replace(/^[A-Za-z0-9 .'\-\/]+/, "");
+    const keysOf = (h, a) => { const out = [keyN(h) + "|" + keyN(a)]; const sh = stripPre(h), sa = stripPre(a); if (sh && sa) out.push(keyN(sh) + "|" + keyN(sa)); return out; };
+    const seenK = new Set();
+    (bsdList || []).forEach(ev => { if (!ev) return; const bh = bsdTeamName(ev, "home"), ba = bsdTeamName(ev, "away"); if (!bh || !ba) return; keysOf(tcn(bh), tcn(ba)).forEach(k => seenK.add(k)); keysOf(bh, ba).forEach(k => seenK.add(k)); });
+    (afList || []).forEach(f => { if (!f || !f.teams || !f.teams.home || !f.teams.away) return; const ah = f.teams.home.name, aa = f.teams.away.name; keysOf(tcn(ah), tcn(aa)).forEach(k => seenK.add(k)); keysOf(ah, aa).forEach(k => seenK.add(k)); });
+    let jcMiss = [];
+    (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } });
+    if (jcMiss.length) html += jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。</p>`;
+  } catch (e) {}
   box.innerHTML = html || '<div class="empty">今天热门联赛暂无比赛。</div>';
   applyLiveFilters();
   try { localStorage.setItem("fp3_todayhtml", JSON.stringify({ t: Date.now(), h: box.innerHTML })); } catch (e) {}
@@ -4528,7 +4541,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-60";
+const APP_VER = "20261209-61";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
