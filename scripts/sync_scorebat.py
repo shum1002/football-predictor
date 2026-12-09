@@ -35,18 +35,27 @@ def main():
     out_matches = []
     for it in items:
         title = it.get("title") or ""
-        home = away = ""
-        if " - " in title:
+        # v3 feed 实测：homeTeam/awayTeam 为 {name, slug, id}，优先用之，标题拆分兜底
+        home = ((it.get("homeTeam") or {}).get("name") or "").strip()
+        away = ((it.get("awayTeam") or {}).get("name") or "").strip()
+        if not (home and away) and " - " in title:
             home, away = [s.strip() for s in title.split(" - ", 1)]
         hls = []
         url = it.get("matchviewUrl") or it.get("url") or ""
+        seen_hl = set()
         for v in (it.get("videos") or []):
-            hls.append({"title": v.get("title") or "观看集锦", "url": url})
+            hl = {"title": v.get("title") or "观看集锦", "url": url}
+            key = (hl["title"], hl["url"])
+            if key not in seen_hl:
+                seen_hl.add(key)
+                hls.append(hl)
         if home and away and hls:
             out_matches.append({
                 "home": home, "away": away,
                 "date": str(it.get("date") or "")[:10],
-                "competition": (it.get("competition") or {}).get("name") or "",
+                # v3 feed 实测：competition 为字符串（如 "GERMANY: National Cup"），兼容旧 dict 结构
+                "competition": it.get("competition") if isinstance(it.get("competition"), str)
+                else ((it.get("competition") or {}).get("name") or ""),
                 "highlights": hls,
             })
     if not out_matches:
