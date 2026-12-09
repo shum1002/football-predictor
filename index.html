@@ -2610,15 +2610,48 @@ async function loadExtHlCache() {
 }
 async function loadCrosscheckCache() {
   if (XCHK_CACHE !== undefined) return XCHK_CACHE;
-  const [a, b] = await Promise.all([
+  const [a, b, c] = await Promise.all([
     _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+    _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
   ]);
   const parts = [];
   if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
   if (b) parts.push(`SoccerDataAPI ${b.matched}/${b.checked}`);
-  XCHK_CACHE = parts.length ? { text: parts.join(" · ") } : null;
+  /* v63：SportScore 为实时 feed 核对，仅在确有命中时展示（避免非直播时段 0 命中误导），展示时按其条款挂署名链接 */
+  const ssHit = !!(c && c.matched > 0);
+  if (ssHit) parts.push(`SportScore ${c.matched}/${c.checked}`);
+  XCHK_CACHE = parts.length ? { text: parts.join(" · "), ss: ssHit } : null;
   return XCHK_CACHE;
+}
+/* v63：FPL 官方英超球员状态缓存（Fantasy Premier League 公开接口，免 Key） */
+let FPL_CACHE = undefined;
+async function loadFplCache() {
+  if (FPL_CACHE !== undefined) return FPL_CACHE;
+  return _loadCacheJson("fpl_cache.json", j => !!(j && j.teams), v => { FPL_CACHE = v; });
+}
+async function fplNoteInto(m, gen) {
+  try {
+    const c = await loadFplCache();
+    if (!c || gen !== jcpGen) return;
+    const slot = $("jcpAv");
+    if (!slot) return;
+    const lines = [];
+    [m.home, m.away].forEach(cn => {
+      const en = TEAM_EN[cn] || cn;
+      const t = c.teams[en];
+      if (!t || !(t.flags || []).length) return;
+      const fl = t.flags.slice(0, 4).map(p => `${esc(p.name)}（${esc(p.status)}${p.note ? "：" + esc(p.note) : ""}${p.chance != null ? "，出场概率 " + p.chance + "%" : ""}）`).join("、");
+      if (fl) lines.push(`<div style="margin:3px 0">🚑 ${esc(cn)} FPL 官方动态：${fl}</div>`);
+    });
+    if (lines.length) slot.insertAdjacentHTML("beforeend", `<div style="margin-top:6px">${lines.join("")}<p class="note" style="margin-top:2px">球员状态来自 Fantasy Premier League 官方（仅英超）</p></div>`);
+  } catch (e) {}
+}
+/* v63：GOLMUN TV（thesportswave）K 联赛官方积分榜缓存（免 Key，署名制） */
+let KLEAGUE_CACHE = undefined;
+async function loadKleagueCache() {
+  if (KLEAGUE_CACHE !== undefined) return KLEAGUE_CACHE;
+  return _loadCacheJson("kleague_cache.json", j => !!(j && j.leagues), v => { KLEAGUE_CACHE = v; });
 }
 function _pairNorm62(x) {
   const en = TEAM_EN[String(x || "").trim()] || String(x || "").trim();
@@ -2780,6 +2813,14 @@ async function openLeague(id) {
   const smLg = smAll && smAll.leagues && smAll.leagues[String(id)];
   if (smLg) {
     box.innerHTML = renderOpenFootballLeague(id, lg, smLg, smAll.updatedAt, "Sportmonks");
+    return;
+  }
+  /* v63：GOLMUN TV 的 K 联赛官方积分榜（kleague.com 记录页）作韩K联/韩K2联兜底，署名链接为其使用条件 */
+  const klAll = await loadKleagueCache();
+  const klLg = klAll && klAll.leagues && klAll.leagues[String(id)];
+  if (klLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, klLg, klAll.updatedAt, "GOLMUN TV") +
+      `<p class="note" style="margin-top:8px">Data: <a href="https://thesportswave.net/k-league-standings" target="_blank" rel="noopener">GOLMUN TV</a></p>`;
     return;
   }
   try {
@@ -3371,7 +3412,10 @@ async function loadJingcai() {
     /* v62：赛程交叉核对摘要（KickoffAPI/SoccerDataAPI 低频核对缓存）；无缓存则整行隐藏 */
     loadCrosscheckCache().then(x => {
       const el = $("jcXchk62");
-      if (el && x && x.text) { el.style.display = ""; el.textContent = "赛程交叉核对（匹配/总场次）：" + x.text; }
+      if (el && x && x.text) {
+        el.style.display = ""; el.textContent = "赛程交叉核对（匹配/总场次）：" + x.text;
+        if (x.ss) { const a = document.createElement("a"); a.href = "https://sportscore.com/"; a.setAttribute("rel", "dofollow"); a.target = "_blank"; a.textContent = "Powered by SportScore"; a.style.marginLeft = "8px"; el.appendChild(a); }
+      }
     }).catch(() => {});
   } catch (e) {
     box.innerHTML = `<div class="empty">竞彩数据加载失败：${esc(e.message)}<br><a class="btn" href="calculator.html">直接打开计算器</a></div>`;
@@ -4421,6 +4465,7 @@ async function predictJC(i, forceOpen) {
         p.r = predict(p.lh, p.la, m.rq);
       }
       setSlot("jcpAv", av ? availabilityHtml(av, m.home, m.away) : "");
+      if (/英超/.test(m.league || "")) fplNoteInto(m, gen);
       avDone = true;
       refreshDyn();
       maybeFinal();
@@ -4646,7 +4691,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-62";
+const APP_VER = "20261209-63";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
