@@ -2664,13 +2664,14 @@ async function loadExtHlCache() {
 }
 async function loadCrosscheckCache() {
   if (XCHK_CACHE !== undefined) return XCHK_CACHE;
-  const [a, b, c, d, e, f] = await Promise.all([
+  const [a, b, c, d, e, f, g] = await Promise.all([
     _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("goalapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("openfoot_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("footballcharts_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+    _loadCacheJson("footballcharts_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("isports_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
   ]);
   const parts = [];
   if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
@@ -2684,6 +2685,8 @@ async function loadCrosscheckCache() {
   if (e && e.matched > 0) parts.push(`OpenFoot ${e.matched}/${e.checked}`);
   /* v65：Football Charts 为日更赛程 feed，仅命中时展示 */
   if (f && f.matched > 0) parts.push(`Football Charts ${f.matched}/${f.checked}`);
+  /* v70：iSports 试用仅做交叉核对计数展示（其条款限制再分发，不展示其比分/赔率），仅命中时展示 */
+  if (g && g.matched > 0) parts.push(`iSports ${g.matched}/${g.checked}`);
   XCHK_CACHE = parts.length ? { text: parts.join(" · "), ss: ssHit } : null;
   return XCHK_CACHE;
 }
@@ -4853,7 +4856,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-69";
+const APP_VER = "20261209-70";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
