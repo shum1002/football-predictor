@@ -1049,9 +1049,9 @@ function bsdRow(ev, lgLabel, hot) {
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${fkey}',this)" title="关注">${isFav ? "★" : "☆"}</button>
-      <div class="ls-tm h">${cardChips(ycH, rcH)}${bsdLogoImg(ev.home_team_id || BSD_N2I[normTN(bsdTeamName(ev, "home"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "home")))}</span></div>
+      <div class="ls-tm h">${cardChips(ycH, rcH)}${bsdLogoImg(ev.home_team_id || BSD_N2I[normTN(bsdTeamName(ev, "home"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "home")) || (lang === "en" ? "TBD" : "待定"))}</span></div>
       ${scHtml}
-      <div class="ls-tm a">${bsdLogoImg(ev.away_team_id || BSD_N2I[normTN(bsdTeamName(ev, "away"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "away")))}</span>${cardChips(ycA, rcA)}</div>
+      <div class="ls-tm a">${bsdLogoImg(ev.away_team_id || BSD_N2I[normTN(bsdTeamName(ev, "away"))])}<span class="tname">${esc(tcn(bsdTeamName(ev, "away")) || (lang === "en" ? "TBD" : "待定"))}</span>${cardChips(ycA, rcA)}</div>
       <div></div>
     </div>
     ${botParts.length || tagsHtml ? `<div class="ls-bot">${botParts.map(x => `<span>${esc(x)}</span>`).join("")}${tagsHtml}</div>` : ""}
@@ -1491,7 +1491,8 @@ function lcn(name, country) {
   const hit = lgByName(n, country);
   if (hit) return hit.cn;
   try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getLeagueName("", n); if (z && z !== n) return z; } } catch (e) {}
-  const tr = leagueCN({ name: n });
+  /* v53：把国家透传给 leagueCN，杯赛名只剩“杯”时可补国家前缀（如 Colombia Cup→哥伦比亚杯，不再裸“杯”） */
+  const tr = leagueCN({ name: n, country });
   if (!tr || tr === "联赛") return n;
   return tr;
 }
@@ -1515,7 +1516,8 @@ Object.assign(TEAM_CN, {"Poland":"波兰","Sweden":"瑞典","Bosnia & Herzegovin
 Object.assign(TEAM_CN, {"ACS Sepsi OSK Sfântu Gheorghe":"塞普西","ACS Sepsi OSK Sfantu Gheorghe":"塞普西","Sepsi OSK":"塞普西","FC Corvinul Hunedoara":"科尔维努尔","Corvinul Hunedoara":"科尔维努尔","Burgos CF":"布尔戈斯","Burgos Club de Fútbol":"布尔戈斯","Burgos Club de Futbol":"布尔戈斯","Cádiz CF":"加的斯","Cadiz CF":"加的斯","Cádiz":"加的斯","Cadiz":"加的斯","Iğdır FK":"伊迪尔","Igdir FK":"伊迪尔"});
 Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"艾科鲁特球会","Abha Club":"艾伯哈","Rangers FC":"流浪者"});
 /* v52：补低级别联赛队名中文（浏览器实测：BSD 数据区显示英文原名） */
-Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德"});
+/* v53：BSD 全名为 Enugu Rangers International，v52 只补了简称仍显示英文 */
+Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德"});
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -3112,7 +3114,8 @@ async function runCustomPredict() {
   }
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
   const res = predict(lh, la);
-  $("customOut").innerHTML = probRows(res, hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
+  /* v53：自定义预测补蒙特卡洛模块（与 v52 无密钥估算卡同款调用，仅需 λ+矩阵） */
+  $("customOut").innerHTML = probRows(res, hn, an) + mcHtml(mcFromMatrix(res.mat, 10000), mcMinuteSim(lh, la, null, null, 6000), hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
     `<p class="note" style="margin-top:8px">期望进球：${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（Dixon-Coles + 双变量泊松 + 负二项融合${elo ? " + Club Elo" : ""}${pi ? " + Pi-Rating" : ""}）</p>`;
 }
 
@@ -4211,7 +4214,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-52";
+const APP_VER = "20261209-53";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
