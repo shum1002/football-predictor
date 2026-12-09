@@ -2067,7 +2067,28 @@ async function estimatePredCard(hName, aName, rq) {
 /* v66：详情页预测口径统一（F14）——BSD/ESPN 详情页此前恒用 estimatePredCard（联赛均值估算），与「预测」列表的 predictJC（BSD→AF→ESPN 免 Key 实算）同一场次两处数值矛盾（如 007 斯图加特 77.3% vs 42.7%）。
    改为先渲染估算卡、再异步升级为实算卡：有 Key 走 AF 精确通道、无 Key 走 ESPN 免 Key 通道；任一环节失败则保留估算卡，页面行为不变。 */
 async function detailComputePrediction(hEn, aEn, lgCn, koMs) {
-  const cnOf = en => (TEAM_CN[en] || TEAM_CN_N[deacc(en).toLowerCase()] || en);
+  /* v67：BSD 等源常用简称（如 Porto）时 TEAM_CN 无对应条目，逐级兜底：字典直查 → 去俱乐部前缀复查 → 后缀唯一匹配（如 Porto→FC Porto→波尔图）；多义时不猜，返回原名走估算卡 */
+  const cnOf = en => {
+    if (!en) return en;
+    if (TEAM_CN[en]) return TEAM_CN[en];
+    const hit = TEAM_CN_N[deacc(en).toLowerCase()];
+    if (hit) return hit;
+    const stripped = deacc(en).replace(/^(fc|cf|sc|ac|as|sv|fk|sk|losc|rkc|rcd|rc|ud|cd|sd|us|ss|ssc|acf|ogc|osc|afc|vfb|vfl|tsg|fsv|1\.\s*fc|1\.\s*fsv)\s+/i, "").trim();
+    if (stripped && stripped !== en) {
+      if (TEAM_CN[stripped]) return TEAM_CN[stripped];
+      const hit2 = TEAM_CN_N[deacc(stripped).toLowerCase()];
+      if (hit2) return hit2;
+    }
+    const norm = deacc(en).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (norm) {
+      const cands = Object.keys(TEAM_CN).filter(k => {
+        const kn = deacc(k).toLowerCase().replace(/[^a-z0-9]/g, "");
+        return kn === norm || kn.endsWith(norm);
+      });
+      if (cands.length === 1) return TEAM_CN[cands[0]];
+    }
+    return en;
+  };
   const m = { home: cnOf(hEn), away: cnOf(aEn), league: lgCn, kickoff: koMs ? new Date(koMs).toISOString().slice(5, 16).replace("T", " ") : "", rq: null };
   if (!m.home || !m.away) return null;
   try {
@@ -4832,7 +4853,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-68";
+const APP_VER = "20261209-69";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
