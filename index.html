@@ -1020,6 +1020,12 @@ function applyLiveFilters() {
     if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k]) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“单”标）不再混入 */
     card.style.display = ok ? "" : "none";
   });
+  /* v77：分组头（.lghead）下若已无可见场次则一并隐藏，避免筛选后残留空组头 */
+  document.querySelectorAll("#liveList .lghead, #todayList .lghead").forEach(h => {
+    let n = h.nextElementSibling, vis = false;
+    while (n && !n.classList.contains("lghead")) { if ((n.classList.contains("ls-card") || n.classList.contains("match")) && n.style.display !== "none") { vis = true; break; } n = n.nextElementSibling; }
+    h.style.display = vis ? "" : "none";
+  });
   /* ★关注视图下分区自身的空态文案（如“现在没有正在进行的比赛”）与“正在进行/今日赛程”标题会误导：隐藏分区空态，改由下方全局 liveEmpty 统一提示 */
   document.querySelectorAll("#liveList > .empty, #todayList > .empty").forEach(e => { e.style.display = LIVE_TAB === "fav" ? "none" : ""; });
   /* 子标签过滤后无内容时给一句空态文案，避免只剩标题一片空白 */
@@ -1443,7 +1449,7 @@ const LG = {
   72:{cn:"巴乙",en:"Serie B",ct:"巴西",rg:"美洲"},
   244:{cn:"芬超",en:"Veikkausliiga",ct:"芬兰",rg:"欧洲"}
 };
-const HOT = [39,140,135,78,61,2,3,848,88,94,40,45,48,143,81,137,66,169,98,292,17,307,253,71,128,13,1,4,5];
+const HOT = [39,140,135,78,61,2,3,848,88,94,40,45,48,143,81,137,66,169,98,292,17,307,253,71,128,13,1,4,5,188]; /* v77：补入澳超（188），竞彩常选联赛齐全 */
 const TEAM_CN = {"Arsenal":"阿森纳","Aston Villa":"阿斯顿维拉","Bournemouth":"伯恩茅斯","Brentford":"布伦特福德","Brighton":"布莱顿","Chelsea":"切尔西","Crystal Palace":"水晶宫","Everton":"埃弗顿","Fulham":"富勒姆","Leeds":"利兹联","Liverpool":"利物浦","Manchester City":"曼城","Manchester United":"曼联","Newcastle":"纽卡斯尔联","Nottingham Forest":"诺丁汉森林","Sunderland":"桑德兰","Tottenham":"热刺","West Ham":"西汉姆联","Wolves":"狼队","Burnley":"伯恩利","Real Madrid":"皇家马德里","Barcelona":"巴塞罗那","Atletico Madrid":"马德里竞技","Sevilla":"塞维利亚","Valencia":"瓦伦西亚","Villarreal":"比利亚雷亚尔","Real Sociedad":"皇家社会","Athletic Club":"毕尔巴鄂竞技","Real Betis":"皇家贝蒂斯","Getafe":"赫塔菲","Celta Vigo":"塞尔塔","Osasuna":"奥萨苏纳","Mallorca":"马洛卡","Girona":"赫罗纳","Rayo Vallecano":"巴列卡诺","Espanyol":"西班牙人","Alaves":"阿拉维斯竞技","Levante":"莱万特","Elche":"埃尔切","Real Oviedo":"皇家奥维耶多","Inter":"国际米兰","AC Milan":"AC米兰","Napoli":"那不勒斯","Juventus":"尤文图斯","AS Roma":"罗马","Lazio":"拉齐奥","Atalanta":"亚特兰大","Fiorentina":"佛罗伦萨","Bologna":"博洛尼亚","Torino":"都灵","Udinese":"乌迪内斯","Genoa":"热那亚","Como":"科莫","Sassuolo":"萨索洛","Cagliari":"卡利亚里","Parma":"帕尔马","Lecce":"莱切","Verona":"维罗纳","Pisa":"比萨","Cremonese":"克雷莫纳","Bayern Munich":"拜仁慕尼黑","Borussia Dortmund":"多特蒙德","RB Leipzig":"RB莱比锡","Bayer Leverkusen":"勒沃库森","VfB Stuttgart":"斯图加特","Eintracht Frankfurt":"法兰克福","SC Freiburg":"弗赖堡","TSG Hoffenheim":"霍芬海姆","Werder Bremen":"云达不莱梅","VfL Wolfsburg":"沃尔夫斯堡","Borussia Monchengladbach":"门兴格拉德巴赫","FC Augsburg":"奥格斯堡","Union Berlin":"柏林联合","Mainz":"美因茨","St. Pauli":"圣保利","Hamburger SV":"汉堡","FC Koln":"科隆","Heidenheim":"海登海姆","Paris Saint Germain":"巴黎圣日耳曼","Marseille":"马赛","Monaco":"摩纳哥","Lille":"里尔","Lyon":"里昂","Rennes":"雷恩","Nice":"尼斯","Lens":"朗斯","Strasbourg":"斯特拉斯堡","Toulouse":"图卢兹","Brest":"布雷斯特","Nantes":"南特","Angers":"昂热","Auxerre":"欧塞尔","Le Havre":"勒阿弗尔","Lorient":"洛里昂","Paris FC":"巴黎FC","Metz":"梅斯","PSV Eindhoven":"埃因霍温","Ajax":"阿贾克斯","Feyenoord":"费耶诺德","Sporting CP":"葡萄牙体育","SL Benfica":"本菲卡","FC Porto":"波尔图","Celtic":"凯尔特人","Rangers":"流浪者","Galatasaray":"加拉塔萨雷","Fenerbahce":"费内巴切","Besiktas":"贝西克塔斯","FC Copenhagen":"哥本哈根","Club Brugge":"布鲁日","Salzburg":"萨尔茨堡红牛","Shakhtar Donetsk":"顿涅茨克矿工","Olympiacos Piraeus":"奥林匹亚科斯","Slavia Praha":"布拉格斯拉维亚","Bodo/Glimt":"博德闪耀","Qarabag":"卡拉巴赫","Pafos":"帕福斯","Kairat Almaty":"阿拉木图凯拉特"};
 /* 球队中文词库扩充：乌克兰/越南/阿塞拜疆等常见直播联赛 + 各国主流球队 */
 /* 球队中文名（维基数据/Wikidata 公开中文词条批量匹配，繁转简；手工词条在后面覆盖） */
@@ -2011,11 +2017,17 @@ const ESPN_CORE = new Set(["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "uefa.ch
 let ESPN_CACHE = { t: 0, items: [] };
 async function fetchEspnBoard(force) {
   if (!force && ESPN_CACHE.items.length && Date.now() - ESPN_CACHE.t < 120 * 1000) return ESPN_CACHE.items;
-  const ds = ymd(new Date()).replace(/-/g, "");
+  /* v77：扩大记分板覆盖——ESPN 无参记分板只回该联赛「最近比赛日窗口」，单日 dates 又只回当天，
+     两者都可能漏掉正在进行/刚完赛的场次。改为：核心联赛拉 UTC 昨/今/明三日 + 无参窗口（4 拉），
+     长尾联赛拉 UTC 今日 + 无参窗口（2 拉），按 event id 合并去重。实测同刻事件 686→713 场、24h 内场次 52→77 场。
+     注：dates 范围写法（A-B）与逗号写法均被 ESPN 返 400，只能逐日单拉。 */
+  const dUTC = off => ymd(new Date(Date.now() + off * 864e5)).replace(/-/g, "");
   const resList = await Promise.all(ESPN_SLUGS.map(async lg => {
     try {
       const byId = {};
-      const urls = ESPN_CORE.has(lg.slug) ? [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${ds}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`] : [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
+      const urls = ESPN_CORE.has(lg.slug)
+        ? [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(-1)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(1)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`]
+        : [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
       for (const u of urls) {
         const r = await fetchT(u, {}, 9000);
         if (!r.ok) continue;
@@ -2032,6 +2044,19 @@ async function fetchEspnBoard(force) {
   ESPN_CACHE = { t: Date.now(), items: deduped };
   return deduped;
 }
+/* v77：ESPN 场次按联赛分组渲染——此前三处调用都是平铺 espnCardRow、无分组头，
+   小联赛场次淹没在长列表里且看不出联赛归属。分组后：热门联赛优先、组内按开赛时间、组头带场次计数，不丢任何一场 */
+function espnGroupsHtml(items) {
+  const groups = new Map();
+  items.forEach(it => { const k = it.lg.slug; if (!groups.has(k)) groups.set(k, { lg: it.lg, list: [] }); groups.get(k).list.push(it); });
+  const ord = lg => { const i = HOT.indexOf(lg.id); return i < 0 ? 1000 : i; };
+  return [...groups.values()].sort((a, b) => { const d = ord(a.lg) - ord(b.lg); return d !== 0 ? d : String(a.lg.cn).localeCompare(String(b.lg.cn), "zh"); }).map(g => {
+    const rows = g.list.slice().sort((x, y) => new Date(x.ev.date || 0) - new Date(y.ev.date || 0)).map(espnCardRow).join("");
+    const logo = g.lg.id ? `<img src="${leagueLogo(g.lg.id)}" alt="" onerror="this.style.display='none'">` : "";
+    return `<div class="lghead">${logo}${esc(g.lg.cn)}<span class="n">共 ${g.list.length} 场</span></div>` + rows;
+  }).join("");
+}
+function cstDay(iso) { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }); } catch (e) { return ""; } }
 function espnTeamCn(team) {
   if (!team) return "";
   const dn = team.displayName || "";
@@ -2050,6 +2075,16 @@ function sanitizeLive(clock, kickoffMs) {
   if (kickoffMs && Date.now() < kickoffMs - 5 * 60 * 1000) return { live: false, done: false, min: null }; /* 未开赛却标直播：上游状态错误，按未开赛处理 */
   if (min != null && min > 135) return { live: false, done: true, min: null }; /* 时钟超过 135' 不可能：比赛必已结束，按完赛处理 */
   return { live: true, done: false, min: min != null ? Math.min(min, 90) : 45 };
+}
+/* v77：样本估算卡也附外部模型对照行（缓存按英文名查询，与实算卡同一批数据源，此前估算卡只有 Elo/Pi 两行） */
+async function estRefsHtml(m) {
+  try {
+    await Promise.all([loadFcCache(), loadBbCache(), loadSgoCache(), loadFivedollarCache(), loadIntlOddsCache(), loadPlayereloCache()]).catch(() => {});
+    const enH = jcEnName(m.home), enA = jcEnName(m.away);
+    if (!enH || !enA) return "";
+    const inner = intlOddsLineHtml(lookupIntlOdds(enH, enA)) + fivedollarLineHtml(lookupFiveDollar(enH, enA)) + fcLineHtml(lookupFc(enH, enA)) + bbLineHtml(lookupBb(enH, enA)) + sgoLineHtml(lookupSgo(enH, enA)) + playereloLineHtml({ h: lookupPlayerElo(m.home), a: lookupPlayerElo(m.away) }, m.home, m.away);
+    return inner ? `<div class="card"><h3>📊 外部模型对照</h3>${inner}</div>` : "";
+  } catch (e) { return ""; }
 }
 /* v46：无密钥预测估算卡（ESPN/BSD 详情页共用）：联赛均值期望进球 + 缓存 Elo/Pi-Rating，明确标注为估算 */
 async function estimatePredCard(hName, aName, rq) {
@@ -2329,8 +2364,8 @@ async function loadLive() {
       LIVE_TOTAL_N = liveItems.length; LIVE_SRC_TXT = "ESPN 免密钥";
       $("liveCount").textContent = liveItems.length ? `（${liveItems.length} 场进行中 · ESPN 免密钥）` : "（ESPN 免密钥模式）";
       box.innerHTML = liveItems.length
-        ? liveItems.map(espnCardRow).join("") + `<p class="note" style="margin-top:6px">免密钥模式：数据源 ESPN（延迟约 1–2 分钟）；填入 BSD Token 可解锁 7,500 次/天全量秒级直播。</p>`
-        : `<div class="empty">当前五大联赛/欧冠/中超/日职暂无进行中比赛。<br><span class="note">可查看下方今日赛程，或在「⚙️ 接口设置」中填入免费 BSD Token 解锁全球 100+ 联赛实时直播。</span></div>`;
+        ? espnGroupsHtml(liveItems) + `<p class="note" style="margin-top:6px">免密钥模式：数据源 ESPN（延迟约 1–2 分钟）；填入 BSD Token 可解锁 7,500 次/天全量秒级直播。</p>`
+        : `<div class="empty">当前暂无进行中的比赛。<br><span class="note">可查看下方今日赛程，或在「⚙️ 接口设置」中填入免费 BSD Token 解锁全球 100+ 联赛实时直播。</span></div>`;
       applyLiveFilters();
     } catch (e) {
       box.innerHTML = keySetupHtml();
@@ -2391,7 +2426,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   let html = "";
   if (bsd && bsd.length) { await refreshBsdLiveStats(bsd).catch(() => {}); html += await bsdGroupsHtml(bsd).catch(() => ""); }
   if (afOnly.length) html += groupByLeague(afOnly, "live");
-  if (espnLive.length) html += espnLive.map(espnCardRow).join("");
+  if (espnLive.length) html += espnGroupsHtml(espnLive);
   if (!html) {
     html = `<div class="empty">现在没有正在进行的比赛。<br>看看下方今日热门赛事，或去「预测」里选一场提前分析。${bsdFailed ? "<br>注：BSD 暂时连不上。" : ""}${AF_LIVE_DEAD ? "<br>注：API-Football 今日额度可能已用完，乌超这类小联赛的直播暂时取不到；BSD 覆盖的主流联赛不受影响。" : ""}</div>`;
   } else if (bsdFailed) {
@@ -2420,7 +2455,10 @@ async function loadToday() {
       const espnItems = await fetchEspnBoard(false);
       if (espnItems.length) {
         /* v46：今日赛程只放未开赛/已完赛，进行中场次归「正在进行」区，避免同一场在两区重复出现 */
-        const schedItems = espnItems.filter(it => { const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state; if (st2 !== "in") return true; return !sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live; });
+        /* v77：记分板扩围后含多日场次，今日赛程只保留北京时间今日+明日两日（晚间看球场景下今晚欧战多在次日凌晨开赛），昨日完赛不再混入 */
+        const _td = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+        const _tm = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+        const schedItems = espnItems.filter(it => { const dd = cstDay(it.ev.date); if (dd !== _td && dd !== _tm) return false; const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state; if (st2 !== "in") return true; return !sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live; });
         /* v60：ESPN 按联赛拉取记分板，个别杯赛（如洲际杯）源站偶发漏回，在售竞彩场次会因此在比赛列表缺席（F12：周三001 帕尔梅拉斯-托卢卡缺失，竞彩筛选只剩 9 场）；用 matches.json 当日竞彩场次补齐 ESPN 未覆盖场次（中/英文双键去重，防重复），点卡片进预测 */
         let jcMiss = [];
         try {
@@ -2432,7 +2470,7 @@ async function loadToday() {
           schedItems.forEach(it => { const comp = it.ev.competitions && it.ev.competitions[0]; if (!comp) return; const cs = comp.competitors || []; const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1]; if (!hh || !aa || !hh.team || !aa.team) return; keysOf(espnTeamCn(hh.team), espnTeamCn(aa.team)).forEach(k => seenK.add(k)); keysOf(hh.team.displayName, aa.team.displayName).forEach(k => seenK.add(k)); });
           (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } });
         } catch (e) {}
-        box.innerHTML = schedItems.map(espnCardRow).join("") + jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。` : ""}</p>`;
+        box.innerHTML = espnGroupsHtml(schedItems) + (jcMiss.length ? `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") : "") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。` : ""}</p>`;
         applyLiveFilters();
         return;
       }
@@ -2483,7 +2521,7 @@ async function loadToday() {
     (afList || []).forEach(f => { if (!f || !f.teams || !f.teams.home || !f.teams.away) return; const ah = f.teams.home.name, aa = f.teams.away.name; keysOf(tcn(ah), tcn(aa)).forEach(k => seenK.add(k)); keysOf(ah, aa).forEach(k => seenK.add(k)); });
     let jcMiss = [];
     (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } });
-    if (jcMiss.length) html += jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。</p>`;
+    if (jcMiss.length) html += `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。</p>`;
   } catch (e) {}
   box.innerHTML = html || '<div class="empty">今天热门联赛暂无比赛。</div>';
   applyLiveFilters();
@@ -2535,7 +2573,10 @@ async function renderRegions() {
     }).join("");
     return;
   }
-  const ids = Object.keys(LG).map(Number).filter(id => curRegion === "热门" ? HOT.includes(id) : LG[id].rg === curRegion);
+  /* v77：联赛网格置顶顺序固定——欧冠、英超、西甲、德甲、意甲、法甲在前，其后接竞彩常选联赛（欧联/英冠/荷甲/葡超/日职/韩K/澳超/巴甲/美职/沙特/亚冠精英/中超），其余保持原序 */
+  const LG_ORDER = [2, 39, 140, 78, 135, 61, 3, 40, 88, 94, 98, 292, 188, 71, 253, 307, 17, 169];
+  const ids = Object.keys(LG).map(Number).filter(id => curRegion === "热门" ? HOT.includes(id) : LG[id].rg === curRegion)
+    .sort((a, b) => { const ia = LG_ORDER.indexOf(a), ib = LG_ORDER.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
   grid.innerHTML = ids.map(id => `<div class="lgcard" onclick="openLeague(${id})"><img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'"><div class="n" title="${esc(lang === "en" ? LG[id].en : LG[id].cn)}">${lang === "en" ? LG[id].en : LG[id].cn}</div><div class="c">${lang === "en" ? (REGION_EN[LG[id].rg] || "") : LG[id].ct}</div></div>`).join("");
 }
 function setRegion(r) { curRegion = r; renderRegions(); }
@@ -2614,6 +2655,7 @@ function ofMatchRow(m) {
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}">${crestImg(m.home)}<span class="nm">${tnm(m.home)}</span><span class="sc">${done ? m.hg : ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}">${crestImg(m.away)}<span class="nm">${tnm(m.away)}</span><span class="sc">${done ? m.ag : ""}</span></div>
     ${m.ht ? `<div class="msub"><span><span class="htico">HT</span> ${esc(m.ht)}</span></div>` : ""}
+    ${(() => { if (done) return ""; const fc = (typeof FC_CACHE !== "undefined" && FC_CACHE) ? lookupFc(m.home, m.away) : null; return fc ? `<div class="msub"><span>FC 模型：主胜 ${(fc.probHome * 100).toFixed(0)}% · 平 ${(fc.probDraw * 100).toFixed(0)}% · 客胜 ${(fc.probAway * 100).toFixed(0)}%</span></div>` : ""; })()}
   </div><div>${m.round ? `<span class="badge lgbadge">${esc(m.round)}</span>` : ""}</div></div>`;
 }
 let FD_CACHE = undefined, INTL_ODDS = undefined;
@@ -2710,8 +2752,37 @@ async function loadCrosscheckCache() {
   if (i && i.matched > 0) parts.push(`Sportradar ${i.matched}/${i.checked}`);
   /* v76：TheStatsAPI Starter 试用（至 2026-12-16，试用总盘 200 次）为覆盖型核对源，仅命中时展示 */
   if (j && j.matched > 0) parts.push(`TheStatsAPI ${j.matched}/${j.checked}`);
+  /* v77：逐场核对映射——统计每场竞彩对阵被多少个源的赛程表覆盖，供竞猜行展示「✓ N 源已核对」；
+     各源 matches/fixtures 的中英队名变体都入键，查询侧用同一归一化函数 */
+  const pairSrc = new Map();
+  const addPair = (src, h, a2) => { if (!h || !a2) return; const k = _pnorm77(h) + "|" + _pnorm77(a2); if (!k.replace(/\|/g, "")) return; if (!pairSrc.has(k)) pairSrc.set(k, new Set()); pairSrc.get(k).add(src); };
+  const feedPairs = (src, list) => (list || []).forEach(mt => {
+    if (!mt) return;
+    addPair(src, mt.home, mt.away);
+    if (mt.homeEn) addPair(src, mt.homeEn, mt.awayEn);
+    addPair(src, tcn(mt.home || ""), tcn(mt.away || ""));
+    if (mt.homeEn) addPair(src, tcn(mt.homeEn), tcn(mt.awayEn));
+  });
+  feedPairs("OpenFoot", e && e.matches);
+  feedPairs("Football Charts", f && f.fixtures);
+  feedPairs("iSports", g && g.matches);
+  feedPairs("SportsGameOdds", h && h.matches);
+  feedPairs("Sportradar", i && i.matches);
+  feedPairs("TheStatsAPI", j && j.matches);
+  XCHK_PAIRS = pairSrc;
   XCHK_CACHE = parts.length ? { text: parts.join(" · "), ss: ssHit } : null;
   return XCHK_CACHE;
+}
+let XCHK_PAIRS = null;
+function _pnorm77(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, ""); }
+function xchkCount(m) {
+  if (!XCHK_PAIRS || !m) return 0;
+  const ks = [_pnorm77(m.home) + "|" + _pnorm77(m.away)];
+  const eh = jcEnName(m.home), ea = jcEnName(m.away);
+  if (eh && ea) ks.push(_pnorm77(eh) + "|" + _pnorm77(ea));
+  let best = 0;
+  ks.forEach(k => { const s = XCHK_PAIRS.get(k); if (s) best = Math.max(best, s.size); });
+  return best;
 }
 /* v63：FPL 官方英超球员状态缓存（Fantasy Premier League 公开接口，免 Key） */
 let FPL_CACHE = undefined;
@@ -2762,6 +2833,21 @@ async function loadSdpCache() {
 }
 /* v68：PlayerElo 球员级 Elo 缓存（核心球员 Elo 展示，仅展示、不参与本站模型计算） */
 let PLAYERELO_CACHE = undefined;
+/* v77：SportScore 积分榜缓存——此前只被交叉核对计数消费，其欧冠/欧联/世界杯积分榜从未展示，现接入联赛页回退链 */
+let SS_CACHE = undefined;
+async function loadSportscoreCache() {
+  if (SS_CACHE !== undefined) return SS_CACHE;
+  return _loadCacheJson("sportscore_cache.json", j => !!(j && j.standings), v => { SS_CACHE = v; });
+}
+function ssLeagueData(id) {
+  if (!SS_CACHE || !SS_CACHE.standings) return null;
+  const slug = { 2: "uefa-champions-league", 3: "uefa-europa-league", 1: "fifa-world-cup" }[id];
+  const c = slug ? SS_CACHE.standings[slug] : null;
+  if (!c || !(c.tables || []).length) return null;
+  const rows = [];
+  c.tables.forEach(t => (t.rows || []).forEach(r => rows.push({ team_name: r.team, position: r.pos, played: r.p, won: r.w, drawn: r.d, lost: r.l, gf: r.gf, ga: r.ga, pts: r.pts, form: r.form || "" })));
+  return rows.length ? { season: "", name: c.competition || "", standings: rows, recent: [], upcoming: [] } : null;
+}
 async function loadPlayereloCache() {
   if (PLAYERELO_CACHE !== undefined) return PLAYERELO_CACHE;
   return _loadCacheJson("playerelo_cache.json", j => !!(j && j.teams), v => { PLAYERELO_CACHE = v; });
@@ -2780,6 +2866,23 @@ function playereloLineHtml(pe, hn, an) {
   const row = (t, nm) => t ? `<div class="kv"><span>核心球员 Elo · ${esc(nm)}</span><b>${t.top.map(p => esc(p.name) + " " + p.elo).join(" · ")}（全队均 ${t.avg}）</b></div>` : "";
   const h = row(pe.h, hn) + row(pe.a, an);
   return h ? h + `<p class="note" style="margin-top:2px">球员 Elo 来自 PlayerElo，仅展示、不参与模型计算</p>` : "";
+}
+/* v77：球队页补充区——核心球员 Elo（PlayerElo）+ 球员状态（FPL 官方，仅英超队有数据）。
+   这两份数据此前只出现在预测卡里，球队页从未展示；调用前需先 loadPlayereloCache/loadFplCache */
+function peFplHtml(enName) {
+  let h = "";
+  const pe = lookupPlayerElo(enName);
+  if (pe && (pe.top || []).length) {
+    h += `<div class="card"><h3>⭐ 核心球员 Elo（PlayerElo）</h3>` +
+      pe.top.map(p => `<div class="kv"><span>${esc(p.name)} · ${esc(p.pos || "")}</span><b>${p.elo}</b></div>`).join("") +
+      `<div class="kv"><span>全队平均 Elo</span><b>${pe.avg}</b></div></div>`;
+  }
+  const ft = (typeof FPL_CACHE !== "undefined" && FPL_CACHE && FPL_CACHE.teams) ? FPL_CACHE.teams[enName] : null;
+  if (ft && (ft.flags || []).length) {
+    h += `<div class="card"><h3>🚑 球员状态（FPL 官方）</h3>` +
+      ft.flags.map(p => `<div class="kv"><span>${esc(p.name)} · ${esc(p.pos || "")}</span><b>${esc(p.status)}${p.chance != null ? " · 出场概率 " + p.chance + "%" : ""}</b></div>${p.note ? `<p class="note" style="margin:1px 0 5px">${esc(p.note)}</p>` : ""}`).join("") + `</div>`;
+  }
+  return h;
 }
 /* v65：Football Charts（基线模型概率）与 Bet Better（CC BY 4.0 开放模型主胜率）缓存；v67：FC 升级 Key 层（200 次/日、全联赛）。
    两者都只是外部模型对照，仅展示、不参与本站 λ 与概率计算；缓存缺失时行为与此前一致。 */
@@ -2946,6 +3049,16 @@ async function openCacheTeam(teamName, leagueId) {
       <div class="note" style="margin-top:6px">开赛时间：${esc(nextM.date)} ${esc(nextM.time || "待定")}</div>
     </div>`;
   }
+  /* v77：走势汇总（近10场胜平负/进失球）+ 核心球员/球员状态补充区 */
+  const last10 = recent.filter(m => m.hg != null && m.ag != null).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
+  if (last10.length) {
+    let w2 = 0, d2 = 0, l2 = 0, gf2 = 0, ga2 = 0;
+    last10.forEach(m => { const isH = m.home === teamName; const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; gf2 += gf; ga2 += ga; if (gf > ga) w2++; else if (gf === ga) d2++; else l2++; });
+    const n2 = w2 + d2 + l2;
+    html += `<div class="card"><h3>📈 近${n2}场走势</h3><div class="kv"><span>战绩</span><b>${w2}胜 ${d2}平 ${l2}负</b></div><div class="kv"><span>进 / 失</span><b>${gf2} / ${ga2}</b></div><div class="kv"><span>场均进球 / 场均失球</span><b>${(gf2 / n2).toFixed(2)} / ${(ga2 / n2).toFixed(2)}</b></div></div>`;
+  }
+  await Promise.all([loadPlayereloCache(), loadFplCache()]).catch(() => {});
+  html += peFplHtml(teamName);
   const allMs = upcoming.map(m => ({ ...m, _up: true })).concat(recent.map(m => ({ ...m, _up: false })));
   const byMonth = {};
   allMs.forEach(m => { const mk = (m.date || "").slice(0, 7).replace("-", "/") || "近期"; (byMonth[mk] = byMonth[mk] || []).push(m); });
@@ -2976,6 +3089,8 @@ async function openLeague(id) {
   const lg = LG[id] || { cn: "联赛", ct: "" };
   const box = $("leagueDetail");
   box.innerHTML = '<div class="spin">加载联赛数据…</div>';
+  /* v77：预加载 Football Charts 模型概率，缓存联赛页的赛程行可附带外部模型对照（ofMatchRow 同步查 FC_CACHE） */
+  await loadFcCache().catch(() => {});
   if (getBsdKey()) {
     const bid = await resolveBsdLeagueId(id, lg).catch(() => null);
     if (bid) {
@@ -3025,6 +3140,15 @@ async function openLeague(id) {
     box.innerHTML = renderOpenFootballLeague(id, lg, sdpLg, sdpAll.updatedAt, "Sports Data Platform");
     return;
   }
+  /* v77：SportScore 积分榜（欧冠/欧联/世界杯）接入回退链，展示时按其条款挂署名 */
+  await loadSportscoreCache();
+  const ssLg = ssLeagueData(id);
+  if (ssLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, ssLg, SS_CACHE.updatedAt, "SportScore") +
+      `<p class="note" style="margin-top:8px">Powered by <a href="https://sportscore.com/" target="_blank" rel="dofollow">SportScore</a></p>`;
+    return;
+  }
+
   try {
     let season = 2026, firstErr = "";
     const grab = async (p, ttl) => { try { return await api(p, ttl); } catch (e) { if (!firstErr && e.message !== "NO_KEY") firstErr = e.message; if (e.message === "NO_KEY") throw e; return []; } };
@@ -3128,7 +3252,12 @@ async function openTeam(id) {
       </div>`;
     }
     if (next && next.length) html += `<div class="card"><h3>后续赛程</h3>${next.map(f=>matchRow(f,"data")).join("")}</div>`;
-    html += `<div class="card"><h3>近 ${done.length} 场战绩（${w}胜 ${d}平 ${done.length-w-d}负）</h3>${done.map(f=>fxLine(f, id)).join("")}
+    /* v77：核心球员 Elo + FPL 球员状态补充区（此前仅预测卡展示） */
+    await Promise.all([loadPlayereloCache(), loadFplCache()]).catch(() => {});
+    html += peFplHtml(t.name);
+    let gfT = 0, gaT = 0;
+    done.forEach(f => { const isH = f.teams.home.id === id; gfT += isH ? f.goals.home || 0 : f.goals.away || 0; gaT += isH ? f.goals.away || 0 : f.goals.home || 0; });
+    html += `<div class="card"><h3>近 ${done.length} 场战绩（${w}胜 ${d}平 ${done.length-w-d}负）</h3><div class="kv"><span>近${done.length}场进 / 失</span><b>${gfT} / ${gaT}</b></div>${done.map(f=>fxLine(f, id)).join("")}
       <p style="margin-top:10px"><button class="btn ghost" onclick="loadCorners(${id}, this, 0)">加载近5场角球 / 罚牌数据</button></p><div id="corners-${id}"></div></div>`;
     box.innerHTML = html;
   } catch (e) {
@@ -3589,7 +3718,7 @@ function jcRow(m) {
   const od = (lb, v) => `<span class="od">${lb}<b>${v != null ? Number(v).toFixed(2) : "--"}</b></span>`;
   const grid = (obj, keys) => `<div class="odgrid">${keys.map(k => `<span>${k} <b>${obj && obj[k] != null ? Number(obj[k]).toFixed(2) : "--"}</b></span>`).join("")}</div>`;
   return `<div class="jcrow">
-    <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span style="margin-left:auto">${esc(String(m.deadline || "").replace(/\s*截止$/, ""))} 截止</span></div>
+    <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(m.league)}</span><span>${esc(m.kickoff)} 开赛</span><span class="xchk77" data-xh="${esc(m.home)}" data-xa="${esc(m.away)}" style="color:var(--grn);font-weight:600"></span><span style="margin-left:auto">${esc(String(m.deadline || "").replace(/\s*截止$/, ""))} 截止</span></div>
     <div class="teams" onclick="predictJCByCode('${esc(m.code)}')" title="点此查看预测" style="cursor:pointer"><span>${jcLogo(m.home)}${jcName(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${jcLogo(m.away)}${jcName(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><span class="predgo">预测 ›</span></div>
     <div class="odrow">${od("胜", m.spf[0])}${od("平", m.spf[1])}${od("负", m.spf[2])}</div>
     ${(() => { const mv = devigOdds(m.spf); return mv ? `<div class="impbar"><span>去水隐含</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
@@ -3599,7 +3728,7 @@ function jcRow(m) {
       <p class="note" style="margin-top:6px">总进球</p>${grid(m.tg, Object.keys(m.tg || {}))}
       <p class="note" style="margin-top:6px">半全场</p>${grid(m.htft, Object.keys(m.htft || {}))}
     </details>
-    <div style="margin-top:8px"><button class="btn ghost sm" onclick="loadJCBg(this,'${esc(m.code)}')">📊 两队背景（近5场）</button><div class="jcbg"></div></div>
+    <div style="margin-top:8px"><button class="btn ghost sm" onclick="loadJCBg(this,'${esc(m.code)}')">📊 两队背景（近10场）</button><div class="jcbg"></div></div>
   </div>`;
 }
 const JC_BY_CODE = {};
@@ -3610,7 +3739,7 @@ async function loadJingcai() {
     Object.keys(JC_BY_CODE).forEach(k => delete JC_BY_CODE[k]);
     (d.matches || []).forEach(m => JC_BY_CODE[m.code] = m);
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => JC_BY_CODE[m.code] = m));
-    let html = `<div class="jcmeta">销售日：${esc(d.dateLabel || d.salesDate || "")} · 更新于 ${esc(d.updatedAt || "")}<br>数据来源：${esc(d.source || "")} · 每 30 分钟自动同步官网最新场次与赔率</div>` +
+    let html = `<div class="jcmeta">销售日：${esc(d.dateLabel || d.salesDate || "")} · 更新于 ${esc(d.updatedAt || "")}<br>数据来源：${esc(d.source || "")} · 每 5 分钟自动同步官网最新场次与赔率</div>` +
     d.matches.map(jcRow).join("");
     (d.upcomingDays || []).forEach(day => {
       if (!(day.matches || []).length) return;
@@ -3621,6 +3750,11 @@ async function loadJingcai() {
     box.innerHTML = html;
     /* v62：赛程交叉核对摘要（KickoffAPI/SoccerDataAPI 低频核对缓存）；无缓存则整行隐藏 */
     loadCrosscheckCache().then(x => {
+      /* v77：逐场填充核对标记（该场被几个数据源的赛程表覆盖） */
+      document.querySelectorAll(".xchk77").forEach(el => {
+        const n = xchkCount({ home: el.dataset.xh, away: el.dataset.xa });
+        if (n > 0) el.textContent = n >= 2 ? `✓ ${n} 源已核对` : "✓ 已核对";
+      });
       const el = $("jcXchk62");
       if (el && x && x.text) {
         el.style.display = ""; el.textContent = "赛程交叉核对（匹配/总场次）：" + x.text;
@@ -3692,16 +3826,24 @@ async function loadJCBg(btn, code) {
   btn.disabled = true;
   box.innerHTML = '<div class="spin">加载两队近况…</div>';
   try {
+    await Promise.all([loadPlayereloCache(), loadFplCache()]).catch(() => {});
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
     if (!hid || !aid) throw new Error("这两支球队暂时没在数据库匹配到");
     const [hf, af] = await Promise.all([teamSeasonFx(hid), teamSeasonFx(aid)]);
     const block = (id, name, list) => {
-      const rows = fxLast(list, 5);
-      let gf = 0, ga = 0;
-      rows.forEach(f => { const isH = f.teams.home.id === id; gf += isH ? f.goals.home || 0 : f.goals.away || 0; ga += isH ? f.goals.away || 0 : f.goals.home || 0; });
-      return `<div><div style="font-weight:700;font-size:13.5px">${esc(name)}${id === hid && m.hr ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.hr}]</span>` : ""}${id === aid && m.ar ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.ar}]</span>` : ""}</div><div style="font-size:11.5px;color:var(--mut);margin:2px 0 4px">近${rows.length}场 进${gf} 失${ga}</div>${rows.map(f => fxLine(f, id)).join("") || '<div class="empty">暂无数据</div>'}</div>`;
+      const rows = fxLast(list, 10);
+      let gf = 0, ga = 0, w3 = 0, d3 = 0, l3 = 0;
+      rows.forEach(f => { const isH = f.teams.home.id === id; const s = isH ? f.goals.home || 0 : f.goals.away || 0, c = isH ? f.goals.away || 0 : f.goals.home || 0; gf += s; ga += c; if (s > c) w3++; else if (s === c) d3++; else l3++; });
+      /* v77：背景区补核心球员 Elo 均值与 FPL 球员状态（英超队） */
+      const pe = lookupPlayerElo(name);
+      const ft = (typeof FPL_CACHE !== "undefined" && FPL_CACHE && FPL_CACHE.teams) ? FPL_CACHE.teams[jcEnName(name)] : null;
+      return `<div><div style="font-weight:700;font-size:13.5px">${esc(name)}${id === hid && m.hr ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.hr}]</span>` : ""}${id === aid && m.ar ? ` <span style="color:var(--mut);font-size:11px">[排名 ${m.ar}]</span>` : ""}</div><div style="font-size:11.5px;color:var(--mut);margin:2px 0 4px">近${rows.length}场 ${w3}胜${d3}平${l3}负 · 进${gf} 失${ga}${pe ? ` · 核心球员 Elo 均值 ${pe.avg}` : ""}</div>${ft && (ft.flags || []).length ? `<div style="font-size:11.5px;color:var(--mut);margin:0 0 4px">🚑 ${ft.flags.slice(0, 3).map(p => esc(p.name) + " " + esc(p.status)).join("、")}</div>` : ""}${rows.map(f => fxLine(f, id)).join("") || '<div class="empty">暂无数据</div>'}</div>`;
     };
-    box.innerHTML = `<div class="jcbg-grid">${block(hid, m.home, hf)}${block(aid, m.away, af)}</div>`;
+    /* v77：历史交锋（两队赛季赛程中直接对话的最近 3 次） */
+    const h2h = hf.filter(f => (f.teams.home.id === hid && f.teams.away.id === aid) || (f.teams.home.id === aid && f.teams.away.id === hid))
+      .sort((x, y) => new Date(y.fixture.date) - new Date(x.fixture.date)).slice(0, 3);
+    const h2hHtml = h2h.length ? `<div style="margin-top:10px"><div style="font-weight:700;font-size:13.5px">⚔️ 历史交锋（近${h2h.length}次）</div>${h2h.map(f => `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="vs">${esc(tcn(f.teams.home.name))} <b>${f.goals.home}:${f.goals.away}</b> ${esc(tcn(f.teams.away.name))}</span><span class="cp">${esc(leagueCN(f.league))}</span></div>`).join("")}</div>` : "";
+    box.innerHTML = `<div class="jcbg-grid">${block(hid, m.home, hf)}${block(aid, m.away, af)}</div>` + h2hHtml;
   } catch (e) {
     box.innerHTML = `<div class="empty">${e.message === "NO_KEY" ? "请先设置密钥" : esc(e.message)}</div>`;
     btn.disabled = false;
@@ -3752,7 +3894,16 @@ async function loadPredictHub() {
       if (bsdToday.length) { $("hotPredictList").innerHTML = await bsdTodayGroupsHtml(bsdToday); return; }
     }
     if (e.message !== "NO_KEY") $("hotPredictList").innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
-    else $("hotPredictList").innerHTML = keySetupHtml();
+    else {
+      /* v77：无 Key 时热门列表改走 ESPN 分组赛程（此前直接显示 Key 设置卡，访客看不到任何热门场次）；点卡片进 ESPN 详情页自动出预测 */
+      try {
+        const items = await fetchEspnBoard(false);
+        const _td = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+        const _tm = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+        const todays = items.filter(it => { const dd = cstDay(it.ev.date); return dd === _td || dd === _tm; });
+        $("hotPredictList").innerHTML = todays.length ? espnGroupsHtml(todays) : keySetupHtml();
+      } catch (e2) { $("hotPredictList").innerHTML = keySetupHtml(); }
+    }
   }
 }
 /* v56：队名→API 队 ID 持久缓存（fp3_teamid_cache，英文名为键，7 天有效）——重复看同队直接跳过 /teams?search */
@@ -4655,7 +4806,7 @@ async function predictJC(i, forceOpen) {
       if (xp) { p = xp.p; hid = xp.hid; aid = xp.aid; }
     }
     if (!p) {
-      if (idErr) { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + keySetupHtml(); return; }
+      if (idErr) { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + (await estRefsHtml(m)) + keySetupHtml(); return; }
       if (hid && aid) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
@@ -4742,7 +4893,7 @@ async function predictJC(i, forceOpen) {
     });
   } catch (e) {
     if (gen !== jcpGen) return;
-    if (e.message === "NO_KEY") { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + (await estRefsHtml(m)) + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
@@ -4942,7 +5093,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-77";
+const APP_VER = "20261209-78";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
