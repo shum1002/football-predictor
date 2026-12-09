@@ -20,6 +20,10 @@ sync_jingcai.py — 竞彩足球数据同步（GitHub Actions 版，纯 Python �
     （zx.500.com 开奖页有 JS 机器人挑战，标准库无法通过）→ 始终保留旧 results，绝不清空。
   - 主赛程页抓取失败或解析不到任何在售场次 → 以非零码退出且不写文件，
     保证 workflow 不会提交降级数据（旧数据原样保留在仓库里）。
+  - F23（2026-12-09）：销售日切换后未开赛场次结转——500 主赛程页只列当前销售日，
+    上一销售日尚未开赛的场次（如周三 01:45 场在 22:00 即下架）会被整批丢掉。
+    旧文件里开赛时间仍在未来的场次结转到原销售日分组保留（赔率沿用旧值，
+    源站已不再列出、无法刷新），直至开赛时间已过才自然下架。
   - 与旧文件相比（忽略 updatedAt）无变化 → 不改写文件（保留旧 updatedAt），
     workflow 的 git diff 为空、不会产生无意义提交。
   - updatedAt 使用北京时间（UTC+8）。
@@ -198,6 +202,24 @@ def parse_beidan(html):
     return rows
 
 
+def _kickoff_dt(kickoff, sales_date):
+    """kickoff 形如 '12-10 01:45' → 北京时间 datetime；缺失/非法返回 None。
+    跨年：开赛月份 < 销售月份时年份 +1（如销售日 12-31、开赛 01-01）。"""
+    mt = re.match(r"(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})", kickoff or "")
+    if not mt:
+        return None
+    try:
+        sy, sm, _sd = (int(x) for x in str(sales_date).split("-"))
+    except (ValueError, TypeError):
+        return None
+    mo, dy, hh, mm = (int(x) for x in mt.groups())
+    yr = sy + (1 if mo < sm else 0)
+    try:
+        return datetime(yr, mo, dy, hh, mm, tzinfo=BJ)
+    except ValueError:
+        return None
+
+
 def old_index(old):
     """旧文件按 (salesDate, code) 索引，供玩法页抓取失败时逐场兜底。"""
     idx = {}
@@ -258,6 +280,30 @@ def main():
     days_sorted = sorted(by_day.keys())
     for sd in days_sorted:
         by_day[sd].sort(key=lambda x: (re.sub(r"\D", "", x["code"]).zfill(4), x["code"]))
+
+    # F23：销售日切换后未开赛场次结转（见文件头行为约定）
+    if old:
+        now_bj = datetime.now(BJ)
+        old_days = [(old.get("salesDate"), old.get("matches", []))]
+        old_days += [(d.get("salesDate"), d.get("matches", [])) for d in old.get("upcomingDays", [])]
+        fresh_keys = {(sd, m.get("code")) for sd, ms in by_day.items() for m in ms}
+        carried = 0
+        for sd, ms in old_days:
+            if not sd:
+                continue
+            for m in ms:
+                if (sd, m.get("code")) in fresh_keys:
+                    continue
+                ko = _kickoff_dt(m.get("kickoff", ""), sd)
+                if ko is None or ko <= now_bj:
+                    continue
+                by_day.setdefault(sd, []).append(m)
+                carried += 1
+        if carried:
+            print(f"[carry] 结转未开赛旧场次 {carried} 场", file=sys.stderr)
+            for sd in by_day:
+                by_day[sd].sort(key=lambda x: (re.sub(r"\D", "", x["code"]).zfill(4), x["code"]))
+            days_sorted = sorted(by_day.keys())
 
     # 源站联赛名纠错（2026-12-09 实测：500彩票网把洲际杯标为笼统“杯赛”，
     # ESPN fifa.intercontinental_cup（下划线）记分板已核实帕尔梅拉斯vs托卢卡；仅当源站写“杯赛”时才纠正）
