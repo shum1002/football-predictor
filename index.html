@@ -941,7 +941,12 @@ function liveWinProbs(min, hg, ag, rcH, rcA) {
 function liveProbBar(min, hg, ag, rcH, rcA) {
   const lp = liveWinProbs(min, hg, ag, rcH, rcA);
   if (!lp) return "";
-  const hp = (lp.hw * 100).toFixed(0), dp = (lp.dr * 100).toFixed(0), ap = (lp.aw * 100).toFixed(0);
+  /* v84：最大余数法取整——此前三项各自 toFixed(0)，会出现 44+26+31=101% 这类和不为 100 的显示 */
+  const raw = [lp.hw * 100, lp.dr * 100, lp.aw * 100];
+  const base = raw.map(v => Math.floor(v));
+  let rem = 100 - base.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - base[i], i]).sort((a, b) => b[0] - a[0]).slice(0, rem).forEach(([, i]) => base[i]++);
+  const hp = base[0], dp = base[1], ap = base[2];
   return `<div class="lpwrap"><div class="lpbar"><i style="width:${(lp.hw*100).toFixed(1)}%;background:var(--red)"></i><i style="width:${(lp.dr*100).toFixed(1)}%;background:#64748b"></i><i style="width:${(lp.aw*100).toFixed(1)}%;background:var(--acc)"></i></div><div class="lptxt"><span>实时主 ${hp}%</span><span>平 ${dp}%</span><span>客 ${ap}%</span></div></div>`;
 }
 let BSD_LIVE_STATS = {};
@@ -3198,15 +3203,16 @@ async function loadSdpCache() {
 /* v68：PlayerElo 球员级 Elo 缓存（核心球员 Elo 展示，仅展示、不参与本站模型计算） */
 let PLAYERELO_CACHE = undefined;
 /* v77：SportScore 积分榜缓存——此前只被交叉核对计数消费，其欧冠/欧联/世界杯积分榜从未展示，现接入联赛页回退链 */
-let SS_CACHE = undefined;
+/* v84：改名 SS_STANDINGS_CACHE——此前与 SportScore 直播缓存 let SS_CACHE 重名，跨 <script> 块共享全局词法作用域导致本块实例化即抛 SyntaxError，整块函数（loadCrosscheckCache/renderRegions/openLeague/loadFootballDataCache）全部未定义，引发 F17–F19 */
+let SS_STANDINGS_CACHE = undefined;
 async function loadSportscoreCache() {
-  if (SS_CACHE !== undefined) return SS_CACHE;
-  return _loadCacheJson("sportscore_cache.json", j => !!(j && j.standings), v => { SS_CACHE = v; });
+  if (SS_STANDINGS_CACHE !== undefined) return SS_STANDINGS_CACHE;
+  return _loadCacheJson("sportscore_cache.json", j => !!(j && j.standings), v => { SS_STANDINGS_CACHE = v; });
 }
 function ssLeagueData(id) {
-  if (!SS_CACHE || !SS_CACHE.standings) return null;
+  if (!SS_STANDINGS_CACHE || !SS_STANDINGS_CACHE.standings) return null;
   const slug = { 2: "uefa-champions-league", 3: "uefa-europa-league", 1: "fifa-world-cup" }[id];
-  const c = slug ? SS_CACHE.standings[slug] : null;
+  const c = slug ? SS_STANDINGS_CACHE.standings[slug] : null;
   if (!c || !(c.tables || []).length) return null;
   const rows = [];
   c.tables.forEach(t => (t.rows || []).forEach(r => rows.push({ team_name: r.team, position: r.pos, played: r.p, won: r.w, drawn: r.d, lost: r.l, gf: r.gf, ga: r.ga, pts: r.pts, form: r.form || "" })));
@@ -3508,7 +3514,7 @@ async function openLeague(id) {
   await loadSportscoreCache();
   const ssLg = ssLeagueData(id);
   if (ssLg) {
-    box.innerHTML = renderOpenFootballLeague(id, lg, ssLg, SS_CACHE.updatedAt, "SportScore") +
+    box.innerHTML = renderOpenFootballLeague(id, lg, ssLg, SS_STANDINGS_CACHE.updatedAt, "SportScore") +
       `<p class="note" style="margin-top:8px">Powered by <a href="https://sportscore.com/" target="_blank" rel="dofollow">SportScore</a></p>`;
     return;
   }
@@ -5453,11 +5459,12 @@ async function loadStatsTab() {
 }
 
 /* ---------- 初始化 ---------- */
+/* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
+const APP_VER = "20261209-84";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-83";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
