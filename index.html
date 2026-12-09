@@ -2063,7 +2063,7 @@ async function estimatePredCard(hName, aName, rq) {
     lh0 = Math.min(4.2, Math.max(0.15, lh0)); la0 = Math.min(4.2, Math.max(0.15, la0));
     const pr0 = predict(lh0, la0, rq);
     /* v62：同时返回预测对象 p（供 predictJC 的估算卡分支落盘快照——此前估算卡只返 HTML，001 这类无 ESPN 队名 ID 的场次展开后从不存档，复盘只能靠系统日志） */
-    return { html: `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
+    return { html: `<div class="card"><h3><span>🔮 预测（样本估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。本场暂未取到两队真实赛果样本，按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；取到真实样本的场次会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
   } catch (e) { return { html: "", p: null }; }
 }
 /* v66：详情页预测口径统一（F14）——BSD/ESPN 详情页此前恒用 estimatePredCard（联赛均值估算），与「预测」列表的 predictJC（BSD→AF→ESPN 免 Key 实算）同一场次两处数值矛盾（如 007 斯图加特 77.3% vs 42.7%）。
@@ -2110,14 +2110,17 @@ async function detailComputePrediction(hEn, aEn, lgCn, koMs) {
     }
   } catch (e) { /* NO_KEY 等，落到 ESPN 通道 */ }
   const ep = await espnComputePrediction(m).catch(() => null);
-  return ep ? ep.p : null;
+  if (ep) return ep.p;
+  /* v76（F15）：详情页升级链同补跨源数据档（洲际杯等杯赛对阵） */
+  const xp = await xsComputePrediction(m).catch(() => null);
+  return xp ? xp.p : null;
 }
 function detailPredCardHtml(p, hn, an) {
   const mc = p.r.mat ? mcFromMatrix(p.r.mat, 10000) : null;
   const mm = mcMinuteSim(p.lh, p.la, null, null, 6000);
   const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, hn, an) : "";
   return `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, hn, an)}${mc ? mcHtml(mc, mm, hn, an) : ""}${upsetRadarHtml(p.r, null, p.intl)}${eloLineHtml(p.elo, hn, an)}${piLineHtml(p.pi, hn, an)}${restLineHtml(p.rest, hn, an)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, hn, an)}${intlTbl}${modelBreakdownHtml(p.r, hn, an)}
-      <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+      <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}${p.srcXs ? `数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
 }
 function detailPredUpgrade(slotId, hEn, aEn, lgCn, koMs) {
   detailComputePrediction(hEn, aEn, lgCn, koMs).then(p => {
@@ -4009,6 +4012,37 @@ async function espnComputePrediction(m) {
   if (!p.srcEspn) return null;
   return { p, hid, aid };
 }
+/* v76（F15）：跨源数据预测——杯赛跨联赛对阵（洲际杯等）在本场联赛 slug 下两队赛程为空，
+   ESPN 档实算不出；sync_xs_teams.py 已把这类球队的主联赛近场赛果补进 xs_teams_cache.json，
+   本档在 ESPN 档与样本估算之间用同一 computePrediction 口径实算，样本为真实赛果而非估算 */
+let XS_CACHE = undefined;
+async function loadXsCache() {
+  if (XS_CACHE !== undefined) return XS_CACHE;
+  return _loadCacheJson("xs_teams_cache.json", j => !!(j && j.teams), v => { XS_CACHE = v; });
+}
+function xsTeamEntry(enName) {
+  if (!XS_CACHE || !XS_CACHE.teams || !enName) return null;
+  if (XS_CACHE.teams[enName]) return XS_CACHE.teams[enName];
+  const n = normTN(enName);
+  const key = Object.keys(XS_CACHE.teams).find(k => { const b = normTN(k); return !!b && !!n && (b === n || b.indexOf(n) >= 0 || n.indexOf(b) >= 0); });
+  return key ? XS_CACHE.teams[key] : null;
+}
+async function xsComputePrediction(m) {
+  const enH = jcEnName(m.home), enA = jcEnName(m.away);
+  if (!enH || !enA) return null;
+  await loadXsCache().catch(() => null);
+  const eh = xsTeamEntry(enH), ea = xsTeamEntry(enA);
+  if (!eh || !ea || !eh.id || !ea.id) return null;
+  const byId = {};
+  byId[eh.id] = eh.fixtures || [];
+  byId[ea.id] = ea.fixtures || [];
+  const fxOf = id => Promise.resolve(byId[id] || []);
+  const p = await computePrediction(eh.id, ea.id, 0, m.home, m.away, null, m.rq, m.league, fxOf);
+  if (!p) return null;
+  p.srcXs = Math.min((p.hf || []).length, (p.af || []).length);
+  if (!p.srcXs) return null;
+  return { p, hid: eh.id, aid: ea.id };
+}
 function espnLineupsFrom(j) {
   if (!j || !Array.isArray(j.rosters)) return null;
   const out = { home: null, away: null };
@@ -4565,7 +4599,7 @@ function renderReview() {
   box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3>${learnSummaryHtml(learn)}
     <div style="display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px">${chips}</div>
     ${dayMatches.map(reviewRowHtml).join("")}
-    <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。系统日志条目来自 VM 整合模型重预测（ESPN 近10场数据），与页面无密钥估算口径不同，仅供对照。</p></div>`;
+    <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。系统日志条目来自 VM 整合模型重预测（ESPN 近10场数据），与页面样本估算口径不同，仅供对照。</p></div>`;
 }
 /* 页面加载即合并系统日志并自动评分，保证 results[] 滚出 3 天窗口前已评分入库 */
 if (typeof document !== "undefined") {
@@ -4615,7 +4649,13 @@ async function predictJC(i, forceOpen) {
       if (ep) { p = ep.p; hid = ep.hid; aid = ep.aid; }
     }
     if (!p) {
-      if (idErr) { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
+      /* v76（F15）：跨源数据档——杯赛跨联赛对阵 ESPN 本场 slug 无样本时，用补充缓存的主联赛真实赛果实算 */
+      const xp = await xsComputePrediction(m).catch(() => null);
+      if (gen !== jcpGen) return;
+      if (xp) { p = xp.p; hid = xp.hid; aid = xp.aid; }
+    }
+    if (!p) {
+      if (idErr) { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + keySetupHtml(); return; }
       if (hid && aid) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
@@ -4639,7 +4679,7 @@ async function predictJC(i, forceOpen) {
       if (p.learnAdj) h += `<div class="kv"><span>学习修正</span><b>${p.learnAdj.lines.map(esc).join("；")}</b></div>`;
       return h;
     };
-    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}${p.srcEspn ? `。数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
+    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}${p.srcEspn ? `。数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果` : ""}${p.srcXs ? `。数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
     const setSlot = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     const refreshDyn = () => {
       if (gen !== jcpGen) return;
@@ -4664,7 +4704,7 @@ async function predictJC(i, forceOpen) {
       setSlot("jcpFoot", footHtml());
     };
     const waitBox = t => `<p class="note" style="margin-top:10px">${t}</p>`;
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
     avP.then(v => {
       if (gen !== jcpGen) return;
       av = v;
@@ -4702,7 +4742,7 @@ async function predictJC(i, forceOpen) {
     });
   } catch (e) {
     if (gen !== jcpGen) return;
-    if (e.message === "NO_KEY") { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`) + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
@@ -4902,7 +4942,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-76";
+const APP_VER = "20261209-77";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
