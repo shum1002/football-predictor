@@ -792,16 +792,19 @@ async function api(path, ttlMs) {
   return json.response || [];
 }
 function keySetupHtml() {
+  const _v = (typeof APP_VER !== "undefined" ? APP_VER : "");
+  const _verZh = _v ? `<p class="note" style="margin-top:10px">版本 ${_v} · 竞彩数据每 5 分钟同步</p>` : "";
+  const _verEn = _v ? `<p class="note" style="margin-top:10px">Version ${_v} · Jingcai data syncs every 5 minutes</p>` : "";
   if (lang === "en") return `<div class="card" style="margin-top:14px"><h3>Enter your API-Football key</h3>
   <p class="note">Live matches, leagues, teams, form and corners/cards come from API-Football. Paste the key you use in the original predictor — once is enough. It is stored only in this device's browser, never in the site's code, never made public. No key yet? Get one free at dashboard.api-football.com (100 free calls/day; this page caches to save quota). Jingcai odds and the calculator need no key.</p>
   <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="Paste your key" />
   <p style="margin-top:12px"><button class="btn" onclick="saveKey()">Save &amp; load data</button></p>
-  <p class="note" style="margin-top:10px">Still failing after saving: the key was probably pasted incompletely, or it was reset in the dashboard (a reset invalidates the old one). Go to the My Access page, copy <b>the key currently shown there</b>, and paste it again.</p></div>`;
+  <p class="note" style="margin-top:10px">Still failing after saving: the key was probably pasted incompletely, or it was reset in the dashboard (a reset invalidates the old one). Go to the My Access page, copy <b>the key currently shown there</b>, and paste it again.</p>${_verEn}</div>`;
   return `<div class="card" style="margin-top:14px"><h3>先填一次你的 API-Football Key</h3>
   <p class="note">实时比赛、联赛、球队、近况、角球罚牌这些数据来自 API-Football。把你在原版预测器里用的那个 Key 粘贴到下面，只需填一次 — 它只保存在这台设备的浏览器里，不会写进网站代码、不会公开。没有 Key 可去 dashboard.api-football.com 免费申请（每天 100 次免费额度，本页有缓存省着用）。竞彩赔率和计算器不需要 Key。</p>
   <label class="fl">x-apisports-key</label><input id="keyInput" type="password" placeholder="粘贴你的 Key" />
   <p style="margin-top:12px"><button class="btn" onclick="saveKey()">保存并加载数据</button></p>
-  <p class="note" style="margin-top:10px">如果刚填过还是报错：多半是没复制全，或者 Key 在后台被重置过（重置后旧的就作废了）。回后台 My Access 页，复制<b>当前显示的那一串</b>，回来重新粘贴保存即可。</p></div>`;
+  <p class="note" style="margin-top:10px">如果刚填过还是报错：多半是没复制全，或者 Key 在后台被重置过（重置后旧的就作废了）。回后台 My Access 页，复制<b>当前显示的那一串</b>，回来重新粘贴保存即可。</p>${_verZh}</div>`;
 }
 function saveKey() {
   const v = ($("keyInput").value || "").trim();
@@ -3077,10 +3080,12 @@ function lgBaseKeyOf(name, country) {
   return LGB_EN[n] || null;
 }
 function lgBaseOf(name, country) { const k = lgBaseKeyOf(name, country); return k ? LEAGUE_BASE[k] : LEAGUE_BASE.GLOBAL; }
-async function computePrediction(homeId, awayId, excludeId, homeName, awayName, refDate, rq, mLeague) {
+async function computePrediction(homeId, awayId, excludeId, homeName, awayName, refDate, rq, mLeague, fxSrc) {
+  /* v58：fxSrc 可选数据入口覆盖（ESPN 免 Key 通道用）；不传时走既有 teamSeasonFx（BSD→AF），行为零变化 */
+  const fxFn = fxSrc || teamSeasonFx;
   const [hf, af] = await Promise.all([
-    teamSeasonFx(homeId).then(l => fxLast(l, 10, excludeId)),
-    teamSeasonFx(awayId).then(l => fxLast(l, 10, excludeId)),
+    fxFn(homeId).then(l => fxLast(l, 10, excludeId)),
+    fxFn(awayId).then(l => fxLast(l, 10, excludeId)),
     loadEloCache(),
     loadOpenFootballCache(),
     loadIntlOddsCache()
@@ -3437,6 +3442,138 @@ async function espnSummaryFor(enH, enA, koMs) {
     if (!r.ok) return avCacheSet(ck, null);
     return avCacheSet(ck, await r.json());
   } catch (e) { return null; }
+}
+/* ================= v58：ESPN 免 Key 预测通道（原创实现） =================
+   回退链：BSD（Token）→ API-Football（Key）→ ESPN 免 Key → 联赛均值估算。
+   仅当有 Key 路径失败/无 Key 时才触发，不给有 Key 路径增加任何请求。
+   解析：先按竞彩开赛日在赛事 scoreboard 里匹配本场 event 取两队 ESPN id；取不到再用该赛事 teams 列表按归一化英文名匹配。
+   近场：球队赛程接口（单赛事口径）整理成与 AF 同构的 fixtures 喂既有 teamRates/computePrediction——
+   主客分离/时近加权/动量/v52 联赛基准归一与截尾/v54 校准全部既有逻辑不改，只换数据入口。
+   载荷没有的半场比分等字段置 null，下游（下半场进球份额等）走既有默认值降级，不编造。 */
+const ESPN_SLUG_LG = {
+  "eng.1":["Premier League","England"],"eng.2":["Championship","England"],"eng.3":["League One","England"],"eng.4":["League Two","England"],
+  "esp.1":["La Liga","Spain"],"esp.2":["Segunda Division","Spain"],"ita.1":["Serie A","Italy"],"ita.2":["Serie B","Italy"],
+  "ger.1":["Bundesliga","Germany"],"ger.2":["2. Bundesliga","Germany"],"fra.1":["Ligue 1","France"],"fra.2":["Ligue 2","France"],
+  "ned.1":["Eredivisie","Netherlands"],"ned.2":["Eerste Divisie","Netherlands"],"por.1":["Primeira Liga","Portugal"],
+  "bel.1":["Pro League","Belgium"],"tur.1":["Super Lig","Turkey"],"tur.2":["1. Lig","Turkey"],"sco.1":["Premiership","Scotland"],
+  "sui.1":["Super League","Switzerland"],"aut.1":["Bundesliga","Austria"],"aut.2":["2. Liga","Austria"],
+  "den.1":["Superliga","Denmark"],"swe.1":["Allsvenskan","Sweden"],"nor.1":["Eliteserien","Norway"],"gre.1":["Super League","Greece"],
+  "cze.1":["First League","Czech Republic"],"uefa.champions":["UEFA Champions League",""],"uefa.europa":["UEFA Europa League",""],
+  "uefa.europa.conf":["UEFA Conference League",""],"uefa.nations":["UEFA Nations League",""],
+  "chn.1":["Super League","China"],"jpn.1":["J1 League","Japan"],"kor.1":["K League 1","South Korea"],
+  "usa.1":["MLS","USA"],"ksa.1":["Saudi Pro League","Saudi Arabia"],"arg.1":["Liga Profesional","Argentina"],
+  "bra.1":["Serie A","Brazil"],"bra.2":["Serie B","Brazil"],"mex.1":["Liga MX","Mexico"],"mex.2":["Liga de Expansion MX","Mexico"],
+  "aus.1":["A-League","Australia"],"rus.1":["Premier League","Russia"],"conmebol.libertadores":["Copa Libertadores",""],
+  "conmebol.sudamericana":["Copa Sudamericana",""],"afc.champions":["AFC Champions League",""],"fifa.world":["World Cup",""]
+};
+const ESPN_JC_SLUG = { "欧罗巴": "uefa.europa", "欧联杯": "uefa.europa" };
+function espnSlugForLeague(cnLeague) {
+  const raw = String(cnLeague || "").trim();
+  if (!raw) return null;
+  if (ESPN_JC_SLUG[raw]) return ESPN_JC_SLUG[raw];
+  const hit = ESPN_SLUGS.find(l => l.cn === raw);
+  return hit ? hit.slug : null;
+}
+function espnLsGet(key, ttl) { try { const h = JSON.parse(localStorage.getItem(key) || "null"); return h && Date.now() - h.t < ttl ? h.v : undefined; } catch (e) { return undefined; } }
+function espnLsSet(key, v) { try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) {} return v; }
+const espnNameMatch = (disp, en) => { const a = normTN(disp), b = normTN(en); return !!a && !!b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0); };
+async function espnEventFor(slug, enH, enA, koMs) {
+  const base = koMs || Date.now();
+  for (const off of [0, -1, 1]) {
+    try {
+      const ds = ymd(new Date(base + off * 864e5)).replace(/-/g, "");
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ds}`, {}, 9000);
+      if (!r.ok) continue;
+      const j = await r.json();
+      for (const ev of (j.events || [])) {
+        const cs = (ev.competitions && ev.competitions[0] && ev.competitions[0].competitors) || [];
+        if (cs.length < 2) continue;
+        const hC = cs.find(c => c.homeAway === "home") || cs[0];
+        const aC = cs.find(c => c.homeAway === "away") || cs[1];
+        const hn = hC.team && hC.team.displayName, an = aC.team && aC.team.displayName;
+        if ((espnNameMatch(hn, enH) && espnNameMatch(an, enA)) || (espnNameMatch(hn, enA) && espnNameMatch(an, enH))) {
+          const idOf = (c, en) => espnNameMatch(c.team && c.team.displayName, en) ? parseInt(c.team.id, 10) : null;
+          const hid = idOf(hC, enH) != null ? idOf(hC, enH) : idOf(aC, enH);
+          const aid = idOf(aC, enA) != null ? idOf(aC, enA) : idOf(hC, enA);
+          if (hid != null && aid != null && !isNaN(hid) && !isNaN(aid)) return { hid, aid };
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+async function espnTeamIdByName(slug, enName) {
+  const ck = "fp3_espn_tid_" + slug + "_" + normTN(enName);
+  const c = espnLsGet(ck, 30 * 60 * 1000);
+  if (c !== undefined) return c;
+  let out = null;
+  try {
+    const lk = "fp3_espn_teams_" + slug;
+    let list = espnLsGet(lk, 30 * 60 * 1000);
+    if (!list) {
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams`, {}, 10000);
+      if (r.ok) {
+        const j = await r.json();
+        const raw = (((j.sports || [])[0] || {}).leagues || [])[0];
+        list = ((raw && raw.teams) || []).map(t => ({ id: parseInt(t.team && t.team.id, 10), name: (t.team && t.team.displayName) || "" })).filter(t => !isNaN(t.id) && t.name);
+        espnLsSet(lk, list);
+      } else list = [];
+    }
+    const hit = (list || []).find(t => normTN(t.name) === normTN(enName)) || (list || []).find(t => espnNameMatch(t.name, enName));
+    out = hit ? hit.id : null;
+  } catch (e) { out = null; }
+  return espnLsSet(ck, out);
+}
+async function espnTeamFx(slug, teamId) {
+  const ck = "fp3_espn_sch_" + slug + "_" + teamId;
+  const c = espnLsGet(ck, 30 * 60 * 1000);
+  if (c !== undefined) return c;
+  const lg = ESPN_SLUG_LG[slug] || ["", ""];
+  let out = [];
+  try {
+    const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams/${teamId}/schedule`, {}, 12000);
+    if (r.ok) {
+      const j = await r.json();
+      (j.events || []).forEach(ev => {
+        const comp = ev.competitions && ev.competitions[0];
+        if (!comp) return;
+        const cs = comp.competitors || [];
+        if (cs.length < 2) return;
+        const hC = cs.find(x => x.homeAway === "home") || cs[0];
+        const aC = cs.find(x => x.homeAway === "away") || cs[1];
+        if (!hC.team || !aC.team) return;
+        const st = (ev.status && ev.status.type) || (comp.status && comp.status.type) || {};
+        const done = st.state === "post";
+        const gv = x => { const s = x.score; if (s == null) return null; const v = typeof s === "object" ? s.value : Number(s); return v == null || isNaN(v) ? null : v; };
+        out.push({
+          fixture: { id: 1000000000 + (parseInt(ev.id, 10) || 0), date: ev.date, status: { short: done ? "FT" : "NS" } },
+          league: { name: lg[0], country: lg[1] },
+          teams: { home: { id: parseInt(hC.team.id, 10), name: hC.team.displayName || "" }, away: { id: parseInt(aC.team.id, 10), name: aC.team.displayName || "" } },
+          goals: { home: done ? gv(hC) : null, away: done ? gv(aC) : null },
+          score: { halftime: null, fulltime: { home: done ? gv(hC) : null, away: done ? gv(aC) : null } }
+        });
+      });
+    }
+  } catch (e) { out = []; }
+  return espnLsSet(ck, out);
+}
+async function espnComputePrediction(m) {
+  const enH = jcEnName(m.home), enA = jcEnName(m.away);
+  if (!enH || !enA) return null;
+  const slug = espnSlugForLeague(m.league);
+  if (!slug) return null;
+  let hid = null, aid = null;
+  const ev = await espnEventFor(slug, enH, enA, jcKickoffMs(m)).catch(() => null);
+  if (ev) { hid = ev.hid; aid = ev.aid; }
+  if (hid == null) hid = await espnTeamIdByName(slug, enH).catch(() => null);
+  if (aid == null) aid = await espnTeamIdByName(slug, enA).catch(() => null);
+  if (hid == null || aid == null) return null;
+  const fxOf = id => espnTeamFx(slug, id);
+  const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league, fxOf);
+  if (!p) return null;
+  p.srcEspn = Math.min((p.hf || []).length, (p.af || []).length);
+  if (!p.srcEspn) return null;
+  return { p, hid, aid };
 }
 function espnLineupsFrom(j) {
   if (!j || !Array.isArray(j.rosters)) return null;
@@ -4018,15 +4155,28 @@ async function predictJC(i, forceOpen) {
   out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
   document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
   try {
-    const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
+    /* v58：回退链 BSD→AF→ESPN 免 Key→估算。有 Key 路径与旧版完全一致（findTeamId+computePrediction）；
+       仅当无 Key（NO_KEY）、AF 匹配不到或 AF 数据不足时才落到 ESPN 免 Key 通道，最后才是估算卡 */
+    let hid = null, aid = null, p = null, idErr = null;
+    try {
+      [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
+    } catch (e) { if (e.message === "NO_KEY") idErr = e; else throw e; }
     if (gen !== jcpGen) return;
-    if (!hid || !aid) {
+    if (hid && aid) {
+      p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league);
+      if (gen !== jcpGen) return;
+    }
+    if (!p) {
+      const ep = await espnComputePrediction(m).catch(() => null);
+      if (gen !== jcpGen) return;
+      if (ep) { p = ep.p; hid = ep.hid; aid = ep.aid; }
+    }
+    if (!p) {
+      if (idErr) { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
+      if (hid && aid) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
     }
-    const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq, m.league);
-    if (gen !== jcpGen) return;
-    if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
     /* v51：自学习修正——用历史复盘学到的两队攻防偏置先行修正 λ（封顶 ±12%），之后伤停/战术/MC 全部基于修正后的 λ */
     try { const lrn = applyLearningToP(p, m.home, m.away); if (lrn) { p.learnAdj = lrn; p.r = predict(p.lh, p.la, m.rq); } } catch (e) {}
     if (gen !== jcpGen) return;
@@ -4046,7 +4196,7 @@ async function predictJC(i, forceOpen) {
       if (p.learnAdj) h += `<div class="kv"><span>学习修正</span><b>${p.learnAdj.lines.map(esc).join("；")}</b></div>`;
       return h;
     };
-    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
+    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}${p.srcEspn ? `。数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
     const setSlot = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     const refreshDyn = () => {
       if (gen !== jcpGen) return;
@@ -4308,7 +4458,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-57";
+const APP_VER = "20261209-58";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
