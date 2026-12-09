@@ -608,8 +608,10 @@
       <div class="hero-pill"><span class="hero-dot" style="background:#38bdf8;box-shadow:0 0 10px #38bdf8"></span><span>多模型融合 · 贝叶斯校准</span></div>
       <h2>智能预测。<span>量化拆解每场胜负概率。</span></h2>
       <p>融合三大进球分布模型、主客场分离评分与冷门预警雷达，自动对照官方 SP 与国际均赔。</p>
-      <div class="hero-tags"><span>Dixon-Coles</span><span>双变量泊松</span><span>负二项</span><span>Club Elo</span><span>Pi-Rating</span><span>冷门雷达</span></div>
+      <div class="hero-tags"><span>Dixon-Coles</span><span>双变量泊松</span><span>负二项</span><span>Club Elo</span><span>Pi-Rating</span><span>冷门雷达</span><span>复盘自学习</span></div>
     </div>
+    <div style="margin:14px 0 2px"><button class="btn ghost" onclick="toggleReview()">📚 近30天复盘 · 模型自学习</button></div>
+    <div id="reviewBox" style="display:none;margin-top:10px"></div>
     <div class="secttl" id="ttlJcPredict">竞彩推演。<span class="sub">模型与市场对照</span></div>
     <p class="note" id="noteJcPredict">从今日竞彩场次里选一场，用两队近10场数据自动预测。</p>
     <div id="jcPredictList" style="margin-top:8px"><div class="spin">加载竞彩场次…</div></div>
@@ -3670,6 +3672,200 @@ function scorerHtml(scH, scA, lh, la, hn, an) {
 }
 /* 竞彩预测展开状态：再点已展开的同一场 → 收起；jcpGen 用来作废进行中的计算，防止收起后结果又写回来 */
 let jcpOpen = -1, jcpGen = 0;
+/* ---------- v51：预测快照存档 + 赛后评分 + 模型自学习 + 近30天复盘（原创实现） ----------
+   机制：每次竞彩预测出结果时把完整快照存入 localStorage fp3_pred_archive（同场覆盖、保留已评分状态）；
+   仓库 predictions_log.json 是系统预测日志（网站启动时 fetch 合并，本机快照优先）。
+   赛果由 matches.json results[] 提供（仅保留近 3 个销售日）——页面加载即自动评分并永久 scored，
+   保证赛果滚出窗口前已完成评分与学习。评分按在线学习规则更新两队偏置：
+   attBias/defBias 初值 1，实际进/失球与 λ 之比为 r，学习率 lr——胜平负预测对 lr=0.10（巩固）、
+   错 lr=0.30（重点修正），bias ← clamp(bias·(1+lr·(r−1)), 0.85, 1.18)，scored 标记防重复计入。
+   下一次该队比赛：λ_att ×= attBias、对方 λ ×= 本队 defBias，学习总修正封顶 ±12%，
+   修正后的 λ 同时进入比分矩阵与蒙特卡洛模拟（没预测对的结果直接喂给下一次模拟）。 */
+const PRED_ARCH_KEY = "fp3_pred_archive", LEARN_KEY = "fp3_learn";
+const LEARN_BIAS_RG = [0.85, 1.18], LEARN_FACTOR_RG = [0.88, 1.12];
+const clampTo = (v, rg) => Math.min(rg[1], Math.max(rg[0], v));
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+const pctSigned = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+const snapKeyOf = s => `${s.salesDate}|${s.code}`;
+const pickLetterOf = probs => ["H", "D", "A"][probs.indexOf(Math.max(...probs))];
+function archLoad() { try { const a = JSON.parse(localStorage.getItem(PRED_ARCH_KEY) || "{}"); return a && typeof a === "object" ? a : {}; } catch (e) { return {}; } }
+function archStore(a) { try { localStorage.setItem(PRED_ARCH_KEY, JSON.stringify(a)); } catch (e) {} }
+function learnLoad() { try { const l = JSON.parse(localStorage.getItem(LEARN_KEY) || "null"); if (l && l.teams && l.stats) return l; } catch (e) {} return { teams: {}, stats: { n: 0, wdl: 0, rq: 0, rqN: 0, ou: 0, score: 0 } }; }
+function learnStore(l) { try { localStorage.setItem(LEARN_KEY, JSON.stringify(l)); } catch (e) {} }
+/* 纯函数：单队偏置更新。lamAtt=本队进攻 λ，lamOpp=对方进攻 λ（即本队防守面对的 λ）；λ 缺失则不更新 */
+function learnUpdateTeam(st, gf, ga, lamAtt, lamOpp, correct) {
+  st = st && typeof st === "object" ? st : { attBias: 1, defBias: 1, n: 0, lastUpdate: null };
+  if (lamAtt == null || lamOpp == null || isNaN(lamAtt) || isNaN(lamOpp)) return { st, updated: false };
+  const lr = correct ? 0.10 : 0.30;
+  const rA = gf / Math.max(lamAtt, 0.3), rD = ga / Math.max(lamOpp, 0.3);
+  const before = { attBias: st.attBias, defBias: st.defBias };
+  st.attBias = clampTo(st.attBias * (1 + lr * (rA - 1)), LEARN_BIAS_RG);
+  st.defBias = clampTo(st.defBias * (1 + lr * (rD - 1)), LEARN_BIAS_RG);
+  st.n = (st.n || 0) + 1;
+  st.lastUpdate = new Date().toISOString().slice(0, 10);
+  return { st, updated: true, before, lr };
+}
+/* 纯函数：用实际比分给一条快照判定各玩法命中 */
+function scoreSnapshotCalc(snap, scoreStr) {
+  const parts = String(scoreStr || "").split(":");
+  const hg = Number(parts[0]), ag = Number(parts[1]);
+  if (isNaN(hg) || isNaN(ag) || !Array.isArray(snap.probs) || snap.probs.length < 3) return null;
+  const outcome = hg > ag ? "H" : hg < ag ? "A" : "D";
+  const hits = { wdl: pickLetterOf(snap.probs) === outcome };
+  if (snap.rqPick && snap.rqPick.v != null && snap.rqPick.pick) { const d = hg + Number(snap.rqPick.v) - ag; hits.rq = snap.rqPick.pick === (d > 0 ? "H" : d < 0 ? "A" : "D"); }
+  if (snap.ou25 != null) hits.ou = (snap.ou25 >= 50) === (hg + ag >= 3);
+  if (snap.btts != null) hits.btts = (snap.btts >= 50) === (hg > 0 && ag > 0);
+  if (Array.isArray(snap.topScores) && snap.topScores.length) hits.score = snap.topScores[0] === `${hg}:${ag}`;
+  return { hg, ag, outcome, hits };
+}
+/* 把 results[] 里已有赛果的未评分快照全部评分 + 学习（scored 把关，重复调用不重复计入） */
+function scorePending(results) {
+  const arch = archLoad(), learn = learnLoad();
+  const byKey = {};
+  (results || []).forEach(r => { if (r && r.salesDate && r.code) byKey[`${r.salesDate}|${r.code}`] = r; });
+  let changed = false;
+  Object.values(arch).forEach(snap => {
+    if (!snap || snap.scored) return;
+    const res = byKey[snapKeyOf(snap)];
+    if (!res) return;
+    const sc = scoreSnapshotCalc(snap, res.score);
+    if (!sc) return;
+    snap.actualScore = `${sc.hg}:${sc.ag}`;
+    snap.hits = sc.hits;
+    snap.scored = true;
+    snap.scoredAt = Date.now();
+    const delta = {};
+    [["home", snap.home, sc.hg, sc.ag, snap.lamH, snap.lamA], ["away", snap.away, sc.ag, sc.hg, snap.lamA, snap.lamH]].forEach(([side, name, gf, ga, lamAtt, lamOpp]) => {
+      const cur = learn.teams[name] || { attBias: 1, defBias: 1, n: 0, lastUpdate: null };
+      const out = learnUpdateTeam(cur, gf, ga, lamAtt, lamOpp, sc.hits.wdl);
+      learn.teams[name] = out.st;
+      delta[side] = { name, updated: out.updated, before: out.before || { attBias: cur.attBias, defBias: cur.defBias }, after: { attBias: out.st.attBias, defBias: out.st.defBias }, n: out.st.n || 0 };
+    });
+    snap.learnDelta = delta;
+    const st = learn.stats;
+    st.n++;
+    if (sc.hits.wdl) st.wdl++;
+    if (sc.hits.rq != null) { st.rqN++; if (sc.hits.rq) st.rq++; }
+    if (sc.hits.ou) st.ou++;
+    if (sc.hits.score) st.score++;
+    changed = true;
+  });
+  if (changed) { archStore(arch); learnStore(learn); }
+  return changed;
+}
+function mergeLogEntries(entries) {
+  const arch = archLoad(); let changed = false;
+  (entries || []).forEach(e => { if (!e || !e.salesDate || !e.code) return; const k = snapKeyOf(e); if (!arch[k]) { arch[k] = e; changed = true; } });
+  if (changed) archStore(arch);
+  return changed;
+}
+function pruneArchive() {
+  const arch = archLoad();
+  const cut = Date.now() - 30 * 24 * 3600 * 1000;
+  let changed = false;
+  Object.keys(arch).forEach(k => { const s = arch[k]; const t = s && s.salesDate ? new Date(s.salesDate + "T23:59:59+08:00").getTime() : 0; if (!t || t < cut) { delete arch[k]; changed = true; } });
+  if (changed) archStore(arch);
+}
+async function reviewRefresh() {
+  try { const r = await fetch("predictions_log.json?t=" + Date.now()); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
+  try { const r = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending(j.results || []); } } catch (e) {}
+  pruneArchive();
+}
+/* 学习修正：返回 {fH, fA, lines} 并已就地修正 p.lh/p.la；无有效偏置时返回 null */
+function applyLearningToP(p, homeName, awayName) {
+  const learn = learnLoad();
+  const th = learn.teams[homeName] || null, ta = learn.teams[awayName] || null;
+  const fH = clampTo((th ? th.attBias : 1) * (ta ? ta.defBias : 1), LEARN_FACTOR_RG);
+  const fA = clampTo((ta ? ta.attBias : 1) * (th ? th.defBias : 1), LEARN_FACTOR_RG);
+  if (Math.abs(fH - 1) < 0.001 && Math.abs(fA - 1) < 0.001) return null;
+  p.lh = Math.min(4.2, Math.max(0.15, p.lh * fH));
+  p.la = Math.min(4.2, Math.max(0.15, p.la * fA));
+  const teamLine = (name, self, oppDef, f) => {
+    const parts = [];
+    if (self && Math.abs(self.attBias - 1) >= 0.005) parts.push(`近 ${self.n} 场实际进球${self.attBias > 1 ? "高于" : "低于"}预测，进攻修正 ${pctSigned((self.attBias - 1) * 100)}`);
+    if (oppDef && Math.abs(oppDef.defBias - 1) >= 0.005) parts.push(`对手近 ${oppDef.n} 场实际失球${oppDef.defBias > 1 ? "高于" : "低于"}预测，防守修正 ${pctSigned((oppDef.defBias - 1) * 100)}`);
+    return `${name} 进攻 ×${f.toFixed(3)}${parts.length ? "（" + parts.join("；") + "）" : ""}`;
+  };
+  return { fH, fA, lines: [teamLine(homeName, th, ta, fH), teamLine(awayName, ta, th, fA)] };
+}
+/* predictJC 出结果后落盘完整快照；同场重算覆盖，但保留已评分状态与赛后信息 */
+function savePredSnapshot(m, p) {
+  const arch = archLoad();
+  const sd = m._sd || jcData.salesDate;
+  const key = `${sd}|${m.code}`;
+  const old = arch[key];
+  const snap = {
+    salesDate: sd, code: m.code, league: m.league, home: m.home, away: m.away, kickoff: m.kickoff,
+    probs: [p.r.hw, p.r.dr, p.r.aw].map(x => r1(x * 100)),
+    rqPick: p.r.rq ? { v: p.r.rq.v, pick: pickLetterOf([p.r.rq.hw, p.r.rq.dr, p.r.rq.aw]), probs: [p.r.rq.hw, p.r.rq.dr, p.r.rq.aw].map(x => r1(x * 100)) } : null,
+    topScores: (p.r.top || []).slice(0, 3).map(t => t[0]),
+    ou25: r1(p.r.o25 * 100), btts: r1(p.r.btts * 100),
+    lamH: r2(p.lh), lamA: r2(p.la),
+    modelVer: (typeof APP_VER !== "undefined" ? APP_VER : "v51"),
+    ts: Date.now(), scored: old ? !!old.scored : false
+  };
+  if (old && old.scored) { snap.actualScore = old.actualScore; snap.hits = old.hits; snap.learnDelta = old.learnDelta; snap.scoredAt = old.scoredAt; }
+  arch[key] = snap;
+  archStore(arch);
+}
+/* ---------- 复盘视图 ---------- */
+let reviewOpen = false, reviewDate = null;
+function toggleReview() {
+  reviewOpen = !reviewOpen;
+  const box = $("reviewBox");
+  if (!box) return;
+  box.style.display = reviewOpen ? "" : "none";
+  if (reviewOpen) { box.innerHTML = '<div class="spin">加载复盘…</div>'; reviewRefresh().then(() => renderReview()).catch(() => renderReview()); }
+}
+function setReviewDate(d) { reviewDate = d; renderReview(); }
+function learnSummaryHtml(learn) {
+  const s = (learn && learn.stats) || { n: 0, wdl: 0, rq: 0, rqN: 0, ou: 0, score: 0 };
+  if (!s.n) return `<p class="note">模型尚未从历史比赛中学习（已评分 0 场）。预测过的比赛结束后，这里会累计命中率，相关球队的攻防偏置也会自动更新。</p>`;
+  const pc = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "--";
+  return `<div class="trgrid">
+    <div class="trbox"><div class="l">已学习/评分</div><div class="v">${s.n} 场</div></div>
+    <div class="trbox"><div class="l">胜平负命中</div><div class="v">${pc(s.wdl, s.n)}</div></div>
+    <div class="trbox"><div class="l">让球命中</div><div class="v">${pc(s.rq, s.rqN)}</div></div>
+    <div class="trbox"><div class="l">大小球命中</div><div class="v">${pc(s.ou, s.n)}</div></div>
+    <div class="trbox"><div class="l">比分Top1命中</div><div class="v">${pc(s.score, s.n)}</div></div>
+  </div>`;
+}
+function learnDeltaHtml(s) {
+  const d = s.learnDelta; if (!d) return "";
+  const fmt = dd => { if (!dd) return ""; if (!dd.updated) return `${esc(dd.name)}：λ 数据不足，未更新偏置`; return `${esc(dd.name)}：进攻 ${dd.before.attBias.toFixed(2)}→${dd.after.attBias.toFixed(2)} · 防守 ${dd.before.defBias.toFixed(2)}→${dd.after.defBias.toFixed(2)}（样本 ${dd.n}）`; };
+  return `<div style="font-size:12px;margin-top:4px;color:var(--mut)">🧠 赛后学习：${fmt(d.home)}；${fmt(d.away)}</div>`;
+}
+function reviewRowHtml(s) {
+  const pickCN = { H: "主胜", D: "平局", A: "客胜" }[pickLetterOf(s.probs)] || "";
+  const badge = (lb, v) => v == null ? "" : ` <span class="badge" style="background:${v ? "rgba(34,197,94,.18)" : "rgba(239,68,68,.15)"};color:${v ? "var(--grn)" : "var(--red)"}">${lb} ${v ? "✓" : "✗"}</span>`;
+  let body;
+  if (s.scored) {
+    const h = s.hits || {};
+    body = `<div style="font-size:12.5px;margin-top:4px">实际比分 <b style="font-size:15px">${esc(s.actualScore || "-")}</b>${badge("胜平负", h.wdl)}${badge("让球", h.rq)}${badge("大小球", h.ou)}${badge("双进", h.btts)}${badge("比分", h.score)}</div>${learnDeltaHtml(s)}`;
+  } else body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">待赛果（${esc(s.kickoff || "")} 开赛）</div>`;
+  return `<div class="jcrow"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)}</span></div>
+    <div class="teams">${jcLogo(s.home)}${esc(s.home)} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(s.away)}${esc(s.away)}</div>
+    <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b> · 最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
+}
+function renderReview() {
+  const box = $("reviewBox"); if (!box) return;
+  const arch = archLoad(), learn = learnLoad();
+  const dates = [...new Set(Object.values(arch).map(s => s.salesDate))].sort().reverse();
+  if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3><p class="note">还没有预测存档。你在下方点开任意一场比赛的预测后，它会自动存档到这里；比赛结束后自动对照比分评分，并把结果学习进模型。</p>${learnSummaryHtml(learn)}</div>`; return; }
+  if (!reviewDate || !dates.includes(reviewDate)) reviewDate = dates[0];
+  const chips = dates.map(d => `<button class="btn ${d === reviewDate ? "" : "ghost"} sm" style="flex:0 0 auto" onclick="setReviewDate('${d}')">${esc(d)}</button>`).join("");
+  const dayMatches = Object.values(arch).filter(s => s.salesDate === reviewDate).sort((a, b) => String(a.code).localeCompare(String(b.code), "zh"));
+  box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3>${learnSummaryHtml(learn)}
+    <div style="display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px">${chips}</div>
+    ${dayMatches.map(reviewRowHtml).join("")}
+    <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。</p></div>`;
+}
+/* 页面加载即合并系统日志并自动评分，保证 results[] 滚出 3 天窗口前已评分入库 */
+if (typeof document !== "undefined") {
+  const bootReview = () => setTimeout(() => { reviewRefresh().catch(() => {}); }, 800);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootReview); else bootReview();
+}
+
 async function predictJC(i, forceOpen) {
   const out = $("jcpSlot" + i) || $("jcPredictOut");
   if (jcpOpen === i) {
@@ -3704,6 +3900,9 @@ async function predictJC(i, forceOpen) {
     const p = await computePrediction(hid, aid, 0, m.home, m.away, null, m.rq);
     if (gen !== jcpGen) return;
     if (!p) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
+    /* v51：自学习修正——用历史复盘学到的两队攻防偏置先行修正 λ（封顶 ±12%），之后伤停/战术/MC 全部基于修正后的 λ */
+    try { const lrn = applyLearningToP(p, m.home, m.away); if (lrn) { p.learnAdj = lrn; p.r = predict(p.lh, p.la, m.rq); } } catch (e) {}
+    if (gen !== jcpGen) return;
     let av = null, rBase = null;
     try { av = await loadAvailability(hid, aid, m); } catch (e) { av = null; }
     if (gen !== jcpGen) return;
@@ -3731,12 +3930,14 @@ async function predictJC(i, forceOpen) {
     try { [scH, scA] = await Promise.all([teamScorerShare(hid, p.hf), teamScorerShare(aid, p.af)]); } catch (e) {}
     if (gen !== jcpGen) return;
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
+    try { savePredSnapshot(m, p); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
     const pctS = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
     const adjHtml = rBase ? `<div class="kv"><span>伤停调整</span><b>${esc(m.home)} 进攻 ${pctS((av.adj.fH - 1) * 100)} · ${esc(m.away)} 进攻 ${pctS((av.adj.fA - 1) * 100)}</b></div><div class="kv"><span>调整前概率</span><b>主胜 ${(rBase.hw*100).toFixed(1)}% · 平 ${(rBase.dr*100).toFixed(1)}% · 客胜 ${(rBase.aw*100).toFixed(1)}%</b></div>` : "";
     const tacHtml = p.tacAdj ? `<div class="kv"><span>战术调整</span><b>总进球期望 ${pctS((p.tacAdj.s - 1) * 100)}：${p.tacAdj.reasons.map(esc).join("；")}</b></div>` : "";
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${mcHtml(mc, mm, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${tacHtml}${ct ? coachTacHtml(ct, m.home, m.away) : ""}${av ? availabilityHtml(av, m.home, m.away) : ""}${scorerHtml(scH, scA, p.lh, p.la, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}，另以蒙特卡洛 10000 次抽样交叉验证，仅供数据分析参考。</p></div>`;
+    const lrnHtml = p.learnAdj ? `<div class="kv"><span>学习修正</span><b>${p.learnAdj.lines.map(esc).join("；")}</b></div>` : "";
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${mcHtml(mc, mm, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${tacHtml}${lrnHtml}${ct ? coachTacHtml(ct, m.home, m.away) : ""}${av ? availabilityHtml(av, m.home, m.away) : ""}${scorerHtml(scH, scA, p.lh, p.la, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (gen !== jcpGen) return;
     if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
@@ -3939,7 +4140,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-50";
+const APP_VER = "20261209-51";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
