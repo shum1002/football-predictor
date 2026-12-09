@@ -34,6 +34,7 @@ MAX_CALLS = 3
 DAY_LEAGUES = ("l3z", "lee")  # 印尼超、柬埔寨杯
 
 _calls = [0]
+_ok = [False]  # 任一调用成功取到数据即为 True；全部失败时用于拒绝空覆盖
 
 
 def get(path):
@@ -47,7 +48,9 @@ def get(path):
         headers={"Authorization": f"Bearer {KEY}", **UA},
     )
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+        data = json.loads(r.read().decode("utf-8"))
+    _ok[0] = True
+    return data
 
 
 def status_of(m):
@@ -126,6 +129,14 @@ def main():
         print(f"[WARN] sportstats live -> {ex}", file=sys.stderr)
 
     items = sorted(by_id.values(), key=lambda x: (x["time"] or "", x["leagueId"]))
+    if not items and not _ok[0]:
+        # 额度耗尽/接口不可达防护：本次全部调用失败时，拒绝用空结果覆盖已有
+        # 缓存，避免空缓存被推上线导致直播列表清空（2026-12-09 21:12 实测
+        # /live 与当日赛程端点均返回 402 PAYMENT_REQUIRED）。退出码 2 供
+        # 小时同步任务识别并上报，不静默当作无变化。
+        print("REFUSE empty overwrite: all SportStats calls failed; "
+              "keeping existing cache.", file=sys.stderr)
+        sys.exit(2)
     out = {
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "source": "SportStatsAPI",
