@@ -1181,7 +1181,7 @@ async function openBsdMatch(evId, fromStack) {
       ${live ? `<div style="margin-top:10px;text-align:left">${liveProbBar(sanD.min != null ? sanD.min : 45, ev.home_score, ev.away_score, st && st.stats && st.stats.home ? st.stats.home.red_cards : ev.home_red_cards, st && st.stats && st.stats.away ? st.stats.away.red_cards : ev.away_red_cards)}</div>` : ""}
     </div>`;
     /* v46：BSD 详情页补预测卡（与 ESPN 详情页同款无密钥估算）；v45 复测时 BSD 详情页无此卡 */
-    html += await estimatePredCard(ev.home_team, ev.away_team);
+    html += (await estimatePredCard(ev.home_team, ev.away_team)).html;
     const S = st && st.stats;
     if (S && S.home && S.away) {
       const xgv = s => { const v = s.expected_goals != null ? s.expected_goals : (s.xg && s.xg.actual); return v == null ? null : Number(v).toFixed(2); };
@@ -1236,6 +1236,22 @@ async function openBsdMatch(evId, fromStack) {
     if (ev.highlights && ev.highlights.length) html += `<div class="card"><h3>集锦</h3>${ev.highlights.map(hl => `<a href="${esc(hl.url)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(hl.title || "观看集锦")}</a>`).join("<br>")}</div>`;
     if (!S && !incs.length && !(L && L.home)) html += `<div class="empty">这场比赛暂时没有更细的数据（统计/事件/阵容），基础信息如上。</div>`;
     box.innerHTML = html;
+    /* v62：Highlightly/ScoreBat 缓存的集锦链接异步补进详情（BSD 自带集锦之外）；缓存缺失则什么都不加 */
+    try {
+      const _evKey62 = String(ev.id || evId);
+      box.dataset.ev = _evKey62;
+      loadExtHlCache().then(() => {
+        if (String(box.dataset.ev) !== _evKey62) return;
+        const hits = lookupExtHl(ev.home_team, ev.away_team);
+        if (!hits.length) return;
+        const seen = new Set();
+        const links = [];
+        hits.forEach(m => (m.highlights || []).forEach(hl => {
+          if (hl.url && !seen.has(hl.url)) { seen.add(hl.url); links.push(`<a href="${esc(hl.url)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(hl.title || "观看集锦")}（${esc(m.src)}）</a>`); }
+        }));
+        if (links.length) box.insertAdjacentHTML("beforeend", `<div class="card"><h3>集锦（外部）</h3>${links.join("<br>")}</div>`);
+      }).catch(() => {});
+    } catch (e) {}
   } catch (e) {
     box.innerHTML = `<div class="empty">比赛详情加载失败：${esc(e.message)}<br><button class="btn ghost" onclick="openBsdMatch(${evId}, true)">重试</button></div>`;
   }
@@ -2043,8 +2059,9 @@ async function estimatePredCard(hName, aName, rq) {
     if (ph0 && pa0) { const pd0 = ph0.h - pa0.a; const pf0 = Math.max(-0.14, Math.min(0.14, pd0 * 0.08)); lh0 *= (1 + pf0); la0 *= (1 - pf0); pi0 = { h: ph0.h, a: pa0.a, diff: pd0 }; }
     lh0 = Math.min(4.2, Math.max(0.15, lh0)); la0 = Math.min(4.2, Math.max(0.15, la0));
     const pr0 = predict(lh0, la0, rq);
-    return `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`;
-  } catch (e) { return ""; }
+    /* v62：同时返回预测对象 p（供 predictJC 的估算卡分支落盘快照——此前估算卡只返 HTML，001 这类无 ESPN 队名 ID 的场次展开后从不存档，复盘只能靠系统日志） */
+    return { html: `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
+  } catch (e) { return { html: "", p: null }; }
 }
 function espnCardRow(item) {
   const { ev, lg } = item;
@@ -2142,7 +2159,7 @@ async function openEspnMatch(slug, eventId, lgCn) {
         ${isLive ? `<div style="margin-top:10px;text-align:left">${liveProbBar((sanitizeLive(comp.status.displayClock || "", comp.date ? new Date(comp.date).getTime() : 0).min ?? 45), Number(h.score||0), Number(a.score||0), 0, 0)}</div>` : ""}
       </div>`;
     /* v45：详情页补预测卡；v46：抽成 estimatePredCard 与 BSD 详情页共用 */
-    html += await estimatePredCard(hName, aName);
+    html += (await estimatePredCard(hName, aName)).html;
     const evs = j.keyEvents || [];
     if (evs.length) {
       /* v43：ESPN 事件原文为英文，改按结构化字段拼中文（球员名保留原文，球队名走 tcn） */
@@ -2353,7 +2370,7 @@ async function loadToday() {
       }
     } catch (e) {}
     const todayStr = ymd(new Date());
-    for (const [loader, label] of [[loadFootballDataCache, "football-data.org"], [loadOpenFootballCache, "开源缓存"]]) {
+    for (const [loader, label] of [[loadFootballDataCache, "football-data.org"], [loadSportapiCache, "SportAPI"], [loadOpenFootballCache, "开源缓存"]]) {
       const cacheAll = await loader();
       if (cacheAll && cacheAll.leagues) {
         let cHtml = "";
@@ -2552,6 +2569,79 @@ async function loadIntlOddsCache() {
   } catch (e) { INTL_ODDS = null; }
   return INTL_ODDS;
 }
+/* v62：新增免费数据源缓存（SportAPI 今日兜底 / Sportmonks 丹超苏超 / 5Dollar Bet365 赔率 /
+   Highlightly+ScoreBat 集锦 / Kickoff+SoccerData 赛程交叉核对）。全部由 VM 脚本生成静态缓存，
+   前端只消费缓存、访客免 Key 可见；缓存文件缺失时一律返回 null，页面行为与此前完全一致。 */
+let SPORTAPI_CACHE = undefined, SPORTMONKS_CACHE = undefined, FD5_CACHE = undefined,
+    EXTHL_CACHE = undefined, XCHK_CACHE = undefined;
+async function _loadCacheJson(path, okFn, setter) {
+  try {
+    const res = await fetchStatic(path, path + "?t=" + Math.floor(Date.now() / 300000));
+    if (!res.ok) { setter(null); return null; }
+    const j = await res.json();
+    const v = okFn(j) ? j : null;
+    setter(v);
+    return v;
+  } catch (e) { setter(null); return null; }
+}
+async function loadSportapiCache() {
+  if (SPORTAPI_CACHE !== undefined) return SPORTAPI_CACHE;
+  return _loadCacheJson("sportapi_cache.json", j => !!(j && j.leagues), v => { SPORTAPI_CACHE = v; });
+}
+async function loadSportmonksCache() {
+  if (SPORTMONKS_CACHE !== undefined) return SPORTMONKS_CACHE;
+  return _loadCacheJson("sportmonks_cache.json", j => !!(j && j.leagues), v => { SPORTMONKS_CACHE = v; });
+}
+async function loadFivedollarCache() {
+  if (FD5_CACHE !== undefined) return FD5_CACHE;
+  return _loadCacheJson("fivedollar_cache.json", j => !!(j && Array.isArray(j.matches)), v => { FD5_CACHE = v; });
+}
+async function loadExtHlCache() {
+  if (EXTHL_CACHE !== undefined) return EXTHL_CACHE;
+  const [a, b] = await Promise.all([
+    _loadCacheJson("highlightly_cache.json", j => !!(j && Array.isArray(j.matches)), () => {}),
+    _loadCacheJson("scorebat_cache.json", j => !!(j && Array.isArray(j.matches)), () => {})
+  ]);
+  const out = [];
+  if (a) a.matches.forEach(m => out.push({ ...m, src: "Highlightly" }));
+  if (b) b.matches.forEach(m => out.push({ ...m, src: "ScoreBat" }));
+  EXTHL_CACHE = out.length ? { matches: out } : null;
+  return EXTHL_CACHE;
+}
+async function loadCrosscheckCache() {
+  if (XCHK_CACHE !== undefined) return XCHK_CACHE;
+  const [a, b] = await Promise.all([
+    _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+  ]);
+  const parts = [];
+  if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
+  if (b) parts.push(`SoccerDataAPI ${b.matched}/${b.checked}`);
+  XCHK_CACHE = parts.length ? { text: parts.join(" · ") } : null;
+  return XCHK_CACHE;
+}
+function _pairNorm62(x) {
+  const en = TEAM_EN[String(x || "").trim()] || String(x || "").trim();
+  return deacc(en).toLowerCase().replace(/\b(fc|cf|sc|ac|as|sv|afc|united|city|club|calcio|04|05|1899|1907)\b/g, "").replace(/[^a-z0-9]/g, "");
+}
+function _pairMatch62(a, b) { return a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a))); }
+function lookupFiveDollar(homeName, awayName) {
+  if (!FD5_CACHE || !FD5_CACHE.matches || !homeName || !awayName) return null;
+  const nh = _pairNorm62(homeName), na = _pairNorm62(awayName);
+  if (!nh || !na) return null;
+  return FD5_CACHE.matches.find(m => _pairMatch62(_pairNorm62(m.home), nh) && _pairMatch62(_pairNorm62(m.away), na)) || null;
+}
+function fivedollarLineHtml(fd) {
+  if (!fd || !Array.isArray(fd.odds) || fd.odds.length < 3) return "";
+  return `<div class="kv"><span>Bet365 赔率（5DollarFootballAPI）</span><b>${fd.odds[0].toFixed(2)} / ${fd.odds[1].toFixed(2)} / ${fd.odds[2].toFixed(2)}</b></div>` +
+    `<p class="note" style="margin-top:2px">Football data by 5DollarFootballAPI</p>`;
+}
+function lookupExtHl(homeName, awayName) {
+  if (!EXTHL_CACHE || !EXTHL_CACHE.matches || !homeName || !awayName) return [];
+  const nh = _pairNorm62(homeName), na = _pairNorm62(awayName);
+  if (!nh || !na) return [];
+  return EXTHL_CACHE.matches.filter(m => _pairMatch62(_pairNorm62(m.home), nh) && _pairMatch62(_pairNorm62(m.away), na));
+}
 function lookupIntlOdds(homeName, awayName) {
   if (!INTL_ODDS || !INTL_ODDS.matches || !homeName || !awayName) return null;
   const norm = x => {
@@ -2683,6 +2773,13 @@ async function openLeague(id) {
   const fdLg = fdAll && fdAll.leagues && fdAll.leagues[String(id)];
   if (fdLg) {
     box.innerHTML = renderOpenFootballLeague(id, lg, fdLg, fdAll.updatedAt, "football-data.org");
+    return;
+  }
+  /* v62：Sportmonks 免费档（丹超/苏超）作这两个联赛的第二数据源，结构同开源缓存 */
+  const smAll = await loadSportmonksCache();
+  const smLg = smAll && smAll.leagues && smAll.leagues[String(id)];
+  if (smLg) {
+    box.innerHTML = renderOpenFootballLeague(id, lg, smLg, smAll.updatedAt, "Sportmonks");
     return;
   }
   try {
@@ -3150,7 +3247,8 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
     fxFn(awayId).then(l => fxLast(l, 10, excludeId)),
     loadEloCache(),
     loadOpenFootballCache(),
-    loadIntlOddsCache()
+    loadIntlOddsCache(),
+    loadFivedollarCache()
   ]);
   const hr = teamRates(hf.filter(f => f.fixture.id !== excludeId), homeId);
   const ar = teamRates(af.filter(f => f.fixture.id !== excludeId), awayId);
@@ -3196,8 +3294,9 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   }
   const rest = (hRest != null && aRest != null) ? { h: hRest, a: aRest, adj: restAdj } : null;
   const intl = lookupIntlOdds(homeName || AF_TEAM_NAMES[homeId], awayName || AF_TEAM_NAMES[awayId]);
+  const fd5 = lookupFiveDollar(homeName || AF_TEAM_NAMES[homeId], awayName || AF_TEAM_NAMES[awayId]);
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl, hf, af, baseTxt };
+  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl, fd5, hf, af, baseTxt };
 }
 async function runCustomPredict() {
   await Promise.all([loadEloCache(), loadOpenFootballCache()]);
@@ -3267,8 +3366,13 @@ async function loadJingcai() {
       html += `<div class="sec">📅 ${esc(day.dateLabel || day.salesDate || "")} · 提前在售 ${day.matches.length} 场</div>` + day.matches.map(jcRow).join("");
     });
     if ((d.results || []).length) html += `<div class="sec">🏁 赛果复盘（近3个销售日）</div>` + jcTrackRecordHtml(d.results) + d.results.map(jcResultRow).join("");
-    html += `<p class="note">本页只展示赔率与计算，不提供购买渠道；实际出票以体彩实体店 SP 为准。</p>`;
+    html += `<p class="note">本页只展示赔率与计算，不提供购买渠道；实际出票以体彩实体店 SP 为准。</p><p class="note" id="jcXchk62" style="display:none"></p>`;
     box.innerHTML = html;
+    /* v62：赛程交叉核对摘要（KickoffAPI/SoccerDataAPI 低频核对缓存）；无缓存则整行隐藏 */
+    loadCrosscheckCache().then(x => {
+      const el = $("jcXchk62");
+      if (el && x && x.text) { el.style.display = ""; el.textContent = "赛程交叉核对（匹配/总场次）：" + x.text; }
+    }).catch(() => {});
   } catch (e) {
     box.innerHTML = `<div class="empty">竞彩数据加载失败：${esc(e.message)}<br><a class="btn" href="calculator.html">直接打开计算器</a></div>`;
   }
@@ -4104,7 +4208,8 @@ function pruneArchive() {
   if (changed) archStore(arch);
 }
 async function reviewRefresh() {
-  try { const r = await fetchStatic("predictions_log.json", "predictions_log.json?t=" + Date.now()); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
+  /* v62：复盘日志改走同源直取——fetchStatic 优先 jsDelivr CDN，其缓存的 predictions_log.json 是 11:40 的 7 条旧版（缺 001/003/010），而同源已是 13:44 的 18 条；复盘因此长期少 001。matches.json 同款 no-store 直取 */
+  try { const r = await fetch("predictions_log.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
   try { const r = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending(j.results || []); } } catch (e) {}
   pruneArchive();
 }
@@ -4255,7 +4360,7 @@ async function predictJC(i, forceOpen) {
       if (ep) { p = ep.p; hid = ep.hid; aid = ep.aid; }
     }
     if (!p) {
-      if (idErr) { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
+      if (idErr) { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
       if (hid && aid) { out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">两队历史数据不足，无法预测。</p></div>`; return; }
       out.innerHTML = `<div class="card"><h3>${esc(m.home)} vs ${esc(m.away)}</h3><p class="note">有一支球队暂时没在数据库里匹配到（${!hid ? esc(m.home) : ""}${!hid && !aid ? "、" : ""}${!aid ? esc(m.away) : ""}），没法自动取数预测。可以到下方「自定义对阵」手动填两队场均进失球来算。</p></div>`;
       return;
@@ -4304,7 +4409,7 @@ async function predictJC(i, forceOpen) {
       setSlot("jcpFoot", footHtml());
     };
     const waitBox = t => `<p class="note" style="margin-top:10px">${t}</p>`;
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
     avP.then(v => {
       if (gen !== jcpGen) return;
       av = v;
@@ -4341,7 +4446,7 @@ async function predictJC(i, forceOpen) {
     });
   } catch (e) {
     if (gen !== jcpGen) return;
-    if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { const estR = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; if (estR.p) { try { savePredSnapshot(m, estR.p); } catch (e) {} } out.innerHTML = (estR.html || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
@@ -4488,7 +4593,7 @@ async function loadPredictTab() {
     const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date, null, curFx.league ? { name: curFx.league.name, country: curFx.league.country } : null);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
     const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
-    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
       <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
@@ -4541,7 +4646,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-61";
+const APP_VER = "20261209-62";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
