@@ -45,7 +45,13 @@
     "afc champions league elite": "亚冠精英",
     "fifa u17 world cup": "U17世界杯",
     "nigeria premier football league": "尼日利亚超级联赛",
-    "nigeria premier league": "尼日利亚超级联赛"
+    "nigeria premier league": "尼日利亚超级联赛",
+    "categoria primera a": "哥伦比亚甲级联赛",
+    "copa colombia": "哥伦比亚杯",
+    "puchar polski": "波兰杯",
+    "tunisian ligue professionnelle 1": "突尼斯甲级联赛",
+    "international friendly games": "国际友谊赛",
+    "botola pro": "摩洛哥甲级联赛"
   },
   "teams_by_id": {
     "4059": "贝内文托",
@@ -128,6 +134,9 @@
     "qingdao west coast": "青岛西海岸",
     "liaoning tieren": "辽宁铁人",
     "barcelona": "巴塞罗那",
-    "chongqing tonglianglong": "重庆铜梁龙"
+    "chongqing tonglianglong": "重庆铜梁龙",
+    "real cartagena": "皇家卡塔赫纳",
+    "envigado": "恩维加多",
+    "siarka tarnobrzeg": "塔尔诺布热格"
   }
 }
