@@ -1180,8 +1180,8 @@ async function openBsdMatch(evId, fromStack) {
       <div style="color:var(--mut);font-size:12px;margin-top:4px">${doneD ? `半场 ${ev.home_score_ht ?? "-"}:${ev.away_score_ht ?? "-"} · 已结束` : live ? `进行中 ${ev.current_minute ?? ""}'` : (koPastD ? "待定（已过开赛时间，等待官方确认）" : "未开始")} · 点球队名查看该队详情</div>
       ${live ? `<div style="margin-top:10px;text-align:left">${liveProbBar(sanD.min != null ? sanD.min : 45, ev.home_score, ev.away_score, st && st.stats && st.stats.home ? st.stats.home.red_cards : ev.home_red_cards, st && st.stats && st.stats.away ? st.stats.away.red_cards : ev.away_red_cards)}</div>` : ""}
     </div>`;
-    /* v46：BSD 详情页补预测卡（与 ESPN 详情页同款无密钥估算）；v45 复测时 BSD 详情页无此卡 */
-    html += (await estimatePredCard(ev.home_team, ev.away_team)).html;
+    /* v46：BSD 详情页补预测卡；v66：先渲染估算卡、再异步升级为实算卡（F14 口径统一），失败保留估算 */
+    html += `<div id="dtPred-bsd-${ev.id}">${(await estimatePredCard(ev.home_team, ev.away_team)).html}</div>`;
     const S = st && st.stats;
     if (S && S.home && S.away) {
       const xgv = s => { const v = s.expected_goals != null ? s.expected_goals : (s.xg && s.xg.actual); return v == null ? null : Number(v).toFixed(2); };
@@ -1236,6 +1236,7 @@ async function openBsdMatch(evId, fromStack) {
     if (ev.highlights && ev.highlights.length) html += `<div class="card"><h3>集锦</h3>${ev.highlights.map(hl => `<a href="${esc(hl.url)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(hl.title || "观看集锦")}</a>`).join("<br>")}</div>`;
     if (!S && !incs.length && !(L && L.home)) html += `<div class="empty">这场比赛暂时没有更细的数据（统计/事件/阵容），基础信息如上。</div>`;
     box.innerHTML = html;
+    detailPredUpgrade(`dtPred-bsd-${ev.id}`, ev.home_team, ev.away_team, lgName, ev.event_date ? new Date(ev.event_date).getTime() : 0);
     /* v62：Highlightly/ScoreBat 缓存的集锦链接异步补进详情（BSD 自带集锦之外）；缓存缺失则什么都不加 */
     try {
       const _evKey62 = String(ev.id || evId);
@@ -2063,6 +2064,37 @@ async function estimatePredCard(hName, aName, rq) {
     return { html: `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
   } catch (e) { return { html: "", p: null }; }
 }
+/* v66：详情页预测口径统一（F14）——BSD/ESPN 详情页此前恒用 estimatePredCard（联赛均值估算），与「预测」列表的 predictJC（BSD→AF→ESPN 免 Key 实算）同一场次两处数值矛盾（如 007 斯图加特 77.3% vs 42.7%）。
+   改为先渲染估算卡、再异步升级为实算卡：有 Key 走 AF 精确通道、无 Key 走 ESPN 免 Key 通道；任一环节失败则保留估算卡，页面行为不变。 */
+async function detailComputePrediction(hEn, aEn, lgCn, koMs) {
+  const cnOf = en => (TEAM_CN[en] || TEAM_CN_N[deacc(en).toLowerCase()] || en);
+  const m = { home: cnOf(hEn), away: cnOf(aEn), league: lgCn, kickoff: koMs ? new Date(koMs).toISOString().slice(5, 16).replace("T", " ") : "", rq: null };
+  if (!m.home || !m.away) return null;
+  try {
+    const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
+    if (hid && aid) {
+      const p = await computePrediction(hid, aid, 0, m.home, m.away, null, null, lgCn);
+      if (p) return p;
+    }
+  } catch (e) { /* NO_KEY 等，落到 ESPN 通道 */ }
+  const ep = await espnComputePrediction(m).catch(() => null);
+  return ep ? ep.p : null;
+}
+function detailPredCardHtml(p, hn, an) {
+  const mc = p.r.mat ? mcFromMatrix(p.r.mat, 10000) : null;
+  const mm = mcMinuteSim(p.lh, p.la, null, null, 6000);
+  const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, hn, an) : "";
+  return `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, hn, an)}${mc ? mcHtml(mc, mm, hn, an) : ""}${upsetRadarHtml(p.r, null, p.intl)}${eloLineHtml(p.elo, hn, an)}${piLineHtml(p.pi, hn, an)}${restLineHtml(p.rest, hn, an)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${intlTbl}${modelBreakdownHtml(p.r, hn, an)}
+      <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+}
+function detailPredUpgrade(slotId, hEn, aEn, lgCn, koMs) {
+  detailComputePrediction(hEn, aEn, lgCn, koMs).then(p => {
+    if (!p) return;
+    const el = document.getElementById(slotId);
+    if (!el) return; /* 已切走或重渲染，不替换 */
+    try { el.innerHTML = detailPredCardHtml(p, tcn(hEn), tcn(aEn)); } catch (e) {}
+  }).catch(() => {});
+}
 function espnCardRow(item) {
   const { ev, lg } = item;
   const lgCn = (() => { try { if (window.zhTranslator && window.zhTranslator.loaded) { const z = window.zhTranslator.getLeagueName(lg.slug, lg.cn); if (z) return z; } } catch (e) {} return lg.cn; })();
@@ -2158,8 +2190,8 @@ async function openEspnMatch(slug, eventId, lgCn) {
         </div>
         ${isLive ? `<div style="margin-top:10px;text-align:left">${liveProbBar((sanitizeLive(comp.status.displayClock || "", comp.date ? new Date(comp.date).getTime() : 0).min ?? 45), Number(h.score||0), Number(a.score||0), 0, 0)}</div>` : ""}
       </div>`;
-    /* v45：详情页补预测卡；v46：抽成 estimatePredCard 与 BSD 详情页共用 */
-    html += (await estimatePredCard(hName, aName)).html;
+    /* v45：详情页补预测卡；v46：抽成 estimatePredCard 与 BSD 详情页共用；v66：先渲染估算卡、再异步升级为实算卡（F14 口径统一），失败保留估算 */
+    html += `<div id="dtPred-espn-${eventId}">${(await estimatePredCard(hName, aName)).html}</div>`;
     const evs = j.keyEvents || [];
     if (evs.length) {
       /* v43：ESPN 事件原文为英文，改按结构化字段拼中文（球员名保留原文，球队名走 tcn） */
@@ -2219,6 +2251,7 @@ async function openEspnMatch(slug, eventId, lgCn) {
       if (srows) html += `<div class="card"><h3>历史交锋</h3>${srows}</div>`;
     }
     box.innerHTML = html;
+    detailPredUpgrade(`dtPred-espn-${eventId}`, hName, aName, lgCn, comp && comp.date ? new Date(comp.date).getTime() : 0);
   } catch (e) {
     box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button><div class="empty">ESPN 详情加载失败：${esc(e.message)}</div>`;
   }
@@ -4063,7 +4096,7 @@ function mcHtml(mc, mm, hn, an) {
   h += `<div class="kv"><span>模拟胜/平/负（与上方解析概率对照）</span><b>${esc(hn)}胜 ${pc(mc.hw)} · 平 ${pc(mc.dr)} · ${esc(an)}胜 ${pc(mc.aw)}</b></div>`;
   h += `<div class="kv"><span>模拟大 2.5 球 / 双方都进球</span><b>${pc(mc.o25)} / ${pc(mc.btts)}</b></div>`;
   h += `<h3 style="margin:10px 0 8px;font-size:14px">模拟比分分布 Top8</h3><div class="scores">${mc.top.map(([s, p]) => `<span>${s} <b>${pc(p)}</b></span>`).join("")}</div>`;
-  if (mm) h += `<div class="kv" style="margin-top:8px"><span>首个进球（逐分钟模拟 ${mm.n} 次）</span><b>${esc(hn)} ${pc(mm.first.h)} · ${esc(an)} ${pc(mm.first.a)} · 无进球 ${pc(mm.first.none)}</b></div><div class="kv"><span>75 分钟后绝杀/绝平概率</span><b>${pc(mm.late)}（绝杀 ${pc(mm.lateWin)} · 绝平 ${pc(mm.lateEq)}）</b></div>`;
+  if (mm) h += `<div class="kv" style="margin-top:8px"><span>首个进球（逐分钟模拟 ${mm.n} 次）</span><b>${esc(hn)} ${pc(mm.first.h)} · ${esc(an)} ${pc(mm.first.a)} · 无进球 ${pc(mm.first.none)}</b></div><div class="kv"><span>75 分钟后绝杀/绝平概率（同一场可同时出现）</span><b>${pc(mm.late)}（绝杀 ${pc(mm.lateWin)} · 绝平 ${pc(mm.lateEq)}）</b></div>`;
   return h + `</div>`;
 }
 /* 风格指标全部由近 10 场真实赛果算出；标签由阈值推出，禁止人工编造 */
@@ -4763,7 +4796,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-65";
+const APP_VER = "20261209-66";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
