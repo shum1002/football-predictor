@@ -5302,7 +5302,7 @@ async function predictJC(i, forceOpen) {
       setSlot("jcpFoot", footHtml());
     };
     const waitBox = t => `<p class="note" style="margin-top:10px">${t}</p>`;
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpFoot">${footHtml()}</div></div>`;
     avP.then(v => {
       if (gen !== jcpGen) return;
       av = v;
@@ -5537,7 +5537,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261209-87";
+const APP_VER = "20261209-88";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
