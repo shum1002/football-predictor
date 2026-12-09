@@ -32,7 +32,17 @@ class FootballZhTranslator {
     if (this.loaded) return this.dict;
     try {
       const cacheBuster = Math.floor(Date.now() / (1000 * 60 * 30));
-      const res = await fetch(`${this.dictUrl}?v=${cacheBuster}`);
+      /* v56：词库主通道走 jsDelivr CDN，4 秒超时/失败回退源站相对路径 */
+      let res = null;
+      try {
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 4000);
+        res = await fetch('https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/data/zh_dict.json', { signal: ctl.signal });
+        clearTimeout(tm);
+        if (!res.ok) throw new Error(`CDN HTTP ${res.status}`);
+      } catch (cdnErr) {
+        res = await fetch(`${this.dictUrl}?v=${cacheBuster}`);
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       this.dict = {
