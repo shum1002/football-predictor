@@ -1,8 +1,8 @@
-/* 足球预测 PWA service worker v56（速度优化版）：
+/* 足球预测 PWA service worker v57（速度优化版 + F10 修复）：
    - HTML 外壳 stale-while-revalidate：先出缓存秒开、后台拉新，新版下次打开生效，不再当场强制刷新（根治开屏动画双播的一半成因）
    - matches.json / version.json 网络优先保新鲜
    - 其余同源静态资源网络优先、失败回退缓存 */
-const CACHE = 'football-predictor-v56';
+const CACHE = 'football-predictor-v57';
 const CORE = ['./', './index.html', './calculator.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
