@@ -1004,6 +1004,8 @@ function applyLiveFilters() {
   if ($("ttlLive")) $("ttlLive").style.display = (showLiveSec && LIVE_TAB !== "fav") ? "" : "none";
   if ($("liveList")) $("liveList").style.display = showLiveSec ? "" : "none";
   if ($("ttlToday")) $("ttlToday").style.display = (showTodaySec && LIVE_TAB !== "fav") ? "" : "none";
+  /* v75：子标签切换时同步今日分区标题文案（赛果标签下仍写“今日赛程”属文案错配） */
+  if ($("ttlToday")) $("ttlToday").innerHTML = lang === "en" ? (LIVE_TAB === "done" ? "📅 Today's Results" : I18N["ttlToday"]) : (LIVE_TAB === "done" ? "今日赛果。<span class=\"sub\">已完赛场次</span>" : "今日赛程。<span class=\"sub\">全球热门赛事</span>");
   if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
   document.querySelectorAll("#liveList .ls-card, #todayList .ls-card").forEach(card => {
     const st = card.dataset.st || "sched";
@@ -4897,7 +4899,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-74";
+const APP_VER = "20261209-75";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
