@@ -776,15 +776,18 @@ async function fetchT(url, opts, ms) {
   finally { clearTimeout(t); }
 }
 /* v56：重静态文件（crests/zh_dict/各缓存/predictions_log）主通道走 jsDelivr CDN（国内有节点），
-   4 秒超时或失败自动回退源站相对路径；matches.json/version.json 绝不走 CDN（保数据新鲜）。 */
+   4 秒超时或失败自动回退源站相对路径；matches.json/version.json 绝不走 CDN（保数据新鲜）。
+   v89：主通道改回同源优先——jsDelivr @main 会忽略 ?t= 缓存破坏参数（实测：同一文件 plain/?t=<当前桶>/?t=1
+   三个 URL 返回同一缓存对象，09:24 旧版 sportstats_cache 在 18:38 仍被多节点返回；同源 Pages 直连实测即为新版）。
+   同源 4 秒超时或失败再回退 jsDelivr（弱网兜底，陈旧也比没有强）。 */
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
 async function fetchStatic(path, fallbackUrl) {
   try {
-    const r = await fetchT(CDN_BASE + path, {}, 4000);
+    const r = await fetchT(fallbackUrl || (path + "?t=" + Math.floor(Date.now() / 300000)), {}, 4000);
     if (r && r.ok) return r;
-    throw new Error("CDN " + (r && r.status));
+    throw new Error("同源 " + (r && r.status));
   } catch (e) {
-    return fetch(fallbackUrl || path);
+    return fetchT(CDN_BASE + path, {}, 4000);
   }
 }
 async function api(path, ttlMs) {
@@ -2300,9 +2303,9 @@ function tsdbPick(cache, status, seenKeys) {
 /* v81：SportStatsAPI 长尾联赛再补充（sync_sportstats.py 落库 sportstats_cache.json；
    官方目录 2262 个赛事，直播端点实测覆盖印尼超/印尼丁级联赛/缅甸联/日职丙/欧青联/天皇杯，
    为 SportScore、TheSportsDB 之后的第三层兜底，双键去重） */
-const SSTATS_LG_CN = { "l3z": "印尼超", "lkg": "印尼甲", "ls60": "印尼乙级", "lk0u": "印尼联赛杯", "lle": "印尼总统杯", "l1jb": "印尼丁级联赛", "l1jc": "印尼女足", "li4": "柬埔寨超", "lee": "柬埔寨杯", "lg8": "柬埔寨超级杯", "lkz": "缅甸联", "ljvx": "缅甸M联赛", "ll4": "日职丙", "l1a1": "日本足球联赛", "lkba": "日本足球联赛", "l89": "天皇杯", "lkd": "印度超", "l3y": "印度甲", "l7r": "越南甲", "l7q": "越南乙", "l74": "泰超", "ll5": "泰甲", "l4w": "马来超", "ll0": "马来西亚杯", "l6h": "新加坡超", "llp": "菲律宾超", "lag": "老挝超", "ljh": "欧青联" };
+const SSTATS_LG_CN = { "l3z": "印尼超", "lkg": "印尼甲", "ls60": "印尼乙级", "lk0u": "印尼联赛杯", "lle": "印尼总统杯", "l1jb": "印尼丁级联赛", "l1jc": "印尼女足", "li4": "柬埔寨超", "lee": "柬埔寨杯", "lg8": "柬埔寨超级杯", "lkz": "缅甸联", "ljvx": "缅甸M联赛", "ll4": "日职丙", "l1a1": "日本足球联赛", "lkba": "日本足球联赛", "l89": "天皇杯", "lkd": "印度超", "l3y": "印度甲", "l7r": "越南甲", "l7q": "越南乙", "l74": "泰超", "ll5": "泰甲", "l4w": "马来超", "ll0": "马来西亚杯", "l6h": "新加坡超", "llp": "菲律宾超", "lag": "老挝超", "ljh": "欧青联", "l14": "阿塞甲", "l27": "中台联", "l7n": "乌兹超", "ljw8": "印度甲", "l1eo": "摩女超", "l4m": "韩K联" };
 /* v82：直播端点会带回未预登记的 leagueId，届时以 league 长名兜底中文化，避免回退英文 */
-const SSTATS_LGNAME_CN = { "Indonesia: Super League": "印尼超", "Indonesia: Liga Nusantara": "印尼丁级联赛", "Japan: Emperors Cup": "天皇杯", "Japan: J3 League": "日职丙", "Myanmar: M League": "缅甸联", "Europe: Uefa Youth League - Winners Play Offs": "欧青联", "Cambodia: Premier League": "柬埔寨超", "Cambodia: Hun Sen Cup": "柬埔寨杯" };
+const SSTATS_LGNAME_CN = { "Indonesia: Super League": "印尼超", "Indonesia: Liga Nusantara": "印尼丁级联赛", "Japan: Emperors Cup": "天皇杯", "Japan: J3 League": "日职丙", "Myanmar: M League": "缅甸联", "Europe: Uefa Youth League - Winners Play Offs": "欧青联", "Cambodia: Premier League": "柬埔寨超", "Cambodia: Hun Sen Cup": "柬埔寨杯", "Azerbaijan: I Liqa": "阿塞甲", "Taiwan: Premier League": "中台联", "Uzbekistan: Super League - Relegation - Play Offs": "乌兹超", "India: Ifl": "印度甲", "Moldova: Liga Națională Women": "摩女超", "South Korea: K League 1 - Relegation": "韩K联" };
 function sstatsLgCn(m) { return SSTATS_LG_CN[m.leagueId] || SSTATS_LGNAME_CN[m.league] || m.league || ""; }
 let SSTATS_LIVE = null;
 async function fetchSstats() {
@@ -4154,7 +4157,10 @@ async function runCustomPredict() {
 }
 
 /* ---------- 竞彩数据（matches.json，每30分钟自动同步） ---------- */
-let jcData = null;
+/* v89 F20：模块级 jcAll 持有预测全量列表——loadPredictHub 把 18 场挂在 jcData._all 上，
+   但任一次 loadJC（比赛/竞猜/赛程刷新）都会替换 jcData 对象，_all 随之丢失，predictJC 回退到
+   仅周三 10 场的 jcData.matches，索引 10+ 为 undefined 静默返回，周四 8 场点不开。 */
+let jcData = null, jcAll = null;
 async function loadJC() {
   const res = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" });
   if (!res.ok) throw new Error("竞彩数据读取失败");
@@ -4305,6 +4311,7 @@ async function loadPredictHub() {
     (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate, _dl: d.dateLabel || d.salesDate })));
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate, _dl: day.dateLabel || day.salesDate }))));
     jcData._all = all;
+    jcAll = all;
     jcpOpen = -1; jcpGen++;
     /* v59：按销售日插入日期分隔头（格式与竞猜板块 .sec 分组一致），组内保持原顺序与全局下标，逐场展开逻辑不变 */
     const wkEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -5219,7 +5226,7 @@ async function predictJC(i, forceOpen) {
     }
     return;
   }
-  const m = (jcData._all || jcData.matches)[i];
+  const m = ((jcAll && jcAll.length ? jcAll : null) || jcData._all || jcData.matches)[i];
   if (!m) return;
   const gen = ++jcpGen;
   jcpOpen = i;
@@ -5346,12 +5353,12 @@ async function predictJC(i, forceOpen) {
 }
 /* 竞猜页点某场比赛 → 跳预测页并直接算这场 */
 async function predictJCByCode(code) {
-  if (!jcData || !(jcData._all || []).length) {
+  if ((!jcAll || !jcAll.length) && (!jcData || !(jcData._all || []).length)) {
     predictLoaded = true; /* 阻止 showView 的懒加载重复触发 loadPredictHub */
     try { await loadPredictHub(); } catch (e) {}
   }
   showView("predict");
-  const all = (jcData && (jcData._all || jcData.matches)) || [];
+  const all = (jcAll && jcAll.length ? jcAll : (jcData && (jcData._all || jcData.matches))) || [];
   const i = all.findIndex(m => m.code === code);
   if (i >= 0) predictJC(i, true);
   else $("jcPredictOut").innerHTML = '<div class="card"><p class="note">这场比赛暂时不在预测列表里，请稍后再试。</p></div>';
@@ -5537,7 +5544,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261209-88";
+const APP_VER = "20261209-89";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
