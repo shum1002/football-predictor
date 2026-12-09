@@ -1190,9 +1190,13 @@ async function openBsdMatch(evId, fromStack) {
       html += `<div class="card"><h3>比赛事件</h3><div class="empty">暂无事件。</div></div>`; /* v43：0-0 进行中场次此前整个事件区缺失，补空态 */
     }
     const L = lu && lu.lineups;
-    if (L && L.home && L.away) {
+    /* v48：阵容仅在已开赛/完赛、或开赛前 2 小时内展示——未开赛场次的上游阵容可能是错配数据（阿森纳 vs 皇马详情曾出现别队球员）；另校验阵容侧队名与本场两队一致，不一致的侧不渲染 */
+    const koSoon48 = ev.event_date ? (new Date(ev.event_date).getTime() - Date.now() < 2 * 60 * 60 * 1000) : false;
+    const luNameOk48 = (side, evName) => { const n = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); const a = n(side && side.team_name), b = n(evName); return !!(a && b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); };
+    const luSides48 = (live || doneD || koSoon48) && L ? [L.home, L.away].filter((s, ix) => s && luNameOk48(s, ix === 0 ? ev.home_team : ev.away_team)) : [];
+    if (luSides48.length === 2) {
       const col = side => `<div class="lucol"><div style="font-weight:700;margin-bottom:2px">${bsdLogoImg(side.team_id)}${esc(tcn(side.team_name))} <span style="color:var(--mut);font-weight:400">${esc(side.formation || "")}</span></div>${(side.players || []).map(pl => `<div class="pl">${pl.jersey_number ?? ""} ${esc(pl.short_name || pl.name)} <span style="color:var(--mut)">${esc(pl.position || "")}${pl.captain ? " ©" : ""}</span></div>`).join("")}${(side.substitutes && side.substitutes.length) ? `<div style="color:var(--mut);font-size:11px;margin-top:6px">替补</div>` + side.substitutes.map(pl => `<div class="pl">${pl.jersey_number ?? ""} ${esc(pl.short_name || pl.name)}</div>`).join("") : ""}</div>`;
-      html += `<div class="card"><h3>首发阵容</h3><div class="lucols">${col(L.home)}${col(L.away)}</div></div>`;
+      html += `<div class="card"><h3>首发阵容</h3><div class="lucols">${col(luSides48[0])}${col(luSides48[1])}</div></div>`;
     }
     const H = ev.head_to_head;
     if (H && H.total_matches) {
@@ -1272,7 +1276,7 @@ async function openLeagueBSD(id, lg, bidOverride) {
   if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.values(stand.standings).flat();
   if (rows.length) {
     html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${r.pts}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div></div>";
+      rows.map(r => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id})"><td><span class="rk${zc}">${r.position}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; }).join("") + "</table></div></div>";
   }
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
   const upS = up.filter(ev => ev.status === "notstarted").slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
@@ -1486,7 +1490,7 @@ function lcn(name, country) {
   return tr;
 }
 /* 竞彩中文名 → 英文名补充（竞彩场次匹配 API 球队用） */
-const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli"};
+const JC_EN = {"威尼斯":"Venezia","罗德兹":"Rodez","兰斯":"Reims","马拉加":"Malaga","阿尔维卡":"Alverca","摩雷伦斯":"Moreirense","皇马":"Real Madrid","巴萨":"Barcelona","马竞":"Atletico Madrid","曼城":"Manchester City","曼联":"Manchester United","利物浦":"Liverpool","阿森纳":"Arsenal","切尔西":"Chelsea","热刺":"Tottenham","拜仁":"Bayern Munich","多特":"Borussia Dortmund","国米":"Inter","米兰":"AC Milan","尤文":"Juventus","巴黎":"Paris Saint Germain","北京国安":"Beijing Guoan","上海海港":"Shanghai Port","上海申花":"Shanghai Shenhua","山东泰山":"Shandong Taishan","成都蓉城":"Chengdu Rongcheng","天津津门虎":"Tianjin Jinmen Tiger","浙江":"Zhejiang Professional","河南":"Henan Songshan Longmen","武汉三镇":"Wuhan Three Towns","长春亚泰":"Changchun Yatai","青岛海牛":"Qingdao Hainiu","深圳新鹏城":"Shenzhen Peng City","大连英博":"Dalian Yingbo","云南玉昆":"Yunnan Yukun","青岛西海岸":"Qingdao West Coast","辽宁铁人":"Liaoning Tieren","曼彻斯特城":"Manchester City","巴黎圣日耳曼":"Paris Saint-Germain","马德里竞技":"Atletico Madrid","托特纳姆热刺":"Tottenham Hotspur","皇家马德里":"Real Madrid","巴塞罗那":"Barcelona","拜仁慕尼黑":"Bayern Munich","国际米兰":"Inter","尤文图斯":"Juventus","多特蒙德":"Borussia Dortmund","那不勒斯":"Napoli","PSV埃因霍温":"PSV Eindhoven","LASK林茨":"LASK Linz"};
 const TEAM_EN = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_EN[cn] = en; });
 Object.assign(TEAM_EN, JC_EN);
@@ -1968,7 +1972,7 @@ function sanitizeLive(clock, kickoffMs) {
   return { live: true, done: false, min: min != null ? Math.min(min, 90) : 45 };
 }
 /* v46：无密钥预测估算卡（ESPN/BSD 详情页共用）：联赛均值期望进球 + 缓存 Elo/Pi-Rating，明确标注为估算 */
-async function estimatePredCard(hName, aName) {
+async function estimatePredCard(hName, aName, rq) {
   try {
     await Promise.all([loadEloCache(), loadOpenFootballCache()]).catch(() => {});
     let lh0 = 1.35 * 1.08, la0 = 1.35 * 0.95, elo0 = null, pi0 = null;
@@ -1977,8 +1981,8 @@ async function estimatePredCard(hName, aName) {
     const ph0 = lookupPi(hName), pa0 = lookupPi(aName);
     if (ph0 && pa0) { const pd0 = ph0.h - pa0.a; const pf0 = Math.max(-0.14, Math.min(0.14, pd0 * 0.08)); lh0 *= (1 + pf0); la0 *= (1 - pf0); pi0 = { h: ph0.h, a: pa0.a, diff: pd0 }; }
     lh0 = Math.min(4.2, Math.max(0.15, lh0)); la0 = Math.min(4.2, Math.max(0.15, la0));
-    const pr0 = predict(lh0, la0);
-    return `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`;
+    const pr0 = predict(lh0, la0, rq);
+    return `<div class="card"><h3><span>🔮 预测（无密钥估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。未填密钥时按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；填入 API-Football Key 后，「预测」页会按两队近 10 场数据精确计算。</p></div>`;
   } catch (e) { return ""; }
 }
 function espnCardRow(item) {
@@ -2453,7 +2457,7 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
       rows.map(r => {
         const [zcls, ztag] = renderZoneCls(r.position, rows.length);
         const safeTm = esc(r.team_name).replace(/'/g, "\'");
-        return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${r.position}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${r.pts}</b></td></tr>`;
+        return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${r.position}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td></tr>`;
       }).join("") + "</table></div></div></div>";
   }
   html += `<div class="lg-subpane" data-lgp="fx" style="display:none">
@@ -2552,7 +2556,7 @@ async function openLeague(id) {
     const table = stand && stand[0] && stand[0].league && stand[0].league.standings ? stand[0].league.standings[0] : null;
     if (table) {
       html += `<div class="card"><h3>积分榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看详情</span></h3><div class="tblwrap"><table class="stand"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` +
-        table.map(r => `<tr class="trow" onclick="openTeam(${r.team.id})"><td><span class="rk">${r.rank}</span></td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${r.points}</b></td><td><span class="fdots">${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join("")}</span></td></tr>`).join("") + "</table></div></div>";
+        table.map(r => `<tr class="trow" onclick="openTeam(${r.team.id})"><td><span class="rk">${r.rank}</span></td><td class="tm"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}</td><td>${r.all.played}</td><td>${r.all.win}</td><td>${r.all.draw}</td><td>${r.all.lose}</td><td>${r.goalsDiff}</td><td><b>${(()=>{const a=Number(r.all.win),b=Number(r.all.draw);return (r.all&&r.all.win!=null&&r.all.draw!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.points;})()}</b></td><td><span class="fdots">${(r.form||"").split("").map(c=>`<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c==="W"?"胜":c==="D"?"平":"负"}</span>`).join("")}</span></td></tr>`).join("") + "</table></div></div>";
     }
     if (recent && recent.length) html += `<div class="card"><h3>最近赛果</h3>${recent.map(f=>matchRow(f,"data")).join("")}</div>`;
     if (upcoming && upcoming.length) html += `<div class="card"><h3>后续赛程</h3>${upcoming.map(f=>matchRow(f,"data")).join("")}</div>`;
@@ -3158,7 +3162,8 @@ async function loadPredictHub() {
   }
 }
 async function findTeamId(cnName) {
-  const en = TEAM_EN[cnName];
+  let en = TEAM_EN[cnName];
+  if (!en) { const zh = cnName.replace(/^[A-Za-z0-9 .'\-\/]+/, ""); if (zh && zh !== cnName) en = TEAM_EN[zh]; }
   if (!en) return null;
   const res = await api(`/teams?search=${encodeURIComponent(en)}`, 24*3600*1000);
   const hit = res.find(r => r.team && r.team.name.toLowerCase() === en.toLowerCase()) || res[0];
@@ -3207,7 +3212,7 @@ async function predictJC(i, forceOpen) {
     <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (gen !== jcpGen) return;
-    if (e.message === "NO_KEY") { out.innerHTML = `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>` + keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
     out.innerHTML = `<div class="card"><p class="note">预测失败：${esc(e.message)}</p></div>`;
   }
 }
@@ -3407,7 +3412,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-47";
+const APP_VER = "20261209-48";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
