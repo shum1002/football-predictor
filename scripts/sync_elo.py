@@ -55,7 +55,7 @@ def parse_elo_csv(csv_text: str) -> dict:
 
 
 ROW_RE = re.compile(
-    r"<small>\s*(\d+)\s*</small><a href=\"/([A-Za-z0-9]+)\">([^<]+)<span[^>]*></span></a></td>',\s*'(\d+)'"
+    r"<small>\s*(\d+)\s*</small><a href=\"/([A-Za-z0-9\-]+)\">([^<]+)<span[^>]*></span></a></td>',\s*'(\d+)'"
 )
 
 
