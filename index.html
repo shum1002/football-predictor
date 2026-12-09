@@ -1305,8 +1305,15 @@ async function loadTodayBSD() {
 }
 async function bsdTodayGroupsHtml(items) {
   const leagues = await bsdLeagues();
-  const seen = new Set(); /* v46：同一赛事在 BSD 今日接口里可能重复出现，按 event id 去重 */
-  const deduped = items.filter(ev => { if (ev.id == null) return true; if (seen.has(ev.id)) return false; seen.add(ev.id); return true; });
+  /* v47：同一赛事在 BSD 接口里可能以不同 event id 重复出现（如 Sporting Lagos 一场出现两次），按（主队|客队|日期）去重，id 去重保留作第二道 */
+  const seenId = new Set(), seenPair = new Set();
+  const normT = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/fc$/, "");
+  const tmN = (ev, side) => ev[side + "_team"] || (ev[side] && ev[side].name) || ev[side + "_team_name"] || ""; /* 与 bsdTeamName 同字段回退 */
+  const deduped = items.filter(ev => {
+    if (ev.id != null) { if (seenId.has(ev.id)) return false; seenId.add(ev.id); }
+    const k = normT(tmN(ev, "home")) + "|" + normT(tmN(ev, "away")) + "|" + String(ev.event_date || "").slice(0, 10);
+    if (seenPair.has(k)) return false; seenPair.add(k); return true;
+  });
   return deduped.slice().sort((a, b) => new Date(a.event_date) - new Date(b.event_date)).map(ev => {
     const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
     const raw = ev.league_name || (ev.league && ev.league.name) || leagues[lid] || ("联赛 " + lid);
@@ -1320,8 +1327,15 @@ function bsdLgCn(ev, raw) {
 }
 async function bsdGroupsHtml(items) {
   const leagues = await bsdLeagues();
-  const seen = new Set(); /* v46：同 bsdTodayGroupsHtml，按 event id 去重 */
-  const deduped = items.filter(ev => { if (ev.id == null) return true; if (seen.has(ev.id)) return false; seen.add(ev.id); return true; });
+  /* v47：同 bsdTodayGroupsHtml，按 event id +（主队|客队|日期）双重去重 */
+  const seenId = new Set(), seenPair = new Set();
+  const normT = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/fc$/, "");
+  const tmN = (ev, side) => ev[side + "_team"] || (ev[side] && ev[side].name) || ev[side + "_team_name"] || ""; /* 与 bsdTeamName 同字段回退 */
+  const deduped = items.filter(ev => {
+    if (ev.id != null) { if (seenId.has(ev.id)) return false; seenId.add(ev.id); }
+    const k = normT(tmN(ev, "home")) + "|" + normT(tmN(ev, "away")) + "|" + String(ev.event_date || "").slice(0, 10);
+    if (seenPair.has(k)) return false; seenPair.add(k); return true;
+  });
   return deduped.map(ev => {
     const lid = ev.league_id ?? (ev.league && ev.league.id) ?? 0;
     const raw = ev.league_name || (ev.league && ev.league.name) || leagues[lid] || ("联赛 " + lid);
@@ -3393,7 +3407,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-46";
+const APP_VER = "20261209-47";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
