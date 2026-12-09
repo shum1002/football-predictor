@@ -2675,7 +2675,7 @@ async function loadExtHlCache() {
 }
 async function loadCrosscheckCache() {
   if (XCHK_CACHE !== undefined) return XCHK_CACHE;
-  const [a, b, c, d, e, f, g, h, i] = await Promise.all([
+  const [a, b, c, d, e, f, g, h, i, j] = await Promise.all([
     _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
@@ -2684,7 +2684,8 @@ async function loadCrosscheckCache() {
     _loadCacheJson("footballcharts_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("isports_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("sgo_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("sportradar_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+    _loadCacheJson("sportradar_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    _loadCacheJson("thestatsapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
   ]);
   const parts = [];
   if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
@@ -2704,6 +2705,8 @@ async function loadCrosscheckCache() {
   if (h && h.matched > 0) parts.push(`SportsGameOdds ${h.matched}/${h.checked}`);
   /* v73：Sportradar 试用（至 2027-01-08）为覆盖型核对源，仅命中时展示 */
   if (i && i.matched > 0) parts.push(`Sportradar ${i.matched}/${i.checked}`);
+  /* v76：TheStatsAPI Starter 试用（至 2026-12-16，试用总盘 200 次）为覆盖型核对源，仅命中时展示 */
+  if (j && j.matched > 0) parts.push(`TheStatsAPI ${j.matched}/${j.checked}`);
   XCHK_CACHE = parts.length ? { text: parts.join(" · "), ss: ssHit } : null;
   return XCHK_CACHE;
 }
@@ -4899,7 +4902,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-75";
+const APP_VER = "20261209-76";
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
