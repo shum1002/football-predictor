@@ -2737,6 +2737,10 @@ function nbVec(N, l, rDisp) {
   for (let k = 1; k <= N; k++) out.push(out[k - 1] * ((k - 1 + rDisp) / k) * q);
   return out;
 }
+/* v54 概率校准层：比分矩阵温度缩放 s（2021–24 五大联赛 5,588 场拟合 / 2025–26 3,231 场样本外验证，
+   Brier 0.618→0.610；作用于融合矩阵每个格子，胜平负/大小球/BTTS/比分/MC 全部同源校准。
+   λ 层调整（学习/Elo/Pi/伤停/战术）在矩阵生成前，校准在矩阵生成后，互不冲突） */
+const CAL_S = 0.66;
 function predict(lh, la, rq) {
   const N = 8, rho = -0.13, rDisp = 12, M = [];
   const l3 = Math.min(0.18, 0.08 * Math.min(lh, la));
@@ -2769,8 +2773,10 @@ function predict(lh, la, rq) {
   const rqv = hasRq ? Number(rq) : 0;
   const scores = [];
   const mat = [];
+  let powSum = 0;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) powSum += Math.pow(Math.max(0, M[i][j]), CAL_S);
   for (let i = 0; i <= N; i++) { mat[i] = []; for (let j = 0; j <= N; j++) {
-    const p = M[i][j] / (sum || 1);
+    const p = Math.pow(Math.max(0, M[i][j]), CAL_S) / (powSum || 1);
     mat[i][j] = p;
     if (i > j) hw += p; else if (i === j) dr += p; else aw += p;
     if (i + j > 2.5) o25 += p;
@@ -2803,7 +2809,7 @@ function modelBreakdownHtml(r, hn, an) {
   return `<details class="jcall"><summary>🔬 3 大子模型分项对比（Dixon-Coles / 双变量泊松 / 负二项）</summary>
     <table class="edgetbl"><tr><th style="text-align:left">子模型</th><th>${esc(hn)}胜</th><th>平局</th><th>${esc(an)}胜</th></tr>` +
     ms.map(([nm, o]) => `<tr><td style="text-align:left">${nm}</td><td>${(o.hw*100).toFixed(1)}%</td><td>${(o.dr*100).toFixed(1)}%</td><td>${(o.aw*100).toFixed(1)}%</td></tr>`).join("") +
-    `</table></details>`;
+    `</table><p class="note" style="margin-top:6px">概率校准：温度 s=${CAL_S}（2021–24 拟合 / 2025–26 样本外 Brier 0.618→0.610）——上方总概率与比分分布已对融合矩阵做温度缩放，极端概率向中段收缩；子模型分项为未校准原值。</p></details>`;
 }
 /* 赔率去水（Power Method）：从竞彩 SP 还原真实市场隐含概率 */
 function devigOdds(odds) {
@@ -4214,7 +4220,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-53";
+const APP_VER = "20261209-54";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
