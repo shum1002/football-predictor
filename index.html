@@ -1345,6 +1345,15 @@ async function openLeagueBSD(id, lg, bidOverride) {
   const finS = fin.slice().sort((x, y) => new Date(y.event_date) - new Date(x.event_date)).slice(0, 10);
   const upS = up.filter(ev => ev.status === "notstarted").slice().sort((x, y) => new Date(x.event_date) - new Date(y.event_date)).slice(0, 12);
   if (finS.length) html += `<div class="card"><h3>最近赛果</h3>${finS.map(bsdFxRow).join("")}</div>`;
+  else {
+    /* v87：BSD 最近赛果偶发为空（接口抖动）时本站此前直接省略该区（F2）；用 football-data.org 缓存补齐，不留空白 */
+    try {
+      const fdAll2 = await loadFootballDataCache();
+      const fdLg2 = fdAll2 && fdAll2.leagues && fdAll2.leagues[String(id)];
+      const fdRecent = (fdLg2 && fdLg2.recent) || [];
+      if (fdRecent.length) html += `<div class="card"><h3>最近赛果</h3>${fdRecent.slice(0, 10).map(ofMatchRow).join("")}<p class="note">BSD 暂无最近赛果，取自 football-data.org 缓存。</p></div>`;
+    } catch (e) {}
+  }
   if (upS.length) html += `<div class="card"><h3>后续赛程</h3>${upS.map(bsdFxRow).join("")}</div>`;
   else if (rows.length) html += `<div class="card"><h3>后续赛程</h3><div class="empty">暂无后续赛程。</div></div>`;
   if (!rows.length && !finS.length && !upS.length) throw new Error("BSD 暂无该联赛数据");
@@ -3442,22 +3451,17 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
     <div class="lge">${esc(lg.en || "")}${data.season ? " · " + esc(data.season) : ""} · ${esc(tag)}</div>
     ${maxP ? `<div class="lg-prog"><i style="width:${pct}%"></i></div><div class="lg-pmeta"><span>已赛 ${maxP}/${totR} 轮</span><span>${esc(updatedAt || "")}</span></div>` : ""}
   </div>
-  <div class="subtabs">
-    <button class="on" onclick="switchLgSub('stand',this)">积分榜</button>
-    <button onclick="switchLgSub('fx',this)">赛程 / 赛果</button>
-  </div>`;
+  /* v87：缓存联赛页此前把 最近赛果/后续赛程 藏在默认隐藏的“赛程 / 赛果”子标签下，打开联赛页第一眼看不到最近赛果（F2）；改为与 BSD 路径一致的三区直出：积分榜 → 最近赛果 → 后续赛程 */`;
   if (rows.length) {
-    html += `<div class="lg-subpane" data-lgp="stand"><div class="card"><h3>总榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th></tr>` +
+    html += `<div class="card"><h3>总榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th></tr>` +
       rows.map(r => {
         const [zcls, ztag] = renderZoneCls(r.position, rows.length);
         const safeTm = esc(r.team_name).replace(/'/g, "\'");
         return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${r.position}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td></tr>`;
-      }).join("") + "</table></div></div></div>";
+      }).join("") + "</table></div></div>";
   }
-  html += `<div class="lg-subpane" data-lgp="fx" style="display:none">
-    ${(data.upcoming || []).length ? `<div class="card"><h3>后续赛程</h3>${data.upcoming.slice(0, 15).map(ofMatchRow).join("")}</div>` : ""}
-    ${(data.recent || []).length ? `<div class="card"><h3>最近赛果</h3>${data.recent.slice(0, 15).map(ofMatchRow).join("")}</div>` : ""}
-  </div>`;
+  if ((data.recent || []).length) html += `<div class="card"><h3>最近赛果</h3>${data.recent.slice(0, 15).map(ofMatchRow).join("")}</div>`;
+  if ((data.upcoming || []).length) html += `<div class="card"><h3>后续赛程</h3>${data.upcoming.slice(0, 15).map(ofMatchRow).join("")}</div>`;
   return html;
 }
 /* 免费缓存球队详情页（雷速风格：头图 + 4大指标 + 下一场倒计时 + 月份分组赛程） */
@@ -5533,7 +5537,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261209-86";
+const APP_VER = "20261209-87";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
