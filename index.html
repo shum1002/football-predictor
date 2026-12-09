@@ -1091,7 +1091,8 @@ async function bsdTeamFx(teamId) {
     return { fixture: { id: -ev.id, date: ev.event_date, status: { short: ev.status === "finished" ? "FT" : "NS" } },
       league: { id: 0, name: leagues[ev.league_id] || "" },
       teams: { home: { id: isH ? teamId : -(ev.home_team_id || ev.id), name: ev.home_team }, away: { id: !isH ? teamId : -(ev.away_team_id || ev.id), name: ev.away_team } },
-      goals: { home: ev.home_score, away: ev.away_score } };
+      goals: { home: ev.home_score, away: ev.away_score },
+      score: { halftime: ev.home_score_ht != null && ev.away_score_ht != null ? { home: ev.home_score_ht, away: ev.away_score_ht } : null, fulltime: { home: ev.home_score, away: ev.away_score } } };
   };
   const out = fin.concat(up).map(mapEv).filter(Boolean);
   return out.length ? out : null;
@@ -2758,21 +2759,23 @@ function predict(lh, la, rq) {
   const hasRq = rq != null && !isNaN(Number(rq));
   const rqv = hasRq ? Number(rq) : 0;
   const scores = [];
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+  const mat = [];
+  for (let i = 0; i <= N; i++) { mat[i] = []; for (let j = 0; j <= N; j++) {
     const p = M[i][j] / (sum || 1);
+    mat[i][j] = p;
     if (i > j) hw += p; else if (i === j) dr += p; else aw += p;
     if (i + j > 2.5) o25 += p;
     if (i > 0 && j > 0) btts += p;
     if (hasRq) { const d = (i + rqv) - j; if (d > 0) rhw += p; else if (d === 0) rdr += p; else raw += p; }
     scores.push([i + ":" + j, p]);
-  }
+  } }
   scores.sort((a, b) => b[1] - a[1]);
   const pickOf = o => [o.hw, o.dr, o.aw].indexOf(Math.max(o.hw, o.dr, o.aw));
   const agree = pickOf(models.dc) === pickOf(models.bp) && pickOf(models.bp) === pickOf(models.nb);
   const sorted3 = [hw, dr, aw].slice().sort((a, b) => b - a);
   const gap = sorted3[0] - sorted3[1];
   const conf = (agree && gap >= 0.16) ? { cls: "hi", txt: "高置信" } : (agree && gap >= 0.08) ? { cls: "md", txt: "中置信" } : { cls: "lo", txt: "胶着/谨慎" };
-  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
+  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, mat, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
 }
 /* 贝叶斯对数池融合（Logarithmic Opinion Pool）：结合统计模型与去水市场隐含概率 */
 function bayesBlend(statProbs, mktProbs, wStat) {
@@ -3013,7 +3016,7 @@ async function computePrediction(homeId, awayId, excludeId, homeName, awayName, 
   const rest = (hRest != null && aRest != null) ? { h: hRest, a: aRest, adj: restAdj } : null;
   const intl = lookupIntlOdds(homeName || AF_TEAM_NAMES[homeId], awayName || AF_TEAM_NAMES[awayId]);
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
-  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl };
+  return { r: predict(lh, la, rq), lh, la, elo, pi, rest, intl, hf, af };
 }
 async function runCustomPredict() {
   await Promise.all([loadEloCache(), loadOpenFootballCache()]);
@@ -3439,6 +3442,232 @@ function availabilityHtml(av, hn, an) {
   };
   return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🩹 伤停与阵容${av.sources.length ? ` <span style="font-size:11px;color:var(--mut);font-weight:400">数据：${av.sources.join(" / ")}</span>` : ""}</h3>${teamBlock("home", hn)}${teamBlock("away", an)}</div>`;
 }
+/* ---------- 蒙特卡洛模拟 + 教练战术前置条件 + 球员射手份额（v50，原创实现） ----------
+   方法吸收（均为 MIT 项目、仅借鉴思路、代码全部原创）：
+   · CupCast（declerke/World-Cup-2026-Forecast）：在融合比分概率矩阵上做累积分布抽样，把解析矩阵升级为「模拟 N 次」呈现；
+   · 0xNadr/wc2026：球员射手份额法——把球队进球 λ 按球员近场进球份额拆到人，得到每人至少进 1 球的概率。
+   战术相克只调总进球标量：单项 ≤3%、合计封顶 ±5%，触发原因与数值在卡内明示；教练经验（年限/带队数）只展示、不改 λ，避免伪精度。 */
+function mcFromMatrix(mat, N) {
+  N = N || 10000;
+  const cum = [];
+  let acc = 0;
+  for (let i = 0; i < mat.length; i++) for (let j = 0; j < mat[i].length; j++) { acc += mat[i][j]; cum.push([acc, i, j]); }
+  if (!(acc > 0)) return null;
+  const cnt = { h: 0, d: 0, a: 0, o25: 0, btts: 0 };
+  const sc = {};
+  for (let s = 0; s < N; s++) {
+    const r = Math.random() * acc;
+    let lo = 0, hi = cum.length - 1, cell = cum[hi];
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (cum[mid][0] < r) lo = mid + 1; else { cell = cum[mid]; hi = mid - 1; } }
+    const i = cell[1], j = cell[2];
+    if (i > j) cnt.h++; else if (i === j) cnt.d++; else cnt.a++;
+    if (i + j > 2.5) cnt.o25++;
+    if (i > 0 && j > 0) cnt.btts++;
+    const k = i + ":" + j; sc[k] = (sc[k] || 0) + 1;
+  }
+  const top = Object.entries(sc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s2, c]) => [s2, c / N]);
+  return { n: N, hw: cnt.h / N, dr: cnt.d / N, aw: cnt.a / N, o25: cnt.o25 / N, btts: cnt.btts / N, top };
+}
+/* 逐分钟泊松过程模拟：λ 按该队下半场进球占比拆到上下半场（缺数据默认下半场 55%），每分钟做一次进球判定；
+   产出矩阵法给不出的字段：首个进球归属、75 分钟后改变赛果的进球（绝杀=平→胜负、绝平=负→平）概率。 */
+function mcMinuteSim(lh, la, shH, shA, N) {
+  N = N || 6000;
+  const clampSh = v => v == null || isNaN(v) ? 0.55 : Math.min(0.75, Math.max(0.3, v));
+  const seg = (l, sh) => {
+    const p1 = 1 - Math.exp(-(l * (1 - clampSh(sh))) / 45), p2 = 1 - Math.exp(-(l * clampSh(sh)) / 45);
+    const out = new Array(90);
+    for (let m = 0; m < 90; m++) out[m] = m < 45 ? p1 : p2;
+    return out;
+  };
+  const PH = seg(lh, shH), PA = seg(la, shA);
+  let fgH = 0, fgA = 0, fgN = 0, late = 0, lateWin = 0, lateEq = 0;
+  const sgn = x => x > 0 ? 1 : x < 0 ? -1 : 0;
+  for (let s = 0; s < N; s++) {
+    let h = 0, a = 0, fg = 0, hasLate = false, hasWin = false, hasEq = false;
+    for (let m = 0; m < 90; m++) {
+      const gh = Math.random() < PH[m] ? 1 : 0;
+      const ga = Math.random() < PA[m] ? 1 : 0;
+      if (!gh && !ga) continue;
+      const stB = h - a;
+      if (!fg) fg = gh && ga ? 3 : gh ? 1 : 2;
+      h += gh; a += ga;
+      if (m >= 75 && sgn(stB) !== sgn(h - a)) {
+        hasLate = true;
+        if (stB === 0) hasWin = true;
+        else if (h - a === 0) hasEq = true;
+      }
+    }
+    if (fg === 1) fgH++; else if (fg === 2) fgA++; else if (fg === 3) { fgH += 0.5; fgA += 0.5; } else fgN++;
+    if (hasLate) late++;
+    if (hasWin) lateWin++;
+    if (hasEq) lateEq++;
+  }
+  return { n: N, first: { h: fgH / N, a: fgA / N, none: fgN / N }, late: late / N, lateWin: lateWin / N, lateEq: lateEq / N };
+}
+function mcHtml(mc, mm, hn, an) {
+  if (!mc) return "";
+  const pc = v => (v * 100).toFixed(1) + "%";
+  let h = `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🎲 蒙特卡洛模拟 <span style="font-size:11px;color:var(--mut);font-weight:400">按融合比分矩阵抽样 ${mc.n} 次，胜平负 95% 抽样误差约 ±${(1.96 * Math.sqrt(0.25 / mc.n) * 100).toFixed(1)}%</span></h3>`;
+  h += `<div class="kv"><span>模拟胜/平/负（与上方解析概率对照）</span><b>${esc(hn)}胜 ${pc(mc.hw)} · 平 ${pc(mc.dr)} · ${esc(an)}胜 ${pc(mc.aw)}</b></div>`;
+  h += `<div class="kv"><span>模拟大 2.5 球 / 双方都进球</span><b>${pc(mc.o25)} / ${pc(mc.btts)}</b></div>`;
+  h += `<h3 style="margin:10px 0 8px;font-size:14px">模拟比分分布 Top8</h3><div class="scores">${mc.top.map(([s, p]) => `<span>${s} <b>${pc(p)}</b></span>`).join("")}</div>`;
+  if (mm) h += `<div class="kv" style="margin-top:8px"><span>首个进球（逐分钟模拟 ${mm.n} 次）</span><b>${esc(hn)} ${pc(mm.first.h)} · ${esc(an)} ${pc(mm.first.a)} · 无进球 ${pc(mm.first.none)}</b></div><div class="kv"><span>75 分钟后绝杀/绝平概率</span><b>${pc(mm.late)}（绝杀 ${pc(mm.lateWin)} · 绝平 ${pc(mm.lateEq)}）</b></div>`;
+  return h + `</div>`;
+}
+/* 风格指标全部由近 10 场真实赛果算出；标签由阈值推出，禁止人工编造 */
+function teamTactics(fixtures, teamId) {
+  const done = (fixtures || []).filter(f => FINISHED.includes(f.fixture.status.short));
+  let n = 0, tot = 0, btts = 0, cs = 0, gf = 0, ga = 0, hGf = 0, hN = 0, aGf = 0, aN = 0, htN = 0, g2 = 0, gAll = 0;
+  done.forEach(f => {
+    const isH = f.teams.home.id === teamId;
+    const s = isH ? f.goals.home : f.goals.away, c = isH ? f.goals.away : f.goals.home;
+    if (s == null || c == null) return;
+    n++; tot += s + c; gf += s; ga += c;
+    if (s > 0 && c > 0) btts++;
+    if (c === 0) cs++;
+    if (isH) { hGf += s; hN++; } else { aGf += s; aN++; }
+    const ht = f.score && f.score.halftime;
+    if (ht && ht.home != null && ht.away != null) { const hs = isH ? ht.home : ht.away; g2 += s - hs; gAll += s; htN++; }
+  });
+  if (n < 4) return null;
+  const m = { n, avgTotal: tot / n, gfPg: gf / n, gaPg: ga / n, btts: btts / n, cs: cs / n,
+    shShare: htN >= 4 && gAll >= 5 ? g2 / gAll : null,
+    haDiff: hN >= 2 && aN >= 2 ? hGf / hN - aGf / aN : null };
+  if (m.avgTotal >= 3.1 && m.btts >= 0.55) m.label = "对攻型（攻强守弱）";
+  else if (m.cs >= 0.4 && m.avgTotal <= 2.4) m.label = "防守反击型";
+  else if (m.gfPg >= 1.6 && m.gaPg <= 1.05) m.label = "攻守俱佳（压制型）";
+  else if (m.gaPg <= 0.9 && m.avgTotal <= 2.6) m.label = "防守稳固型";
+  else if (m.gfPg >= 1.65) m.label = "进攻主导型";
+  else if (m.gfPg <= 1.0 && m.gaPg >= 1.5) m.label = "攻弱守弱（被动型）";
+  else m.label = "攻守均衡型";
+  return m;
+}
+/* 战术相克：只动总进球标量（同时乘两队 λ、保胜负比），单项 3%、合计封顶 ±5% */
+function tacticsAdjOf(tH, tA, hn, an) {
+  if (!tH || !tA) return null;
+  let s = 1; const reasons = [];
+  if (tH.avgTotal >= 3.0 && tA.avgTotal >= 3.0) { s += 0.03; reasons.push(`双方近场场均总进球 ${tH.avgTotal.toFixed(2)} / ${tA.avgTotal.toFixed(2)}（均 ≥3.0），高节奏对攻，总进球期望 +3%`); }
+  const defs = [];
+  if (tH.cs >= 0.5 && tH.avgTotal <= 2.2) defs.push(hn);
+  if (tA.cs >= 0.5 && tA.avgTotal <= 2.2) defs.push(an);
+  if (defs.length) { s -= 0.03; reasons.push(`${defs.join("、")} 极端防守（零封率 ≥50% 且场均总进球 ≤2.2），总进球期望 −3%`); }
+  s = Math.max(0.95, Math.min(1.05, s));
+  return { s, reasons };
+}
+async function afCoachInfo(teamId) {
+  const ck = "coach" + teamId;
+  const c = avCacheGet(ck, 24 * 3600 * 1000);
+  if (c !== undefined) return c;
+  let out = null;
+  try {
+    const res = await api(`/coachs?team=${teamId}`, 24 * 3600 * 1000);
+    const pick = (res || []).find(x => (x.career || []).some(cr => cr.team && cr.team.id === teamId && !cr.end)) || (res || [])[0];
+    if (pick && pick.name) {
+      let yrs = 0; const now = Date.now();
+      (pick.career || []).forEach(cr => { const st = cr.start ? new Date(cr.start).getTime() : 0; const en = cr.end ? new Date(cr.end).getTime() : now; if (st && en > st) yrs += (en - st) / (365.25 * 864e5); });
+      out = { name: pick.name, years: Math.round(yrs * 10) / 10, teams: (pick.career || []).length };
+    }
+  } catch (e) {}
+  return avCacheSet(ck, out);
+}
+/* 近 5 场首发阵型取众数 = 惯用阵型；顺带取 AF/BSD 阵容里的教练名作 /coachs 的兜底 */
+async function recentFormation(teamId, fixtures) {
+  const ck = "form" + teamId;
+  const c = avCacheGet(ck, 24 * 3600 * 1000);
+  if (c !== undefined) return c;
+  const forms = []; let coach = "";
+  const last5 = (fixtures || []).filter(f => FINISHED.includes(f.fixture.status.short)).slice(0, 5);
+  for (const f of last5) {
+    try {
+      if (f.fixture.id > 0) {
+        if (!getKey()) continue;
+        const res = await api(`/fixtures/lineups?fixture=${f.fixture.id}`, 24 * 3600 * 1000);
+        const t = (res || []).find(x => x.team && x.team.id === teamId);
+        if (t) { if (t.formation) forms.push(t.formation); if (!coach && t.coach && t.coach.name) coach = t.coach.name; }
+      } else if (f.fixture.id < 0 && getBsdKey()) {
+        const lu = await bsdJson(`/api/v2/events/${-f.fixture.id}/lineups/`).catch(() => null);
+        const L = lu && lu.lineups;
+        if (!L) continue;
+        const tn = AF_TEAM_NAMES[teamId] || "";
+        const side = [L.home, L.away].find(s => s && tn && normTN(s.team_name) === normTN(tn)) || (f.teams.home.id === teamId ? L.home : L.away);
+        if (side && side.formation) forms.push(side.formation);
+        const ch = (side && side.coach) || null;
+        if (!coach && ch) coach = typeof ch === "string" ? ch : ch.name || "";
+      }
+    } catch (e) {}
+  }
+  let mode = "";
+  if (forms.length) { const cnt = {}; forms.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; }); mode = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0]; }
+  return avCacheSet(ck, { formation: mode, coach, samples: forms.length });
+}
+async function loadCoachTac(hid, aid, hf, af, hn, an) {
+  const [ciH, ciA, fmH, fmA] = await Promise.all([
+    getKey() ? afCoachInfo(hid) : Promise.resolve(null),
+    getKey() ? afCoachInfo(aid) : Promise.resolve(null),
+    recentFormation(hid, hf),
+    recentFormation(aid, af)
+  ]);
+  const tH = teamTactics(hf, hid), tA = teamTactics(af, aid);
+  const mk = (ci, fm, t) => ({ name: (ci && ci.name) || (fm && fm.coach) || "", years: ci ? ci.years : null, teams: ci ? ci.teams : null, formation: fm ? fm.formation : "", metrics: t });
+  return { home: mk(ciH, fmH, tH), away: mk(ciA, fmA, tA), adj: tacticsAdjOf(tH, tA, hn, an) };
+}
+function coachTacHtml(ct, hn, an) {
+  if (!ct) return "";
+  const blk = (t, nm) => {
+    const rows = [];
+    if (t.name) rows.push(`<div style="margin:3px 0">👔 教练：${esc(t.name)}${t.years != null ? `<span style="color:var(--mut)">（执教经验 ${t.years} 年 · 带过 ${t.teams} 支球队，仅作背景展示）</span>` : ""}</div>`);
+    if (t.formation) rows.push(`<div style="margin:3px 0">🧩 惯用阵型：${esc(t.formation)}<span style="color:var(--mut)">（近 5 场首发众数）</span></div>`);
+    const mm = t.metrics;
+    if (mm) rows.push(`<div style="margin:3px 0">🎯 风格：<b>${esc(mm.label)}</b><span style="color:var(--mut)">（近 ${mm.n} 场：场均总进球 ${mm.avgTotal.toFixed(2)} · 双方进球率 ${(mm.btts * 100).toFixed(0)}% · 零封率 ${(mm.cs * 100).toFixed(0)}%${mm.shShare != null ? ` · 下半场进球占比 ${(mm.shShare * 100).toFixed(0)}%` : ""}${mm.haDiff != null ? ` · 主客场进球差 ${mm.haDiff >= 0 ? "+" : ""}${mm.haDiff.toFixed(2)}` : ""}）</span></div>`);
+    return rows.length ? `<div style="margin-top:6px"><b>${esc(nm)}</b>${rows.join("")}</div>` : "";
+  };
+  const h = blk(ct.home, hn), a = blk(ct.away, an);
+  if (!h && !a) return "";
+  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🧠 教练与战术</h3>${h}${a}</div>`;
+}
+/* 球员射手份额：近 10 场进球事件按球员汇总，球队 λ 按份额拆到人；拿不到事件数据整块隐藏，绝不编造 */
+async function teamScorerShare(teamId, fixtures) {
+  const ck = "scorer" + teamId;
+  const c = avCacheGet(ck, 6 * 3600 * 1000);
+  if (c !== undefined) return c;
+  const done = (fixtures || []).filter(f => FINISHED.includes(f.fixture.status.short)).slice(0, 10);
+  const goals = {}; let total = 0, got = false;
+  if (getBsdKey()) {
+    for (const f of done) {
+      if (!(f.fixture.id < 0)) continue;
+      try {
+        const inc = await bsdJson(`/api/v2/events/${-f.fixture.id}/incidents/`).catch(() => null);
+        const list = inc && Array.isArray(inc.incidents) ? inc.incidents : null;
+        if (!list) continue;
+        got = true;
+        const isH = f.teams.home.id === teamId;
+        list.filter(x => x.type === "goal").forEach(x => { if (!!x.is_home === isH && x.player) { goals[x.player] = (goals[x.player] || 0) + 1; total++; } });
+      } catch (e) {}
+    }
+  }
+  if (!got && getKey()) {
+    for (const f of done.slice(0, 8)) {
+      if (!(f.fixture.id > 0)) continue;
+      try {
+        const res = await api(`/fixtures/events?fixture=${f.fixture.id}`, 24 * 3600 * 1000);
+        (res || []).forEach(e => {
+          if (e.type === "Goal" && e.detail !== "Own Goal" && e.team && e.team.id === teamId && e.player && e.player.name) { goals[e.player.name] = (goals[e.player.name] || 0) + 1; total++; got = true; }
+        });
+      } catch (e) {}
+    }
+  }
+  const out = got && total > 0 ? { total, list: Object.entries(goals).map(([name, g]) => ({ name, goals: g, share: g / total })).sort((a, b) => b.goals - a.goals) } : null;
+  return avCacheSet(ck, out);
+}
+function scorerHtml(scH, scA, lh, la, hn, an) {
+  if (!scH && !scA) return "";
+  const blk = (sc, lam, nm) => {
+    if (!sc) return "";
+    const rows = sc.list.slice(0, 3).map(p => { const pr = 1 - Math.exp(-lam * p.share); return `<div style="margin:3px 0">⚽ ${esc(p.name)}<span style="color:var(--mut)">（近 10 场 ${p.goals} 球 · 占全队 ${(p.share * 100).toFixed(0)}% · 本场至少进 1 球 ${(pr * 100).toFixed(1)}%）</span></div>`; }).join("");
+    return `<div style="margin-top:6px"><b>${esc(nm)}</b>${rows}</div>`;
+  };
+  return `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🎯 最可能进球球员 <span style="font-size:11px;color:var(--mut);font-weight:400">射手份额法</span></h3>${blk(scH, lh, hn)}${blk(scA, la, an)}</div>`;
+}
 /* 竞彩预测展开状态：再点已展开的同一场 → 收起；jcpGen 用来作废进行中的计算，防止收起后结果又写回来 */
 let jcpOpen = -1, jcpGen = 0;
 async function predictJC(i, forceOpen) {
@@ -3485,12 +3714,29 @@ async function predictJC(i, forceOpen) {
       p.la = Math.min(4.2, Math.max(0.15, p.la * av.adj.fA));
       p.r = predict(p.lh, p.la, m.rq);
     }
+    /* v50：教练/战术前置条件——风格指标 + 战术相克（总进球标量，封顶 ±5%），在伤停调整之后、落盘之前生效 */
+    let ct = null;
+    try { ct = await loadCoachTac(hid, aid, p.hf, p.af, m.home, m.away); } catch (e) { ct = null; }
+    if (gen !== jcpGen) return;
+    if (ct && ct.adj && ct.adj.s !== 1) {
+      p.tacAdj = ct.adj;
+      p.lh = Math.min(4.2, Math.max(0.15, p.lh * ct.adj.s));
+      p.la = Math.min(4.2, Math.max(0.15, p.la * ct.adj.s));
+      p.r = predict(p.lh, p.la, m.rq);
+    }
+    /* v50：蒙特卡洛——矩阵抽样 10000 次 + 逐分钟过程模拟（用最终 λ 与下半场进球占比） */
+    const mc = p.r.mat ? mcFromMatrix(p.r.mat, 10000) : null;
+    const mm = mcMinuteSim(p.lh, p.la, ct && ct.home.metrics ? ct.home.metrics.shShare : null, ct && ct.away.metrics ? ct.away.metrics.shShare : null, 6000);
+    let scH = null, scA = null;
+    try { [scH, scA] = await Promise.all([teamScorerShare(hid, p.hf), teamScorerShare(aid, p.af)]); } catch (e) {}
+    if (gen !== jcpGen) return;
     try { const store = JSON.parse(localStorage.getItem("fp3_jcpred") || "{}"); const probs = [p.r.hw, p.r.dr, p.r.aw]; store[`${m._sd || jcData.salesDate}|${m.code}`] = { pick: ["H", "D", "A"][probs.indexOf(Math.max(...probs))], probs: probs.map(x => Math.round(x * 1000) / 10) }; localStorage.setItem("fp3_jcpred", JSON.stringify(store)); } catch (e) {}
     const rqLine = p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw*100).toFixed(1)}% · 让平 ${(p.r.rq.dr*100).toFixed(1)}% · 让负 ${(p.r.rq.aw*100).toFixed(1)}%</b></div>` : "";
     const pctS = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
     const adjHtml = rBase ? `<div class="kv"><span>伤停调整</span><b>${esc(m.home)} 进攻 ${pctS((av.adj.fH - 1) * 100)} · ${esc(m.away)} 进攻 ${pctS((av.adj.fA - 1) * 100)}</b></div><div class="kv"><span>调整前概率</span><b>主胜 ${(rBase.hw*100).toFixed(1)}% · 平 ${(rBase.dr*100).toFixed(1)}% · 客胜 ${(rBase.aw*100).toFixed(1)}%</b></div>` : "";
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${av ? availabilityHtml(av, m.home, m.away) : ""}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
-    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}，仅供数据分析参考。</p></div>`;
+    const tacHtml = p.tacAdj ? `<div class="kv"><span>战术调整</span><b>总进球期望 ${pctS((p.tacAdj.s - 1) * 100)}：${p.tacAdj.reasons.map(esc).join("；")}</b></div>` : "";
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${jcLogo(m.home)}${esc(m.home)} vs ${jcLogo(m.away)}${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, m.home, m.away)}${mcHtml(mc, mm, m.home, m.away)}${upsetRadarHtml(p.r, m.spf, p.intl)}${adjHtml}${tacHtml}${ct ? coachTacHtml(ct, m.home, m.away) : ""}${av ? availabilityHtml(av, m.home, m.away) : ""}${scorerHtml(scH, scA, p.lh, p.la, m.home, m.away)}${rqLine}${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}
+    <p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}，另以蒙特卡洛 10000 次抽样交叉验证，仅供数据分析参考。</p></div>`;
   } catch (e) {
     if (gen !== jcpGen) return;
     if (e.message === "NO_KEY") { const est = await estimatePredCard(m.home, m.away, m.rq); if (gen !== jcpGen) return; out.innerHTML = (est || `<div class="card"><h3>🔮 ${esc(m.home)} vs ${esc(m.away)}（${esc(m.code)} · ${esc(m.league)}）</h3><p class="note">需要 API-Football Key 才能取两队近 10 场数据自动预测，先填一次 Key 即可。</p></div>`) + keySetupHtml(); return; }
@@ -3693,7 +3939,7 @@ $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 renderRegions();
-const APP_VER = "20261209-49";
+const APP_VER = "20261209-50";
 (function () {
   const fill = (id, key) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < 6*3600*1000) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
   fill("liveList", "fp3_livehtml"); fill("todayList", "fp3_todayhtml");
