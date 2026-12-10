@@ -3283,7 +3283,7 @@ function jcLiveRow(m) {
     <div class="ls-top">
       <div class="l"><span class="code">${esc(m.code)}</span><span class="lg">${esc(lgCnCanon(m.league))}</span><span class="ko">${esc(m.kickoff)}</span></div>
       <div class="st">${koPast ? "待定" : "未"}</div>
-      <div class="r"><span class="ls-tag">详情</span></div> /* v107：N79 补齐卡与主列表同等渲染（编号/详情按钮/竞标；此前只有预测按钮） */
+      <div class="r"><span class="ls-tag">详情</span></div>
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fk)}',this,'${esc(pkJ)}')" title="关注">${isFav ? "★" : "☆"}</button>
@@ -5175,7 +5175,7 @@ function jcResultRow(r) {
     predHtml = `<div style="font-size:12.5px;margin-top:5px;color:var(--mut)">模型当时预测：${{ H: "主胜", D: "平局", A: "客胜" }[saved.pick]}（胜 ${saved.probs[0]}% / 平 ${saved.probs[1]}% / 负 ${saved.probs[2]}%）→ <b style="color:${hit ? "var(--grn)" : "var(--red)"}">${hit ? "✓ 命中" : "✗ 未中"}</b></div>`;
   }
   return `<div class="jcrow">
-    <div class="top"><span class="code">${esc(r.code)}</span><span>${esc(lgOvLookup(r.home, r.away, String(r.kickoff || "").slice(0, 5)) || lgCnCanon(r.league))}</span><span>${esc(r.salesDate || "")}</span><span style="margin-left:auto">${esc(r.kickoff || "")}</span></div> /* v107：F35 复盘联赛名以覆盖图谱为准（与竞彩/ESPN 已核验数据一致；周三 002/003/005 的欧冠/英冠标签经核验本来就是对的，此处不改显示） */
+    <div class="top"><span class="code">${esc(r.code)}</span><span>${esc(lgOvLookup(r.home, r.away, String(r.kickoff || "").slice(0, 5)) || lgCnCanon(r.league))}</span><span>${esc(r.salesDate || "")}</span><span style="margin-left:auto">${esc(r.kickoff || "")}</span></div>
     <div class="teams">${jcLogo(r.home)}${esc(cnDisp(r.home))} <span style="font-size:18px">${esc(r.score || "-")}</span> ${jcLogo(r.away)}${esc(cnDisp(r.away))}</div>
     <div style="font-size:12.5px;color:var(--mut)">赛果：${outcomeCN}${r.htScore ? ` · 半场 ${esc(r.htScore)}` : ""}</div>
     ${winTxt ? `<div style="font-size:12.5px;margin-top:3px">开奖：${winTxt}</div>` : ""}
@@ -6671,7 +6671,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-107";
+const APP_VER = "20261210-108";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
