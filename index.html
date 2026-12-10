@@ -39,7 +39,7 @@
       --inset:inset 0 1px 0 rgba(255,255,255,.92);
     }
     *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
+    html{scroll-behavior:smooth;scroll-padding-bottom:150px} /* v109：N58 scrollIntoView 落点不再滑到底部导航之下（140px 留白之外再留滚动落点余量） */
     body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(140px + env(safe-area-inset-bottom)) /* v107：N58 底部导航遮挡——留白 100px→140px（导航高约 60-72px + 底部 12px 偏移，100px 仍会盖住末张卡） */;-webkit-tap-highlight-color:transparent;overflow-x:hidden;position:relative;min-height:100vh;-webkit-font-smoothing:antialiased}
 
     /* ---------- 全站动态流动极光背景层（深浅双主题可见流动） ---------- */
@@ -432,7 +432,7 @@
     .jcrow .teams .tlogo{vertical-align:-5px;margin-right:5px}
     .teamlink .tlogo{vertical-align:-5px;margin-right:6px}
     .tn-en{display:block;font-size:10.5px;color:var(--mut);font-weight:400;line-height:1.3}
-    .tn-en-i{font-size:10.5px;color:var(--mut);font-weight:400}
+    .tn-en-i{display:block;font-size:10.5px;color:var(--mut);font-weight:400;line-height:1.3} /* v109：N124 英文副标改块级（此前行内，文本抽取拼成“马拉加 Málaga CF”）；与 jcName 的 .tn-en 同口径，中文主名独占一行 */
     .tap-rip{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:9990;background:radial-gradient(circle,rgba(41,151,255,.32) 0%,rgba(41,151,255,.10) 55%,transparent 70%);transform:translate(-50%,-50%) scale(0);opacity:.9;animation:tapRip .5s ease-out forwards}
     @keyframes tapRip{to{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
     /* ===== v33：积分榜放大排版 + 竞/单红方块标记 ===== */
@@ -1162,14 +1162,15 @@ function applyLiveFilters() {
     const st = card.dataset.st || "sched";
     const fav = (card.dataset.fkey && FAV_MATCHES.has(card.dataset.fkey)) || (card.dataset.pk ? FAV_MATCHES.has(card.dataset.pk) : false); /* v107：N93 空 fkey 不得认作已关注（此前 FAV_MATCHES.has("") 在空串入集时恒真，致无关场次混入关注页） */
     const hot = card.dataset.hot === "1";
-    const inLiveList = !!card.closest("#liveList"); /* v107：N108 进行中区是「正在踢的比赛」，不随今日赛程的热门/竞彩筛选隐藏（此前点筛选后全部长尾直播被藏，计数归零、列表消失） */
     let ok = true;
     if (LIVE_TAB === "live" && st !== "live") ok = false;
     if (LIVE_TAB === "sched" && st !== "sched") ok = false;
     if (LIVE_TAB === "done" && st !== "done") ok = false;
     if (LIVE_TAB === "fav" && !fav) ok = false;
-    if (!inLiveList && LIVE_FILTER === "hot" && !hot) ok = false;
-    if (!inLiveList && LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k]) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“单”标）不再混入 */
+    /* v109：N1/N61 热门/竞彩筛选同样作用于进行中区（此前只滤赛程区，进行中区 3 场非竞彩比赛纹丝不动，筛选形同虚设）。
+       v107 N108 的豁免改为由下方筛选感知空态承接：全被滤掉时显示「当前筛选下暂无比赛」，分区不静默消失 */
+    if (LIVE_FILTER === "hot" && !hot) ok = false;
+    if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k]) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“单”标）不再混入 */
     card.style.display = ok ? "" : "none";
   });
   /* v77：分组头（.lghead）下若已无可见场次则一并隐藏，避免筛选后残留空组头 */
@@ -1193,8 +1194,12 @@ function applyLiveFilters() {
       sec.querySelectorAll(":scope > .empty").forEach(e => { if (e.style.display !== "none") hasEmpty = true; });
     });
     if (!hasSpin && !hasEmpty && visCards === 0) {
-      const txt = { done: "今日暂无已完赛的比赛，可到「竞猜」查看赛果复盘。", fav: "还没有关注的比赛，点任意比赛卡片上的 ☆ 即可关注。", live: "现在没有正在进行的比赛，看看下方今日赛程。", sched: "今日暂无赛程。", all: "暂无比赛。" }[LIVE_TAB] || "暂无比赛。";
-      emptyEl.textContent = lang === "en" ? ({ done: "No finished matches today — see results in Odds.", fav: "No followed matches yet. Tap ☆ on any match to follow it.", live: "No live matches right now.", sched: "No fixtures scheduled today.", all: "No matches." }[LIVE_TAB] || "No matches.") : txt;
+      /* v109：N1/N61 筛选感知空态——进行中区被筛空时说明是筛选结果而非无比赛（承接 v107 N108「分区不静默消失」的要求） */
+      let txt = { done: "今日暂无已完赛的比赛，可到「竞猜」查看赛果复盘。", fav: "还没有关注的比赛，点任意比赛卡片上的 ☆ 即可关注。", live: "现在没有正在进行的比赛，看看下方今日赛程。", sched: "今日暂无赛程。", all: "暂无比赛。" }[LIVE_TAB] || "暂无比赛。";
+      let txtEn = { done: "No finished matches today — see results in Odds.", fav: "No followed matches yet. Tap ☆ on any match to follow it.", live: "No live matches right now.", sched: "No fixtures scheduled today.", all: "No matches." }[LIVE_TAB] || "No matches.";
+      if (LIVE_FILTER === "hot") { txt = "当前「一级热门」筛选下暂无比赛，点「全部」查看全部场次。"; txtEn = "No matches under the Top Hot filter. Tap All to see everything."; }
+      if (LIVE_FILTER === "jc") { txt = "当前「竞彩场次」筛选下暂无比赛，点「全部」查看全部场次。"; txtEn = "No matches under the Jingcai filter. Tap All to see everything."; }
+      emptyEl.textContent = lang === "en" ? txtEn : txt;
       emptyEl.style.display = "";
     } else emptyEl.style.display = "none";
   }
@@ -1348,7 +1353,7 @@ async function openBsdMatch(evId, fromStack) {
     const koPastD = ev.event_date ? Date.now() - new Date(ev.event_date).getTime() > 30 * 60 * 1000 : false; /* v46：已过开赛时间仍未开赛，标待定 */
     let html = `<button class="backbtn" onclick="navBack()">← 返回</button>`;
     html += `<div class="card" style="text-align:center">
-      <div style="color:var(--mut);font-size:12px">${esc(lgName)}${ev.round_label ? " · " + esc(ev.round_label) : ""} · ${when}</div>
+      <div style="color:var(--mut);font-size:12px">${esc(lgName)}${ev.round_label ? " · " + esc(roundLabelCn(ev.round_label)) : ""} · ${when}</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
         <div class="teamlink" style="flex:1;font-weight:700;font-size:16px" onclick="openBsdTeam(${ev.home_team_id}, false, ${BSD_LG_REV[ev.league_id] || 0})">${bsdLogoImg(ev.home_team_id)}${tnm(ev.home_team)}</div>
         <div class="bigscore">${ev.home_score ?? "-"} : ${ev.away_score ?? "-"}</div>
@@ -1507,14 +1512,28 @@ async function openLeagueBSD(id, lg, bidOverride) {
   ]);
   const seasonName = stand && stand.season ? stand.season.name : "";
   const logoImg = id ? `<img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">` : "";
-  let html = `<div class="lghead" style="margin-top:4px">${logoImg}${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${seasonName ? " · " + esc(seasonName) : ""} · 数据源 BSD</span></div>`;
   let rows = [];
   if (stand && stand.standings) rows = Array.isArray(stand.standings) ? stand.standings : Object.entries(stand.standings).flatMap(([g, list]) => (Array.isArray(list) ? list : [list]).map(r => ({ ...r, group: r.group || g }))); /* v107：N17 BSD 积分榜分组对象不再拍平成单表（世界杯等多组联赛原被拍成一张总榜，只见 A 组） */
+  /* v109：N17 世界杯 BSD 端只回 A 组时改用缓存 12 组数据——此前仅 BSD 零行才回退，4 行 A 组会直接渲染成单组榜；
+     football-data.org 缓存 leagues["1"] 有 48 行 12 组（2026-12-07），带 group 与 form；BSD 回多组时仍优先 BSD */
+  let wcSrc = "BSD", wcAt = "";
+  const _isWC = String(id) === "1" || (lg && /世界杯/.test(lg.cn || "")) || String(bid) === "27";
+  if (_isWC && rows.length) {
+    const _gs = new Set(rows.map(r => String(r.group || "A")));
+    if (_gs.size <= 1) {
+      try {
+        const _fd = await loadFootballDataCache().catch(() => null);
+        const _wr = (_fd && _fd.leagues && _fd.leagues["1"] && _fd.leagues["1"].standings) || [];
+        if (_wr.length > rows.length) { rows = _wr.slice(); wcSrc = "football-data.org 缓存"; wcAt = _fd.updatedAt || ""; }
+      } catch (e) {}
+    }
+  }
+  let html = `<div class="lghead" style="margin-top:4px">${logoImg}${esc(lg.cn)} <span class="c">${esc(lg.ct || "")}${seasonName ? " · " + esc(seasonName) : ""} · 数据源 ${esc(wcSrc)}${wcAt ? "（" + esc(wcAt) + "）" : ""}</span></div>`;
   /* v52：BSD 积分榜上游不保证按积分排序（如中超国安 55 分排第 3），按 胜*3+平 重算后排序展示 */
   const bsdPts = r => { const w = Number(r.won), d = Number(r.drawn); return (Number.isFinite(w) && Number.isFinite(d)) ? w * 3 + d : (Number(r.pts) || 0); };
   rows.sort((a, b) => bsdPts(b) - bsdPts(a) || (Number(b.gd) || 0) - (Number(a.gd) || 0) || String(a.team_name || "").localeCompare(String(b.team_name || "")));
   if (rows.length) {
-    const bsdStandRow = (r, ix) => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow" onclick="openBsdTeam(${r.team_id}, false, ${id || 0})"><td><span class="rk${zc}">${ix + 1}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td><span class="fdots">${(r.form || "").split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span></td></tr>`; };
+    const bsdStandRow = (r, ix) => { regBsdTeam(r.team_id, r.team_name); const zc = r.zone && r.zone.type === "qualification" ? " q" : r.zone && r.zone.type === "relegation" ? " r" : ""; return `<tr class="trow"${r.team_id ? ` onclick="openBsdTeam(${r.team_id}, false, ${id || 0})"` : ""}><td><span class="rk${zc}">${ix + 1}</span></td><td class="tm">${bsdLogoImg(r.team_id)}${esc(tcn(r.team_name))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td>${r.form ? `<span class="fdots">${String(r.form).split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span>` : "—"}</td></tr>`; }; /* v109：N17 缓存行无 team_id 时不挂球队页点击（football-data.org 缓存行无 BSD id，点击 openBsdTeam(undefined) 会进错误页）；BSD 路径近 5 场无 form 时显示 — */
     const bsdStandTable = (title, list) => `<div class="card"><h3>${title} <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看它的比赛</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>净</th><th>分</th><th>近5场</th></tr>` + list.map(bsdStandRow).join("") + "</table></div></div>";
     /* v107：N17 多组联赛按组分表（世界杯 12 组此前拍成一张总榜）；无 group 字段时仍为单表 */
     const grpTitle = g => { const mm = String(g).match(/(\d+)/); return mm ? `第 ${mm[1]} 组` : `${g} 组`; };
@@ -1872,7 +1891,8 @@ Object.assign(TEAM_CN, {"Daejeon Hana Citizen":"大田韩亚市民","Ulsan HD":"
 /* 国家队中文名（v32） */
 Object.assign(TEAM_CN, {"Poland":"波兰","Sweden":"瑞典","Bosnia & Herzegovina":"波黑","Bosnia and Herzegovina":"波黑","Romania":"罗马尼亚","Israel":"以色列","Austria":"奥地利","Ireland":"爱尔兰","Republic of Ireland":"爱尔兰","Kosovo":"科索沃","Ukraine":"乌克兰","Georgia":"格鲁吉亚","Norway":"挪威","England":"英格兰","Scotland":"苏格兰","Wales":"威尔士","Northern Ireland":"北爱尔兰","France":"法国","Germany":"德国","Spain":"西班牙","Italy":"意大利","Portugal":"葡萄牙","Netherlands":"荷兰","Belgium":"比利时","Croatia":"克罗地亚","Denmark":"丹麦","Switzerland":"瑞士","Czech Republic":"捷克","Czechia":"捷克","Slovakia":"斯洛伐克","Hungary":"匈牙利","Serbia":"塞尔维亚","Slovenia":"斯洛文尼亚","Albania":"阿尔巴尼亚","Greece":"希腊","Turkey":"土耳其","Türkiye":"土耳其","Russia":"俄罗斯","Finland":"芬兰","Iceland":"冰岛","Estonia":"爱沙尼亚","Latvia":"拉脱维亚","Lithuania":"立陶宛","Belarus":"白俄罗斯","Moldova":"摩尔多瓦","Montenegro":"黑山","North Macedonia":"北马其顿","Bulgaria":"保加利亚","Cyprus":"塞浦路斯","Malta":"马耳他","Luxembourg":"卢森堡","Liechtenstein":"列支敦士登","Andorra":"安道尔","San Marino":"圣马力诺","Gibraltar":"直布罗陀","Faroe Islands":"法罗群岛","Armenia":"亚美尼亚","Azerbaijan":"阿塞拜疆","Kazakhstan":"哈萨克斯坦","USA":"美国","United States":"美国","Mexico":"墨西哥","Canada":"加拿大","Brazil":"巴西","Argentina":"阿根廷","Uruguay":"乌拉圭","Chile":"智利","Colombia":"哥伦比亚","Peru":"秘鲁","Ecuador":"厄瓜多尔","Paraguay":"巴拉圭","Venezuela":"委内瑞拉","Bolivia":"玻利维亚","Japan":"日本","South Korea":"韩国","Korea Republic":"韩国","China":"中国","China PR":"中国","Australia":"澳大利亚","Iran":"伊朗","Iraq":"伊拉克","Saudi Arabia":"沙特阿拉伯","Qatar":"卡塔尔","United Arab Emirates":"阿联酋","UAE":"阿联酋","Uzbekistan":"乌兹别克斯坦","Thailand":"泰国","Vietnam":"越南","Indonesia":"印度尼西亚","Malaysia":"马来西亚","Singapore":"新加坡","India":"印度","Hong Kong":"中国香港","New Zealand":"新西兰","Egypt":"埃及","Morocco":"摩洛哥","Nigeria":"尼日利亚","Senegal":"塞内加尔","Cameroon":"喀麦隆","Ghana":"加纳","Algeria":"阿尔及利亚","Tunisia":"突尼斯","South Africa":"南非","Ivory Coast":"科特迪瓦","Mali":"马里","Angola":"安哥拉","Zambia":"赞比亚","Kenya":"肯尼亚","Ethiopia":"埃塞俄比亚","DR Congo":"刚果金","Congo DR":"刚果金","Honduras":"洪都拉斯","Panama":"巴拿马","Costa Rica":"哥斯达黎加","Jamaica":"牙买加","Haiti":"海地","Curacao":"库拉索","Curaçao":"库拉索","Suriname":"苏里南","Cape Verde":"佛得角","Gabon":"加蓬","Burkina Faso":"布基纳法索","Guinea":"几内亚","Benin":"贝宁","Mozambique":"莫桑比克","Uganda":"乌干达","Tanzania":"坦桑尼亚","Namibia":"纳米比亚","Botswana":"博茨瓦纳","Zimbabwe":"津巴布韦","Togo":"多哥","Sudan":"苏丹","Libya":"利比亚","Mauritania":"毛里塔尼亚","Comoros":"科摩罗","Madagascar":"马达加斯加","Jordan":"约旦","Syria":"叙利亚","Lebanon":"黎巴嫩","Palestine":"巴勒斯坦","Oman":"阿曼","Bahrain":"巴林","Kuwait":"科威特","Yemen":"也门","Kyrgyzstan":"吉尔吉斯斯坦","Tajikistan":"塔吉克斯坦","Turkmenistan":"土库曼斯坦","Afghanistan":"阿富汗","Pakistan":"巴基斯坦","Bangladesh":"孟加拉国","Myanmar":"缅甸","Cambodia":"柬埔寨","Laos":"老挝","Philippines":"菲律宾","Mongolia":"蒙古","North Korea":"朝鲜","Korea DPR":"朝鲜","Chinese Taipei":"中国台北","Guam":"关岛","Fiji":"斐济","Solomon Islands":"所罗门群岛","Vanuatu":"瓦努阿图","Tahiti":"塔希提","New Caledonia":"新喀里多尼亚","Papua New Guinea":"巴布亚新几内亚","El Salvador":"萨尔瓦多","Guatemala":"危地马拉","Trinidad and Tobago":"特立尼达和多巴哥","Dominican Republic":"多米尼加","Nicaragua":"尼加拉瓜","Belize":"伯利兹","Guyana":"圭亚那","Grenada":"格林纳达","Bermuda":"百慕大","Puerto Rico":"波多黎各","Cuba":"古巴"});
 Object.assign(TEAM_CN, {"ACS Sepsi OSK Sfântu Gheorghe":"塞普西","ACS Sepsi OSK Sfantu Gheorghe":"塞普西","Sepsi OSK":"塞普西","FC Corvinul Hunedoara":"科尔维努尔","Corvinul Hunedoara":"科尔维努尔","Burgos CF":"布尔戈斯","Burgos Club de Fútbol":"布尔戈斯","Burgos Club de Futbol":"布尔戈斯","Cádiz CF":"加的斯","Cadiz CF":"加的斯","Cádiz":"加的斯","Cadiz":"加的斯","Iğdır FK":"伊迪尔","Igdir FK":"伊迪尔"});
-Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"艾科鲁特球会","Abha Club":"艾伯哈","Rangers FC":"流浪者"});
+Object.assign(TEAM_CN, {"Kasımpaşa":"卡斯帕萨","Kasimpasa":"卡斯帕萨","Göztepe":"戈兹特佩","Goztepe":"戈兹特佩","CD Guadalajara":"瓜达拉哈拉","Guadalajara":"瓜达拉哈拉","CF Monterrey":"蒙特雷","Monterrey":"蒙特雷","Al-Kholood":"霍洛德","Abha Club":"艾伯哈","Rangers FC":"流浪者"}); /* v109：N52/N60 此处曾把 Al-Kholood 写成一个错误译名，覆盖了主表正确的「霍洛德」 */
+Object.assign(TEAM_CN, {"Al Diriyah":"迪里耶","Diriyah":"迪里耶","Al Diraiyah":"迪里耶","Diriyah Club":"迪里耶","Al Taawon":"塔阿文","Al Nassr FC":"利雅得胜利","Al Fateh FC":"费特赫","Al Ahli":"吉达国民"}); /* v109：N52/N60 沙特榜补译——Diriyah 在沙特超 2026/27 排第 11（多源核实，非沙特甲），缓存变体拼写（Al Taawon / Al Nassr FC / Al Fateh FC / Al Ahli）此前无条目致英文原名 */
 /* v52：补低级别联赛队名中文（浏览器实测：BSD 数据区显示英文原名） */
 /* v53：BSD 全名为 Enugu Rangers International，v52 只补了简称仍显示英文 */
 Object.assign(TEAM_CN, {"Sporting Lagos":"拉各斯体育","Sporting Lagos FC":"拉各斯体育","Enugu Rangers":"恩古流浪者","Enugu Rangers International":"恩古流浪者","Stal Rzeszów":"热舒夫斯塔尔","Stal Rzeszow":"热舒夫斯塔尔","Palermo":"巴勒莫","Empoli":"恩波利","Bradford City":"布拉德福德","LASK Linz":"林茨","PSV":"埃因霍温"}); /* v55：补 BSD/ESPN 短名与全名（LASK Linz/PSV），否则 tcn 原样返回英文，竞彩红标查表不到 */
@@ -1925,6 +1945,13 @@ const normTN = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").re
 function crestUrl(en){ return en ? (CREST[normTN(en)] || "") : ""; }
 function crestImg(en){ const u = crestUrl(en); return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
 function bsdLogoImg(id){ return id ? `<img class="tlogo" src="https://sports.bzzoiro.com/img/team/${id}/" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
+/* v109：N124 BSD 轮次标签中文化——上游 round_label 为英文原文（League phase / Matchday 5，偶为 “League phase · Matchday 5” 合并串），详情头此前原样输出致中英混杂 */
+function roundLabelCn(s) {
+  if (!s) return "";
+  const MAP = {"League phase":"联赛阶段","Group stage":"小组赛","Regular Season":"常规赛","Round of 32":"32 强","Round of 16":"16 强","Quarter-final":"四分之一决赛","Quarter-finals":"四分之一决赛","Semi-final":"半决赛","Semi-finals":"半决赛","Final":"决赛","Play-offs":"附加赛","Play-off":"附加赛","Knockout phase":"淘汰赛","Round 1":"第 1 轮","Round 2":"第 2 轮","Round 3":"第 3 轮","Round 4":"第 4 轮","Round 5":"第 5 轮","Round 6":"第 6 轮"};
+  const one = (t) => { t = String(t).trim(); const m = t.match(/Matchday\s*(\d+)/i); if (m) return "第 " + m[1] + " 轮"; if (MAP[t]) return MAP[t]; return t; };
+  return String(s).split(/\s*·\s*/).map(one).join(" · ");
+}
 function tnm(en){ const cn = tcn(en); if (lang === "en") return esc(en) + (cn !== en ? `<span class="tn-en">${esc(cn)}</span>` : ""); return esc(cn) + (cn !== en ? `<span class="tn-en">${esc(en)}</span>` : ""); }
 function tnmI(en){ const cn = tcn(en); if (lang === "en") return esc(en) + (cn !== en ? ` <span class="tn-en-i">${esc(cn)}</span>` : ""); return esc(cn) + (cn !== en ? ` <span class="tn-en-i">${esc(en)}</span>` : ""); }
 function jcLogo(cn){ const u = CREST[cn] || (TEAM_EN[cn] ? crestUrl(TEAM_EN[cn]) : ""); return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
@@ -3002,7 +3029,7 @@ function detailPredCardHtml(p, hn, an) {
   const mm = mcMinuteSim(p.lh, p.la, null, null, 6000, mcRng(mcSeedStr(mcSeedMin(p.lh, p.la, null, null))));
   const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, hn, an) : "";
   return `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcEspn ? "ESPN 真实数据预测" : p.srcXs ? "跨源数据预测" : "样本估算"}</span></h3>${probRows(p.r, hn, an)}${rqSectionFor(p.r, jcRqLookup(hn, an))}${mc ? mcHtml(mc, mm, hn, an) : ""}${upsetRadarHtml(p.r, null, p.intl)}${eloLineHtml(p.elo, hn, an)}${piLineHtml(p.pi, hn, an)}${restLineHtml(p.rest, hn, an)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, hn, an)}${intlTbl}${modelBreakdownHtml(p.r, hn, an)}
-      <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcAf ? `数据来源：API-Football/BSD · 近${p.srcAf}场真实赛果。` : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}${p.srcXs ? `数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+      <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}${(p.lh >= 4.2 || p.la >= 4.2) ? "（期望进球已达模型上限 4.20，非模板值）" : ""}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcAf ? `数据来源：API-Football/BSD · 近${p.srcAf}场真实赛果。` : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}${p.srcXs ? `数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
 }
 /* v102（问题 A 根治）：竞彩场次预测单一入口——详情页此前在 detailAutoPred 里优先读服务器积累日志
    （predictions_live_log.json，gen_live_predictions 的 ESPN 服务器口径、每日两生成），与预测列表
@@ -3090,8 +3117,13 @@ async function jcFixtureMatch(hEn, aEn, koMs) {
   }
   return best && bestD < 36 * 3600 * 1000 ? best : null;
 }
+/* v109：N122 详情预测永不悬挂——loadLivePredLog 首个 fetch 无超时、espnComputePrediction 多步串行 fetchT（单步 12s）最坏可达数十秒，
+   「计算中…」占位可能长时间不消失（库奥皮奥 vs 索菲亚中央陆军）。兜底：日志/配对 12s 超时即放行，升级链 30s 看门狗未出结果即写诚实空态 */
+function withTimeout(p, ms, fb) { return Promise.race([Promise.resolve(p), new Promise(r => setTimeout(() => r(fb), ms))]); }
 function detailPredUpgrade(slotId, hEn, aEn, lgCn, koMs) {
   const fallback = () => { const el = document.getElementById(slotId); if (el) el.innerHTML = `<div class="card"><h3>🔮 预测</h3><p class="note">本场暂时取不到两队真实赛果样本，估算也生成失败，请稍后重试。</p></div>`; }; /* v106：N73 两路均失败（或实算抛错/请求被拒）时也清除「计算中…」占位，给诚实空态，不再永久残留 */
+  /* v109：N122 看门狗——链路永不 settle（如上游 fetch 挂起）时 30s 后强制清除占位 */
+  setTimeout(() => { const el = document.getElementById(slotId); if (el && /计算中/.test(el.textContent || "")) fallback(); }, 30000);
   detailComputePrediction(hEn, aEn, lgCn, koMs).then(async p => {
     const el = document.getElementById(slotId);
     if (!el) return; /* 已切走或重渲染，不替换 */
@@ -3188,13 +3220,13 @@ function lpHistHtml(entries, cur, hEn, aEn) {
 }
 async function detailAutoPred(slotId, hEn, aEn, lgCn, koMs) {
   let entries = [];
-  try { entries = await loadLivePredLog(); } catch (e) {}
+  try { entries = await withTimeout(loadLivePredLog(), 12000, []); } catch (e) { entries = []; } /* v109：N122 日志 fetch 无超时会挂住整条链，12s 即放行（空日志走即时计算链） */
   const cur = lpFindEntry(entries, hEn, aEn, koMs);
   const histId = slotId.replace("dtPred-", "dtHist-");
   const fillHist = () => { const hel = document.getElementById(histId); if (hel) { try { hel.innerHTML = lpHistHtml(entries, cur, hEn, aEn); } catch (e) {} } };
   /* v102：竞彩场次先走与预测列表同源的共用计算（jcComputeShared），不再读服务器积累日志出数；
      积累日志仅保留给非竞彩场次，及竞彩场次的历史验证行（fillHist） */
-  const jcm = await jcFixtureMatch(hEn, aEn, koMs).catch(() => null);
+  const jcm = await withTimeout(jcFixtureMatch(hEn, aEn, koMs), 12000, null).catch(() => null); /* v109：N122 配对 12s 超时即按非竞彩走 */
   if (jcm) {
     const p = await jcComputeShared(jcm).catch(() => null);
     const el = document.getElementById(slotId);
@@ -4829,8 +4861,11 @@ function upsetRadar(r, spf, intl) {
   if (mkt) {
     const kPick = mkt.probs.indexOf(Math.max(...mkt.probs));
     const maxDiff = Math.max(Math.abs(mp[0] - mkt.probs[0]), Math.abs(mp[1] - mkt.probs[1]), Math.abs(mp[2] - mkt.probs[2]));
-    if (mPick !== kPick) { risk += 2; reasons.push("模型与市场热门方向分歧"); }
-    else if (maxDiff >= 0.07) { risk += 1; reasons.push("模型与市场偏离较大"); }
+    /* v109：N116/N118 大偏离必须同等预警——此前方向分歧时 else-if 跳过偏离分支（005：方向分歧 +2 止步黄灯），
+       同向大偏离也只 +1（001：偏离 +39.8% 仍黄灯「正常博弈」，标题与正文「偏离较大」自相矛盾）。
+       改为：方向分歧 +2，偏离 ≥15% 再 +1；同向偏离 ≥7% +1、≥20% 再 +1、≥30% 再 +1（001 +39.8% 计 +3 变红灯） */
+    if (mPick !== kPick) { risk += 2; reasons.push("模型与市场热门方向分歧"); if (maxDiff >= 0.15) { risk += 1; reasons.push("模型与市场偏离较大"); } }
+    else if (maxDiff >= 0.07) { risk += 1; reasons.push("模型与市场偏离较大"); if (maxDiff >= 0.20) risk += 1; if (maxDiff >= 0.30) risk += 1; }
   }
   if (mkt && imkt) {
     const sc = Math.max(Math.abs(mkt.probs[0] - imkt.probs[0]), Math.abs(mkt.probs[1] - imkt.probs[1]), Math.abs(mkt.probs[2] - imkt.probs[2]));
@@ -4840,7 +4875,9 @@ function upsetRadar(r, spf, intl) {
 
   if (risk >= 3) return { cls: "warn", title: "🔴 冷门预警", desc: reasons.slice(0, 2).join(" · ") };
   if (risk === 0 && mTop >= 0.54 && mGap >= 0.20) return { cls: "safe", title: "🟢 稳胆倾向", desc: "模型与市场方向一致，优势显著" };
-  return { cls: "norm", title: "🟡 正常博弈", desc: reasons.length ? reasons.slice(0, 2).join(" · ") : "强弱格局正常，关注临场阵容" };
+  /* v109：N118 风险分 >0 时标题不再写「正常博弈」（此前标题正常、正文却列偏离原因）；有原因则「需留意」，无原因才「正常博弈」 */
+  if (risk > 0) return { cls: "norm", title: "🟡 需留意", desc: reasons.slice(0, 2).join(" · ") };
+  return { cls: "norm", title: "🟡 正常博弈", desc: "强弱格局正常，关注临场阵容" };
 }
 function upsetRadarHtml(r, spf, intl) {
   const rd = upsetRadar(r, spf, intl);
@@ -6403,7 +6440,7 @@ async function predictJC(i, forceOpen) {
       if (p.learnAdj) h += `<div class="kv"><span>学习修正</span><b>${p.learnAdj.lines.map(esc).join("；")}</b></div>`;
       return h;
     };
-    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}${p.srcAf ? `。数据来源：API-Football/BSD · 近${p.srcAf}场真实赛果` : ""}${p.srcEspn ? `。数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果` : ""}${p.srcXs ? `。数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
+    const footHtml = () => `<p class="note" style="margin-top:9px">期望进球：${esc(m.home)} ${p.lh.toFixed(2)} · ${esc(m.away)} ${p.la.toFixed(2)}${(p.lh >= 4.2 || p.la >= 4.2) ? "（期望进球已达模型上限 4.20，非模板值）" : ""}${p.lh0 != null ? `（伤停调整前 ${p.lh0.toFixed(2)} / ${p.la0.toFixed(2)}）` : ""}${p.tacAdj ? `（已含战术相克总进球 ×${p.tacAdj.s.toFixed(2)}）` : ""}${p.baseTxt ? `（${esc(p.baseTxt)}）` : ""}${p.srcAf ? `。数据来源：API-Football/BSD · 近${p.srcAf}场真实赛果` : ""}${p.srcEspn ? `。数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果` : ""}${p.srcXs ? `。数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场` : ""}。三模型融合：Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}${rBase ? " + 伤停可用性调整" : ""}${p.tacAdj ? " + 战术相克调整" : ""}${p.learnAdj ? " + 历史复盘自学习修正" : ""}，另以蒙特卡洛 10000 次抽样交叉验证（基于修正后的 λ），仅供数据分析参考。</p>`;
     const setSlot = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     const refreshDyn = () => {
       if (gen !== jcpGen) return;
@@ -6622,7 +6659,7 @@ async function loadPredictTab() {
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
     const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
     el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${rqSectionFor(p.r, null)}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}${(p.lh >= 4.2 || p.la >= 4.2) ? "（期望进球已达模型上限 4.20，非模板值）" : ""}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
@@ -6671,7 +6708,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-108";
+const APP_VER = "20261210-109";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();

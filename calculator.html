@@ -27,6 +27,7 @@
       --shadow: 0 8px 24px rgba(0,0,0,.24); --inset: inset 0 1px 0 rgba(255,255,255,.07);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; scroll-padding-bottom: 150px; } /* v109：N58 scrollIntoView 落点不再滑到底部栏之下 */
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--txt); padding-bottom: calc(140px + env(safe-area-inset-bottom)) /* v107：N58 底部导航遮挡——留白 96px→140px */; overflow-x: hidden; }
     .sticky-hdr { position: sticky; top: 0; z-index: 25; }
     .topbar { background: linear-gradient(180deg, #e63a2e, #d92c1f); color: #fff; padding: 12px 14px; }
@@ -302,7 +303,7 @@
         const raw = localStorage.getItem('jc-calc-v5');
         if (!raw) return;
         const d = JSON.parse(raw);
-        play = d.play || 'mix'; passSel = d.passSel; freeN = d.freeN || 2; mult = d.mult || 1;
+        play = d.play || 'mix'; passSel = d.passSel; freeN = d.freeN || 2; /* v109：N121 默认倍数改回 1——此前恢复本地保存的 mult，云端残留的 5 倍会在新开页时直接生效；玩法/过关偏好仍沿用保存值，倍数每次打开均为 1 */
         matches.forEach(m => {
           const s = (d.byCode || {})[m.code];
           if (!s) return;
@@ -447,7 +448,7 @@
       passSel = null; passSelManual = false; prevSelN = -1; save(); render();
       document.getElementById('panel').classList.remove('show');
     }
-    function openPanel() { const p = document.getElementById('panel'); p.classList.add('show'); calc(); /* v107：N89/N109 误触加固——面板入场动画（0.24s）+ 滚动期间屏蔽面板内点按 600ms，防布局滑动下手指误触倍数片/加减号致倍数 1→6→10 跳变；此前仅延后滚动，面板自身出现仍会推挤布局 */ p.style.pointerEvents = 'none'; setTimeout(() => { p.style.pointerEvents = ''; }, 600); setTimeout(() => { const q = document.getElementById('panel'); if (q) q.scrollIntoView({ behavior: 'smooth' }); }, 350); }
+    function openPanel() { const p = document.getElementById('panel'); p.classList.add('show'); calc(); /* v107：N89/N109 误触加固——面板入场动画（0.24s）+ 滚动期间屏蔽面板内点按 600ms，防布局滑动下手指误触倍数片/加减号致倍数 1→6→10 跳变；此前仅延后滚动，面板自身出现仍会推挤布局。v109：N121 15:51 轮次仍跳到 5 倍——平滑滚动在慢设备上 600ms 未落定，屏蔽已过期而布局仍在动；改为即时滚动（布局瞬间落定）+ 屏蔽延至 1200ms */ p.style.pointerEvents = 'none'; setTimeout(() => { p.style.pointerEvents = ''; }, 1200); setTimeout(() => { const q = document.getElementById('panel'); if (q) q.scrollIntoView({ behavior: 'auto' }); }, 350); }
 
     function passOptions() {
       const n = selectedMatches().length;
