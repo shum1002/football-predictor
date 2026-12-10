@@ -5738,6 +5738,25 @@ function learnUpdateTeam(st, gf, ga, lamAtt, lamOpp, correct) {
   st.lastUpdate = new Date().toISOString().slice(0, 10);
   return { st, updated: true, before, lr };
 }
+/* v101：归一化读取一条存档的让球信息，兼容三种格式——
+   ① 服务器竞彩日志/本机旧快照：rqPick 对象 {v, pick, probs}；
+   ② 本机新快照与全量积累条目：扁平字段 rq / rqPH / rqPD / rqPA / rqPick（字母）；
+   ③ 残缺旧条目：只有 v 与 pick、没有三项概率 → probs 为 null，展示层只显示首选不编造概率 */
+function snapRqInfo(s) {
+  if (!s) return null;
+  let v = null, probs = null, pick = null, model = false;
+  if (s.rq != null && !isNaN(Number(s.rq))) { v = Number(s.rq); model = !!s.rqModel; }
+  if (s.rqPH != null && s.rqPD != null && s.rqPA != null) probs = [Number(s.rqPH), Number(s.rqPD), Number(s.rqPA)];
+  if (typeof s.rqPick === "string" && s.rqPick) pick = s.rqPick;
+  if (s.rqPick && typeof s.rqPick === "object") {
+    if (v == null && s.rqPick.v != null && !isNaN(Number(s.rqPick.v))) v = Number(s.rqPick.v);
+    if (!probs && Array.isArray(s.rqPick.probs) && s.rqPick.probs.length >= 3) probs = s.rqPick.probs.map(Number);
+    if (!pick && s.rqPick.pick) pick = s.rqPick.pick;
+  }
+  if (v == null && !pick && !probs) return null;
+  if (!pick && probs) pick = pickLetterOf(probs);
+  return { v, probs, pick, model };
+}
 /* 纯函数：用实际比分给一条快照判定各玩法命中 */
 function scoreSnapshotCalc(snap, scoreStr) {
   const parts = String(scoreStr || "").split(":");
@@ -5745,7 +5764,8 @@ function scoreSnapshotCalc(snap, scoreStr) {
   if (isNaN(hg) || isNaN(ag) || !Array.isArray(snap.probs) || snap.probs.length < 3) return null;
   const outcome = hg > ag ? "H" : hg < ag ? "A" : "D";
   const hits = { wdl: pickLetterOf(snap.probs) === outcome };
-  if (snap.rqPick && snap.rqPick.v != null && snap.rqPick.pick) { const d = hg + Number(snap.rqPick.v) - ag; hits.rq = snap.rqPick.pick === (d > 0 ? "H" : d < 0 ? "A" : "D"); }
+  const rqi = snapRqInfo(snap);
+  if (rqi && rqi.v != null && rqi.pick) { const d = hg + rqi.v - ag; hits.rq = rqi.pick === (d > 0 ? "H" : d < 0 ? "A" : "D"); }
   if (snap.ou25 != null) hits.ou = (snap.ou25 >= 50) === (hg + ag >= 3);
   if (snap.btts != null) hits.btts = (snap.btts >= 50) === (hg > 0 && ag > 0);
   if (Array.isArray(snap.topScores) && snap.topScores.length) hits.score = snap.topScores[0] === `${hg}:${ag}`;
@@ -5831,7 +5851,13 @@ function savePredSnapshot(m, p) {
   const snap = {
     salesDate: sd, code: m.code, league: m.league, home: m.home, away: m.away, kickoff: m.kickoff,
     probs: [p.r.hw, p.r.dr, p.r.aw].map(x => r1(x * 100)),
-    rqPick: p.r.rq ? { v: p.r.rq.v, pick: pickLetterOf([p.r.rq.hw, p.r.rq.dr, p.r.rq.aw]), probs: [p.r.rq.hw, p.r.rq.dr, p.r.rq.aw].map(x => r1(x * 100)) } : null,
+    /* v101：让球改存扁平字段，与服务器存档（gen_live_predictions 口径）对齐：rq / rqPH / rqPD / rqPA / rqPick（首选字母）；
+       旧版 rqPick 对象格式的历史条目由 snapRqInfo 兼容读取，评分口径不变 */
+    rq: p.r.rq ? Number(p.r.rq.v) : null,
+    rqPH: p.r.rq ? r1(p.r.rq.hw * 100) : null,
+    rqPD: p.r.rq ? r1(p.r.rq.dr * 100) : null,
+    rqPA: p.r.rq ? r1(p.r.rq.aw * 100) : null,
+    rqPick: p.r.rq ? pickLetterOf([p.r.rq.hw, p.r.rq.dr, p.r.rq.aw]) : null,
     topScores: (p.r.top || []).slice(0, 3).map(t => t[0]),
     ou25: r1(p.r.o25 * 100), btts: r1(p.r.btts * 100),
     lamH: r2(p.lh), lamA: r2(p.la),
@@ -5882,14 +5908,22 @@ function reviewRowHtml(s) {
   const srcLb = s.src === "syslog" ? "（系统日志·VM整合模型）" : s.src === "page" ? "（本机快照）" : (s.lamH == null && s.lamA == null ? "（系统日志·VM整合模型）" : "（本机快照）");
   const pickCN = { H: "主胜", D: "平局", A: "客胜" }[pickLetterOf(s.probs)] || "";
   const badge = (lb, v) => v == null ? "" : ` <span class="badge" style="background:${v ? "rgba(34,197,94,.18)" : "rgba(239,68,68,.15)"};color:${v ? "var(--grn)" : "var(--red)"}">${lb} ${v ? "✓" : "✗"}</span>`;
+  /* v101：与 v100 预测卡一致的双列项——胜平负、让球胜平负各占一行，命中标记并入行尾；
+     原徽章行只保留大小球/双进/比分，避免与两行行尾标记重复。让球标注口径同 v100（rqDirTxt，含 +/- 符号与模型盘字样） */
+  const h = s.scored ? (s.hits || {}) : {};
+  const hitMark = v => v == null ? "" : ` <b style="color:${v ? "var(--grn)" : "var(--red)"}">${v ? "✓" : "✗"}</b>`;
+  const rqi = snapRqInfo(s);
+  const rqPickCN = rqi && rqi.pick ? ({ H: "让胜", D: "让平", A: "让负" }[rqi.pick] || "") : "";
+  const rqLine = !rqi ? "" : `<div style="font-size:12.5px;margin-top:2px">让球胜平负${rqi.model ? " · 模型盘" : ""}${rqi.v != null ? " · " + rqDirTxt(rqi.v) : ""}：${rqi.probs ? `让胜 ${rqi.probs[0]}% / 让平 ${rqi.probs[1]}% / 让负 ${rqi.probs[2]}% · ` : ""}首选 <b>${rqPickCN}</b>${hitMark(h.rq)}</div>`;
   let body;
   if (s.scored) {
-    const h = s.hits || {};
-    body = `<div style="font-size:12.5px;margin-top:4px">实际比分 <b style="font-size:15px">${esc(s.actualScore || "-")}</b>${badge("胜平负", h.wdl)}${badge("让球", h.rq)}${badge("大小球", h.ou)}${badge("双进", h.btts)}${badge("比分", h.score)}</div>${learnDeltaHtml(s)}`;
+    body = `<div style="font-size:12.5px;margin-top:4px">实际比分 <b style="font-size:15px">${esc(s.actualScore || "-")}</b>${badge("大小球", h.ou)}${badge("双进", h.btts)}${badge("比分", h.score)}</div>${learnDeltaHtml(s)}`;
   } else body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">待赛果（${esc(s.kickoff || "")} 开赛）</div>`;
   return `<div class="jcrow"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)}</span></div>
     <div class="teams">${jcLogo(s.home)}${esc(s.home)} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(s.away)}${esc(s.away)}</div>
-    <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测${srcLb}：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b> · 最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
+    <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测${srcLb}</div>
+    <div style="font-size:12.5px;margin-top:2px">胜平负：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b>${hitMark(h.wdl)}</div>${rqLine}
+    <div style="font-size:12px;color:var(--mut);margin-top:2px">最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
 }
 function renderReview() {
   const box = $("reviewBox"); if (!box) return;
@@ -6248,7 +6282,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-100";
+const APP_VER = "20261210-101";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
