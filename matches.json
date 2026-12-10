@@ -468,6 +468,39 @@
   {
    "salesDate": "2026-12-10",
    "dateLabel": "2026-12-10 周四",
+   "code": "周四002",
+   "league": "欧罗巴",
+   "home": "比亚韦斯托克",
+   "away": "水晶宫",
+   "kickoff": "12-11 01:45",
+   "score": "2:2",
+   "htScore": "2:1",
+   "win": {
+    "spf": {
+     "label": "平",
+     "sp": 4.1
+    },
+    "rqspf": {
+     "label": "胜",
+     "sp": 2.25
+    },
+    "score": {
+     "label": "2:2",
+     "sp": 12.5
+    },
+    "tg": {
+     "label": "4",
+     "sp": 4.75
+    },
+    "htft": {
+     "label": "胜平",
+     "sp": 15.0
+    }
+   }
+  },
+  {
+   "salesDate": "2026-12-10",
+   "dateLabel": "2026-12-10 周四",
    "code": "周四005",
    "league": "欧协联",
    "home": "弗赖堡",
