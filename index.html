@@ -712,7 +712,7 @@ function toggleLang() {
   try {
     localStorage.setItem("fp3_lang", lang);
     sessionStorage.setItem("fp3_skip_splash", "1");
-    sessionStorage.setItem("fp3_pred_tab", reviewOpen ? "past" : "today");
+    localStorage.setItem("fp3_pred_tab", reviewOpen ? "past" : "today");
   } catch (e) {}
   location.reload();
 }
@@ -6087,6 +6087,7 @@ let reviewOpen = false, reviewDate = null;
 function setPredTab(t) {
   const past = t === "past";
   reviewOpen = past;
+  try { localStorage.setItem("fp3_pred_tab", past ? "past" : "today"); } catch (e) {}
   const tw = $("predTodayWrap");
   if (tw) tw.style.display = past ? "none" : "";
   const sT = $("segToday"), sP = $("segPast");
@@ -6498,7 +6499,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-104";
+const APP_VER = "20261210-105";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
@@ -6535,8 +6536,7 @@ loadLive(); loadToday(); startLiveTimer();
     showView(v);
     if (v === "predict") {
       try {
-        if (sessionStorage.getItem("fp3_pred_tab") === "past") {
-          sessionStorage.removeItem("fp3_pred_tab");
+        if (localStorage.getItem("fp3_pred_tab") === "past") {
           setPredTab("past");
         }
       } catch (e) {}
