@@ -27,7 +27,7 @@
       --shadow: 0 8px 24px rgba(0,0,0,.24); --inset: inset 0 1px 0 rgba(255,255,255,.07);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--txt); padding-bottom: calc(96px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--txt); padding-bottom: calc(140px + env(safe-area-inset-bottom)) /* v107：N58 底部导航遮挡——留白 96px→140px */; overflow-x: hidden; }
     .sticky-hdr { position: sticky; top: 0; z-index: 25; }
     .topbar { background: linear-gradient(180deg, #e63a2e, #d92c1f); color: #fff; padding: 12px 14px; }
     .topbar-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -164,6 +164,7 @@
     <div id="pickList"></div>
     <div style="margin-top:12px; font-size:14px;">过关方式</div>
     <div class="chips" id="passChips"></div>
+    <div id="passHint" style="font-size:12px;color:#b45309;margin:2px 0 0;"></div>
     <div id="freeWrap" style="display:none; font-size:14px; margin:6px 0;">
       自由过关：<span class="stepper">
         <button onclick="stepFree(-1)">−</button><b id="freeNVal">2</b><button onclick="stepFree(1)">＋</button>
@@ -216,6 +217,7 @@
       { code:'周一005', league:'葡超', home:'阿尔维卡', away:'摩雷伦斯', hr:null, ar:null, deadline:'21:58截止', spf:[1.78,2.92,4.26], rq:-1, rqspf:[4.00,3.05,1.78] }
     ];
     const PASSMAP = { 2:[[2]], 3:[[3],[2],[3,2]], 4:[[4],[2],[4,3,2]], 5:[[5],[2],[5,4,3],[5,4,3,2]], 6:[[6]] };
+    const LG_CANON_CALC = { "欧罗巴": "欧联", "欧罗巴联赛": "欧联", "欧联杯": "欧联" }; /* v97：F35 计算器联赛名与预测徽标统一（matches.json 写“欧罗巴”，预测徽标经 lgCnCanon 显示“欧联”） */
     function combCount(n, k) { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }
     function passLabel(n, sizes) {
       if (sizes.length === 1 && sizes[0] === 1) return '单关';
@@ -284,7 +286,7 @@
       } catch (e) {}
     }
     setInterval(pollOdds, 60 * 1000);
-    let play = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1;
+    let play = 'mix', editMode = false, passSel = null, freeN = 2, mult = 1, passSelManual = false, prevSelN = -1; /* v97：N27 passSelManual=本页用户手动点过过关片（为真时不再自动切串关）；prevSelN=上次渲染时已选场数（1→2 的瞬间触发自动切） */
 
     function save() {
       try {
@@ -322,6 +324,9 @@
         }
       } catch (e) {}
       applySaved();
+      /* v106：N72 初载清零选择状态——上次会话残留的已选场次（jc-calc-v5）不再带入新会话，初载底部栏恒为「已选 0 场」；玩法/倍数/过关等偏好仍沿用本地保存 */
+      matches.forEach(m => { m.picks = []; m.sel = blankExtra(); });
+      passSel = null; passSelManual = false; prevSelN = -1; save();
       document.querySelectorAll('.tabs div').forEach(t => t.classList.toggle('on', t.dataset.play === play));
       render();
     }
@@ -393,7 +398,7 @@
         }
         div.innerHTML = `
           <div class="match-head">
-            <span class="league">${m.league}</span>
+            <span class="league">${LG_CANON_CALC[m.league] || m.league}</span>
             <span class="tag-h">主</span><span class="rank">${m.hr ? '[' + m.hr + ']' : ''}</span><span class="team">${clogo(m.home)}${m.home}</span>
             <span class="vs">VS</span>
             <span class="team">${clogo(m.away)}${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
@@ -439,10 +444,10 @@
     }
     function clearPicks() {
       matches.forEach(m => { m.picks = []; m.sel = blankExtra(); });
-      passSel = null; save(); render();
+      passSel = null; passSelManual = false; prevSelN = -1; save(); render();
       document.getElementById('panel').classList.remove('show');
     }
-    function openPanel() { document.getElementById('panel').classList.add('show'); calc(); document.getElementById('panel').scrollIntoView({ behavior: 'smooth' }); }
+    function openPanel() { const p = document.getElementById('panel'); p.classList.add('show'); calc(); /* v107：N89/N109 误触加固——面板入场动画（0.24s）+ 滚动期间屏蔽面板内点按 600ms，防布局滑动下手指误触倍数片/加减号致倍数 1→6→10 跳变；此前仅延后滚动，面板自身出现仍会推挤布局 */ p.style.pointerEvents = 'none'; setTimeout(() => { p.style.pointerEvents = ''; }, 600); setTimeout(() => { const q = document.getElementById('panel'); if (q) q.scrollIntoView({ behavior: 'smooth' }); }, 350); }
 
     function passOptions() {
       const n = selectedMatches().length;
@@ -461,6 +466,11 @@
     function buildPassChips() {
       const wrap = document.getElementById('passChips');
       const opts = passOptions();
+      const _n = selectedMatches().length;
+      /* v97：N27 计算器默认单关易误算——选满 2 场瞬间自动切到 N串1（最常用串关，如 2 串 1 最高 190.68 元 vs 单关 176 元）；
+         用户在本页手动点过过关片后不再自动切，尊重其选择；刷新后沿用本地保存的选择，不强制改 */
+      if (!passSelManual && prevSelN >= 0 && prevSelN < 2 && _n >= 2 && passSel === 'single') { passSel = 'main'; save(); }
+      prevSelN = _n;
       if (!opts.find(o => o.key === passSel)) passSel = opts.length > 1 ? opts[1].key : (opts[0] && opts[0].key);
       wrap.innerHTML = '';
       opts.forEach(o => {
@@ -471,6 +481,8 @@
         wrap.appendChild(c);
       });
       document.getElementById('freeWrap').style.display = passSel === 'free' ? 'block' : 'none';
+      const ph = document.getElementById('passHint'); /* v97：N27 单关且已选 2 场以上时明确提示，避免按单关误算 */
+      if (ph) ph.textContent = (passSel === 'single' && _n >= 2) ? `已选 ${_n} 场，当前按单关计算（每场单独计奖）；点「${_n}串1」可算串关。` : '';
       document.getElementById('freeNVal').textContent = freeN;
       const mi = document.getElementById('multInput');
       if (mi && document.activeElement !== mi) mi.value = mult;
@@ -527,7 +539,7 @@
     document.getElementById('passChips').addEventListener('click', e => {
       const t = e.target.closest('[data-pass]');
       if (!t) return;
-      passSel = t.dataset.pass; save(); render();
+      passSel = t.dataset.pass; passSelManual = true; save(); render();
     });
     document.getElementById('multChips').addEventListener('click', e => {
       const t = e.target.closest('[data-mult]');
