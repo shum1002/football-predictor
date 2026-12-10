@@ -2528,12 +2528,20 @@ function ssMergeLive(fresh) {
     if (!m || !m.home || !m.away) return;
     const k = ssMatchKey(m);
     freshKeys.add(k);
-    if (m.status === "live" && !liveWallDone(m.time, ssCompCn(m))) SS_LIVE_UNION.set(k, { m, seen: now }); /* v93：F25/⑤ 挂钟已完赛的场次不再续命进并集 */
+    /* v110：时钟推进实证——延迟开球场次（如阿塞甲名义 18:00、实际约 19:00 开球，19:08 时钟 8' 且逐分钟推进）
+       会被 staleClockDone（流逝-时钟>60）与 liveWallDone 误杀；跨拉取时钟确有推进即证明真在踢，
+       标 _clockAdv 豁免两道挂钟守卫。时钟卡住的已完赛场次永不推进，守卫照常生效。 */
+    const e0 = SS_LIVE_UNION.get(k);
+    const mm0 = String(m.live_minute || "").match(/\d+/);
+    const curMin = m.live_minute === "HT" ? 45 : (mm0 ? Number(mm0[0]) : null);
+    const adv = !!(e0 && (e0.adv || (curMin != null && e0.min != null && curMin > e0.min)));
+    if (adv) m._clockAdv = 1;
+    if (m.status === "live" && (adv || !liveWallDone(m.time, ssCompCn(m)))) SS_LIVE_UNION.set(k, { m, seen: now, adv, min: curMin != null ? Math.max(curMin, e0 && e0.min != null ? e0.min : curMin) : (e0 ? e0.min : null) }); /* v93：F25/⑤ 挂钟已完赛的场次不再续命进并集（v110 时钟推进者除外） */
     else SS_LIVE_UNION.delete(k);
   });
   for (const [k, e] of SS_LIVE_UNION) {
     const ko = e.m.time ? new Date(e.m.time).getTime() : 0;
-    if (now - e.seen > 12 * 60 * 1000 || liveWallDone(e.m.time, ssCompCn(e.m))) SS_LIVE_UNION.delete(k); /* v93：⑤ 200 分钟过期改通用挂钟完赛判定 */
+    if (now - e.seen > 12 * 60 * 1000 || (!e.adv && liveWallDone(e.m.time, ssCompCn(e.m)))) SS_LIVE_UNION.delete(k); /* v93：⑤ 200 分钟过期改通用挂钟完赛判定（v110 时钟推进者除外） */
   }
   const extra = [];
   SS_LIVE_UNION.forEach((e, k) => { if (!freshKeys.has(k)) extra.push(e.m); });
@@ -2616,7 +2624,7 @@ const tsdbAllKeys = m => ssKeysOf(m.home, m.away).concat(liteKeysOf(TSDB_LG_CN[m
 const sstatsAllKeys = m => ssKeysOf(m.home, m.away).concat(liteKeysOf(sstatsLgCn(m), m.home, m.away, m.time));
 function ssCompCn(m) { const k = String(m.competition || "").replace(/[’‘]/g, "'"); return lgCnCanon(SS_COMP_CN[k] || m.competition || ""); }
 function ssRow(m) {
-  const wallDone = liveWallDone(m.time, ssCompCn(m)); /* v93：F25/⑤ 行级兜底：挂钟已完赛按完赛渲染，与列表口径一致 */
+  const wallDone = !m._clockAdv && liveWallDone(m.time, ssCompCn(m)); /* v93：F25/⑤ 行级兜底：挂钟已完赛按完赛渲染，与列表口径一致（v110 时钟推进者除外） */
   const stType = (m.status === "live" && !wallDone) ? "live" : ((m.status === "finished" || wallDone) ? "done" : "sched");
   const isLive = stType === "live", isDone = stType === "done";
   const minTxt = String(m.live_minute || "");
@@ -2667,8 +2675,8 @@ function ssPick(all, status, seenKeys) {
   (all || []).forEach(m => {
     if (!m || m.status !== status || !m.home || !m.away) return;
     if (isPlaceholderTeam(m.home) || isPlaceholderTeam(m.away)) return; /* v107：源内占位队名不上屏 */
-    if (status === "live" && liveWallDone(m.time, ssCompCn(m))) return; /* v93：⑤ 挂钟已完赛不再入选进行中 */
-    if (status === "live" && staleClockDone(m.time, m.live_minute)) return; /* v94：F31 时钟停滞不再入选进行中 */
+    if (status === "live" && !m._clockAdv && liveWallDone(m.time, ssCompCn(m))) return; /* v93：⑤ 挂钟已完赛不再入选进行中（v110 时钟推进实证的延迟开球场除外） */
+    if (status === "live" && !m._clockAdv && staleClockDone(m.time, m.live_minute)) return; /* v94：F31 时钟停滞不再入选进行中（v110 同上） */
     const ks = ssAllKeys(m);
     if (ks.some(k => seenKeys.has(k))) return;
     ks.forEach(k => seenKeys.add(k));
@@ -6708,7 +6716,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-109";
+const APP_VER = "20261210-110";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
