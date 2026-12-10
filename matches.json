@@ -787,8 +787,8 @@
    "score": "2:1",
    "win": {
     "htft": {
-     "label": "胜平",
-     "sp": 14.0
+     "label": "平胜",
+     "sp": 4.15
     },
     "rqspf": {
      "label": "平",
