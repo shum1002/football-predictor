@@ -466,6 +466,39 @@
  ],
  "results": [
   {
+   "salesDate": "2026-12-10",
+   "dateLabel": "2026-12-10 周四",
+   "code": "周四005",
+   "league": "欧协联",
+   "home": "弗赖堡",
+   "away": "帕纳辛纳科斯",
+   "kickoff": "12-11 01:45",
+   "score": "2:1",
+   "htScore": "0:1",
+   "win": {
+    "spf": {
+     "label": "胜",
+     "sp": 1.43
+    },
+    "rqspf": {
+     "label": "平",
+     "sp": 2.86
+    },
+    "score": {
+     "label": "2:1",
+     "sp": 6.25
+    },
+    "tg": {
+     "label": "3",
+     "sp": 3.1
+    },
+    "htft": {
+     "label": "负胜",
+     "sp": 25.0
+    }
+   }
+  },
+  {
    "away": "托卢卡",
    "code": "周三001",
    "dateLabel": "2026-12-09 周三",
@@ -1110,167 +1143,6 @@
     "tg": {
      "label": "2",
      "sp": 6.0
-    }
-   }
-  },
-  {
-   "away": "萨索洛",
-   "code": "周一001",
-   "dateLabel": "2026-12-07 周一",
-   "home": "威尼斯",
-   "htScore": "0:1",
-   "kickoff": "12-08 01:30",
-   "league": "意甲",
-   "salesDate": "2026-12-07",
-   "score": "2:1",
-   "win": {
-    "htft": {
-     "label": "负胜",
-     "sp": 25.0
-    },
-    "rqspf": {
-     "label": "平",
-     "sp": 3.82
-    },
-    "score": {
-     "label": "2:1",
-     "sp": 7.3
-    },
-    "spf": {
-     "label": "胜",
-     "sp": 2.18
-    },
-    "tg": {
-     "label": "3",
-     "sp": 3.4
-    }
-   }
-  },
-  {
-   "away": "卡利亚里",
-   "code": "周一002",
-   "dateLabel": "2026-12-07 周一",
-   "home": "佛罗伦萨",
-   "htScore": "2:1",
-   "kickoff": "12-08 03:45",
-   "league": "意甲",
-   "salesDate": "2026-12-07",
-   "score": "3:1",
-   "win": {
-    "htft": {
-     "label": "胜胜",
-     "sp": 2.4
-    },
-    "rqspf": {
-     "label": "胜",
-     "sp": 2.96
-    },
-    "score": {
-     "label": "3:1",
-     "sp": 10.5
-    },
-    "spf": {
-     "label": "胜",
-     "sp": 1.51
-    },
-    "tg": {
-     "label": "4",
-     "sp": 4.75
-    }
-   }
-  },
-  {
-   "away": "兰斯",
-   "code": "周一003",
-   "dateLabel": "2026-12-07 周一",
-   "home": "罗德兹",
-   "htScore": "0:1",
-   "kickoff": "12-08 03:45",
-   "league": "法乙",
-   "salesDate": "2026-12-07",
-   "score": "0:1",
-   "win": {
-    "htft": {
-     "label": "负负",
-     "sp": 3.45
-    },
-    "rqspf": {
-     "label": "平",
-     "sp": 3.68
-    },
-    "score": {
-     "label": "0:1",
-     "sp": 9.75
-    },
-    "spf": {
-     "label": "负",
-     "sp": 2.1
-    },
-    "tg": {
-     "label": "1",
-     "sp": 6.5
-    }
-   }
-  },
-  {
-   "away": "马拉加",
-   "code": "周一004",
-   "dateLabel": "2026-12-07 周一",
-   "home": "塞维利亚",
-   "htScore": "2:1",
-   "kickoff": "12-08 04:00",
-   "league": "西甲",
-   "salesDate": "2026-12-07",
-   "score": "6:1",
-   "win": {
-    "htft": {
-     "label": "胜胜",
-     "sp": 1.8
-    },
-    "rqspf": {
-     "label": "胜",
-     "sp": 2.05
-    },
-    "spf": {
-     "label": "胜",
-     "sp": 1.25
-    },
-    "tg": {
-     "label": "7+",
-     "sp": 23.0
-    }
-   }
-  },
-  {
-   "away": "莫雷拉人",
-   "code": "周一005",
-   "dateLabel": "2026-12-07 周一",
-   "home": "艾华卡",
-   "htScore": "2:0",
-   "kickoff": "12-08 04:15",
-   "league": "葡超",
-   "salesDate": "2026-12-07",
-   "score": "4:2",
-   "win": {
-    "htft": {
-     "label": "胜胜",
-     "sp": 3.1
-    },
-    "rqspf": {
-     "label": "胜",
-     "sp": 4.0
-    },
-    "score": {
-     "label": "4:2",
-     "sp": 80.0
-    },
-    "spf": {
-     "label": "胜",
-     "sp": 1.82
-    },
-    "tg": {
-     "label": "6",
-     "sp": 28.0
     }
    }
   }
