@@ -611,6 +611,39 @@
  ],
  "results": [
   {
+   "salesDate": "2026-12-10",
+   "dateLabel": "2026-12-10 周四",
+   "code": "周四001",
+   "league": "欧罗巴",
+   "home": "马赛",
+   "away": "维戈塞尔塔",
+   "kickoff": "12-11 01:45",
+   "score": "1:1",
+   "htScore": "0:0",
+   "win": {
+    "spf": {
+     "label": "平",
+     "sp": 3.3
+    },
+    "rqspf": {
+     "label": "负",
+     "sp": 1.74
+    },
+    "score": {
+     "label": "1:1",
+     "sp": 6.5
+    },
+    "tg": {
+     "label": "2",
+     "sp": 3.1
+    },
+    "htft": {
+     "label": "平平",
+     "sp": 4.6
+    }
+   }
+  },
+  {
    "away": "水晶宫",
    "code": "周四002",
    "dateLabel": "2026-12-10 周四",
@@ -640,6 +673,72 @@
     "tg": {
      "label": "4",
      "sp": 4.75
+    }
+   }
+  },
+  {
+   "salesDate": "2026-12-10",
+   "dateLabel": "2026-12-10 周四",
+   "code": "周四003",
+   "league": "欧罗巴",
+   "home": "安德莱赫特",
+   "away": "霍芬海姆",
+   "kickoff": "12-11 01:45",
+   "score": "1:4",
+   "htScore": "0:3",
+   "win": {
+    "spf": {
+     "label": "负",
+     "sp": 2.32
+    },
+    "rqspf": {
+     "label": "负",
+     "sp": 4.75
+    },
+    "score": {
+     "label": "1:4",
+     "sp": 30.0
+    },
+    "tg": {
+     "label": "5",
+     "sp": 5.8
+    },
+    "htft": {
+     "label": "负负",
+     "sp": 3.45
+    }
+   }
+  },
+  {
+   "salesDate": "2026-12-10",
+   "dateLabel": "2026-12-10 周四",
+   "code": "周四004",
+   "league": "欧罗巴",
+   "home": "阿尔克马尔",
+   "away": "格拉茨风暴",
+   "kickoff": "12-11 01:45",
+   "score": "1:0",
+   "htScore": "0:0",
+   "win": {
+    "spf": {
+     "label": "胜",
+     "sp": 1.24
+    },
+    "rqspf": {
+     "label": "平",
+     "sp": 3.7
+    },
+    "score": {
+     "label": "1:0",
+     "sp": 9.5
+    },
+    "tg": {
+     "label": "1",
+     "sp": 8.6
+    },
+    "htft": {
+     "label": "平胜",
+     "sp": 4.0
     }
    }
   },
@@ -1328,5 +1427,5 @@
  "salesDate": "2026-12-11",
  "source": "500彩票网",
  "upcomingDays": [],
- "updatedAt": "2026-12-11 04:04"
+ "updatedAt": "2026-12-11 05:29"
 }
