@@ -2520,6 +2520,12 @@ let SS_CACHE = { t: 0, items: null };
    移除（防已完赛掉出窗口的场次永久挂 live）。非 live 场次不并集、仍以最新快照为准。
    请求量与 60 秒缓存、失败回退口径不变。 */
 const SS_LIVE_UNION = new Map();
+/* v111：时钟推进证据跨页面加载持久化——v110 的推进实证只存内存，新开页面首拉无历史，
+   延迟开球场次（如阿塞甲）要等 2-3 轮刷新才上站（19:18 巡检复现：本站 6 张缺阿塞甲）。
+   把每场见过的最大时钟存 localStorage；重开页面时当前时钟 > 存档时钟即证明期间确有推进，
+   立即豁免。时钟冻结的已完赛场次 curMin==存档值，不豁免，守卫照常。存档 6 小时过期。 */
+const SS_CLOCK_SEED = (() => { try { const o = JSON.parse(localStorage.getItem("ssClockSeedV1") || "{}"); const m = new Map(); Object.keys(o).forEach(k => { if (o[k] && Date.now() - o[k].t < 6 * 3600 * 1000) m.set(k, o[k]); }); return m; } catch (e) { return new Map(); } })();
+function ssClockSeedSave() { try { const o = {}; SS_LIVE_UNION.forEach((e, k) => { if (e.min != null) o[k] = { min: e.min, t: Date.now() }; }); localStorage.setItem("ssClockSeedV1", JSON.stringify(o)); } catch (e) {} }
 const ssMatchKey = m => (m.home_slug || ssNorm(m.home)) + "|" + (m.away_slug || ssNorm(m.away)) + "|" + String(m.time || "").slice(0, 10);
 function ssMergeLive(fresh) {
   const now = Date.now();
@@ -2531,10 +2537,10 @@ function ssMergeLive(fresh) {
     /* v110：时钟推进实证——延迟开球场次（如阿塞甲名义 18:00、实际约 19:00 开球，19:08 时钟 8' 且逐分钟推进）
        会被 staleClockDone（流逝-时钟>60）与 liveWallDone 误杀；跨拉取时钟确有推进即证明真在踢，
        标 _clockAdv 豁免两道挂钟守卫。时钟卡住的已完赛场次永不推进，守卫照常生效。 */
-    const e0 = SS_LIVE_UNION.get(k);
+    const e0 = SS_LIVE_UNION.get(k) || SS_CLOCK_SEED.get(k);
     const mm0 = String(m.live_minute || "").match(/\d+/);
     const curMin = m.live_minute === "HT" ? 45 : (mm0 ? Number(mm0[0]) : null);
-    const adv = !!(e0 && (e0.adv || (curMin != null && e0.min != null && curMin > e0.min)));
+    const adv = !!(e0 && ((e0.m && e0.adv) || (curMin != null && e0.min != null && curMin > e0.min)));
     if (adv) m._clockAdv = 1;
     if (m.status === "live" && (adv || !liveWallDone(m.time, ssCompCn(m)))) SS_LIVE_UNION.set(k, { m, seen: now, adv, min: curMin != null ? Math.max(curMin, e0 && e0.min != null ? e0.min : curMin) : (e0 ? e0.min : null) }); /* v93：F25/⑤ 挂钟已完赛的场次不再续命进并集（v110 时钟推进者除外） */
     else SS_LIVE_UNION.delete(k);
@@ -2543,12 +2549,13 @@ function ssMergeLive(fresh) {
     const ko = e.m.time ? new Date(e.m.time).getTime() : 0;
     if (now - e.seen > 12 * 60 * 1000 || (!e.adv && liveWallDone(e.m.time, ssCompCn(e.m)))) SS_LIVE_UNION.delete(k); /* v93：⑤ 200 分钟过期改通用挂钟完赛判定（v110 时钟推进者除外） */
   }
+  ssClockSeedSave();
   const extra = [];
   SS_LIVE_UNION.forEach((e, k) => { if (!freshKeys.has(k)) extra.push(e.m); });
   return (fresh || []).concat(extra);
 }
 async function fetchSportScore() {
-  if (SS_CACHE.items && Date.now() - SS_CACHE.t < 60 * 1000) return SS_CACHE.items;
+  if (SS_CACHE.items && Date.now() - SS_CACHE.t < 50 * 1000) return SS_CACHE.items; /* v111：缓存 50s<刷新周期 60s，保证每轮刷新都真拉取，时钟推进下一轮即可实证（原 60s 与刷新同周期，经常整轮吃缓存） */
   try {
     const r = await fetchT("https://sportscore.com/api/widget/matches/?sport=football&limit=50&src=football-predictor", {}, 9000);
     if (!r.ok) throw new Error("SS " + r.status);
@@ -6716,7 +6723,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-110";
+const APP_VER = "20261210-111";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
