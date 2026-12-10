@@ -22,17 +22,21 @@ jobs:
           python-version: '3.12'
 
       - name: Sync openfootball leagues_cache.json (with Pi-Ratings)
+        continue-on-error: true
         run: python3 scripts/sync_openfootball.py
 
       - name: Sync Club Elo elo_cache.json
+        continue-on-error: true
         run: python3 scripts/sync_elo.py
 
       - name: Sync football-data.org football_data_cache.json (optional secret)
+        continue-on-error: true
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: python3 scripts/sync_football_data.py
 
       - name: Sync The Odds API intl_odds_cache.json (optional secret)
+        continue-on-error: true
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
         run: python3 scripts/sync_odds_api.py

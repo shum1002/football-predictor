@@ -709,7 +709,11 @@ try { lang = localStorage.getItem("fp3_lang") || "zh"; } catch (e) {}
 function toggleLang() {
   saveCustomForm(); /* v96：N10 切换语言会整页 reload，先存手动预测表单，否则已填内容清空 */
   lang = lang === "zh" ? "en" : "zh";
-  try { localStorage.setItem("fp3_lang", lang); sessionStorage.setItem("fp3_skip_splash", "1"); } catch (e) {}
+  try {
+    localStorage.setItem("fp3_lang", lang);
+    sessionStorage.setItem("fp3_skip_splash", "1");
+    sessionStorage.setItem("fp3_pred_tab", reviewOpen ? "past" : "today");
+  } catch (e) {}
   location.reload();
 }
 /* v96：N10 手动预测表单持久化（fp3_custom_form）——语言切换 reload、版本自检 reload、任意刷新都不清空已填内容；恢复在 applyI18n 之后跑，覆盖掉的默认值不顶掉用户输入 */
@@ -1929,6 +1933,7 @@ function setTabHighlight(tab) { ["live","data","jingcai","predict"].forEach(x =>
 let detailReturn = "live";
 function showView(v) {
   VIEWS.forEach(x => { const el = $("view-" + x); if (el) el.style.display = x === v ? "" : "none"; });
+  if (["live","data","jingcai","predict"].includes(v)) { try { localStorage.setItem("fp3_view", v); } catch (e) {} }
   const tab = v === "detail" ? TAB_OF[detailReturn] || "live" : TAB_OF[v];
   ["live","data","jingcai","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
   window.scrollTo(0, 0);
@@ -3782,7 +3787,7 @@ async function loadExtHlCache() {
 async function loadCrosscheckCache() {
   if (XCHK_CACHE !== undefined) return XCHK_CACHE;
   const [a, b, c, d, e, f, g, h, i, j] = await Promise.all([
-    _loadCacheJson("kickoff_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    Promise.resolve(null), /* kickoff_cache.json 尚未接入定时生成，避免每页触发 404 */
     _loadCacheJson("soccerdataapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("sportscore_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("goalapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
@@ -4066,8 +4071,8 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
     <div class="lgn">${esc(lg.cn)}</div>
     <div class="lge">${esc(lg.en || "")}${data.season ? " · " + esc(data.season) : ""} · ${esc(tag)}</div>
     ${maxP ? `<div class="lg-prog"><i style="width:${pct}%"></i></div><div class="lg-pmeta"><span>已赛 ${maxP}/${totR} 轮</span><span>${esc(updatedAt || "")}</span></div>` : ""}
-  </div>
-  /* v87：缓存联赛页此前把 最近赛果/后续赛程 藏在默认隐藏的“赛程 / 赛果”子标签下，打开联赛页第一眼看不到最近赛果（F2）；改为与 BSD 路径一致的三区直出：积分榜 → 最近赛果 → 后续赛程 */`;
+  </div>`;
+  /* v87：缓存联赛页此前把 最近赛果/后续赛程 藏在默认隐藏的“赛程 / 赛果”子标签下，打开联赛页第一眼看不到最近赛果（F2）；改为与 BSD 路径一致的三区直出：积分榜 → 最近赛果 → 后续赛程 */
   if (rows.length) {
     html += `<div class="card"><h3>总榜 <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th></tr>` +
       rows.map(r => {
@@ -4983,18 +4988,26 @@ function jcResultRow(r) {
     <div style="font-size:12.5px;color:var(--mut)">赛果：${outcomeCN}${r.htScore ? ` · 半场 ${esc(r.htScore)}` : ""}</div>
     ${winTxt ? `<div style="font-size:12.5px;margin-top:3px">开奖：${winTxt}</div>` : ""}
     ${predHtml}
-    <div style="margin-top:6px"><button class="btn ghost" style="padding:4px 14px;font-size:12px" onclick="openResultDetail('${esc(r.code)}','${esc(r.salesDate || "")}')">详情</button></div>
+    <div style="margin-top:6px"><button class="btn ghost" style="padding:4px 14px;font-size:12px" onclick="openResultDetail('${esc(r.code)}','${esc(r.salesDate || "")}',this)">详情</button></div>
   </div>`;
+}
+function showSoftTip(btn, msg) {
+  if (btn && btn.parentElement) {
+    let tip = btn.parentElement.querySelector(".soft-tip");
+    if (!tip) { tip = document.createElement("span"); tip.className = "soft-tip"; tip.style.cssText = "margin-left:8px;font-size:12px;color:var(--mut)"; btn.parentElement.appendChild(tip); }
+    tip.textContent = msg;
+    clearTimeout(tip._t); tip._t = setTimeout(() => { tip.textContent = ""; }, 4000);
+  }
 }
 /* v97（N25）：赛果卡「详情」——此前赛果行没有任何入口。按竞彩联赛定 ESPN slug、
    按开赛日期拉当日记分板按队名匹配，再走既有 ESPN 详情页；找不到时明确提示 */
-async function openResultDetail(code, salesDate) {
+async function openResultDetail(code, salesDate, btn) {
   let r = null;
   try { const jd = await loadJC(); r = (jd.results || []).find(x => x.code === code && x.salesDate === salesDate) || (jd.results || []).find(x => x.code === code); } catch (e) {}
-  if (!r) { alert("这场比赛的赛果数据暂时找不到了"); return; }
+  if (!r) { showSoftTip(btn, "这场比赛的赛果数据暂时找不到了"); return; }
   const slug = (typeof ESPN_JC_SLUG !== "undefined" && ESPN_JC_SLUG[r.league]) || (() => { const cn = lgCnCanon(r.league); for (const id in LG) if (LG[id].cn === cn && ESPN_BY_ID[id]) return ESPN_BY_ID[id]; return null; })();
   const yr = String(r.salesDate || "").slice(0, 4), md = String(r.kickoff || "").slice(0, 5);
-  if (!slug || !yr || !/^\d{2}-\d{2}$/.test(md)) { alert("这场比赛暂时没有可打开的详情数据"); return; }
+  if (!slug || !yr || !/^\d{2}-\d{2}$/.test(md)) { showSoftTip(btn, "暂无可打开的详情数据"); return; }
   try {
     const res = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${yr}${md.replace("-", "")}`, {}, 12000);
     if (!res.ok) throw new Error("ESPN 接口返回 " + res.status);
@@ -5008,8 +5021,8 @@ async function openResultDetail(code, salesDate) {
       if (!hh || !aa || !hh.team || !aa.team) continue;
       if (keyN(espnTeamCn(hh.team)) + "|" + keyN(espnTeamCn(aa.team)) === target) { openEspnMatch(slug, ev.id, lgCnCanon(r.league)); return; }
     }
-    alert("在数据源里没找到这场比赛的详情（可能数据源未收录该场）");
-  } catch (e) { alert("详情加载失败：" + e.message); }
+    showSoftTip(btn, "数据源未收录该场详情");
+  } catch (e) { showSoftTip(btn, "详情加载失败：" + e.message); }
 }
 async function loadJCBg(btn, code) {
   const m = JC_BY_CODE[code];
@@ -6400,7 +6413,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-102";
+const APP_VER = "20261210-103";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
@@ -6433,7 +6446,17 @@ loadLive(); loadToday(); startLiveTimer();
   if (v === "detail" && did) openMatch(Number(did), dfrom);
   else if (v === "league" && lid) openLeague(Number(lid));
   else if (v === "team" && tid) openTeam(Number(tid));
-  else if (["data","jingcai","predict"].includes(v)) showView(v);
+  else if (["data","jingcai","predict"].includes(v)) {
+    showView(v);
+    if (v === "predict") {
+      try {
+        if (sessionStorage.getItem("fp3_pred_tab") === "past") {
+          sessionStorage.removeItem("fp3_pred_tab");
+          setPredTab("past");
+        }
+      } catch (e) {}
+    }
+  }
 })();
 /* v55：计算器“分析”入口深链：index.html?pred=周三002 跳预测板块并展开该场 */
 (function predParam() {
