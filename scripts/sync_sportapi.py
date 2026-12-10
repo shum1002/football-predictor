@@ -44,7 +44,10 @@ LEAGUE_NAME2ID = {
     "Serie A Brazil": "71", "Brasileirao": "71", "Brazilian Serie A": "71",
     "Italian Serie B": "136", "Serie B": "136",
     "Spanish La Liga 2": "141", "La Liga 2": "141", "Segunda Division": "141",
-    "Saudi Arabian League": "307", "Saudi Pro League": "307",
+    # 注意：勿把 "Saudi Arabian League" 映射到 307——实测该名下返回的是沙特低级别联赛
+    # 球队（阿布哈/费萨里/迪里亚等），映射到沙特超会造成积分榜/赛程串扰（N44）；
+    # 顶级联赛只认 "Saudi Pro League"
+    "Saudi Pro League": "307",
 }
 
 FINISHED = ("FT", "AET", "PENS")
