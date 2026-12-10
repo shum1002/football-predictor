@@ -79,6 +79,18 @@ def tier_of(pH, pD, pA):
     return "胶着/谨慎"
 
 
+def fair_rq(lh, la):
+    """模型整数公平盘：使让胜与让负概率最接近五五开的整数让球；并列时取 |rq| 更小者。
+    与站内 rqSectionFor 的 fairRqFromMat 同口径（同一融合矩阵、符号约定一致）。"""
+    best_v, best_diff = 0, None
+    for v in range(-4, 5):
+        rr = G.predict(lh, la, v)["rq"]
+        diff = abs(rr["hw"] - rr["aw"])
+        if best_diff is None or diff < best_diff - 1e-12 or (abs(diff - best_diff) <= 1e-12 and abs(v) < abs(best_v)):
+            best_diff, best_v = diff, v
+    return best_v
+
+
 def compute_lambdas_live(slug, hid, aid, ev_id, ko_ms, slug_lg, pi_idx, lg_en_name, lg_country):
     """与 gen_predictions.compute_lambdas 同口径，但取样排除本场 event。"""
     drop_id = 1000000000 + int(ev_id)
@@ -204,6 +216,9 @@ def main():
                 res = G.predict(lh, la, None)
                 probs = [res["hw"], res["dr"], res["aw"]]
                 pick = ["H", "D", "A"][probs.index(max(probs))]
+                frq = fair_rq(lh, la)
+                frq_r = G.predict(lh, la, frq)["rq"]
+                frq_probs = [frq_r["hw"], frq_r["dr"], frq_r["aw"]]
                 entry = {
                     "kickoffISO": probe["kickoffISO"],
                     "date": ko_dt.strftime("%Y-%m-%d"),
@@ -213,6 +228,9 @@ def main():
                     "espnHomeId": hid, "espnAwayId": aid, "espnEventId": ev_id,
                     "pH": G.r1(probs[0] * 100), "pD": G.r1(probs[1] * 100), "pA": G.r1(probs[2] * 100),
                     "pick": pick, "tier": tier_of(*probs),
+                    "rq": frq, "rqModel": True,
+                    "rqPH": G.r1(frq_probs[0] * 100), "rqPD": G.r1(frq_probs[1] * 100), "rqPA": G.r1(frq_probs[2] * 100),
+                    "rqPick": ["H", "D", "A"][frq_probs.index(max(frq_probs))],
                     "ou25": G.r1(res["o25"] * 100), "btts": G.r1(res["btts"] * 100),
                     "topScores": [s for s, _ in res["top"][:3]],
                     "lamH": G.r2(lh), "lamA": G.r2(la),
@@ -243,6 +261,9 @@ def main():
         e["actualScore"] = f"{hg}:{ag}"
         e["actualResult"] = actual
         e["hit"] = (e.get("pick") == actual)
+        if e.get("rq") is not None and e.get("rqPick"):
+            d = hg + float(e["rq"]) - ag
+            e["rqHit"] = (e["rqPick"] == ("H" if d > 0 else "A" if d < 0 else "D"))
         ps = [e["pH"] / 100, e["pD"] / 100, e["pA"] / 100]
         obs = [1.0 if actual == k else 0.0 for k in ("H", "D", "A")]
         e["brier"] = round(sum((p - o) ** 2 for p, o in zip(ps, obs)), 4)  # 三分类 Brier（分量平方和）

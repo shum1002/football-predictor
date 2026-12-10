@@ -235,6 +235,7 @@
     .prow .bar{flex:1;height:9px;background:var(--line2);border-radius:99px;overflow:hidden;min-width:40px}
     .prow .bar i{display:block;height:100%;border-radius:99px;transition:width .55s var(--ease)}
     .prow .pc{width:48px;flex:0 0 48px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+    .prow .pk{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--amb);background:var(--amb-bg);border:1px solid var(--amb);padding:1px 6px;border-radius:99px;white-space:nowrap}
     .scores{display:flex;flex-wrap:wrap;gap:7px}
     .scores span{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
     .scores span b{color:var(--acc)}
@@ -2803,7 +2804,7 @@ async function estimatePredCard(hName, aName, rq) {
     lh0 = Math.min(4.2, Math.max(0.15, lh0)); la0 = Math.min(4.2, Math.max(0.15, la0));
     const pr0 = predict(lh0, la0, rq);
     /* v62：同时返回预测对象 p（供 predictJC 的估算卡分支落盘快照——此前估算卡只返 HTML，001 这类无 ESPN 队名 ID 的场次展开后从不存档，复盘只能靠系统日志） */
-    return { html: `<div class="card"><h3><span>🔮 预测（样本估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${pr0.rq ? `<div class="kv"><span>让球 (${pr0.rq.v > 0 ? "+" + pr0.rq.v : pr0.rq.v}) 模型概率</span><b>让胜 ${(pr0.rq.hw*100).toFixed(1)}% · 让平 ${(pr0.rq.dr*100).toFixed(1)}% · 让负 ${(pr0.rq.aw*100).toFixed(1)}%</b></div>` : ""}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。本场暂未取到两队真实赛果样本，按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；取到真实样本的场次会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
+    return { html: `<div class="card"><h3><span>🔮 预测（样本估算）</span><span class="conf ${pr0.conf.cls}">${pr0.conf.txt}</span></h3>${probRows(pr0, tcn(hName), tcn(aName))}${mcHtml(mcFromMatrix(pr0.mat, 10000), mcMinuteSim(lh0, la0, null, null, 6000), tcn(hName), tcn(aName))}${rqSectionFor(pr0, rq)}${eloLineHtml(elo0, tcn(hName), tcn(aName))}${piLineHtml(pi0, tcn(hName), tcn(aName))}${modelBreakdownHtml(pr0, tcn(hName), tcn(aName))}<p class="note" style="margin-top:9px">期望进球：${esc(tcn(hName))} ${lh0.toFixed(2)} · ${esc(tcn(aName))} ${la0.toFixed(2)}。本场暂未取到两队真实赛果样本，按联赛均值（1.35 球）${elo0 ? " + Club Elo" : ""}${pi0 ? " + Pi-Rating" : ""}估算；取到真实样本的场次会按两队近 10 场数据精确计算。</p></div>`, p: { r: pr0, lh: lh0, la: la0 } };
   } catch (e) { return { html: "", p: null }; }
 }
 /* v66：详情页预测口径统一（F14）——BSD/ESPN 详情页此前恒用 estimatePredCard（联赛均值估算），与「预测」列表的 predictJC（BSD→AF→ESPN 免 Key 实算）同一场次两处数值矛盾（如 007 斯图加特 77.3% vs 42.7%）。
@@ -2885,7 +2886,7 @@ function detailPredCardHtml(p, hn, an) {
   const mc = p.r.mat ? mcFromMatrix(p.r.mat, 10000) : null;
   const mm = mcMinuteSim(p.lh, p.la, null, null, 6000);
   const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, hn, an) : "";
-  return `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcEspn ? "ESPN 真实数据预测" : p.srcXs ? "跨源数据预测" : "样本估算"}</span></h3>${probRows(p.r, hn, an)}${mc ? mcHtml(mc, mm, hn, an) : ""}${upsetRadarHtml(p.r, null, p.intl)}${eloLineHtml(p.elo, hn, an)}${piLineHtml(p.pi, hn, an)}${restLineHtml(p.rest, hn, an)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, hn, an)}${intlTbl}${modelBreakdownHtml(p.r, hn, an)}
+  return `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcEspn ? "ESPN 真实数据预测" : p.srcXs ? "跨源数据预测" : "样本估算"}</span></h3>${probRows(p.r, hn, an)}${rqSectionFor(p.r, jcRqLookup(hn, an))}${mc ? mcHtml(mc, mm, hn, an) : ""}${upsetRadarHtml(p.r, null, p.intl)}${eloLineHtml(p.elo, hn, an)}${piLineHtml(p.pi, hn, an)}${restLineHtml(p.rest, hn, an)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, hn, an)}${intlTbl}${modelBreakdownHtml(p.r, hn, an)}
       <p class="note" style="margin-top:9px">期望进球：${esc(hn)} ${p.lh.toFixed(2)} · ${esc(an)} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}${p.srcAf ? `数据来源：API-Football/BSD · 近${p.srcAf}场真实赛果。` : ""}${p.srcEspn ? `数据来源：ESPN 免Key · 近${p.srcEspn}场真实赛果。` : ""}${p.srcXs ? `数据来源：跨源数据（两队主联赛真实赛果）· 近${p.srcXs}场。` : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
 }
 function detailPredUpgrade(slotId, hEn, aEn, lgCn, koMs) {
@@ -2935,14 +2936,23 @@ function lpFindEntry(entries, hEn, aEn, koMs) {
 function lpProbs(e, swap) { return swap ? [e.pA, e.pD, e.pH] : [e.pH, e.pD, e.pA]; }
 function lpPickTxt(p) { const mx = Math.max(p[0], p[1], p[2]); return mx === p[0] ? "主胜" : (mx === p[1] ? "平局" : "客胜"); }
 function lpEntryHtml(e, hEn, aEn) {
-  const p = lpProbs(e, lpSwap(e, hEn, aEn));
+  const sw = lpSwap(e, hEn, aEn);
+  const p = lpProbs(e, sw);
+  /* 主客互换时让球方向取反、让胜/让负概率互换（条目里的 rq 以条目主队为基准） */
+  const rqV = e.rq != null ? (sw ? -Number(e.rq) : Number(e.rq)) : null;
+  const rqP = e.rqPH != null ? (sw ? [e.rqPA, e.rqPD, e.rqPH] : [e.rqPH, e.rqPD, e.rqPA]) : null;
+  const rqPickTxt = rqP ? (Math.max(...rqP) === rqP[0] ? "让胜" : (Math.max(...rqP) === rqP[1] ? "让平" : "让负")) : "";
   const hn = tcn(hEn), an = tcn(aEn);
   const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${Number(v).toFixed(1)}%;background:${color}"></i></div><span class="pc">${Number(v).toFixed(1)}%</span></div>`;
   let h = `<div class="card"><h3><span>🤖 自动预测（系统积累）</span><span style="font-size:11px;color:var(--mut);font-weight:400">${esc(e.tier || "")}</span></h3>`
+    + `<h3 style="margin:2px 0 8px;font-size:14px">胜平负</h3>`
     + row(hn, p[0], "#e5484d") + row("平局", p[1], "#5b6b84") + row(an, p[2], "#3b82f6")
     + `<div class="kv"><span>首选</span><b>${lpPickTxt(p)}</b></div>`
     + (e.ou25 != null ? `<div class="kv"><span>大 2.5 球</span><b>${Number(e.ou25).toFixed(1)}%</b></div>` : "")
     + (e.btts != null ? `<div class="kv"><span>双方都进球</span><b>${Number(e.btts).toFixed(1)}%</b></div>` : "")
+    + (rqP && rqV != null ? `<h3 style="margin:12px 0 8px;font-size:14px">让球胜平负 · 模型盘 · ${rqDirTxt(rqV)}</h3>`
+      + row("让胜", rqP[0], "#e5484d") + row("让平", rqP[1], "#5b6b84") + row("让负", rqP[2], "#3b82f6")
+      + `<div class="kv"><span>让球首选</span><b>${rqPickTxt}</b></div>` : "")
     + (e.topScores && e.topScores.length ? `<h3 style="margin:12px 0 8px;font-size:14px">最可能比分</h3><div class="scores">${e.topScores.map(s => `<span>${esc(s)}</span>`).join("")}</div>` : "");
   if (e.scored) {
     const resTxt = e.actualResult === "H" ? "主胜" : e.actualResult === "D" ? "平局" : "客胜";
@@ -4375,10 +4385,63 @@ function valueEdgeHtml(r, spf, hn, an) {
     }).join("") + `</table></div></div>`;
 }
 function probRows(r, hn, an) {
-  const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span></div>`;
-  return row(hn, r.hw, "#e5484d") + row("平局", r.dr, "#5b6b84") + row(an, r.aw, "#3b82f6") +
+  const mx = Math.max(r.hw, r.dr, r.aw);
+  const row = (lb, v, color) => `<div class="prow"><span class="lb">${esc(lb)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span>${v === mx ? `<span class="pk">首选</span>` : ""}</div>`;
+  return `<h3 style="margin:2px 0 8px;font-size:14px">胜平负</h3>` + row(hn, r.hw, "#e5484d") + row("平局", r.dr, "#5b6b84") + row(an, r.aw, "#3b82f6") +
     `<div class="kv"><span>大 2.5 球</span><b>${(r.o25*100).toFixed(1)}%</b></div><div class="kv"><span>双方都进球</span><b>${(r.btts*100).toFixed(1)}%</b></div>` +
     `<h3 style="margin:12px 0 8px;font-size:14px">最可能比分</h3><div class="scores">${r.top.map(([s,p])=>`<span>${s} <b>${(p*100).toFixed(1)}%</b></span>`).join("")}</div>`;
+}
+/* v100：让球胜平负独立小节——与胜平负同源（同一融合比分矩阵按让球数平移主队进球后汇总），不另起模型。
+   竞彩场次让球数取 matches.json 的 rq（与竞猜板块一致）；无竞彩让球时用模型整数公平盘并标注「模型盘」。
+   标题方向文字与 +/- 符号并列：负号 = 主队让球、正号 = 主队受让，符号数值与 rq 原值完全一致 */
+function rqProbsFromMat(mat, rq) {
+  let hw = 0, dr = 0, aw = 0;
+  for (let i = 0; i < mat.length; i++) for (let j = 0; j < mat[i].length; j++) {
+    const p = mat[i][j], d = (i + rq) - j;
+    if (d > 0) hw += p; else if (d === 0) dr += p; else aw += p;
+  }
+  return { hw, dr, aw };
+}
+function fairRqFromMat(mat) {
+  /* 模型整数公平盘：使让胜与让负概率最接近五五开的整数让球；并列时取 |rq| 更小者 */
+  let best = 0, bestDiff = Infinity;
+  for (let v = -4; v <= 4; v++) {
+    const pr = rqProbsFromMat(mat, v), diff = Math.abs(pr.hw - pr.aw);
+    if (diff < bestDiff - 1e-12 || (Math.abs(diff - bestDiff) <= 1e-12 && Math.abs(v) < Math.abs(best))) { bestDiff = diff; best = v; }
+  }
+  return best;
+}
+function rqDirTxt(v) {
+  v = Number(v) || 0;
+  return v === 0 ? "平手盘（0）" : (v < 0 ? `主队让 ${-v} 球（${v}）` : `主队受让 ${v} 球（+${v}）`);
+}
+function rqSectionHtml(o) {
+  if (!o) return "";
+  const mx = Math.max(o.hw, o.dr, o.aw);
+  const row = (lb, v, color) => `<div class="prow"><span class="lb">${lb}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%;background:${color}"></i></div><span class="pc">${(v*100).toFixed(1)}%</span>${v === mx ? `<span class="pk">首选</span>` : ""}</div>`;
+  return `<h3 style="margin:12px 0 8px;font-size:14px">让球胜平负 · ${o.model ? "模型盘 · " : ""}${rqDirTxt(o.v)}</h3>`
+    + row("让胜", o.hw, "#e5484d") + row("让平", o.dr, "#5b6b84") + row("让负", o.aw, "#3b82f6");
+}
+function rqSectionFor(r, jcRq) {
+  if (r && r.rq) return rqSectionHtml({ v: r.rq.v, hw: r.rq.hw, dr: r.rq.dr, aw: r.rq.aw, model: false });
+  if (!r || !r.mat) return "";
+  if (jcRq != null && !isNaN(Number(jcRq))) { const v = Number(jcRq), pr = rqProbsFromMat(r.mat, v); return rqSectionHtml({ v, hw: pr.hw, dr: pr.dr, aw: pr.aw, model: false }); }
+  const v = fairRqFromMat(r.mat), pr = rqProbsFromMat(r.mat, v);
+  return rqSectionHtml({ v, hw: pr.hw, dr: pr.dr, aw: pr.aw, model: true });
+}
+/* 详情页按中文队名反查竞彩让球数（与竞猜板块同源）；查不到返回 null，调用方回退模型盘 */
+function jcRqLookup(hn, an) {
+  const all = [];
+  try { if (typeof jcAll !== "undefined" && jcAll) all.push(...jcAll); } catch (e) {}
+  try {
+    if (typeof jcData !== "undefined" && jcData) {
+      if (jcData._all) all.push(...jcData._all);
+      if (jcData.matches) all.push(...jcData.matches);
+      (jcData.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => all.push(m)));
+    }
+  } catch (e) {}
+  for (const m of all) { if (m && m.home === hn && m.away === an && m.rq != null && !isNaN(Number(m.rq))) return Number(m.rq); }
+  return null;
 }
 function teamRates(fixtures, teamId) {
   const done = fixtures.filter(f => FINISHED.includes(f.fixture.status.short)).sort((a,b)=>new Date(b.fixture.date)-new Date(a.fixture.date)).slice(0,10);
@@ -5912,7 +5975,7 @@ async function predictJC(i, forceOpen) {
     const ctP = loadCoachTac(hid, aid, p.hf, p.af, m.home, m.away).catch(() => null);
     const scP = Promise.all([teamScorerShare(hid, p.hf), teamScorerShare(aid, p.af)]).catch(() => [null, null]);
     const pctS = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
-    const rqLineHtml = () => p.r.rq ? `<div class="kv"><span>让球 (${p.r.rq.v > 0 ? "+" + p.r.rq.v : p.r.rq.v}) 模型概率</span><b>让胜 ${(p.r.rq.hw * 100).toFixed(1)}% · 让平 ${(p.r.rq.dr * 100).toFixed(1)}% · 让负 ${(p.r.rq.aw * 100).toFixed(1)}%</b></div>` : "";
+    const rqLineHtml = () => rqSectionFor(p.r, m.rq);
     const adjLinesHtml = () => {
       let h = "";
       if (rBase && av) h += `<div class="kv"><span>伤停调整</span><b>${esc(m.home)} 进攻 ${pctS((av.adj.fH - 1) * 100)} · ${esc(m.away)} 进攻 ${pctS((av.adj.fA - 1) * 100)}</b></div><div class="kv"><span>调整前概率</span><b>主胜 ${(rBase.hw * 100).toFixed(1)}% · 平 ${(rBase.dr * 100).toFixed(1)}% · 客胜 ${(rBase.aw * 100).toFixed(1)}%</b></div>`;
@@ -6135,7 +6198,7 @@ async function loadPredictTab() {
     const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date, null, curFx.league ? { name: curFx.league.name, country: curFx.league.country } : null);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
     const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
-    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
+    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${rqSectionFor(p.r, null)}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
       <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
@@ -6185,7 +6248,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-99";
+const APP_VER = "20261210-100";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
