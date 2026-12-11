@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10 15:27",
+ "generatedAt": "2026-12-11 15:28",
  "source": "系统预测日志：2026-12-09 十场为 v54·VM整合模型（ESPN 近10场复刻网站核心 + v52 归一化 + v54 温度校准），见 goals/github-500/files/校准层_v54重预测_20261209.md；后续销售日由 scripts/gen_predictions.py 每日生成（同口径，伤停调整 0）",
  "modelVer": "20261209-54",
  "entries": [
@@ -316,7 +316,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795005011,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:1",
+   "hits": {
+    "wdl": true,
+    "rq": true,
+    "ou": true,
+    "btts": false,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -351,7 +360,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795007294,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:2",
+   "hits": {
+    "wdl": false,
+    "rq": true,
+    "ou": true,
+    "btts": true,
+    "score": true
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -386,7 +404,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795087067,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:4",
+   "hits": {
+    "wdl": false,
+    "rq": false,
+    "ou": false,
+    "btts": false,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -421,7 +448,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795011577,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:0",
+   "hits": {
+    "wdl": true,
+    "rq": false,
+    "ou": false,
+    "btts": true,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -456,7 +492,16 @@
    "modelVer": "20261210-107",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796887634777,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:1",
+   "hits": {
+    "wdl": true,
+    "rq": false,
+    "ou": true,
+    "btts": true,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -491,7 +536,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795014072,
-   "scored": false
+   "scored": true,
+   "actualScore": "3:0",
+   "hits": {
+    "wdl": false,
+    "rq": false,
+    "ou": false,
+    "btts": true,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -526,7 +580,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795016590,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:2",
+   "hits": {
+    "wdl": false,
+    "rq": true,
+    "ou": false,
+    "btts": false,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -561,7 +624,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795089860,
-   "scored": false
+   "scored": true,
+   "actualScore": "4:0",
+   "hits": {
+    "wdl": true,
+    "rq": false,
+    "ou": true,
+    "btts": true,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-10",
@@ -596,7 +668,16 @@
    "modelVer": "20261209-58",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796795020648,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:3",
+   "hits": {
+    "wdl": false,
+    "rq": true,
+    "ou": false,
+    "btts": false,
+    "score": false
+   },
+   "scoredAt": 1796974032039
   },
   {
    "salesDate": "2026-12-11",
@@ -806,6 +887,776 @@
    "modelVer": "20261210-107",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796887653526,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六002",
+   "league": "澳超",
+   "home": "中央海岸水手",
+   "away": "布里斯班狮吼",
+   "kickoff": "12-12 14:00",
+   "probs": [
+    20.3,
+    26.4,
+    53.3
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     46.7,
+     23.2,
+     30.1
+    ]
+   },
+   "topScores": [
+    "0:1",
+    "0:0",
+    "0:2"
+   ],
+   "ou25": 41.6,
+   "btts": 39.3,
+   "lamH": 0.55,
+   "lamA": 1.27,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974036112,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六004",
+   "league": "澳超",
+   "home": "墨尔本胜利",
+   "away": "纽卡斯尔喷气机",
+   "kickoff": "12-12 16:40",
+   "probs": [
+    45.3,
+    25.6,
+    29.2
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     24.7,
+     20.5,
+     54.7
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "1:1",
+    "0:0"
+   ],
+   "ou25": 48.6,
+   "btts": 47.8,
+   "lamH": 1.24,
+   "lamA": 0.86,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974037733,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六006",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "阿拉维斯",
+   "kickoff": "12-12 21:00",
+   "probs": [
+    48.8,
+    21.2,
+    30.0
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     30.1,
+     18.7,
+     51.2
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 64.1,
+   "btts": 59.6,
+   "lamH": 1.7,
+   "lamA": 1.19,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974039875,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六007",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "威尼斯",
+   "kickoff": "12-12 22:00",
+   "probs": [
+    54.1,
+    35.3,
+    10.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     25.8,
+     28.3,
+     45.9
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 19.1,
+   "btts": 16.8,
+   "lamH": 0.85,
+   "lamA": 0.15,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974041205,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六008",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "奥格斯堡",
+   "kickoff": "12-12 22:30",
+   "probs": [
+    61.0,
+    14.8,
+    24.2
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     45.4,
+     15.6,
+     39.0
+    ]
+   },
+   "topScores": [
+    "3:1",
+    "2:1",
+    "3:2"
+   ],
+   "ou25": 85.3,
+   "btts": 75.8,
+   "lamH": 3.07,
+   "lamA": 1.69,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974042549,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六009",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "埃尔沃斯堡",
+   "kickoff": "12-12 22:30",
+   "probs": [
+    91.1,
+    7.1,
+    1.8
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     78.6,
+     12.6,
+     8.9
+    ]
+   },
+   "topScores": [
+    "3:0",
+    "4:0",
+    "2:0"
+   ],
+   "ou25": 72.1,
+   "btts": 24.5,
+   "lamH": 3.59,
+   "lamA": 0.15,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974044757,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六010",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "纽卡斯尔联",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    36.0,
+    24.2,
+    39.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     60.2,
+     18.4,
+     21.4
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "0:1",
+    "0:0"
+   ],
+   "ou25": 54.8,
+   "btts": 53.4,
+   "lamH": 1.15,
+   "lamA": 1.24,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974046612,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六011",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "布伦特福德",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    27.7,
+    25.3,
+    47.0
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     53.0,
+     20.8,
+     26.2
+    ]
+   },
+   "topScores": [
+    "0:1",
+    "1:1",
+    "0:0"
+   ],
+   "ou25": 49.0,
+   "btts": 47.7,
+   "lamH": 0.83,
+   "lamA": 1.29,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974048921,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六012",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "利兹联",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    63.8,
+    20.6,
+    15.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     42.3,
+     21.5,
+     36.2
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "2:0",
+    "1:1"
+   ],
+   "ou25": 54.7,
+   "btts": 45.2,
+   "lamH": 1.84,
+   "lamA": 0.59,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974051299,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六013",
+   "league": "法甲",
+   "home": "巴黎圣日尔曼",
+   "away": "巴黎FC",
+   "kickoff": "12-13 00:15",
+   "probs": [
+    70.0,
+    23.4,
+    6.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     44.1,
+     25.9,
+     30.0
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "2:0",
+    "0:0"
+   ],
+   "ou25": 35.2,
+   "btts": 20.5,
+   "lamH": 1.49,
+   "lamA": 0.15,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974054233,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六015",
+   "league": "英超",
+   "home": "曼彻斯特城",
+   "away": "切尔西",
+   "kickoff": "12-13 01:30",
+   "probs": [
+    69.0,
+    16.3,
+    14.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     50.5,
+     18.5,
+     31.0
+    ]
+   },
+   "topScores": [
+    "2:0",
+    "3:0",
+    "1:0"
+   ],
+   "ou25": 69.2,
+   "btts": 55.5,
+   "lamH": 2.48,
+   "lamA": 0.79,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974056810,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六017",
+   "league": "荷甲",
+   "home": "海伦芬",
+   "away": "前进之鹰",
+   "kickoff": "12-13 01:45",
+   "probs": [
+    91.7,
+    6.0,
+    2.2
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     81.2,
+     10.6,
+     8.3
+    ]
+   },
+   "topScores": [
+    "4:0",
+    "3:0",
+    "5:0"
+   ],
+   "ou25": 80.1,
+   "btts": 35.0,
+   "lamH": 4.2,
+   "lamA": 0.27,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974061214,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六018",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "博洛尼亚",
+   "kickoff": "12-13 03:45",
+   "probs": [
+    61.4,
+    29.8,
+    8.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     33.5,
+     27.9,
+     38.6
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "0:0",
+    "2:0"
+   ],
+   "ou25": 25.6,
+   "btts": 18.6,
+   "lamH": 1.1,
+   "lamA": 0.15,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974063591,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六019",
+   "league": "葡超",
+   "home": "吉维森特",
+   "away": "里斯本竞技",
+   "kickoff": "12-13 04:30",
+   "probs": [
+    33.2,
+    28.1,
+    38.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     61.2,
+     19.9,
+     18.8
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:1"
+   ],
+   "ou25": 41.9,
+   "btts": 43.3,
+   "lamH": 0.85,
+   "lamA": 0.97,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974066249,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日004",
+   "league": "澳超",
+   "home": "西悉尼漫步者",
+   "away": "惠灵顿凤凰",
+   "kickoff": "12-13 16:00",
+   "probs": [
+    8.7,
+    29.8,
+    61.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     1.5,
+     7.2,
+     91.3
+    ]
+   },
+   "topScores": [
+    "0:1",
+    "0:0",
+    "0:2"
+   ],
+   "ou25": 25.6,
+   "btts": 18.6,
+   "lamH": 0.15,
+   "lamA": 1.11,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974068030,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日005",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "罗马",
+   "kickoff": "12-13 19:30",
+   "probs": [
+    57.8,
+    15.9,
+    26.3
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     73.7,
+     11.5,
+     14.8
+    ]
+   },
+   "topScores": [
+    "2:1",
+    "3:1",
+    "2:2"
+   ],
+   "ou25": 82.3,
+   "btts": 73.7,
+   "lamH": 2.75,
+   "lamA": 1.63,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974069883,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日006",
+   "league": "西甲",
+   "home": "马德里竞技",
+   "away": "巴伦西亚",
+   "kickoff": "12-13 21:00",
+   "probs": [
+    13.6,
+    17.7,
+    68.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     5.1,
+     8.5,
+     86.4
+    ]
+   },
+   "topScores": [
+    "0:2",
+    "0:1",
+    "0:3"
+   ],
+   "ou25": 62.4,
+   "btts": 49.0,
+   "lamH": 0.63,
+   "lamA": 2.21,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974072184,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日007",
+   "league": "荷甲",
+   "home": "格罗宁根",
+   "away": "费耶诺德",
+   "kickoff": "12-13 21:30",
+   "probs": [
+    33.3,
+    15.7,
+    51.1
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     48.9,
+     15.1,
+     36.0
+    ]
+   },
+   "topScores": [
+    "2:2",
+    "1:2",
+    "2:3"
+   ],
+   "ou25": 86.5,
+   "btts": 79.3,
+   "lamH": 2.13,
+   "lamA": 2.79,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974074149,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日010",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "里尔",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    42.1,
+    27.2,
+    30.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     69.3,
+     17.1,
+     13.6
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "1:1"
+   ],
+   "ou25": 44.0,
+   "btts": 44.6,
+   "lamH": 1.08,
+   "lamA": 0.82,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974076124,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日013",
+   "league": "葡超",
+   "home": "卡萨皮亚",
+   "away": "葡萄牙国民",
+   "kickoff": "12-13 23:30",
+   "probs": [
+    21.0,
+    26.2,
+    52.8
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     7.7,
+     13.3,
+     79.0
+    ]
+   },
+   "topScores": [
+    "0:1",
+    "0:0",
+    "0:2"
+   ],
+   "ou25": 42.7,
+   "btts": 40.5,
+   "lamH": 0.58,
+   "lamA": 1.28,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974080373,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日015",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "阿斯顿维拉",
+   "kickoff": "12-14 00:30",
+   "probs": [
+    69.2,
+    12.7,
+    18.0
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     82.0,
+     8.4,
+     9.6
+    ]
+   },
+   "topScores": [
+    "3:1",
+    "4:1",
+    "2:1"
+   ],
+   "ou25": 87.5,
+   "btts": 75.2,
+   "lamH": 3.61,
+   "lamA": 1.54,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974082980,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日017",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "佛罗伦萨",
+   "kickoff": "12-14 01:00",
+   "probs": [
+    31.3,
+    20.8,
+    47.9
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     52.1,
+     18.2,
+     29.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:2",
+    "0:1"
+   ],
+   "ou25": 65.9,
+   "btts": 61.3,
+   "lamH": 1.27,
+   "lamA": 1.73,
+   "modelVer": "20261210-136",
+   "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
+   "ts": 1796974085512,
    "scored": false
   }
  ]
