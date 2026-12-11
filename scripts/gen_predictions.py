@@ -66,7 +66,7 @@ LGB_EN = {"premierleague": "ENG1", "championship": "ENG2", "leagueone": "ENG3", 
           "championsleague": "UCL", "uefachampionsleague": "UCL", "europaleague": "UCL", "uefaeuropaleague": "UCL",
           "aleague": "AUS1", "aleaguemen": "AUS1", "mls": "USA1", "majorleaguesoccer": "USA1", "ligamx": "MEX1",
           "j1league": "JPN1", "kleague1": "KOR1", "kleague": "KOR1", "brasileirao": "BRA1", "campeonatobrasileiro": "BRA1"}
-ESPN_JC_SLUG = {"欧罗巴": "uefa.europa", "欧联杯": "uefa.europa"}
+ESPN_JC_SLUG = {"欧罗巴": "uefa.europa", "欧联杯": "uefa.europa", "日职": "jpn.1"}
 CLUB_FILL = {"de", "la", "di", "van", "der", "dos", "das", "do", "del", "degli", "delle", "club", "fc", "cf",
              "sc", "ac", "afc", "rc", "rcd", "osc", "losc", "kv", "sv", "fk", "sk", "as", "ss", "us", "cs",
              "cd", "sd", "sp", "acf", "ogc"}
