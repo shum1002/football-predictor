@@ -1910,7 +1910,7 @@ Object.assign(TEAM_CN, {"Al-Jaish Damascus":"Al Jaish","Al Jaish":"Al Jaish","Da
 Object.assign(TEAM_CN, {"Al Hilal SYR":"Qamishli","Qamishli":"Qamishli","Homs Al Fidaa SC":"Homs Al Fidaa","Homs Al Fidaa":"Homs Al Fidaa"}); /* v115：雷速巡检 20:58 叙利亚甲双卡——SportScore 作 Al Hilal SYR vs Homs Al Fidaa SC、SportStats 作 Qamishli vs Homs Al Fidaa；Qamishli Sport 前身即 Al-Hilal SC（2026-08 更名，维基核实），同场异名致去重键分裂；两写法同指源内英文规范名合键，不编中文名 */
 Object.assign(TEAM_CN, {"Al Fayha":"费哈"});
 Object.assign(TEAM_CN, {"Hapoel Be'er Sheva":"贝尔谢巴工人","Hapoel Be'er":"贝尔谢巴工人","KuPS Kuopio":"库奥皮奥","Iberia 1999":"伊比利亚1999","Red Star Belgrade":"贝尔格莱德红星"}); /* v118：雷速巡检 01:48 欧联/欧协联三组双卡——Hapoel Beer Sheva 已登记「贝尔谢巴工人」但源作 Hapoel Be'er Sheva/Hapoel Be'er（撇号写法）未登记；KuPS/Kuopion Palloseura 已登记「库奥皮奥」但源作 KuPS Kuopio 未登记；FC Iberia 1999/FK Crvena zvezda 已登记但源作 Iberia 1999/Red Star Belgrade 未登记；tcn 查不到致去重键分裂，补别名同指同一中文名合键 */ /* v117：雷速巡检 01:38 沙特联双卡——BSD/ESPN 侧 Al-Fayha 已登记「费哈」，SportStats 作 Al Fayha（空格写法）未登记，tcn 查不到致去重键分裂；补别名同指「费哈」合键 */
-Object.assign(TEAM_CN, {"Sporting San José":"圣何塞体育","Sporting San Jose":"圣何塞体育","Sporting FC":"圣何塞体育","Cartaginés":"肯塔吉内斯","Cartagines":"肯塔吉内斯","CS Cartagines":"肯塔吉内斯","CS Cartaginés":"肯塔吉内斯","FC Motagua":"摩塔瓜","Motagua":"摩塔瓜","Club Deportivo Marathón":"CD马拉松","CD Marathón":"CD马拉松","Marathón":"CD马拉松","Marathon":"CD马拉松","Wake Forest":"维克森林大学","Duke":"杜克大学","Panama U16 Women":"巴拿马U16女足"}); /* v133：雷速巡检 11:30 哥斯甲同场双卡——ESPN 作 Sporting San José vs Cartaginés（联赛名已中文）、SportScore 作 Sporting FC vs CS Cartagines（联赛名 Costa Rica Primera Division 未译），队名/联赛段双双不归一致去重键分裂；两写法同指同一中文名合键，并补洪都甲/美国大学女足/巴拿马U16女足未译队名 */
+Object.assign(TEAM_CN, {"Sporting San José":"圣何塞体育","Sporting San Jose":"圣何塞体育","Sporting FC":"圣何塞体育","Cartaginés":"肯塔吉内斯","Cartagines":"肯塔吉内斯","CS Cartagines":"肯塔吉内斯","CS Cartaginés":"肯塔吉内斯","FC Motagua":"摩塔瓜","Motagua":"摩塔瓜","Club Deportivo Marathón":"CD马拉松","CD Marathón":"CD马拉松","Marathón":"CD马拉松","Marathon":"CD马拉松","Wake Forest":"维克森林大学","Duke":"杜克大学","Panama U16 Women":"巴拿马U16女足","Panama U-16 Women":"巴拿马U16女足","Panama Women U16":"巴拿马U16女足"}); /* v133：雷速巡检 11:30 哥斯甲同场双卡——ESPN 作 Sporting San José vs Cartaginés（联赛名已中文）、SportScore 作 Sporting FC vs CS Cartagines（联赛名 Costa Rica Primera Division 未译），队名/联赛段双双不归一致去重键分裂；两写法同指同一中文名合键，并补洪都甲/美国大学女足/巴拿马U16女足未译队名 */
 Object.entries(TEAM_CN).forEach(([en, cn]) => { if (!TEAM_EN[cn]) TEAM_EN[cn] = en; });
 const TEAM_CN_N = {};
 Object.entries(TEAM_CN).forEach(([en, cn]) => { TEAM_CN_N[deacc(en).toLowerCase()] = cn; });
@@ -1919,6 +1919,7 @@ const CN_ALIAS = {"比尔森":"比尔森胜利","塞尔塔":"维戈塞尔塔","�
 function cnDisp(cn){ return CN_ALIAS[cn] || cn; }
 function tcn(n) {
   if (!n) return "";
+  n = String(n).replace(/\s+/g, " ").trim(); /* v135：雷速巡检 11:34 Panama U16 Women 已登记仍未译——源队名带多余空格致精确/小写键双双失配（同 v82 Honduras 双空格先例）；查表前先归一空白 */
   if (CN_ALIAS[n]) return CN_ALIAS[n];
   if (lang === "en") return n;
   if (TEAM_CN[n]) return TEAM_CN[n];
@@ -6731,7 +6732,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-134";
+const APP_VER = "20261210-135";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
