@@ -1032,13 +1032,17 @@ function monoMin(key, min) { if (min == null || !isFinite(min)) return min; cons
 function isPlaceholderTeam(n) { return /^Team [a-z0-9]{8,}$/i.test(String(n || "").trim()); }
 /* v107：N84 跨源同队同日冲突守卫——次级源的一场若与主源某场共享一队且开球在 ±12 小时内，视为同一场的不同写法/错配，丢弃次级那场（单队一日不可能踢两场不同对阵） */
 function dropTeamDayClash(extra, prim) {
+  /* v147：雷速巡检 01:31 德女甲拜仁女足 vs 纽伦堡女足源已覆盖未进列表——ssNormCn 剥「女足」后
+     纽伦堡女足中文键与同刻德乙纽伦堡男队同键，被同队同日守卫误杀。中文键保留性别标记：
+     女足队键加 |w 后缀，男/女足同俱乐部同日不同场不再互杀，同为女足的异写仍同键。 */
+  const wMark = n => /(women|womens|femenina|femeni|女足|女子|\sW)$/i.test(String(n || "").trim()) || /（女足）/.test(tcn(n || "")) ? "|w" : "";
   const tm = new Map();
-  const add = (n, t) => { if (!n || !t) return; let ks = []; try { const e = teamKeyEn(n); if (e) ks.push(e); } catch (e2) {} try { const c = ssNormCn(tcn(n)); if (c) ks.push(c); } catch (e2) {} ks.forEach(k => { if (!tm.has(k)) tm.set(k, []); tm.get(k).push(t); }); };
+  const add = (n, t) => { if (!n || !t) return; let ks = []; try { const e = teamKeyEn(n); if (e) ks.push(e + wMark(n)); } catch (e2) {} try { const c = ssNormCn(tcn(n)); if (c) ks.push(c + wMark(n)); } catch (e2) {} ks.forEach(k => { if (!tm.has(k)) tm.set(k, []); tm.get(k).push(t); }); };
   (prim || []).forEach(p => { add(p.h, p.t); add(p.a, p.t); });
   return (extra || []).filter(m => {
     if (!m || !m.home || !m.away || !m.time) return true;
     const t = new Date(m.time).getTime(); if (!t) return true;
-    const ks = []; [m.home, m.away].forEach(n => { try { const e = teamKeyEn(n); if (e) ks.push(e); } catch (e2) {} try { const c = ssNormCn(tcn(n)); if (c) ks.push(c); } catch (e2) {} });
+    const ks = []; [m.home, m.away].forEach(n => { try { const e = teamKeyEn(n); if (e) ks.push(e + wMark(n)); } catch (e2) {} try { const c = ssNormCn(tcn(n)); if (c) ks.push(c + wMark(n)); } catch (e2) {} });
     return !ks.some(k => (tm.get(k) || []).some(pt => Math.abs(t - pt) <= 12 * 3600 * 1000));
   });
 }
@@ -6746,7 +6750,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-146";
+const APP_VER = "20261210-147";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
