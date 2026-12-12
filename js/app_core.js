@@ -2949,6 +2949,53 @@ function espnXcheckItem(it) {
     return { src: "ESPN", home: hh.team.displayName || "", away: aa.team.displayName || "", score: [hh.score != null ? Number(hh.score) : null, aa.score != null ? Number(aa.score) : null], lg: it.lg.cn, time: it.ev.date };
   } catch (e) { return null; }
 }
+function sortLiveGroupsByImportance(box) {
+  if (!box) return;
+  const heads = [...box.querySelectorAll(":scope > .lghead")];
+  if (!heads.length) return;
+  const LG_PRIO = [
+    "世界杯","欧洲杯","世预赛","欧国联","美洲杯","亚洲杯","世俱杯",
+    "欧冠","欧联","欧协联","亚冠","解放者杯","南美杯",
+    "英超","西甲","意甲","德甲","法甲",
+    "荷甲","葡超","英冠","德乙","西乙","意乙","法乙","比甲","土超","苏超","瑞士超","奥甲","丹超","瑞典超","挪超","俄超","希腊超","捷克甲","波兰超",
+    "中超","日职","日职联","日乙","韩职","澳超","沙特联","美职","美职联","墨超","巴甲","阿甲"
+  ];
+  const lgRank = title => {
+    const t = String(title || "");
+    let r = 999;
+    for (let i = 0; i < LG_PRIO.length; i++) {
+      if (t.includes(LG_PRIO[i])) { r = i; break; }
+    }
+    if (/女足|U\d+|青年|友谊|丙|丁|业余/.test(t)) r += 200;
+    return r;
+  };
+  const isJcCard = c => {
+    const k = (c.dataset.th || "") + "|" + (c.dataset.ta || "");
+    return !!(typeof JC_TAGS !== "undefined" && JC_TAGS[k]) || !!c.querySelector(".sq");
+  };
+  const groups = heads.map(h => {
+    const cards = [];
+    let n = h.nextElementSibling;
+    while (n && !n.classList.contains("lghead") && (n.classList.contains("ls-card") || n.classList.contains("match"))) {
+      cards.push(n);
+      n = n.nextElementSibling;
+    }
+    cards.sort((a, b) => (isJcCard(b) ? 1 : 0) - (isJcCard(a) ? 1 : 0));
+    const hasJc = cards.some(isJcCard) ? 0 : 1;
+    const rank = lgRank(h.textContent);
+    return { h, cards, hasJc, rank };
+  });
+  groups.sort((a, b) => a.hasJc - b.hasJc || a.rank - b.rank);
+  const notes = [...box.querySelectorAll(":scope > p.note")];
+  const frag = document.createDocumentFragment();
+  groups.forEach(g => {
+    frag.appendChild(g.h);
+    g.cards.forEach(c => frag.appendChild(c));
+  });
+  notes.forEach(p => frag.appendChild(p));
+  box.innerHTML = "";
+  box.appendChild(frag);
+}
 async function loadLive() {
   const box = $("liveList");
   if (!getBsdKey() && !hasKey()) {
@@ -2997,6 +3044,7 @@ async function loadLive() {
       box.innerHTML = totalLive
         ? (liveItems.length ? espnGroupsHtml(liveItems) : "") + (ssLive.length ? ssGroupsHtml(ssLive) : "") + (tsdbLive.length ? tsdbGroupsHtml(tsdbLive) : "") + (sstatsLive.length ? sstatsGroupsHtml(sstatsLive) : "") + `<p class="note" style="margin-top:6px">免密钥模式：数据源 ESPN（延迟约 1–2 分钟）${ssLive.length ? " + SportScore（长尾联赛补充）" : ""}${tsdbLive.length ? " + TheSportsDB（长尾联赛补充）" : ""}${sstatsLive.length ? " + SportStatsAPI（长尾联赛补充）" : ""}；填入 BSD Token 可解锁 7,500 次/天全量秒级直播。</p>`
         : `<div class="empty">当前暂无进行中的比赛。<br><span class="note">可查看下方今日赛程，或在「⚙️ 接口设置」中填入免费 BSD Token 解锁全球 100+ 联赛实时直播。</span></div>`;
+      sortLiveGroupsByImportance(box);
       LIVE_TOTAL_N = box.querySelectorAll('.ls-card[data-st="live"], .match[data-st="live"]').length;
       applyLiveFilters();
     } catch (e) {
@@ -3131,6 +3179,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   }
   if (html) html += `<p class="note" style="margin-top:6px">更新于 ${new Date().toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" })} · 每分钟自动刷新，异常自动重试</p>`;
   box.innerHTML = html;
+  sortLiveGroupsByImportance(box);
   LIVE_TOTAL_N = box.querySelectorAll('.ls-card[data-st="live"], .match[data-st="live"]').length;
   applyLiveFilters();
   LIVE_OK_AT = Date.now(); LIVE_RETRY_N = 0;
