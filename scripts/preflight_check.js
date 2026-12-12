@@ -328,6 +328,32 @@ async function smoke() {
   window.close();
 }
 
+/* ---------------- 7. 不可修改最底层核心逻辑校验 (LOCKED CORE) ---------------- */
+{
+  const appCore = (() => { try { return fs.readFileSync(path.join(REPO, 'js', 'app_core.js'), 'utf8'); } catch (e) { return ''; } })();
+  const hasLockedConst = /const CORE_IMMUTABLE_RULES\s*=\s*Object\.freeze/.test(appCore);
+  const hasTierSort = /cardLotteryTier\(a\)\s*-\s*cardLotteryTier\(b\)/.test(appCore) && /"jc\+bd"/.test(appCore);
+  const hasTodayModes = /sortTodayChronologically/.test(appCore) && /setTodaySub/.test(appCore) && /TODAY_SUB\s*===\s*"done"/.test(appCore);
+  const hasAutoFetch = /fetchLiveExtra/.test(appCore) && /fetchLeisuDs/.test(appCore);
+  report(hasLockedConst && hasTierSort && hasTodayModes && hasAutoFetch, 'locked core: js/app_core.js immutable rules intact');
+
+  const requiredFiles = [
+    'CORE_RULES_LOCKED.md',
+    'model_params.json',
+    'scripts/live_cross_check.py',
+    'scripts/daily_coverage_check.py',
+    'scripts/hourly_site_autofix.py',
+    'scripts/gen_predictions.py',
+    'scripts/gen_live_predictions.py',
+    'scripts/autonomous_model_optimizer.py',
+    '.github/workflows/live-cross-check.yml',
+    '.github/workflows/daily-coverage-check.yml',
+    '.github/workflows/hourly-autofix.yml'
+  ];
+  const missing = requiredFiles.filter(f => !fs.existsSync(path.join(REPO, f)));
+  report(missing.length === 0, 'locked core: autonomous scripts & workflows present', missing.length ? 'missing: ' + missing.join(', ') : 'all ' + requiredFiles.length + ' present');
+}
+
 (async () => {
   if (!NO_SMOKE) { try { await smoke(); } catch (e) { report(false, 'jsdom smoke harness', e.message); } }
   console.log('== PREFLIGHT ' + (failures ? 'FAILED (' + failures + ')' : 'ALL PASSED') + ' ==');

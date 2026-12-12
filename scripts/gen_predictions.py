@@ -94,21 +94,30 @@ def r2(v):
     return math.floor(v * 100 + 0.5) / 100
 
 
-# ---------- 从 index.html 提取字典（与站内构建顺序一致） ----------
+# ---------- 从 index.html + 拆分后的 js/* 提取字典 ----------
 def extract_site_dicts(html):
+    parts = [html]
+    for rel in ("js/cn_dict.js", "js/app_core.js", "js/views_detail.js", "js/data_leagues.js"):
+        p = os.path.join(REPO, rel)
+        if os.path.exists(p):
+            try:
+                parts.append(open(p, encoding="utf-8").read())
+            except Exception:
+                pass
+    src = "\n".join(parts)
     dec = json.JSONDecoder()
     jc_en = {}
-    m = re.search(r"const JC_EN = ", html)
+    m = re.search(r"const JC_EN = ", src)
     if m:
-        jc_en, _ = dec.raw_decode(html[m.end():])
+        jc_en, _ = dec.raw_decode(src[m.end():])
     team_cn = {}
-    m = re.search(r"const TEAM_CN = ", html)
+    m = re.search(r"const TEAM_CN = ", src)
     if m:
-        obj, _ = dec.raw_decode(html[m.end():])
+        obj, _ = dec.raw_decode(src[m.end():])
         team_cn.update(obj)
-    for mm in re.finditer(r"Object\.assign\(TEAM_CN, ", html):
+    for mm in re.finditer(r"Object\.assign\(TEAM_CN, ", src):
         try:
-            obj, _ = dec.raw_decode(html[mm.end():])
+            obj, _ = dec.raw_decode(src[mm.end():])
             if isinstance(obj, dict):
                 team_cn.update(obj)
         except Exception:
@@ -121,14 +130,14 @@ def extract_site_dicts(html):
         if cn not in team_en:
             team_en[cn] = en
     slug_lg = {}
-    m = re.search(r"const ESPN_SLUG_LG = \{(.*?)\n\};", html, re.S)
+    m = re.search(r"const ESPN_SLUG_LG = \{(.*?)\n\};", src, re.S)
     if m:
         for sm in re.finditer(r'"([\w.]+)":\["([^"]*)","([^"]*)"\]', m.group(1)):
             slug_lg[sm.group(1)] = (sm.group(2), sm.group(3))
     slugs = {}
-    for sm in re.finditer(r'\{\s*id:\s*\d+,\s*slug:\s*"([^"]+)",\s*cn:\s*"([^"]+)"\s*\}', html):
+    for sm in re.finditer(r'\{\s*id:\s*\d+,\s*slug:\s*"([^"]+)",\s*cn:\s*"([^"]+)"\s*\}', src):
         slugs[sm.group(2)] = sm.group(1)
-    ver = re.search(r'APP_VER = "([^"]+)"', html)
+    ver = re.search(r'APP_VER = "([^"]+)"', src)
     return team_en, slug_lg, slugs, (ver.group(1) if ver else "gen")
 
 
@@ -450,7 +459,61 @@ def nb_vec(n, l, r):
     return out
 
 
-def predict(lh, la, rq):
+def load_model_params():
+    p = os.path.join(REPO, "model_params.json")
+    try:
+        if os.path.exists(p):
+            return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        pass
+    return {"calS": CAL_S, "weights": {"dc": 0.45, "bp": 0.30, "nb": 0.25}, "teamBias": {}}
+
+
+def build_elo_index():
+    p = os.path.join(REPO, "elo_cache.json")
+    idx = {}
+    try:
+        if os.path.exists(p):
+            j = json.load(open(p, encoding="utf-8"))
+            ratings = j.get("ratings") or j.get("teams") or {}
+            if isinstance(ratings, dict):
+                for k, v in ratings.items():
+                    elo = v.get("elo") if isinstance(v, dict) else v
+                    if elo is not None:
+                        idx[re.sub(r"[^a-z0-9]", "", deacc(k).lower())] = float(elo)
+            elif isinstance(ratings, list):
+                for item in ratings:
+                    if isinstance(item, dict) and item.get("team") and item.get("elo") is not None:
+                        idx[re.sub(r"[^a-z0-9]", "", deacc(item["team"]).lower())] = float(item["elo"])
+    except Exception:
+        pass
+    return idx
+
+
+def lookup_elo(elo_idx, team_en, name, en_hint=""):
+    if not elo_idx or (not name and not en_hint):
+        return None
+    en = en_hint or team_en.get(name) or name
+    for cand in (en, name):
+        if not cand:
+            continue
+        k = re.sub(r"[^a-z0-9]", "", deacc(cand).lower())
+        if k in elo_idx:
+            return elo_idx[k]
+    # 子串回退（如 Hertha Berlin -> Hertha, SV Darmstadt 98 -> Darmstadt）
+    clean = re.sub(r"[^a-z0-9 ]", " ", deacc(en).lower())
+    toks = [t for t in clean.split() if len(t) >= 4 and t not in CLUB_FILL]
+    for t in toks:
+        if t in elo_idx:
+            return elo_idx[t]
+        for k, v in elo_idx.items():
+            if t == k or (len(t) >= 5 and k.startswith(t)):
+                return v
+    return None
+
+
+def predict(lh, la, rq, cal_s=None, w_dc=0.45, w_bp=0.30, w_nb=0.25):
+    cs = float(cal_s) if cal_s else CAL_S
     n, rho, rdisp = 8, -0.13, 12
     l3 = min(0.18, 0.08 * min(lh, la))
     l1, l2 = max(0.05, lh - l3), max(0.05, la - l3)
@@ -467,15 +530,15 @@ def predict(lh, la, rq):
                 pdc *= max(0.0, 1 + la * rho)
             elif i == 1 and j == 1:
                 pdc *= max(0.0, 1 - rho)
-            mat_raw[i][j] = 0.45 * pdc + 0.30 * bivar_pois(i, j, l1, l2, l3) + 0.25 * nbh[i] * nba[j]
-    pow_sum = sum((max(0.0, mat_raw[i][j]) ** CAL_S) for i in range(n + 1) for j in range(n + 1)) or 1
+            mat_raw[i][j] = w_dc * pdc + w_bp * bivar_pois(i, j, l1, l2, l3) + w_nb * nbh[i] * nba[j]
+    pow_sum = sum((max(0.0, mat_raw[i][j]) ** cs) for i in range(n + 1) for j in range(n + 1)) or 1
     hw = dr = aw = o25 = btts = rhw = rdr = raw = 0.0
     scores = []
     has_rq = rq is not None
     rqv = float(rq) if has_rq else 0.0
     for i in range(n + 1):
         for j in range(n + 1):
-            p = (max(0.0, mat_raw[i][j]) ** CAL_S) / pow_sum
+            p = (max(0.0, mat_raw[i][j]) ** cs) / pow_sum
             if i > j:
                 hw += p
             elif i == j:
@@ -567,22 +630,88 @@ def score_calc(snap, score_str):
     return {"hg": hg, "ag": ag, "hits": hits}
 
 
+def norm_pair_key(h, a):
+    clean = lambda s: re.sub(r"[^a-z0-9\u4e00-\u9fa5]+", "", deacc(s or "").lower())
+    return clean(h) + "|" + clean(a)
+
+
+def apply_server_team_bias(lh, la, h_name, a_name, team_bias):
+    if not team_bias:
+        return lh, la
+    th = team_bias.get(h_name) or {}
+    ta = team_bias.get(a_name) or {}
+    fh = max(0.88, min(1.12, float(th.get("attBias", 1.0)) * float(ta.get("defBias", 1.0))))
+    fa = max(0.88, min(1.12, float(ta.get("attBias", 1.0)) * float(th.get("defBias", 1.0))))
+    return min(4.2, max(0.15, lh * fh)), min(4.2, max(0.15, la * fa))
+
+
+def fallback_lambdas_elo_pi(m, team_en, pi_idx, elo_idx):
+    bm_key = lg_base_key(m.get("league"), "")
+    bm = LEAGUE_BASE[bm_key] if bm_key else LEAGUE_BASE["GLOBAL"]
+    lh, la = bm[0], bm[1]
+    eh = lookup_elo(elo_idx, team_en, m.get("home"), m.get("_en_h", ""))
+    ea = lookup_elo(elo_idx, team_en, m.get("away"), m.get("_en_a", ""))
+    if eh is not None and ea is not None:
+        elo_diff = (eh + 65.0) - ea
+        ew = 1.0 / (1.0 + 10.0 ** (-elo_diff / 400.0))
+        lh = bm[0] * (0.65 + 0.70 * ew)
+        la = bm[1] * (0.65 + 0.70 * (1.0 - ew))
+    ph = lookup_pi(pi_idx, team_en, m.get("_en_h") or m.get("home"))
+    pa = lookup_pi(pi_idx, team_en, m.get("_en_a") or m.get("away"))
+    if ph and pa:
+        pfac = max(-0.14, min(0.14, (ph["h"] - pa["a"]) * 0.08))
+        lh *= 1 + pfac
+        la *= 1 - pfac
+    return min(4.2, max(0.15, lh)), min(4.2, max(0.15, la))
+
+
 def main():
     html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     team_en, slug_lg, slugs, app_ver = extract_site_dicts(html)
+    en2cn = {en: cn for cn, en in team_en.items()}
     mj = json.load(open(os.path.join(REPO, "matches.json"), encoding="utf-8"))
+    mp = load_model_params()
+    cal_s = float(mp.get("calS") or CAL_S)
+    wts = mp.get("weights") or {}
+    w_dc = float(wts.get("dc", 0.45))
+    w_bp = float(wts.get("bp", 0.30))
+    w_nb = float(wts.get("nb", 0.25))
+    team_bias = mp.get("teamBias") or {}
+
     log_path = os.path.join(REPO, "predictions_log.json")
     log = json.load(open(log_path, encoding="utf-8"))
     entries = log.setdefault("entries", [])
     have = {f"{e['salesDate']}|{e['code']}" for e in entries}
     pi_idx = build_pi_index()
+    elo_idx = build_elo_index()
     summary = {"generated": [], "scored": [], "skipped": [], "changed": False}
 
-    # 1) 评分：matches.json results[] → 历史归档 CSV
+    # 1) 评分：matches.json results[] + beidan + live_now.json + leisu_ds_cache.json + sportstats/tsdb + CSV
     score_map = {}
+    pair_score_map = {}
     for r in mj.get("results") or []:
         if r.get("salesDate") and r.get("code") and r.get("score"):
             score_map[f"{r['salesDate']}|{r['code']}"] = r["score"]
+        if r.get("home") and r.get("away") and r.get("score"):
+            pair_score_map[norm_pair_key(r["home"], r["away"])] = r["score"]
+    for b in mj.get("beidan") or []:
+        if b.get("home") and b.get("away") and b.get("score"):
+            pair_score_map[norm_pair_key(b["home"], b["away"])] = b["score"]
+    for cache_fn in ("live_now.json", "leisu_ds_cache.json", "sportstats_cache.json", "tsdb_cache.json"):
+        cp = os.path.join(REPO, cache_fn)
+        if os.path.exists(cp):
+            try:
+                cj = json.load(open(cp, encoding="utf-8"))
+                for cm in cj.get("matches") or []:
+                    if cm.get("status") == "finished" and cm.get("hs") is not None and cm.get("as") is not None:
+                        sc_s = f"{int(cm['hs'])}:{int(cm['as'])}"
+                        h_raw, a_raw = cm.get("home", ""), cm.get("away", "")
+                        for hh in (h_raw, en2cn.get(h_raw, "")):
+                            for aa in (a_raw, en2cn.get(a_raw, "")):
+                                if hh and aa:
+                                    pair_score_map.setdefault(norm_pair_key(hh, aa), sc_s)
+            except Exception:
+                pass
     if os.path.exists(ARCHIVE_CSV):
         try:
             with open(ARCHIVE_CSV, encoding="utf-8-sig", newline="") as fh:
@@ -595,7 +724,7 @@ def main():
     for e in entries:
         if e.get("scored"):
             continue
-        sc_str = score_map.get(f"{e['salesDate']}|{e['code']}")
+        sc_str = score_map.get(f"{e['salesDate']}|{e['code']}") or pair_score_map.get(norm_pair_key(e.get("home"), e.get("away")))
         if not sc_str:
             continue
         sc = score_calc(e, sc_str)
@@ -608,65 +737,112 @@ def main():
         summary["scored"].append({"salesDate": e["salesDate"], "code": e["code"], "score": e["actualScore"]})
         summary["changed"] = True
 
-    # 2) 生成：在售全部场次（顶层 + upcomingDays）
-    todo = [(mj["salesDate"], m) for m in mj.get("matches") or []]
+    # 2) 构建 live_now + leisu_ds_cache 辅助索引以补全北单联赛/开赛时间
+    aux_by_pair = {}
+    for cache_fn in ("live_now.json", "leisu_ds_cache.json"):
+        cp = os.path.join(REPO, cache_fn)
+        if os.path.exists(cp):
+            try:
+                for cm in json.load(open(cp, encoding="utf-8")).get("matches") or []:
+                    h_raw, a_raw = cm.get("home", ""), cm.get("away", "")
+                    for hh in (h_raw, en2cn.get(h_raw, "")):
+                        for aa in (a_raw, en2cn.get(a_raw, "")):
+                            if hh and aa:
+                                aux_by_pair.setdefault(norm_pair_key(hh, aa), cm)
+            except Exception:
+                pass
+
+    # 3) 生成：当天及未来两天全部竞足 + 北单场次
+    today_cst = datetime.now(CST).strftime("%Y-%m-%d")
+    allowed_dates = {(datetime.now(CST) + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(3)}
+    todo = [(mj["salesDate"], m, "jingcai") for m in mj.get("matches") or [] if mj.get("salesDate") in allowed_dates]
     for day in mj.get("upcomingDays") or []:
-        todo += [(day["salesDate"], m) for m in day.get("matches") or []]
-    for sales_date, m in todo:
+        if day.get("salesDate") in allowed_dates:
+            todo += [(day["salesDate"], m, "jingcai") for m in day.get("matches") or []]
+    # 合并北单（matches.json beidan）
+    jc_pairs = {norm_pair_key(m.get("home"), m.get("away")): m for _, m, _ in todo}
+    for b in mj.get("beidan") or []:
+        if not b or not b.get("home") or not b.get("away") or not b.get("code"):
+            continue
+        pk = norm_pair_key(b["home"], b["away"])
+        aux = aux_by_pair.get(pk) or {}
+        jc_ref = jc_pairs.get(pk) or {}
+        sd = today_cst
+        ko_str = b.get("kickoff") or jc_ref.get("kickoff") or ""
+        if not ko_str and aux.get("time"):
+            try:
+                dt = datetime.fromisoformat(str(aux["time"]).replace("Z", "+00:00")).astimezone(CST)
+                sd = dt.strftime("%Y-%m-%d")
+                ko_str = dt.strftime("%m-%d %H:%M")
+            except Exception:
+                pass
+        if sd not in allowed_dates:
+            continue
+        b_copy = dict(b)
+        b_copy["code"] = f"BD{b['code']}"
+        b_copy["league"] = b.get("league") or jc_ref.get("league") or aux.get("league") or "北单"
+        b_copy["kickoff"] = ko_str or f"{sd[5:]} 20:00"
+        if b_copy.get("rq") is None and jc_ref.get("rq") is not None:
+            b_copy["rq"] = jc_ref["rq"]
+        if aux.get("slug"):
+            b_copy["_slug"] = aux["slug"]
+        if aux.get("home"):
+            b_copy["_en_h"] = aux["home"]
+        if aux.get("away"):
+            b_copy["_en_a"] = aux["away"]
+        todo.append((sd, b_copy, "beidan"))
+
+    for sales_date, m, m_type in todo:
         key = f"{sales_date}|{m['code']}"
         if key in have:
             continue
-        en_h, en_a = jc_en_name(team_en, m["home"]), jc_en_name(team_en, m["away"])
-        slug = espn_slug_for(m.get("league"), slugs)
-        if not en_h or not en_a:
-            summary["skipped"].append({"code": m["code"], "reason": "队名无英文映射"})
-            continue
-        if not slug:
-            summary["skipped"].append({"code": m["code"], "reason": f"联赛 {m.get('league')} 无 ESPN slug"})
-            continue
-        try:
-            ev = espn_event_for(slug, en_h, en_a, kickoff_ms(m))
-            hid = ev[0] if ev else espn_team_id_by_name(slug, en_h)
-            aid = ev[1] if ev else espn_team_id_by_name(slug, en_a)
-            if not hid or not aid:
-                summary["skipped"].append({"code": m["code"], "reason": "ESPN 球队解析失败"})
-                continue
-            lam, err = compute_lambdas(m, slug, hid, aid, slug_lg, team_en, pi_idx)
-            if lam is None:
-                summary["skipped"].append({"code": m["code"], "reason": err})
-                continue
-            lh, la = lam
-            rq = m.get("rq")
-            res = predict(lh, la, rq)
-            rq_pick = None
-            if res["rq"]:
-                rp = [res["rq"]["hw"], res["rq"]["dr"], res["rq"]["aw"]]
-                v = res["rq"]["v"]
-                rq_pick = {"v": int(v) if float(v).is_integer() else v,
-                           "pick": pick_letter(rp), "probs": [r1(x * 100) for x in rp]}
-            entry = {
-                "salesDate": sales_date, "code": m["code"], "league": m.get("league"),
-                "home": m["home"], "away": m["away"], "kickoff": m.get("kickoff"),
-                "probs": [r1(res["hw"] * 100), r1(res["dr"] * 100), r1(res["aw"] * 100)],
-                "rqPick": rq_pick,
-                "topScores": [s for s, _ in res["top"][:3]],
-                "ou25": r1(res["o25"] * 100), "btts": r1(res["btts"] * 100),
-                "lamH": r2(lh), "lamA": r2(la), "modelVer": app_ver,
-                "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
-                "ts": int(time.time() * 1000), "scored": False,
-            }
-            entries.append(entry)
-            have.add(key)
-            summary["generated"].append({"salesDate": sales_date, "code": m["code"],
-                                         "match": f"{m['home']} vs {m['away']}", "probs": entry["probs"],
-                                         "lamH": entry["lamH"], "lamA": entry["lamA"]})
-            summary["changed"] = True
-        except Exception as ex:
-            summary["skipped"].append({"code": m["code"], "reason": f"异常：{ex}"})
+        en_h = m.get("_en_h") or jc_en_name(team_en, m["home"])
+        en_a = m.get("_en_a") or jc_en_name(team_en, m["away"])
+        slug = m.get("_slug") or espn_slug_for(m.get("league"), slugs)
+        lam, src_note = None, "ESPN 免Key 近10场"
+        if en_h and en_a and slug:
+            try:
+                ev = espn_event_for(slug, en_h, en_a, kickoff_ms(m))
+                hid = ev[0] if ev else espn_team_id_by_name(slug, en_h)
+                aid = ev[1] if ev else espn_team_id_by_name(slug, en_a)
+                if hid and aid:
+                    lam, _ = compute_lambdas(m, slug, hid, aid, slug_lg, team_en, pi_idx)
+            except Exception:
+                lam = None
+        if lam is None:
+            lam = fallback_lambdas_elo_pi(m, team_en, pi_idx, elo_idx)
+            src_note = "Club Elo + Pi-Rating + 联赛基准"
+        lh, la = apply_server_team_bias(lam[0], lam[1], m["home"], m["away"], team_bias)
+        rq = m.get("rq")
+        res = predict(lh, la, rq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)
+        rq_pick = None
+        if res["rq"]:
+            rp = [res["rq"]["hw"], res["rq"]["dr"], res["rq"]["aw"]]
+            v = res["rq"]["v"]
+            rq_pick = {"v": int(v) if float(v).is_integer() else v,
+                       "pick": pick_letter(rp), "probs": [r1(x * 100) for x in rp]}
+        entry = {
+            "salesDate": sales_date, "code": m["code"], "type": m_type, "league": m.get("league"),
+            "home": m["home"], "away": m["away"], "kickoff": m.get("kickoff"),
+            "probs": [r1(res["hw"] * 100), r1(res["dr"] * 100), r1(res["aw"] * 100)],
+            "rqPick": rq_pick,
+            "topScores": [s for s, _ in res["top"][:3]],
+            "ou25": r1(res["o25"] * 100), "btts": r1(res["btts"] * 100),
+            "lamH": r2(lh), "lamA": r2(la), "modelVer": app_ver,
+            "note": f"系统预测（{m_type} · {src_note} · calS={cal_s}）；已接入服务器累积偏置学习",
+            "ts": int(time.time() * 1000), "scored": False,
+        }
+        entries.append(entry)
+        have.add(key)
+        summary["generated"].append({"salesDate": sales_date, "code": m["code"], "type": m_type,
+                                     "match": f"{m['home']} vs {m['away']}", "probs": entry["probs"],
+                                     "lamH": entry["lamH"], "lamA": entry["lamA"]})
+        summary["changed"] = True
 
     if summary["changed"]:
         entries.sort(key=lambda e: (e["salesDate"], e["code"]))
         log["generatedAt"] = datetime.now(CST).strftime("%Y-%m-%d %H:%M")
+        log["modelVer"] = app_ver
         with open(log_path, "w", encoding="utf-8") as fh:
             json.dump(log, fh, ensure_ascii=False, indent=1)
     print(json.dumps(summary, ensure_ascii=False))

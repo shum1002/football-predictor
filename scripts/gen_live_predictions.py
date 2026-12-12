@@ -63,7 +63,14 @@ def team_fx(slug, team_id, slug_lg):
 
 
 def core_slugs(html):
-    m = re.search(r"ESPN_CORE = new Set\(\[(.*?)\]\)", html, re.S)
+    src = html
+    app_p = os.path.join(REPO, "js", "app_core.js")
+    if os.path.exists(app_p):
+        try:
+            src += "\n" + open(app_p, encoding="utf-8").read()
+        except Exception:
+            pass
+    m = re.search(r"ESPN_CORE = new Set\(\[(.*?)\]\)", src, re.S)
     if not m:
         return []
     return re.findall(r'"([\w.]+)"', m.group(1))
@@ -152,6 +159,13 @@ def main():
     slug2cn = {v: k for k, v in slugs_cn.items()}
     slugs = core_slugs(html)
     pi_idx = G.build_pi_index()
+    mp = G.load_model_params()
+    cal_s = float(mp.get("calS") or G.CAL_S)
+    wts = mp.get("weights") or {}
+    w_dc = float(wts.get("dc", 0.45))
+    w_bp = float(wts.get("bp", 0.30))
+    w_nb = float(wts.get("nb", 0.25))
+    team_bias = mp.get("teamBias") or {}
     now = datetime.now(CST)
     now_ms = int(now.timestamp() * 1000)
 
@@ -209,15 +223,16 @@ def main():
                         continue
                     lh, la = out
                     lh, la = apply_pi(lh, la, h_en, a_en, pi_idx)
+                    lh, la = G.apply_server_team_bias(lh, la, en2cn.get(h_en, h_en), en2cn.get(a_en, a_en), team_bias)
                     lh = min(4.2, max(0.15, lh)); la = min(4.2, max(0.15, la))
                 except Exception as ex:
                     summary["genSkipped"].append({"match": f"{h_en} vs {a_en}", "reason": f"异常：{ex}"})
                     continue
-                res = G.predict(lh, la, None)
+                res = G.predict(lh, la, None, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)
                 probs = [res["hw"], res["dr"], res["aw"]]
                 pick = ["H", "D", "A"][probs.index(max(probs))]
                 frq = fair_rq(lh, la)
-                frq_r = G.predict(lh, la, frq)["rq"]
+                frq_r = G.predict(lh, la, frq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)["rq"]
                 frq_probs = [frq_r["hw"], frq_r["dr"], frq_r["aw"]]
                 entry = {
                     "kickoffISO": probe["kickoffISO"],

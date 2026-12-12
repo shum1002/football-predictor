@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-12 15:27",
+ "generatedAt": "2026-12-12 17:57",
  "source": "系统预测日志：2026-12-09 十场为 v54·VM整合模型（ESPN 近10场复刻网站核心 + v52 归一化 + v54 温度校准），见 goals/github-500/files/校准层_v54重预测_20261209.md；后续销售日由 scripts/gen_predictions.py 每日生成（同口径，伤停调整 0）",
- "modelVer": "20261209-54",
+ "modelVer": "20261212-181",
  "entries": [
   {
    "salesDate": "2026-12-09",
@@ -1024,6 +1024,6226 @@
   },
   {
    "salesDate": "2026-12-12",
+   "code": "BD100",
+   "type": "beidan",
+   "league": "北单",
+   "home": "米尔顿凯恩斯",
+   "away": "剑桥联",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478790,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD101",
+   "type": "beidan",
+   "league": "北单",
+   "home": "诺茨郡",
+   "away": "普利茅斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478794,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD102",
+   "type": "beidan",
+   "league": "北单",
+   "home": "牛津联",
+   "away": "布莱克浦",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478797,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD103",
+   "type": "beidan",
+   "league": "北单",
+   "home": "彼得堡联",
+   "away": "巴恩斯利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478803,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD104",
+   "type": "beidan",
+   "league": "北单",
+   "home": "巴尼特",
+   "away": "北安普顿",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478804,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD105",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布里斯托流浪",
+   "away": "阿克灵顿",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478805,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD106",
+   "type": "beidan",
+   "league": "北单",
+   "home": "切尔滕汉姆",
+   "away": "克鲁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478805,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD107",
+   "type": "beidan",
+   "league": "北单",
+   "home": "克劳利",
+   "away": "纽波特郡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478806,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD108",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃克塞特城",
+   "away": "罗奇代尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478806,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD109",
+   "type": "beidan",
+   "league": "北单",
+   "home": "弗利特伍德",
+   "away": "斯文登",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478812,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD110",
+   "type": "beidan",
+   "league": "北单",
+   "home": "奥尔德姆",
+   "away": "吉林汉姆",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478813,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD111",
+   "type": "beidan",
+   "league": "北单",
+   "home": "罗瑟汉姆",
+   "away": "沃尔索尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478814,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD112",
+   "type": "beidan",
+   "league": "北单",
+   "home": "索尔福德市",
+   "away": "科尔切斯特联",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478814,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD113",
+   "type": "beidan",
+   "league": "北单",
+   "home": "什鲁斯伯里",
+   "away": "维尔港",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478815,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD114",
+   "type": "beidan",
+   "league": "苏超",
+   "home": "邓迪联",
+   "away": "圣米伦",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    67.1,
+    12.6,
+    20.3
+   ],
+   "rqPick": null,
+   "topScores": [
+    "3:1",
+    "4:1",
+    "3:2"
+   ],
+   "ou25": 90.3,
+   "btts": 79.6,
+   "lamH": 3.83,
+   "lamA": 1.83,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069263162,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD115",
+   "type": "beidan",
+   "league": "苏超",
+   "home": "福尔柯克",
+   "away": "阿伯丁",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    80.0,
+    9.8,
+    10.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "4:1",
+    "3:1",
+    "4:0"
+   ],
+   "ou25": 88.0,
+   "btts": 68.6,
+   "lamH": 4.2,
+   "lamA": 1.12,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069267197,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD116",
+   "type": "beidan",
+   "league": "北单",
+   "home": "基尔马诺克",
+   "away": "邓迪FC",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478816,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD117",
+   "type": "beidan",
+   "league": "北单",
+   "home": "科特赖克",
+   "away": "洛默尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478816,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD118",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卡拉马塔",
+   "away": "帕纳托利科斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478817,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD119",
+   "type": "beidan",
+   "league": "北单",
+   "home": "胡内多阿拉",
+   "away": "波图森尼",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478818,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD120",
+   "type": "beidan",
+   "league": "北单",
+   "home": "艾尔联",
+   "away": "利文斯顿",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478818,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD121",
+   "type": "beidan",
+   "league": "北单",
+   "home": "邓弗姆林",
+   "away": "斯坦豪斯摩尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478819,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD122",
+   "type": "beidan",
+   "league": "北单",
+   "home": "因弗内斯",
+   "away": "女王公园",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478820,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD123",
+   "type": "beidan",
+   "league": "北单",
+   "home": "拉茨流浪者",
+   "away": "摩顿",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478820,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD124",
+   "type": "beidan",
+   "league": "北单",
+   "home": "瑟兰联",
+   "away": "比肖特VA",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478821,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD125",
+   "type": "beidan",
+   "league": "北单",
+   "home": "哈瑟尔特",
+   "away": "安德莱赫特B队",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478822,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD126",
+   "type": "beidan",
+   "league": "北单",
+   "home": "比利亚雷亚尔",
+   "away": "巴列卡诺",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.7,
+    22.1,
+    33.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.5,
+   "lamH": 1.53,
+   "lamA": 1.23,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069267213,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD127",
+   "type": "beidan",
+   "league": "北单",
+   "home": "加的斯",
+   "away": "萨瓦德尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478822,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD128",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃斯托里尔",
+   "away": "圣克拉拉",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    43.0,
+    22.2,
+    34.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.6,
+   "btts": 58.5,
+   "lamH": 1.48,
+   "lamA": 1.26,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069267214,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD129",
+   "type": "beidan",
+   "league": "北单",
+   "home": "乌德勒支",
+   "away": "福图纳锡塔德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478823,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD130",
+   "type": "beidan",
+   "league": "北单",
+   "home": "伊拉克里斯",
+   "away": "阿里斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478824,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD131",
+   "type": "beidan",
+   "league": "北单",
+   "home": "WSG蒂罗尔",
+   "away": "阿尔塔奇",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478824,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD133",
+   "type": "beidan",
+   "league": "北单",
+   "home": "切塞纳",
+   "away": "巴勒莫",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    49.6,
+    20.4,
+    29.9
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 65.2,
+   "btts": 59.5,
+   "lamH": 1.7,
+   "lamA": 1.14,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478825,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD134",
+   "type": "beidan",
+   "league": "北单",
+   "home": "莱瓦贾科斯",
+   "away": "特里波利斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478825,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD135",
+   "type": "beidan",
+   "league": "北单",
+   "home": "莫托路宾",
+   "away": "维德祖罗兹",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478826,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD136",
+   "type": "beidan",
+   "league": "北单",
+   "home": "帕尔梅拉斯",
+   "away": "马梅洛迪日落",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478827,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD137",
+   "type": "beidan",
+   "league": "北单",
+   "home": "莱切",
+   "away": "萨索洛",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.0,
+    22.1,
+    33.9
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.51,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069272279,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD138",
+   "type": "beidan",
+   "league": "北单",
+   "home": "苏黎世",
+   "away": "草蜢",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478827,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD139",
+   "type": "beidan",
+   "league": "北单",
+   "home": "圣加仑",
+   "away": "瓦杜兹",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478828,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD140",
+   "type": "beidan",
+   "league": "北单",
+   "home": "赫拉德茨",
+   "away": "布尔诺",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478829,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD141",
+   "type": "beidan",
+   "league": "北单",
+   "home": "温特图尔",
+   "away": "克里恩斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478829,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD142",
+   "type": "beidan",
+   "league": "北单",
+   "home": "拉路维尔",
+   "away": "安特卫普",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478830,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD143",
+   "type": "beidan",
+   "league": "北单",
+   "home": "曼城",
+   "away": "切尔西",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.1,
+    22.0,
+    32.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.4,
+   "lamH": 1.54,
+   "lamA": 1.22,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069272283,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD144",
+   "type": "beidan",
+   "league": "北单",
+   "home": "马拉加",
+   "away": "巴萨",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    42.6,
+    22.2,
+    35.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.6,
+   "btts": 58.6,
+   "lamH": 1.47,
+   "lamA": 1.27,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069272283,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD145",
+   "type": "beidan",
+   "league": "北单",
+   "home": "门兴",
+   "away": "法兰克福",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478830,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD146",
+   "type": "beidan",
+   "league": "北单",
+   "home": "皇家奥维耶多",
+   "away": "皇家社会B队",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478836,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD147",
+   "type": "beidan",
+   "league": "荷甲",
+   "home": "海伦芬",
+   "away": "前进之鹰",
+   "kickoff": "12-13 01:45",
+   "probs": [
+    90.5,
+    6.6,
+    3.0
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     79.5,
+     11.0,
+     9.5
+    ]
+   },
+   "topScores": [
+    "4:0",
+    "3:0",
+    "5:0"
+   ],
+   "ou25": 81.3,
+   "btts": 40.9,
+   "lamH": 4.2,
+   "lamA": 0.36,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069277457,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD148",
+   "type": "beidan",
+   "league": "北单",
+   "home": "马里迪莫",
+   "away": "阿维河",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478837,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD149",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布加勒斯特星",
+   "away": "舍佩斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478837,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD150",
+   "type": "beidan",
+   "league": "北单",
+   "home": "路西塔尼亚",
+   "away": "通德拉",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478838,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD151",
+   "type": "beidan",
+   "league": "北单",
+   "home": "桑普多利亚",
+   "away": "维琴察",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478839,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD152",
+   "type": "beidan",
+   "league": "北单",
+   "home": "维也纳快速",
+   "away": "里德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478840,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD153",
+   "type": "beidan",
+   "league": "北单",
+   "home": "梅斯",
+   "away": "兰斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.8,
+    21.1,
+    34.1
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.53,
+   "lamA": 1.23,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478840,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD154",
+   "type": "beidan",
+   "league": "北单",
+   "home": "法兰波垒斯",
+   "away": "艾斯登",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478841,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD155",
+   "type": "beidan",
+   "league": "北单",
+   "home": "斯拉斯克",
+   "away": "扎布热矿工",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478842,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD156",
+   "type": "beidan",
+   "league": "北单",
+   "home": "德累斯顿",
+   "away": "科特布斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478842,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD157",
+   "type": "beidan",
+   "league": "北单",
+   "home": "年轻人",
+   "away": "洛桑",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478843,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD158",
+   "type": "beidan",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "博洛尼亚",
+   "kickoff": "12-13 03:45",
+   "probs": [
+    58.1,
+    32.3,
+    9.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     29.9,
+     28.2,
+     41.9
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 22.5,
+   "btts": 17.8,
+   "lamH": 0.98,
+   "lamA": 0.15,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069282486,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD159",
+   "type": "beidan",
+   "league": "北单",
+   "home": "昂热",
+   "away": "斯特拉斯堡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.2,
+    22.1,
+    33.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069282487,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD160",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布雷斯特",
+   "away": "特鲁瓦",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    43.2,
+    22.2,
+    34.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.6,
+   "btts": 58.5,
+   "lamH": 1.49,
+   "lamA": 1.26,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069282487,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD162",
+   "type": "beidan",
+   "league": "北单",
+   "home": "尼斯",
+   "away": "朗斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.2,
+    22.1,
+    33.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069289045,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD163",
+   "type": "beidan",
+   "league": "北单",
+   "home": "贝蒂斯",
+   "away": "桑坦德竞技",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    43.9,
+    22.2,
+    34.0
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.51,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069289047,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD164",
+   "type": "beidan",
+   "league": "北单",
+   "home": "拉斯帕尔马斯",
+   "away": "塞尔塔B队",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478844,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD165",
+   "type": "beidan",
+   "league": "北单",
+   "home": "兹沃勒",
+   "away": "SBV精英",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478844,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD166",
+   "type": "beidan",
+   "league": "北单",
+   "home": "吉尔维森特",
+   "away": "葡萄牙体育",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    35.1,
+    21.4,
+    43.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:2"
+   ],
+   "ou25": 63.1,
+   "btts": 58.8,
+   "lamH": 1.23,
+   "lamA": 1.47,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478850,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD167",
+   "type": "beidan",
+   "league": "北单",
+   "home": "罗萨里奥中央",
+   "away": "河床",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478851,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD168",
+   "type": "beidan",
+   "league": "美职足",
+   "home": "新英格兰革命",
+   "away": "夏洛特FC",
+   "kickoff": "12-13 07:30",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     26.8,
+     17.6,
+     55.5
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478852,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD169",
+   "type": "beidan",
+   "league": "北单",
+   "home": "温哥华白浪",
+   "away": "圣路易斯城",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478852,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD170",
+   "type": "beidan",
+   "league": "北单",
+   "home": "横滨水手",
+   "away": "长崎航海",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478853,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD171",
+   "type": "beidan",
+   "league": "北单",
+   "home": "山形山神",
+   "away": "八户于南乡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478853,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD173",
+   "type": "beidan",
+   "league": "北单",
+   "home": "冈山绿雉",
+   "away": "柏太阳神",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478854,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD174",
+   "type": "beidan",
+   "league": "日职",
+   "home": "广岛三箭",
+   "away": "鹿岛鹿角",
+   "kickoff": "12-13 13:00",
+   "probs": [
+    79.8,
+    10.7,
+    9.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     65.6,
+     14.1,
+     20.2
+    ]
+   },
+   "topScores": [
+    "3:0",
+    "4:0",
+    "3:1"
+   ],
+   "ou25": 82.9,
+   "btts": 61.6,
+   "lamH": 3.69,
+   "lamA": 0.89,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069310294,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD175",
+   "type": "beidan",
+   "league": "北单",
+   "home": "湘南丽海",
+   "away": "FC今治",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478854,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD176",
+   "type": "beidan",
+   "league": "日乙",
+   "home": "磐田喜悦",
+   "away": "新潟天鹅",
+   "kickoff": "12-13 13:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     26.8,
+     17.6,
+     55.5
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478863,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD177",
+   "type": "beidan",
+   "league": "日职",
+   "home": "浦和红钻",
+   "away": "川崎前锋",
+   "kickoff": "12-13 14:00",
+   "probs": [
+    56.4,
+    20.4,
+    23.1
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     36.8,
+     19.7,
+     43.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 62.8,
+   "btts": 56.3,
+   "lamH": 1.87,
+   "lamA": 0.95,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069337404,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD178",
+   "type": "beidan",
+   "league": "北单",
+   "home": "名古屋鲸鱼",
+   "away": "水户蜀葵",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478864,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD179",
+   "type": "beidan",
+   "league": "北单",
+   "home": "福冈黄蜂",
+   "away": "FC东京",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478864,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD180",
+   "type": "beidan",
+   "league": "北单",
+   "home": "西悉尼流浪者",
+   "away": "惠灵顿凤凰",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478871,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD181",
+   "type": "beidan",
+   "league": "北单",
+   "home": "赫塔韦尔斯",
+   "away": "圣珀尔滕",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478871,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD182",
+   "type": "beidan",
+   "league": "北单",
+   "home": "法鲁人",
+   "away": "阿马兰迪",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478872,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD183",
+   "type": "beidan",
+   "league": "北单",
+   "home": "里斯本竞技B队",
+   "away": "科英布拉大学",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478872,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD184",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃因霍温",
+   "away": "特尔斯达",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.6,
+    22.0,
+    32.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.9,
+   "btts": 58.4,
+   "lamH": 1.56,
+   "lamA": 1.2,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069337417,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD185",
+   "type": "beidan",
+   "league": "北单",
+   "home": "凯尔采科罗纳",
+   "away": "雅盖隆",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478875,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD186",
+   "type": "beidan",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "罗马",
+   "kickoff": "12-13 19:30",
+   "probs": [
+    56.5,
+    17.1,
+    26.4
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     73.6,
+     12.0,
+     14.3
+    ]
+   },
+   "topScores": [
+    "2:1",
+    "1:1",
+    "3:1"
+   ],
+   "ou25": 77.6,
+   "btts": 69.6,
+   "lamH": 2.44,
+   "lamA": 1.45,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069341924,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD187",
+   "type": "beidan",
+   "league": "北单",
+   "home": "奥洛穆茨",
+   "away": "斯洛瓦茨科",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478876,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD188",
+   "type": "beidan",
+   "league": "北单",
+   "home": "波鸿",
+   "away": "海登海姆",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478878,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD189",
+   "type": "beidan",
+   "league": "北单",
+   "home": "菲尔特",
+   "away": "沃尔夫斯堡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478880,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD190",
+   "type": "beidan",
+   "league": "北单",
+   "home": "奥斯纳布吕克",
+   "away": "圣保利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478881,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD191",
+   "type": "beidan",
+   "league": "北单",
+   "home": "安德莱赫特",
+   "away": "沙勒罗瓦",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    38.5,
+    21.4,
+    40.1
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 63.6,
+   "btts": 59.3,
+   "lamH": 1.34,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478881,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD192",
+   "type": "beidan",
+   "league": "北单",
+   "home": "马竞",
+   "away": "瓦伦西亚",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.6,
+    22.0,
+    32.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.9,
+   "btts": 58.4,
+   "lamH": 1.56,
+   "lamA": 1.2,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069341945,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD193",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃瓦尔",
+   "away": "希洪竞技",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    42.2,
+    22.1,
+    35.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "0:0"
+   ],
+   "ou25": 60.6,
+   "btts": 56.8,
+   "lamH": 1.37,
+   "lamA": 1.19,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478882,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD194",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卢塞恩",
+   "away": "塞尔维特",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478882,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD195",
+   "type": "beidan",
+   "league": "北单",
+   "home": "纳沙泰尔",
+   "away": "韦尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478882,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD196",
+   "type": "beidan",
+   "league": "北单",
+   "home": "威廉二世",
+   "away": "海牙",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478883,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD197",
+   "type": "beidan",
+   "league": "荷甲",
+   "home": "格罗宁根",
+   "away": "费耶诺德",
+   "kickoff": "12-13 21:30",
+   "probs": [
+    33.6,
+    13.6,
+    52.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     47.2,
+     13.6,
+     39.2
+    ]
+   },
+   "topScores": [
+    "2:3",
+    "3:3",
+    "2:4"
+   ],
+   "ou25": 93.9,
+   "btts": 87.4,
+   "lamH": 2.84,
+   "lamA": 3.72,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069346263,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD198",
+   "type": "beidan",
+   "league": "北单",
+   "home": "萨尔茨堡红牛",
+   "away": "沃尔夫斯贝格",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478886,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD199",
+   "type": "beidan",
+   "league": "北单",
+   "home": "格拉茨AK",
+   "away": "格拉茨风暴",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    22.2,
+    33.3
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "0:0"
+   ],
+   "ou25": 60.1,
+   "btts": 56.2,
+   "lamH": 1.41,
+   "lamA": 1.11,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478887,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD200",
+   "type": "beidan",
+   "league": "北单",
+   "home": "克拉科维亚",
+   "away": "波兹南莱赫",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    38.4,
+    21.4,
+    40.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 63.5,
+   "btts": 59.2,
+   "lamH": 1.34,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478890,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD201",
+   "type": "beidan",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "伯恩茅斯",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    55.4,
+    19.2,
+    25.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     36.9,
+     18.4,
+     44.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "2:1",
+    "2:0"
+   ],
+   "ou25": 69.3,
+   "btts": 62.4,
+   "lamH": 2.06,
+   "lamA": 1.18,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069351290,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD202",
+   "type": "beidan",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "诺丁汉森林",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    27.7,
+    41.7,
+    30.6
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     69.4,
+     20.8,
+     9.9
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 15.6,
+   "btts": 21.2,
+   "lamH": 0.39,
+   "lamA": 0.43,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069356233,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD203",
+   "type": "beidan",
+   "league": "北单",
+   "home": "国米",
+   "away": "都灵",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.2,
+    22.0,
+    32.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.4,
+   "lamH": 1.55,
+   "lamA": 1.21,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069356233,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD204",
+   "type": "beidan",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "里尔",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    42.8,
+    26.2,
+    31.0
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     69.0,
+     16.8,
+     14.2
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "1:1"
+   ],
+   "ou25": 47.3,
+   "btts": 47.1,
+   "lamH": 1.16,
+   "lamA": 0.88,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069360322,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD206",
+   "type": "beidan",
+   "league": "北单",
+   "home": "克雷莫纳",
+   "away": "凯勒雷斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478891,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD207",
+   "type": "beidan",
+   "league": "北单",
+   "home": "南蒂罗尔",
+   "away": "维罗纳",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    42.0,
+    22.1,
+    35.9
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "0:0"
+   ],
+   "ou25": 60.8,
+   "btts": 57.0,
+   "lamH": 1.37,
+   "lamA": 1.2,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478896,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD208",
+   "type": "beidan",
+   "league": "北单",
+   "home": "恩特拉",
+   "away": "阿雷佐",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478897,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD209",
+   "type": "beidan",
+   "league": "北单",
+   "home": "亚布洛内茨",
+   "away": "波希米亚1905",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478897,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD210",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿维什镇",
+   "away": "波尔蒂芒人",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478898,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD211",
+   "type": "beidan",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "弗赖堡",
+   "kickoff": "12-13 22:30",
+   "probs": [
+    29.3,
+    15.7,
+    55.0
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     17.4,
+     11.9,
+     70.7
+    ]
+   },
+   "topScores": [
+    "1:2",
+    "1:3",
+    "2:2"
+   ],
+   "ou25": 84.8,
+   "btts": 76.8,
+   "lamH": 1.87,
+   "lamA": 2.81,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069368634,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD213",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布鲁日",
+   "away": "韦斯特洛",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.5,
+    22.0,
+    32.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.4,
+   "lamH": 1.55,
+   "lamA": 1.21,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069373183,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD214",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿特罗米托斯",
+   "away": "奥林匹亚科斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.4,
+    19.8,
+    34.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 69.0,
+   "btts": 63.4,
+   "lamH": 1.7,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478899,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD215",
+   "type": "beidan",
+   "league": "北单",
+   "home": "登德",
+   "away": "利尔斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478900,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD216",
+   "type": "beidan",
+   "league": "北单",
+   "home": "希伯尼安",
+   "away": "流浪者",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.4,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478900,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD217",
+   "type": "beidan",
+   "league": "北单",
+   "home": "拉科鲁尼亚",
+   "away": "毕尔巴鄂",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478901,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD218",
+   "type": "beidan",
+   "league": "北单",
+   "home": "格拉纳达",
+   "away": "赫罗纳",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478902,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD219",
+   "type": "beidan",
+   "league": "北单",
+   "home": "莫雷拉人",
+   "away": "法马利康",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478903,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD220",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卡萨比亚",
+   "away": "马德拉国民",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478903,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD221",
+   "type": "beidan",
+   "league": "北单",
+   "home": "锡永",
+   "away": "巴塞尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478904,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD222",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卢加诺",
+   "away": "图恩",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478905,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD223",
+   "type": "beidan",
+   "league": "北单",
+   "home": "伊韦尔东",
+   "away": "瑞普斯威尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478906,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD224",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿尔克马尔",
+   "away": "奈梅亨",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.2,
+    22.0,
+    32.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.4,
+   "lamH": 1.55,
+   "lamA": 1.21,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069373190,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD225",
+   "type": "beidan",
+   "league": "北单",
+   "home": "沃伦塔利",
+   "away": "布加勒斯特迪纳摩",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478910,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD226",
+   "type": "beidan",
+   "league": "北单",
+   "home": "林茨",
+   "away": "奥地利维也纳",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    38.4,
+    21.4,
+    40.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 63.5,
+   "btts": 59.2,
+   "lamH": 1.34,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478913,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD227",
+   "type": "beidan",
+   "league": "北单",
+   "home": "博德闪耀",
+   "away": "萨尔普斯堡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478917,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD228",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布兰",
+   "away": "奥勒松",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478917,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD229",
+   "type": "beidan",
+   "league": "北单",
+   "home": "腓特烈斯塔",
+   "away": "莫尔德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478918,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD230",
+   "type": "beidan",
+   "league": "北单",
+   "home": "利勒斯特伦",
+   "away": "特罗姆瑟",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478918,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD231",
+   "type": "beidan",
+   "league": "北单",
+   "home": "罗森博格",
+   "away": "KFUM奥斯陆",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478919,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD232",
+   "type": "beidan",
+   "league": "北单",
+   "home": "桑讷菲尤尔",
+   "away": "瓦勒伦加",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478919,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD233",
+   "type": "beidan",
+   "league": "北单",
+   "home": "斯达",
+   "away": "克里斯蒂安松",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478920,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD234",
+   "type": "beidan",
+   "league": "北单",
+   "home": "维京",
+   "away": "汉坎",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478920,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD236",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿韦利诺",
+   "away": "恩波利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    50.5,
+    20.5,
+    28.9
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.4,
+   "btts": 58.6,
+   "lamH": 1.7,
+   "lamA": 1.09,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478921,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD237",
+   "type": "beidan",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "阿斯顿维拉",
+   "kickoff": "12-14 00:30",
+   "probs": [
+    70.9,
+    11.5,
+    17.6
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     82.4,
+     7.8,
+     9.7
+    ]
+   },
+   "topScores": [
+    "4:1",
+    "3:1",
+    "4:2"
+   ],
+   "ou25": 91.6,
+   "btts": 79.8,
+   "lamH": 4.2,
+   "lamA": 1.79,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069383633,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD238",
+   "type": "beidan",
+   "league": "北单",
+   "home": "霍芬海姆",
+   "away": "拜仁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    40.6,
+    21.6,
+    37.7
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 62.7,
+   "btts": 58.6,
+   "lamH": 1.38,
+   "lamA": 1.3,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478925,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD239",
+   "type": "beidan",
+   "league": "北单",
+   "home": "GKS卡托威斯",
+   "away": "克拉科夫",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478926,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD240",
+   "type": "beidan",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "佛罗伦萨",
+   "kickoff": "12-14 01:00",
+   "probs": [
+    31.0,
+    22.3,
+    46.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     53.3,
+     19.0,
+     27.7
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:2"
+   ],
+   "ou25": 60.2,
+   "btts": 56.8,
+   "lamH": 1.13,
+   "lamA": 1.54,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069390615,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD241",
+   "type": "beidan",
+   "league": "北单",
+   "home": "雅典AEK",
+   "away": "沃洛斯NPS",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478932,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD242",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布拉格斯拉维亚",
+   "away": "利贝雷茨",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478937,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD243",
+   "type": "beidan",
+   "league": "北单",
+   "home": "中日德兰",
+   "away": "哥本哈根",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478939,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD244",
+   "type": "beidan",
+   "league": "北单",
+   "home": "皇家社会",
+   "away": "赫塔菲",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.3,
+    22.1,
+    33.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.23,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069390640,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD245",
+   "type": "beidan",
+   "league": "北单",
+   "home": "科尔多瓦",
+   "away": "卡斯特利翁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478939,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD246",
+   "type": "beidan",
+   "league": "北单",
+   "home": "马略卡",
+   "away": "布尔戈斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478940,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD248",
+   "type": "beidan",
+   "league": "北单",
+   "home": "吉马良斯",
+   "away": "艾华卡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478944,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD249",
+   "type": "beidan",
+   "league": "北单",
+   "home": "根特",
+   "away": "圣图尔登",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.4,
+    22.1,
+    33.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.23,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069395598,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD250",
+   "type": "beidan",
+   "league": "北单",
+   "home": "SC洛克伦",
+   "away": "布鲁日B队",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478944,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD251",
+   "type": "beidan",
+   "league": "北单",
+   "home": "云达不莱梅",
+   "away": "勒沃库森",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.1,
+    22.1,
+    33.7
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069395601,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD252",
+   "type": "beidan",
+   "league": "北单",
+   "home": "摩德纳",
+   "away": "卡坦扎罗",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    47.4,
+    20.2,
+    32.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 67.2,
+   "btts": 61.6,
+   "lamH": 1.7,
+   "lamA": 1.26,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478945,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD253",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布加勒斯特快速",
+   "away": "UTA阿拉德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478951,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD255",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿贾克斯",
+   "away": "坎布尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478951,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD256",
+   "type": "beidan",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "AC米兰",
+   "kickoff": "12-14 03:45",
+   "probs": [
+    21.0,
+    30.8,
+    48.2
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     6.8,
+     14.2,
+     79.0
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "0:2"
+   ],
+   "ou25": 31.6,
+   "btts": 32.4,
+   "lamH": 0.45,
+   "lamA": 0.97,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069406538,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD257",
+   "type": "beidan",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "马赛",
+   "kickoff": "12-14 03:45",
+   "probs": [
+    32.4,
+    21.0,
+    46.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     17.3,
+     15.1,
+     67.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:2",
+    "0:1"
+   ],
+   "ou25": 65.5,
+   "btts": 61.2,
+   "lamH": 1.29,
+   "lamA": 1.69,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069411419,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD258",
+   "type": "beidan",
+   "league": "北单",
+   "home": "巴拉多利德",
+   "away": "特内里费",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478952,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD259",
+   "type": "beidan",
+   "league": "北单",
+   "home": "波尔图",
+   "away": "阿马多拉之星",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    45.4,
+    22.0,
+    32.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.4,
+   "lamH": 1.55,
+   "lamA": 1.21,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069411420,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD260",
+   "type": "beidan",
+   "league": "北单",
+   "home": "兹林",
+   "away": "比尔森",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    41.7,
+    20.7,
+    37.6
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 66.1,
+   "btts": 61.3,
+   "lamH": 1.5,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478958,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD261",
+   "type": "beidan",
+   "league": "北单",
+   "home": "基菲萨",
+   "away": "OFI克里特",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    47.4,
+    20.1,
+    32.5
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 67.3,
+   "btts": 61.6,
+   "lamH": 1.7,
+   "lamA": 1.27,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478964,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD262",
+   "type": "beidan",
+   "league": "北单",
+   "home": "亚特兰大",
+   "away": "热那亚",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.7,
+    22.1,
+    33.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.5,
+   "lamH": 1.53,
+   "lamA": 1.23,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069411427,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD263",
+   "type": "beidan",
+   "league": "北单",
+   "home": "加拉茨钢铁",
+   "away": "佩特罗鲁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478964,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD264",
+   "type": "beidan",
+   "league": "北单",
+   "home": "特普利斯",
+   "away": "布拉格斯巴达",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478970,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD265",
+   "type": "beidan",
+   "league": "北单",
+   "home": "皮亚斯特",
+   "away": "卢宾",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478970,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD266",
+   "type": "beidan",
+   "league": "北单",
+   "home": "北西兰",
+   "away": "林比",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478974,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD267",
+   "type": "beidan",
+   "league": "北单",
+   "home": "本菲卡B队",
+   "away": "维泽拉",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478977,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD268",
+   "type": "beidan",
+   "league": "北单",
+   "home": "费尔格拉斯",
+   "away": "托伦斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478978,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD269",
+   "type": "beidan",
+   "league": "北单",
+   "home": "福伦丹",
+   "away": "FC埃因霍温",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478978,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD270",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃门",
+   "away": "赫尔蒙德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478979,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD271",
+   "type": "beidan",
+   "league": "北单",
+   "home": "埃登斯",
+   "away": "安道尔FC",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478979,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD273",
+   "type": "beidan",
+   "league": "法乙",
+   "home": "索肖",
+   "away": "蒙彼利埃",
+   "kickoff": "12-15 03:45",
+   "probs": [
+    19.5,
+    19.8,
+    60.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "A",
+    "probs": [
+     39.3,
+     20.0,
+     40.7
+    ]
+   },
+   "topScores": [
+    "0:2",
+    "0:1",
+    "1:1"
+   ],
+   "ou25": 62.0,
+   "btts": 53.7,
+   "lamH": 0.83,
+   "lamA": 1.97,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069416651,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD274",
+   "type": "beidan",
+   "league": "北单",
+   "home": "赫尔城",
+   "away": "热刺",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.9,
+    22.1,
+    33.1
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.5,
+   "lamH": 1.54,
+   "lamA": 1.22,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069416651,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD275",
+   "type": "beidan",
+   "league": "北单",
+   "home": "西班牙人",
+   "away": "塞尔塔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.1,
+    22.1,
+    33.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.51,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069416652,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD276",
+   "type": "beidan",
+   "league": "葡超",
+   "home": "本菲卡",
+   "away": "布拉加",
+   "kickoff": "12-15 04:15",
+   "probs": [
+    71.3,
+    22.4,
+    6.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     45.8,
+     25.5,
+     28.7
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "2:0",
+    "0:0"
+   ],
+   "ou25": 36.8,
+   "btts": 20.8,
+   "lamH": 1.56,
+   "lamA": 0.15,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069421311,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD277",
+   "type": "beidan",
+   "league": "北单",
+   "home": "查维斯",
+   "away": "波尔图B队",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478980,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD54",
+   "type": "beidan",
+   "league": "北单",
+   "home": "费伦斯",
+   "away": "莱里亚",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478768,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD55",
+   "type": "beidan",
+   "league": "北单",
+   "home": "柏林赫塔",
+   "away": "达姆施塔特",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478769,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD56",
+   "type": "beidan",
+   "league": "北单",
+   "home": "荷尔斯泰因",
+   "away": "汉诺威96",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478769,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD57",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布伦瑞克",
+   "away": "卡尔斯鲁厄",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478770,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD58",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "普雷斯顿",
+   "away": "米德尔斯堡",
+   "kickoff": "12-12 20:30",
+   "probs": [
+    29.6,
+    31.2,
+    39.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 33.5,
+   "btts": 36.4,
+   "lamH": 0.65,
+   "lamA": 0.84,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069208675,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD59",
+   "type": "beidan",
+   "league": "北单",
+   "home": "女王公园",
+   "away": "沃特福德",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478771,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD60",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "斯托克城",
+   "away": "西布罗姆维奇",
+   "kickoff": "12-12 20:30",
+   "probs": [
+    50.6,
+    32.9,
+    16.5
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     83.5,
+     12.2,
+     4.3
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 25.5,
+   "btts": 25.7,
+   "lamH": 0.91,
+   "lamA": 0.3,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069213250,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD61",
+   "type": "beidan",
+   "league": "北单",
+   "home": "伯顿",
+   "away": "雷丁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478771,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD62",
+   "type": "beidan",
+   "league": "北单",
+   "home": "斯蒂夫尼奇",
+   "away": "斯托克港",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478772,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD63",
+   "type": "beidan",
+   "league": "北单",
+   "home": "切斯特菲尔德",
+   "away": "格林斯比",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478773,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD64",
+   "type": "beidan",
+   "league": "北单",
+   "home": "特兰米尔流浪",
+   "away": "约克城",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478773,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD65",
+   "type": "beidan",
+   "league": "北单",
+   "home": "FK米耶尔库雷亚丘克",
+   "away": "法鲁尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478774,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD66",
+   "type": "beidan",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "阿拉维斯",
+   "kickoff": "12-12 21:00",
+   "probs": [
+    48.2,
+    21.9,
+    29.9
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     29.2,
+     19.0,
+     51.8
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.3,
+   "btts": 57.5,
+   "lamH": 1.61,
+   "lamA": 1.12,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069217420,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD67",
+   "type": "beidan",
+   "league": "北单",
+   "home": "莱加内斯",
+   "away": "休达",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478775,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD68",
+   "type": "beidan",
+   "league": "北单",
+   "home": "波城",
+   "away": "圣埃蒂安",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478775,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD69",
+   "type": "beidan",
+   "league": "北单",
+   "home": "红星",
+   "away": "格勒诺布尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478776,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD70",
+   "type": "beidan",
+   "league": "北单",
+   "home": "KS莫摩斯",
+   "away": "拉多米亚克",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478777,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD71",
+   "type": "beidan",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "威尼斯",
+   "kickoff": "12-12 22:00",
+   "probs": [
+    50.9,
+    37.7,
+    11.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     22.8,
+     28.1,
+     49.1
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 16.7,
+   "btts": 16.0,
+   "lamH": 0.75,
+   "lamA": 0.15,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069221528,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD72",
+   "type": "beidan",
+   "league": "北单",
+   "home": "史泰比亚",
+   "away": "帕多瓦",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478777,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD73",
+   "type": "beidan",
+   "league": "北单",
+   "home": "曼托瓦",
+   "away": "贝内文托",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478778,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD74",
+   "type": "beidan",
+   "league": "北单",
+   "home": "比萨",
+   "away": "阿斯科利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478779,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD75",
+   "type": "beidan",
+   "league": "北单",
+   "home": "阿蒂斯布尔诺",
+   "away": "俄斯特拉发",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478780,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD76",
+   "type": "beidan",
+   "league": "北单",
+   "home": "博莱斯拉夫",
+   "away": "帕尔杜比斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478780,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD77",
+   "type": "beidan",
+   "league": "北单",
+   "home": "佩纳菲尔",
+   "away": "雷克索斯",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478781,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD78",
+   "type": "beidan",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "奥格斯堡",
+   "kickoff": "12-12 22:30",
+   "probs": [
+    63.9,
+    12.4,
+    23.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     50.2,
+     13.7,
+     36.1
+    ]
+   },
+   "topScores": [
+    "4:2",
+    "3:2",
+    "4:1"
+   ],
+   "ou25": 93.6,
+   "btts": 85.1,
+   "lamH": 4.2,
+   "lamA": 2.32,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069225572,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD79",
+   "type": "beidan",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "kickoff": "12-12 22:30",
+   "probs": [
+    76.8,
+    13.6,
+    9.7
+   ],
+   "rqPick": null,
+   "topScores": [
+    "2:0",
+    "3:0",
+    "1:0"
+   ],
+   "ou25": 71.0,
+   "btts": 50.5,
+   "lamH": 2.83,
+   "lamA": 0.61,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069229341,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD80",
+   "type": "beidan",
+   "league": "北单",
+   "home": "科隆",
+   "away": "RB莱比锡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.0,
+    22.1,
+    33.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.51,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069229343,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD81",
+   "type": "beidan",
+   "league": "北单",
+   "home": "帕德博恩",
+   "away": "埃尔沃斯贝格",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478782,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD82",
+   "type": "beidan",
+   "league": "北单",
+   "home": "奥地利维也纳青年队",
+   "away": "瓦克蒂罗尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478782,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD83",
+   "type": "beidan",
+   "league": "北单",
+   "home": "格拉茨风暴青年队",
+   "away": "奥地利萨尔斯堡",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478783,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD84",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布雷根茨",
+   "away": "列弗宁",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478784,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD85",
+   "type": "beidan",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "布伦特福德",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    28.0,
+    23.1,
+    48.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     51.2,
+     19.9,
+     28.9
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "0:1",
+    "0:0"
+   ],
+   "ou25": 56.3,
+   "btts": 53.2,
+   "lamH": 0.97,
+   "lamA": 1.5,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069233435,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD86",
+   "type": "beidan",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "纽卡斯尔联",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    36.9,
+    22.2,
+    40.9
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     59.1,
+     17.6,
+     23.3
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:2"
+   ],
+   "ou25": 62.1,
+   "btts": 59.1,
+   "lamH": 1.33,
+   "lamA": 1.44,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069237323,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD87",
+   "type": "beidan",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "利兹联",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    66.5,
+    18.3,
+    15.1
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     46.5,
+     20.0,
+     33.5
+    ]
+   },
+   "topScores": [
+    "2:0",
+    "1:0",
+    "3:0"
+   ],
+   "ou25": 62.1,
+   "btts": 50.3,
+   "lamH": 2.14,
+   "lamA": 0.68,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069241254,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD88",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "布莱克本",
+   "away": "德比郡",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    80.7,
+    12.9,
+    6.3
+   ],
+   "rqPick": null,
+   "topScores": [
+    "2:0",
+    "3:0",
+    "1:0"
+   ],
+   "ou25": 65.2,
+   "btts": 38.8,
+   "lamH": 2.72,
+   "lamA": 0.36,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069245891,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD89",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卡迪夫城",
+   "away": "南安普顿",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    43.7,
+    22.2,
+    34.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.5,
+   "lamA": 1.25,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069245891,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD90",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "查尔顿",
+   "away": "斯旺西",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    76.6,
+    11.4,
+    12.0
+   ],
+   "rqPick": null,
+   "topScores": [
+    "3:1",
+    "3:0",
+    "4:1"
+   ],
+   "ou25": 84.6,
+   "btts": 66.9,
+   "lamH": 3.68,
+   "lamA": 1.09,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069250328,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD91",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "朴茨茅斯",
+   "away": "伯明翰",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    38.7,
+    27.4,
+    33.9
+   ],
+   "rqPick": null,
+   "topScores": [
+    "0:0",
+    "1:0",
+    "1:1"
+   ],
+   "ou25": 44.2,
+   "btts": 45.1,
+   "lamH": 1.01,
+   "lamA": 0.9,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069254537,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD92",
+   "type": "beidan",
+   "league": "北单",
+   "home": "谢菲联",
+   "away": "伯恩利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    38.4,
+    21.4,
+    40.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 63.5,
+   "btts": 59.2,
+   "lamH": 1.34,
+   "lamA": 1.38,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478784,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD93",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "西汉姆联",
+   "away": "布里斯托尔城",
+   "kickoff": "12-12 23:00",
+   "probs": [
+    54.1,
+    27.1,
+    18.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:0",
+    "0:0",
+    "2:0"
+   ],
+   "ou25": 38.8,
+   "btts": 36.4,
+   "lamH": 1.23,
+   "lamA": 0.48,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069258885,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD94",
+   "type": "beidan",
+   "league": "北单",
+   "home": "狼队",
+   "away": "米尔沃尔",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.8,
+    22.1,
+    33.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.8,
+   "btts": 58.5,
+   "lamH": 1.53,
+   "lamA": 1.22,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069258887,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD95",
+   "type": "beidan",
+   "league": "北单",
+   "home": "布拉德福德",
+   "away": "AFC温布尔登",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478788,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD96",
+   "type": "beidan",
+   "league": "北单",
+   "home": "唐卡斯特",
+   "away": "布罗姆利",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478788,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD97",
+   "type": "beidan",
+   "league": "北单",
+   "home": "哈德斯菲尔德",
+   "away": "莱顿东方",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478789,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD98",
+   "type": "beidan",
+   "league": "北单",
+   "home": "卢顿",
+   "away": "维冈竞技",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478789,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "BD99",
+   "type": "beidan",
+   "league": "北单",
+   "home": "曼斯菲尔德",
+   "away": "韦康比流浪者",
+   "kickoff": "12-12 20:00",
+   "probs": [
+    44.5,
+    21.2,
+    34.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 64.0,
+   "btts": 59.3,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1797069478790,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
    "code": "周六001",
    "league": "日职",
    "home": "清水鼓动",
@@ -1055,7 +7275,17 @@
    "modelVer": "20261210-137",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974216299,
-   "scored": false
+   "scored": true,
+   "actualScore": "3:2",
+   "hits": {
+    "wdl": false,
+    "rq": true,
+    "ou": true,
+    "btts": false,
+    "score": false,
+    "scoreTop1": false
+   },
+   "scoredAt": 1797069127177
   },
   {
    "salesDate": "2026-12-12",
@@ -1125,7 +7355,17 @@
    "modelVer": "20261210-137",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974218440,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:0",
+   "hits": {
+    "wdl": true,
+    "rq": false,
+    "ou": false,
+    "btts": true,
+    "score": true,
+    "scoreTop1": false
+   },
+   "scoredAt": 1797069127177
   },
   {
    "salesDate": "2026-12-12",
@@ -1160,6 +7400,42 @@
    "modelVer": "20261210-136",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974037733,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
+   "code": "周六005",
+   "type": "jingcai",
+   "league": "英冠",
+   "home": "斯托克城",
+   "away": "西布罗姆维奇",
+   "kickoff": "12-12 20:30",
+   "probs": [
+    50.6,
+    32.9,
+    16.5
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     83.5,
+     12.2,
+     4.3
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 25.5,
+   "btts": 25.7,
+   "lamH": 0.91,
+   "lamA": 0.3,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069153752,
    "scored": false
   },
   {
@@ -1444,6 +7720,42 @@
   },
   {
    "salesDate": "2026-12-12",
+   "code": "周六014",
+   "type": "jingcai",
+   "league": "杯赛",
+   "home": "帕尔梅拉斯",
+   "away": "马姆洛迪日落",
+   "kickoff": "12-13 01:00",
+   "probs": [
+    56.9,
+    20.4,
+    22.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     37.1,
+     19.7,
+     43.1
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 62.6,
+   "btts": 56.0,
+   "lamH": 1.88,
+   "lamA": 0.94,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069153760,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-12",
    "code": "周六015",
    "league": "英超",
    "home": "曼彻斯特城",
@@ -1618,6 +7930,182 @@
    "scored": false
   },
   {
+   "salesDate": "2026-12-12",
+   "code": "周六020",
+   "type": "jingcai",
+   "league": "美职足",
+   "home": "新英格兰革命",
+   "away": "夏洛特FC",
+   "kickoff": "12-13 07:30",
+   "probs": [
+    44.2,
+    22.1,
+    33.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     25.9,
+     18.3,
+     55.8
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069153761,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "BD132",
+   "type": "beidan",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "巴黎FC",
+   "kickoff": "12-13 00:15",
+   "probs": [
+    72.0,
+    21.8,
+    6.1
+   ],
+   "rqPick": null,
+   "topScores": [
+    "1:0",
+    "2:0",
+    "0:0"
+   ],
+   "ou25": 37.8,
+   "btts": 20.9,
+   "lamH": 1.6,
+   "lamA": 0.15,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069272276,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "BD161",
+   "type": "beidan",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "勒芒",
+   "kickoff": "12-13 03:45",
+   "probs": [
+    19.3,
+    20.9,
+    59.8
+   ],
+   "rqPick": null,
+   "topScores": [
+    "0:1",
+    "0:2",
+    "1:1"
+   ],
+   "ou25": 57.8,
+   "btts": 50.4,
+   "lamH": 0.75,
+   "lamA": 1.82,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069289045,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "BD172",
+   "type": "beidan",
+   "league": "日职联",
+   "home": "京都不死鸟",
+   "away": "千叶市原",
+   "kickoff": "12-13 13:00",
+   "probs": [
+    76.2,
+    12.5,
+    11.3
+   ],
+   "rqPick": null,
+   "topScores": [
+    "3:0",
+    "2:0",
+    "3:1"
+   ],
+   "ou25": 78.9,
+   "btts": 60.2,
+   "lamH": 3.24,
+   "lamA": 0.87,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069293489,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "BD205",
+   "type": "beidan",
+   "league": "英冠",
+   "home": "林肯城",
+   "away": "诺维奇",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    27.4,
+    24.3,
+    48.3
+   ],
+   "rqPick": null,
+   "topScores": [
+    "0:1",
+    "1:1",
+    "0:0"
+   ],
+   "ou25": 52.1,
+   "btts": 49.9,
+   "lamH": 0.88,
+   "lamA": 1.39,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069364530,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "BD212",
+   "type": "beidan",
+   "league": "苏超",
+   "home": "哈茨",
+   "away": "马瑟韦尔",
+   "kickoff": "12-13 23:00",
+   "probs": [
+    75.1,
+    10.8,
+    14.1
+   ],
+   "rqPick": null,
+   "topScores": [
+    "4:1",
+    "3:1",
+    "5:1"
+   ],
+   "ou25": 90.1,
+   "btts": 75.4,
+   "lamH": 4.2,
+   "lamA": 1.48,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069373182,
+   "scored": false
+  },
+  {
    "salesDate": "2026-12-13",
    "code": "周日001",
    "league": "日职",
@@ -1650,6 +8138,42 @@
    "modelVer": "20261210-137",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974222750,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日002",
+   "type": "jingcai",
+   "league": "日乙",
+   "home": "磐田喜悦",
+   "away": "新潟天鹅",
+   "kickoff": "12-13 13:00",
+   "probs": [
+    44.2,
+    22.1,
+    33.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     25.9,
+     18.3,
+     55.8
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 61.7,
+   "btts": 58.5,
+   "lamH": 1.52,
+   "lamA": 1.24,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069153771,
    "scored": false
   },
   {
@@ -1829,6 +8353,78 @@
   },
   {
    "salesDate": "2026-12-13",
+   "code": "周日008",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "伯恩茅斯",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    55.4,
+    19.2,
+    25.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     36.9,
+     18.4,
+     44.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "2:1",
+    "2:0"
+   ],
+   "ou25": 69.3,
+   "btts": 62.4,
+   "lamH": 2.06,
+   "lamA": 1.18,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069157746,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日009",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "诺丁汉森林",
+   "kickoff": "12-13 22:00",
+   "probs": [
+    27.7,
+    41.7,
+    30.6
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     69.4,
+     20.8,
+     9.9
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:0"
+   ],
+   "ou25": 15.6,
+   "btts": 21.2,
+   "lamH": 0.39,
+   "lamA": 0.43,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069161938,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
    "code": "周日010",
    "league": "法甲",
    "home": "洛里昂",
@@ -1860,6 +8456,42 @@
    "modelVer": "20261210-136",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974076124,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日011",
+   "type": "jingcai",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "弗赖堡",
+   "kickoff": "12-13 22:30",
+   "probs": [
+    29.3,
+    15.7,
+    55.0
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     17.4,
+     11.9,
+     70.7
+    ]
+   },
+   "topScores": [
+    "1:2",
+    "1:3",
+    "2:2"
+   ],
+   "ou25": 84.8,
+   "btts": 76.8,
+   "lamH": 1.87,
+   "lamA": 2.81,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069165764,
    "scored": false
   },
   {
@@ -1934,6 +8566,42 @@
   },
   {
    "salesDate": "2026-12-13",
+   "code": "周日014",
+   "type": "jingcai",
+   "league": "挪超",
+   "home": "利勒斯特罗姆",
+   "away": "特罗姆瑟",
+   "kickoff": "12-14 00:00",
+   "probs": [
+    45.1,
+    20.2,
+    34.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     65.3,
+     15.2,
+     19.4
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:2"
+   ],
+   "ou25": 69.2,
+   "btts": 64.5,
+   "lamH": 1.76,
+   "lamA": 1.46,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069165764,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
    "code": "周日015",
    "league": "英超",
    "home": "考文垂",
@@ -1969,6 +8637,42 @@
   },
   {
    "salesDate": "2026-12-13",
+   "code": "周日016",
+   "type": "jingcai",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "拜仁慕尼黑",
+   "kickoff": "12-14 00:30",
+   "probs": [
+    24.5,
+    16.6,
+    58.9
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "A",
+    "probs": [
+     41.1,
+     17.0,
+     41.9
+    ]
+   },
+   "topScores": [
+    "1:2",
+    "1:1",
+    "1:3"
+   ],
+   "ou25": 78.3,
+   "btts": 69.5,
+   "lamH": 1.41,
+   "lamA": 2.56,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069170601,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
    "code": "周日017",
    "league": "意甲",
    "home": "帕尔马",
@@ -2000,6 +8704,378 @@
    "modelVer": "20261210-136",
    "note": "系统每日预测（scripts/gen_predictions.py，ESPN 免Key 近10场，VM 口径复刻站内模型）；伤停调整 0（无伤停数据）；未含本机学习修正",
    "ts": 1796974085512,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日018",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "曼彻斯特联",
+   "kickoff": "12-14 03:00",
+   "probs": [
+    43.9,
+    21.2,
+    34.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     65.2,
+     15.8,
+     19.1
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "2:1",
+    "1:0"
+   ],
+   "ou25": 65.3,
+   "btts": 61.4,
+   "lamH": 1.61,
+   "lamA": 1.36,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069170602,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日019",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "AC米兰",
+   "kickoff": "12-14 03:45",
+   "probs": [
+    21.0,
+    30.8,
+    48.2
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     6.8,
+     14.2,
+     79.0
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "0:2"
+   ],
+   "ou25": 31.6,
+   "btts": 32.4,
+   "lamH": 0.45,
+   "lamA": 0.97,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069175583,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-13",
+   "code": "周日020",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "马赛",
+   "kickoff": "12-14 03:45",
+   "probs": [
+    32.4,
+    21.0,
+    46.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     17.3,
+     15.1,
+     67.6
+    ]
+   },
+   "topScores": [
+    "1:1",
+    "1:2",
+    "0:1"
+   ],
+   "ou25": 65.5,
+   "btts": 61.2,
+   "lamH": 1.29,
+   "lamA": 1.69,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069180422,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "BD235",
+   "type": "beidan",
+   "league": "法甲",
+   "home": "雷恩",
+   "away": "摩纳哥",
+   "kickoff": "12-14 00:15",
+   "probs": [
+    67.4,
+    14.1,
+    18.4
+   ],
+   "rqPick": null,
+   "topScores": [
+    "3:1",
+    "2:1",
+    "4:1"
+   ],
+   "ou25": 82.6,
+   "btts": 70.3,
+   "lamH": 3.12,
+   "lamA": 1.32,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069378202,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "BD247",
+   "type": "beidan",
+   "league": "希腊超",
+   "home": "塞萨洛尼基",
+   "away": "帕纳辛纳科斯",
+   "kickoff": "12-14 01:30",
+   "probs": [
+    29.9,
+    29.9,
+    40.2
+   ],
+   "rqPick": null,
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:1"
+   ],
+   "ou25": 36.6,
+   "btts": 38.8,
+   "lamH": 0.7,
+   "lamA": 0.91,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069395584,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "BD254",
+   "type": "beidan",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "曼联",
+   "kickoff": "12-14 03:00",
+   "probs": [
+    67.3,
+    15.7,
+    17.0
+   ],
+   "rqPick": null,
+   "topScores": [
+    "2:0",
+    "2:1",
+    "3:0"
+   ],
+   "ou25": 74.5,
+   "btts": 61.9,
+   "lamH": 2.65,
+   "lamA": 1.0,
+   "modelVer": "20261212-181",
+   "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069401116,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "周一002",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "蒙扎",
+   "kickoff": "12-15 03:45",
+   "probs": [
+    91.6,
+    6.1,
+    2.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     80.9,
+     10.6,
+     8.4
+    ]
+   },
+   "topScores": [
+    "4:0",
+    "3:0",
+    "5:0"
+   ],
+   "ou25": 80.3,
+   "btts": 35.9,
+   "lamH": 4.2,
+   "lamA": 0.29,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069185124,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "周一003",
+   "type": "jingcai",
+   "league": "法乙",
+   "home": "索肖",
+   "away": "蒙彼利埃",
+   "kickoff": "12-15 03:45",
+   "probs": [
+    19.5,
+    19.8,
+    60.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "A",
+    "probs": [
+     39.3,
+     20.0,
+     40.7
+    ]
+   },
+   "topScores": [
+    "0:2",
+    "0:1",
+    "1:1"
+   ],
+   "ou25": 62.0,
+   "btts": 53.7,
+   "lamH": 0.83,
+   "lamA": 1.97,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069189834,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "周一004",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "托特纳姆热刺",
+   "kickoff": "12-15 04:00",
+   "probs": [
+    25.8,
+    28.9,
+    45.3
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     54.7,
+     22.3,
+     23.0
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "0:1",
+    "1:1"
+   ],
+   "ou25": 37.9,
+   "btts": 38.9,
+   "lamH": 0.63,
+   "lamA": 1.03,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069194824,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "周一005",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "维戈塞尔塔",
+   "kickoff": "12-15 04:00",
+   "probs": [
+    31.0,
+    45.3,
+    23.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     76.3,
+     17.7,
+     6.0
+    ]
+   },
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 11.7,
+   "btts": 17.2,
+   "lamH": 0.39,
+   "lamA": 0.29,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069199661,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-14",
+   "code": "周一006",
+   "type": "jingcai",
+   "league": "葡超",
+   "home": "本菲卡",
+   "away": "布拉加",
+   "kickoff": "12-15 04:15",
+   "probs": [
+    71.3,
+    22.4,
+    6.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     45.8,
+     25.5,
+     28.7
+    ]
+   },
+   "topScores": [
+    "1:0",
+    "2:0",
+    "0:0"
+   ],
+   "ou25": 36.8,
+   "btts": 20.8,
+   "lamH": 1.56,
+   "lamA": 0.15,
+   "modelVer": "20261212-181",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.66）；已接入服务器累积偏置学习",
+   "ts": 1797069204372,
    "scored": false
   }
  ]

@@ -1,4 +1,14 @@
 "use strict";
+/* 最底层不可修改核心规则（LOCKED）：只允许扩展增强，不可删减或减弱排序/过滤/自检规则 */
+const CORE_IMMUTABLE_RULES = Object.freeze({
+  LOCKED: true,
+  LIVE_SORT_TIERS: Object.freeze(["jc+bd", "jc", "bd", "normal"]),
+  LIVE_PRESTIGE_SORT: true,
+  TODAY_WINDOW_CST: "00:00-23:59",
+  TODAY_MODES: Object.freeze({ sched: "asc_now_to_2359", done: "desc_0000_to_now" }),
+  AUTONOMOUS_CADENCE: Object.freeze({ liveCrossMin: 10, hourlyAutofixMin: 60, dailyCoverageCST: "00:01", forwardDays: 2, minCoveragePct: 90 }),
+  PREDICT_SCOPE: Object.freeze(["jingcai", "beidan"])
+});
 const API_BASE = "https://v3.football.api-sports.io";
 const $ = id => document.getElementById(id);
 /* Key 只保存在本机浏览器（localStorage），不写入仓库代码 */

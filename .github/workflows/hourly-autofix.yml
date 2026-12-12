@@ -1,0 +1,66 @@
+name: Hourly Site Auto-Check, Repair & Prediction Evolution
+
+# 每小时自动运行（无需用户在线）：
+# 1. 全站功能板块、版本一致性、JSON 缓存检查与自修复；
+# 2. 刷新当天及后两天竞足 + 北单赛程/赛果并更新 predictions_log.json / predictions_live_log.json；
+# 3. 检索公开库预测模型并基于历史赛果做 Brier 校准与球队偏置学习，自动优化 model_params.json；
+# 4. 校验不可修改最底层核心逻辑（preflight_check.js），异常自动开 Issue 提醒。
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: hourly-autofix
+  cancel-in-progress: false
+
+jobs:
+  hourly-autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run hourly auto-check, prediction refresh & model optimizer
+        id: autofix
+        env:
+          BSD_TOKEN: ${{ secrets.BSD_TOKEN }}
+        run: |
+          set +e
+          python3 scripts/hourly_site_autofix.py
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: Commit updated predictions, model params & report
+        run: |
+          if git diff --quiet -- matches.json live_now.json predictions_log.json predictions_live_log.json model_params.json model_research_log.json autofix_report.md version.json sw.js index.html js/views_detail.js; then
+            echo "No changes to commit"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add matches.json live_now.json predictions_log.json predictions_live_log.json model_params.json model_research_log.json autofix_report.md version.json sw.js index.html js/views_detail.js
+            git commit -m "chore: hourly auto-check, Jingcai+Beidan forecast & model optimization"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: Alert if self-repair failed
+        if: steps.autofix.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "🚨 每小时全站自检存在未自愈异常" --body-file autofix_report.md

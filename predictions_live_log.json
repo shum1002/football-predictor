@@ -9340,8 +9340,45 @@
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1797038959397,
    "scored": false
+  },
+  {
+   "kickoffISO": "2026-12-14T10:07:00+08:00",
+   "date": "2026-12-14",
+   "league": "墨超",
+   "leagueSlug": "mex.1",
+   "home": "Guadalajara",
+   "away": "Cruz Azul",
+   "homeEn": "Guadalajara",
+   "awayEn": "Cruz Azul",
+   "espnHomeId": 219,
+   "espnAwayId": 218,
+   "espnEventId": 401938872,
+   "pH": 58.3,
+   "pD": 17.2,
+   "pA": 24.5,
+   "pick": "H",
+   "tier": "高置信",
+   "rq": -1,
+   "rqModel": true,
+   "rqPH": 41.1,
+   "rqPD": 17.2,
+   "rqPA": 41.7,
+   "rqPick": "A",
+   "ou25": 74.5,
+   "btts": 65.3,
+   "topScores": [
+    "2:1",
+    "1:1",
+    "2:0"
+   ],
+   "lamH": 2.32,
+   "lamA": 1.21,
+   "modelVer": "20261212-181",
+   "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
+   "ts": 1797069675504,
+   "scored": false
   }
  ],
- "generatedAt": "2026-12-12 17:10",
- "modelVer": "20261210-150"
+ "generatedAt": "2026-12-12 18:01",
+ "modelVer": "20261212-181"
 }

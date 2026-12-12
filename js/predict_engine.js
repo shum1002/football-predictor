@@ -20,8 +20,22 @@ function nbVec(N, l, rDisp) {
    Brier 0.618→0.610；作用于融合矩阵每个格子，胜平负/大小球/BTTS/比分/MC 全部同源校准。
    λ 层调整（学习/Elo/Pi/伤停/战术）在矩阵生成前，校准在矩阵生成后，互不冲突） */
 const CAL_S = 0.66;
+let MODEL_PARAMS = { calS: CAL_S, weights: { dc: 0.45, bp: 0.30, nb: 0.25 }, teamBias: {} };
+async function loadModelParams() {
+  try {
+    const r = await fetch(dynUrl("model_params.json?t=" + Math.floor(Date.now() / 300000)));
+    if (r && r.ok) {
+      const j = await r.json();
+      if (j && typeof j.calS === "number") MODEL_PARAMS = j;
+    }
+  } catch (e) {}
+  return MODEL_PARAMS;
+}
 function predict(lh, la, rq) {
   const N = 8, rho = -0.13, rDisp = 12, M = [];
+  const cs = (MODEL_PARAMS && typeof MODEL_PARAMS.calS === "number") ? MODEL_PARAMS.calS : CAL_S;
+  const wts = (MODEL_PARAMS && MODEL_PARAMS.weights) || { dc: 0.45, bp: 0.30, nb: 0.25 };
+  const wDc = Number(wts.dc) || 0.45, wBp = Number(wts.bp) || 0.30, wNb = Number(wts.nb) || 0.25;
   const l3 = Math.min(0.18, 0.08 * Math.min(lh, la));
   const l1 = Math.max(0.05, lh - l3), l2 = Math.max(0.05, la - l3);
   const nbh = nbVec(N, lh, rDisp), nba = nbVec(N, la, rDisp);
@@ -41,7 +55,7 @@ function predict(lh, la, rq) {
       sub.dc[idx] += pdc; sDc += pdc;
       sub.bp[idx] += pbp; sBp += pbp;
       sub.nb[idx] += pnb; sNb += pnb;
-      const p = 0.45 * pdc + 0.30 * pbp + 0.25 * pnb;
+      const p = wDc * pdc + wBp * pbp + wNb * pnb;
       M[i][j] = p; sum += p;
     }
   }
@@ -53,9 +67,9 @@ function predict(lh, la, rq) {
   const scores = [];
   const mat = [];
   let powSum = 0;
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) powSum += Math.pow(Math.max(0, M[i][j]), CAL_S);
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) powSum += Math.pow(Math.max(0, M[i][j]), cs);
   for (let i = 0; i <= N; i++) { mat[i] = []; for (let j = 0; j <= N; j++) {
-    const p = Math.pow(Math.max(0, M[i][j]), CAL_S) / (powSum || 1);
+    const p = Math.pow(Math.max(0, M[i][j]), cs) / (powSum || 1);
     mat[i][j] = p;
     if (i > j) hw += p; else if (i === j) dr += p; else aw += p;
     if (i + j > 2.5) o25 += p;
@@ -1932,15 +1946,54 @@ function pruneArchive() {
   if (changed) archStore(arch);
 }
 async function reviewRefresh() {
-  /* v62：复盘日志改走同源直取——fetchStatic 优先 jsDelivr CDN，其缓存的 predictions_log.json 是 11:40 的 7 条旧版（缺 001/003/010），而同源已是 13:44 的 18 条；复盘因此长期少 001。matches.json 同款 no-store 直取 */
+  /* v62：复盘日志改走同源直取；v181：同步加载 model_params.json 与 live_now/leisu_ds 赛果补全竞足+北单评分 */
+  await loadModelParams().catch(() => {});
   try { const r = await fetch(dynUrl("predictions_log.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
-  try { const r = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending((j.results || []).concat((j.beidan || []).filter(b => b && b.score))); } } catch (e) {}
+  try {
+    const extraRes = [];
+    for (const fn of ["live_now.json", "leisu_ds_cache.json"]) {
+      try {
+        const rr = await fetch(dynUrl(fn + "?t=" + Math.floor(Date.now() / 60000)));
+        if (rr && rr.ok) {
+          const jj = await rr.json();
+          (jj.matches || []).forEach(cm => {
+            if (cm && cm.status === "finished" && cm.hs != null && cm.as != null) {
+              extraRes.push({ home: cm.home, away: cm.away, score: `${cm.hs}:${cm.as}` });
+            }
+          });
+        }
+      } catch (e2) {}
+    }
+    const r = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" });
+    if (r.ok) {
+      const j = await r.json();
+      scorePending((j.results || []).concat((j.beidan || []).filter(b => b && b.score)));
+    }
+    if (extraRes.length) {
+      const arch = archLoad(), learn = learnLoad();
+      const byPair = {};
+      extraRes.forEach(x => { if (x.home && x.away) byPair[tcn(x.home) + "|" + tcn(x.away)] = x.score; });
+      let chg = false;
+      Object.values(arch).forEach(snap => {
+        if (!snap || snap.scored) return;
+        const scS = byPair[snap.home + "|" + snap.away];
+        if (!scS) return;
+        const sc = scoreSnapshotCalc(snap, scS);
+        if (!sc) return;
+        snap.actualScore = `${sc.hg}:${sc.ag}`; snap.hits = sc.hits; snap.scored = true; snap.scoredAt = Date.now();
+        chg = true;
+      });
+      if (chg) { archStore(arch); learnStore(learn); }
+    }
+  } catch (e) {}
   pruneArchive();
 }
-/* 学习修正：返回 {fH, fA, lines} 并已就地修正 p.lh/p.la；无有效偏置时返回 null */
+/* 学习修正：优先合并服务器 model_params.json 累积偏置与本地学习偏置，返回 {fH, fA, lines} 并就地修正 p.lh/p.la */
 function applyLearningToP(p, homeName, awayName) {
   const learn = learnLoad();
-  const th = learn.teams[homeName] || null, ta = learn.teams[awayName] || null;
+  const srvBias = (MODEL_PARAMS && MODEL_PARAMS.teamBias) || {};
+  const th = learn.teams[homeName] || srvBias[homeName] || null;
+  const ta = learn.teams[awayName] || srvBias[awayName] || null;
   const fH = clampTo((th ? th.attBias : 1) * (ta ? ta.defBias : 1), LEARN_FACTOR_RG);
   const fA = clampTo((ta ? ta.attBias : 1) * (th ? th.defBias : 1), LEARN_FACTOR_RG);
   if (Math.abs(fH - 1) < 0.001 && Math.abs(fA - 1) < 0.001) return null;

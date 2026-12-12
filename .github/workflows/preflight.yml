@@ -9,7 +9,10 @@ on:
       - 'css/**'
       - 'sw.js'
       - 'version.json'
-      - 'scripts/preflight_check.js'
+      - 'model_params.json'
+      - 'CORE_RULES_LOCKED.md'
+      - 'scripts/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [main]
 
