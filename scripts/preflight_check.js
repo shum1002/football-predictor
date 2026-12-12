@@ -118,7 +118,7 @@ const WHITELIST = new Set((
   'if for while switch catch return function new typeof do else in of delete void await yield instanceof async ' +
   'parseInt parseFloat isNaN isFinite encodeURIComponent decodeURIComponent encodeURI decodeURI ' +
   'setTimeout setInterval clearTimeout clearInterval requestAnimationFrame cancelAnimationFrame requestIdleCallback cancelIdleCallback ' +
-  'fetch alert confirm prompt Number String Boolean Array Object JSON Math Date Promise Map Set WeakMap WeakSet ' +
+  'fetch Response Request Headers alert confirm prompt Number String Boolean Array Object JSON Math Date Promise Map Set WeakMap WeakSet ' +
   'RegExp Error TypeError RangeError SyntaxError Symbol BigInt Intl URL URLSearchParams FormData Blob File FileReader ArrayBuffer DataView ' +
   'Event CustomEvent KeyboardEvent MouseEvent TouchEvent AbortController DOMParser Image Audio Notification Worker SharedWorker ' +
   'queueMicrotask structuredClone atob btoa getComputedStyle matchMedia scrollTo scrollBy open close print postMessage ' +
