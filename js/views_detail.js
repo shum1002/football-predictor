@@ -23,9 +23,24 @@ showView = function (v) {
   const tab = v === "detail" ? (TAB_OF[detailReturn] || "live") : TAB_OF[v];
   ["live","data","jingcai","predict"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
   window.scrollTo(0, 0);
-  if (v === "jingcai" && !jcLoaded) { jcLoaded = true; loadJingcai(); }
-  if (v === "predict" && !predictLoaded) { predictLoaded = true; loadPredictHub(); }
+  if (v === "data" || v === "league" || v === "team") {
+    loadCrests();
+    ensureDataModule().then(() => { if (v === "data" && typeof renderRegions === "function") renderRegions(); }).catch(() => {});
+  }
+  if (v === "jingcai" || v === "predict") {
+    loadCrests();
+    ensurePredictModule().then(() => {
+      if (v === "jingcai" && !jcLoaded && typeof loadJingcai === "function") { jcLoaded = true; loadJingcai(); }
+      if (v === "predict" && !predictLoaded && typeof loadPredictHub === "function") { predictLoaded = true; loadPredictHub(); }
+    }).catch(() => {});
+  }
 };
+if (typeof openLeague !== "function") {
+  window.openLeague = function(id) { return ensureDataModule().then(() => window.openLeague(id)); };
+}
+if (typeof predictJCByCode !== "function") {
+  window.predictJCByCode = function(code) { return ensurePredictModule().then(() => window.predictJCByCode(code)); };
+}
 
 /* ---------- 比赛详情 ---------- */
 let curFx = null;
@@ -177,12 +192,13 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261212-156";
+const APP_VER = "20261212-157";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 restoreCustomForm(); /* v96：N10 语言切换 reload 后恢复手动预测表单已填内容 */
-renderRegions();
+const _warmLazy = () => { ensureDataModule().catch(() => {}); ensurePredictModule().catch(() => {}); };
+if (window.requestIdleCallback) requestIdleCallback(_warmLazy, { timeout: 1800 }); else setTimeout(_warmLazy, 1200);
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
   const fill = (id, key, ttlMs) => { try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Date.now() - s.t < (ttlMs || 6*3600*1000)) { const el = $(id); if (el) el.innerHTML = s.h; } } catch (e) {} };
@@ -208,14 +224,14 @@ loadLive(); loadToday(); startLiveTimer();
   } catch (e) {}
   if (!v || v === "live") return;
   if (v === "detail" && did) openMatch(Number(did), dfrom);
-  else if (v === "league" && lid) openLeague(Number(lid));
-  else if (v === "team" && tid) openTeam(Number(tid));
+  else if (v === "league" && lid) ensureDataModule().then(() => openLeague(Number(lid)));
+  else if (v === "team" && tid) ensureDataModule().then(() => openTeam(Number(tid)));
   else if (["data","jingcai","predict"].includes(v)) {
     showView(v);
     if (v === "predict") {
       try {
         if (localStorage.getItem("fp3_pred_tab") === "past") {
-          setPredTab("past");
+          ensurePredictModule().then(() => setPredTab("past"));
         }
       } catch (e) {}
     }

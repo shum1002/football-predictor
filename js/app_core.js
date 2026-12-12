@@ -131,6 +131,27 @@ async function fetchT(url, opts, ms) {
    v89：主通道改回同源优先——jsDelivr @main 会忽略 ?t= 缓存破坏参数（实测：同一文件 plain/?t=<当前桶>/?t=1
    三个 URL 返回同一缓存对象，09:24 旧版 sportstats_cache 在 18:38 仍被多节点返回；同源 Pages 直连实测即为新版）。
    同源 4 秒超时或失败再回退 jsDelivr（弱网兜底，陈旧也比没有强）。 */
+const _LAZY_JS = new Map();
+function ensureScript(src) {
+  if (_LAZY_JS.has(src)) return _LAZY_JS.get(src);
+  const p = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = () => res();
+    s.onerror = () => { _LAZY_JS.delete(src); rej(new Error("Script load failed: " + src)); };
+    document.head.appendChild(s);
+  });
+  _LAZY_JS.set(src, p);
+  return p;
+}
+function ensureDataModule() {
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-157";
+  return ensureScript("./js/data_leagues.js?v=" + v);
+}
+function ensurePredictModule() {
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-157";
+  return ensureScript("./js/predict_engine.js?v=" + v);
+}
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
 const STATIC_MEM_CACHE = new Map();
 async function fetchStatic(path, fallbackUrl) {
@@ -1266,10 +1287,17 @@ function tcn(n) {
 }
 const teamLogo = id => `https://media.api-sports.io/football/teams/${id}.png`;
 /* 队徽与中英队名（v32）：BSD 球队走 BSD 官网图片服务（按 team_id），竞彩/缓存球队查 crests.json */
-let CREST = {};
-async function loadCrests(){ try{ const r = await fetchStatic("crests.json"); if(r.ok){ const j = await r.json(); CREST = j.map || {}; } }catch(e){} }
-/* v56：队徽映射（361KB）非首屏关键资源，空闲时再拉，不与外壳/竞彩数据抢带宽；加载为异步，CREST 为空时行内队徽自动隐藏，不阻塞渲染与预测关键路径 */
-if (window.requestIdleCallback) requestIdleCallback(() => loadCrests(), { timeout: 2500 }); else setTimeout(loadCrests, 1200);
+let CREST = {}, _CREST_P = null;
+async function loadCrests(){
+  if (Object.keys(CREST).length) return CREST;
+  if (_CREST_P) return _CREST_P;
+  _CREST_P = (async () => {
+    try { const r = await fetchStatic("crests.json"); if (r && r.ok) { const j = await r.json(); CREST = j.map || {}; } } catch (e) {}
+    return CREST;
+  })();
+  return _CREST_P;
+}
+/* v157：取消首屏空闲自动拉取 355KB crests.json，改为进入数据/竞猜/预测板块时再按需加载；live_now.json 已内联热门队徽 */
 const normTN = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 function crestUrl(en){ return en ? (CREST[normTN(en)] || "") : ""; }
 function crestImg(en){ const u = crestUrl(en); return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }

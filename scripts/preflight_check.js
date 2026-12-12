@@ -35,6 +35,7 @@ const htmlPath = path.join(REPO, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const blocks = [];
 {
+  const loaded = new Set();
   const re = /<script([^>]*)>([\s\S]*?)<\/script>/g;
   let m;
   while ((m = re.exec(html)) !== null) {
@@ -42,10 +43,16 @@ const blocks = [];
     if (srcM) {
       const rel = srcM[1].replace(/^\.\//, '').split('?')[0];
       if (rel.startsWith('js/') && !rel.endsWith('zh_translator.js')) {
+        loaded.add(rel);
         try { blocks.push(fs.readFileSync(path.join(REPO, rel), 'utf8')); } catch (e) {}
       }
     } else {
       blocks.push(m[2]);
+    }
+  }
+  for (const lazyRel of ['js/data_leagues.js', 'js/predict_engine.js']) {
+    if (!loaded.has(lazyRel)) {
+      try { blocks.push(fs.readFileSync(path.join(REPO, lazyRel), 'utf8')); } catch (e) {}
     }
   }
 }

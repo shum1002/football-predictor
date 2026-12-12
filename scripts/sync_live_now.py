@@ -165,7 +165,27 @@ def main():
         if k not in dedup or prio.get(m.get("src"), 0) > prio.get(dedup[k].get("src"), 0):
             dedup[k] = m
 
+    # Load crests.json to inline logos for home/away teams when missing
+    crest_map = {}
+    try:
+        cp = ROOT / "crests.json"
+        if cp.exists():
+            crest_map = json.loads(cp.read_text(encoding="utf-8")).get("map") or {}
+    except Exception:
+        pass
+
+    def norm_tn(s):
+        import re, unicodedata
+        s = unicodedata.normalize("NFD", s or "")
+        s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+        return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s.lower())).strip()
+
     final_list = list(dedup.values())
+    for m in final_list:
+        if not m.get("homeLogo"):
+            m["homeLogo"] = crest_map.get(norm_tn(m.get("home"))) or ""
+        if not m.get("awayLogo"):
+            m["awayLogo"] = crest_map.get(norm_tn(m.get("away"))) or ""
     out = {
         "updatedAt": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
         "updatedCst": cst.strftime("%Y-%m-%d %H:%M"),
