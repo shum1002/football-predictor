@@ -1,20 +1,53 @@
-/css/*
-  Cache-Control: public, max-age=31536000, immutable
+# Cloudflare Pages 缓存规则（GitHub Pages 主站忽略此文件，无影响）
+# 原则：实时数据保新鲜，静态大文件走边缘缓存，代码外壳每次校验
 
-/js/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/icons/*
-  Cache-Control: public, max-age=604800
-
-/index.html
-  Cache-Control: no-cache, must-revalidate
+# 实时数据：竞彩赔率每8分钟更新，绝不能被边缘缓存住
+/matches.json
+  Cache-Control: no-store
 
 /version.json
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-store
 
-/matches.json
-  Cache-Control: public, max-age=30, must-revalidate
+# 预测日志：每日/12小时更新，短缓存即可
+/predictions_log.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
-/live_now.json
-  Cache-Control: public, max-age=30, must-revalidate
+/predictions_live_log.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+# 数据缓存文件：部分2小时同步更新，1小时缓存+后台刷新
+/*_cache.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# 队徽库：极少变更，长缓存
+/crests.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# 中文字典：随版本更新，1小时缓存
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# 图标：基本不变，长缓存
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# 代码外壳与JS模块：无哈希文件名，每次校验防新旧版本混搭
+/index.html
+  Cache-Control: no-cache
+
+/calculator.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/js/*
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# 安全头（不加CSP：站内大量内联脚本与外部API请求，易误伤）
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
