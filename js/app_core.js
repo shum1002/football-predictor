@@ -600,21 +600,29 @@ function applyLiveFilters() {
   if ($("ttlLive")) $("ttlLive").style.display = (showLiveSec && LIVE_TAB !== "fav") ? "" : "none";
   if ($("liveList")) $("liveList").style.display = showLiveSec ? "" : "none";
   if ($("ttlToday")) $("ttlToday").style.display = (showTodaySec && LIVE_TAB !== "fav") ? "" : "none";
-  /* v75：子标签切换时同步今日分区标题文案，并在顶部标注当天具体北京时间日期（00:00 - 23:59） */
+  /* v175：今日赛程顶部标注当天具体北京时间日期 + 旁置「赛程 / 完赛」切换按钮 */
   const _tdP = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).split("-");
   const _tdStrCn = `${_tdP[0]}年${Number(_tdP[1])}月${Number(_tdP[2])}日`;
-  if ($("ttlToday")) $("ttlToday").innerHTML = lang === "en" ? (LIVE_TAB === "done" ? `📅 Today's Results (${_tdP[1]}-${_tdP[2]})` : `📅 Today's Schedule (${_tdP[0]}-${_tdP[1]}-${_tdP[2]} 00:00-23:59)`) : (LIVE_TAB === "done" ? `今日赛果。<span class="sub">${_tdStrCn} · 已完赛场次</span>` : `今日赛程。<span class="sub">${_tdStrCn}（00:00 - 23:59 北京时间）</span>`);
+  if ($("ttlToday")) {
+    $("ttlToday").classList.add("today-hd");
+    const tglHtml = `<span class="today-tgl"><button type="button" class="${TODAY_SUB === "sched" ? "on" : ""}" onclick="setTodaySub('sched')">${lang === "en" ? "Schedule" : "赛程"}</button><button type="button" class="${TODAY_SUB === "done" ? "on" : ""}" onclick="setTodaySub('done')">${lang === "en" ? "Finished" : "完赛"}</button></span>`;
+    $("ttlToday").innerHTML = lang === "en"
+      ? (LIVE_TAB === "done" ? `📅 Today's Results (${_tdP[1]}-${_tdP[2]})` : `📅 Today's Schedule (${_tdP[0]}-${_tdP[1]}-${_tdP[2]} 00:00-23:59)`) + tglHtml
+      : (LIVE_TAB === "done" ? `今日赛果。<span class="sub">${_tdStrCn} · 已完赛场次</span>` : `今日赛程。<span class="sub">${_tdStrCn}（00:00 - 23:59 北京时间）</span>`) + tglHtml;
+  }
   if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
   /* v96：N1 筛选覆盖缓存兜底行——loadToday 缓存分支渲染 .match 行（此前只有 .ls-card 被筛选，今日赛程区点筛选无反应） */
   document.querySelectorAll("#liveList .ls-card, #todayList .ls-card, #liveList .match, #todayList .match").forEach(card => {
     const st = card.dataset.st || "sched";
     const fav = (card.dataset.fkey && FAV_MATCHES.has(card.dataset.fkey)) || (card.dataset.pk ? FAV_MATCHES.has(card.dataset.pk) : false); /* v107：N93 空 fkey 不得认作已关注（此前 FAV_MATCHES.has("") 在空串入集时恒真，致无关场次混入关注页） */
     const hot = card.dataset.hot === "1";
+    const inToday = !!(card.parentElement && card.parentElement.id === "todayList");
     let ok = true;
     if (LIVE_TAB === "live" && st !== "live") ok = false;
     if (LIVE_TAB === "sched" && st !== "sched") ok = false;
     if (LIVE_TAB === "done" && st !== "done") ok = false;
     if (LIVE_TAB === "fav" && !fav) ok = false;
+    if (inToday && LIVE_TAB === "all" && TODAY_SUB === "done" && st !== "done") ok = false;
     /* v109：N1/N61 热门/竞彩筛选同样作用于进行中区（此前只滤赛程区，进行中区 3 场非竞彩比赛纹丝不动，筛选形同虚设）。
        v107 N108 的豁免改为由下方筛选感知空态承接：全被滤掉时显示「当前筛选下暂无比赛」，分区不静默消失 */
     if (LIVE_FILTER === "hot" && !hot) ok = false;
@@ -3414,15 +3422,24 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   LIVE_OK_AT = Date.now(); LIVE_RETRY_N = 0;
   try { localStorage.setItem("fp3_livehtml", JSON.stringify({ t: LIVE_OK_AT, h: html })); } catch (e) {}
 }
-function sortTodayChronologically(box) {
+let TODAY_SUB = "sched";
+function setTodaySub(sub) {
+  TODAY_SUB = sub === "done" ? "done" : "sched";
+  if (TODAY_SUB === "done" && LIVE_TAB === "sched") LIVE_TAB = "all";
+  if (TODAY_SUB === "sched" && LIVE_TAB === "done") LIVE_TAB = "all";
+  sortTodayChronologically($("todayList"), TODAY_SUB === "done");
+  applyLiveFilters();
+}
+function sortTodayChronologically(box, desc) {
   if (!box) return;
+  const isDesc = typeof desc === "boolean" ? desc : (TODAY_SUB === "done");
   const cards = [...box.querySelectorAll(":scope > .ls-card, :scope > .match")];
   if (!cards.length) return;
   const notes = [...box.querySelectorAll(":scope > p.note")];
   cards.sort((a, b) => {
-    const ka = Number(a.dataset.ko || 0) || 9e15;
-    const kb = Number(b.dataset.ko || 0) || 9e15;
-    if (ka !== kb) return ka - kb;
+    const ka = Number(a.dataset.ko || 0) || (isDesc ? 0 : 9e15);
+    const kb = Number(b.dataset.ko || 0) || (isDesc ? 0 : 9e15);
+    if (ka !== kb) return isDesc ? (kb - ka) : (ka - kb);
     return (b.dataset.hot === "1" ? 1 : 0) - (a.dataset.hot === "1" ? 1 : 0);
   });
   const frag = document.createDocumentFragment();

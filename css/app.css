@@ -505,6 +505,16 @@ body.ds-mode .ls-card .ls-bot{margin-top:3px;padding-top:3px;border-top:1px dash
 .ds-up{color:var(--grn);font-weight:700}
 .ds-dn{color:var(--red);font-weight:700}
 
+/* ---------- v175：今日赛程「赛程 / 完赛」切换按钮（借鉴雷速/DS布局） ---------- */
+#ttlToday.today-hd{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.today-tgl{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px;margin-left:auto}
+.today-tgl button{border:none;background:transparent;color:var(--mut);font-size:12px;font-weight:700;padding:4px 12px;border-radius:8px;cursor:pointer;line-height:1.2;transition:background-color .18s ease,color .18s ease}
+.today-tgl button.on{background:#10b981;color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.28)}
+.today-tgl button:active{transform:scale(.95)}
+@media (max-width:480px){
+  .today-tgl button{padding:4px 10px;font-size:11.5px}
+}
+
 /* v168：DS 列表模式下隐藏占行高的实时胜率大文字块，保持全行单线齐平；新增北单橙色徽标 */
 body.ds-mode .ls-card .liveprob{display:none}
 .sq.bd{background:#f59e0b;color:#0f172a}
