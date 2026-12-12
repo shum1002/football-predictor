@@ -114,3 +114,5 @@ Object.assign(TEAM_CN, {"Union St.-Gilloise":"圣吉尔联合","RB Salzburg":"�
 
 Object.assign(TEAM_CN, {"SMU":"南卫理公会大学","Oregon State":"俄勒冈州立大学","Ming Chuan University":"铭传大学","Salgaocar Sports Club":"萨尔高卡","Salgaocar":"萨尔高卡","Garhwal Heroes FC":"加瓦尔英雄","Garhwal Heroes":"加瓦尔英雄"}); /* v154：雷速巡检 11:31 进行中卡队名整名英文未译，补 TEAM_CN 中文优先 */
 Object.assign(TEAM_CN, {"CD Salgaocar":"萨尔高卡"}); /* v155：SportStats 同场卡 CD Salgaocar 与萨尔高卡合键消双卡 */
+Object.assign(JC_EN, {"西布罗姆维奇":"West Bromwich Albion","马姆洛迪日落":"Mamelodi Sundowns","夏洛特FC":"Charlotte FC","利勒斯特罗姆":"Lillestrom","曼彻斯特联":"Manchester United","索肖":"Sochaux","蒙彼利埃":"Montpellier"}); /* v156：全测队名审计补7队，修周一003未匹配无概率+5场样本估算 */
+Object.assign(TEAM_CN, {"West Bromwich Albion":"西布罗姆维奇","West Brom":"西布罗姆维奇","Mamelodi Sundowns":"马姆洛迪日落","Charlotte FC":"夏洛特FC","Sochaux":"索肖","Montpellier":"蒙彼利埃"});
