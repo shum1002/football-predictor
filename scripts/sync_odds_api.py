@@ -41,22 +41,26 @@ def parse_events(events: list, sport_key: str) -> list:
         away = (ev.get("away_team") or "").strip()
         if not home or not away:
             continue
-        hs, ds, aws = [], [], []
+        hs, ds, aws, b_detail = [], [], [], []
         for bm in ev.get("bookmakers") or []:
+            bm_title = (bm.get("title") or bm.get("key") or "")[:12]
             for mk in bm.get("markets") or []:
                 if mk.get("key") != "h2h":
                     continue
+                bh = bd = ba = None
                 for oc in mk.get("outcomes") or []:
                     nm = (oc.get("name") or "").strip()
                     pr = oc.get("price")
                     if not isinstance(pr, (int, float)) or pr <= 1.0:
                         continue
                     if nm == home:
-                        hs.append(float(pr))
+                        bh = float(pr); hs.append(bh)
                     elif nm == away:
-                        aws.append(float(pr))
+                        ba = float(pr); aws.append(ba)
                     elif nm.lower() == "draw":
-                        ds.append(float(pr))
+                        bd = float(pr); ds.append(bd)
+                if bh and bd and ba and len(b_detail) < 6:
+                    b_detail.append([bm_title, round(bh, 2), round(bd, 2), round(ba, 2)])
         if hs and ds and aws:
             # 计算各机构隐含概率的标准差（百分点），用于冷门预警雷达衡量机构分歧度
             def imp_std(arr):
@@ -76,6 +80,7 @@ def parse_events(events: list, sport_key: str) -> list:
                     round(statistics.median(ds), 2),
                     round(statistics.median(aws), 2),
                 ],
+                "booksDetail": b_detail,
             })
     return out
 

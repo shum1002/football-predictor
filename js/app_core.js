@@ -2269,6 +2269,62 @@ function liteLookup(src, key) {
   const prog = String(m.progress || "");
   return { srcName: "SportStatsAPI", lgCn: sstatsLgCn(m), home: m.home || "", away: m.away || "", homeLogo: m.homeBadge || "", awayLogo: m.awayBadge || "", hs: num(m.hs), as: num(m.as), status: m.status, statusTxt: m.statusTxt || "", minNum: /^\d+$/.test(prog) ? Number(prog) : (m.statusTxt === "HT" ? 45 : null), time: m.time || "", venue: m.venue || "", round: m.round && m.round !== "0" ? String(m.round) : "" };
 }
+function dsPreOddsBoardHtml(homeName, awayName, jcM) {
+  const io = (typeof lookupIntlOdds === "function") ? lookupIntlOdds(homeName, awayName) : null;
+  const eh = lookupElo ? lookupElo(homeName) : null;
+  const ea = lookupElo ? lookupElo(awayName) : null;
+  if (!io && !jcM && !(eh && ea)) return "";
+  let lh = 1.38, la = 1.12;
+  if (eh && ea) {
+    const diff = (eh.elo - ea.elo) / 400;
+    lh = Math.max(0.6, Math.min(2.6, 1.42 * Math.pow(10, diff * 0.45)));
+    la = Math.max(0.5, Math.min(2.4, 1.15 * Math.pow(10, -diff * 0.45)));
+  }
+  const pr = (typeof predict === "function") ? predict(lh, la, jcM ? jcM.rq : null) : null;
+  // 1. 让球指数列
+  let hcpRows = "";
+  if (jcM && jcM.rq != null && Array.isArray(jcM.rqOdds) && jcM.rqOdds.length >= 3) {
+    hcpRows += `<tr><td>竞彩让球</td><td>${esc(jcM.rqOdds[0])}</td><td><b>${jcM.rq > 0 ? "+" + jcM.rq : jcM.rq}</b></td><td>${esc(jcM.rqOdds[2])}</td></tr>`;
+  }
+  if (eh && ea) {
+    const expDiff = Math.max(-2.2, Math.min(2.2, ((eh.elo - ea.elo + 55) / 400) * 1.45));
+    const hcp = Math.round(expDiff * 4) / 4;
+    const hcpStr = hcp === 0 ? "0" : (hcp > 0 ? `-${hcp}` : `+${Math.abs(hcp)}`);
+    hcpRows += `<tr><td>模型亚盘</td><td>0.92</td><td><b>${hcpStr}</b></td><td>0.94</td></tr>`;
+  }
+  // 2. 进球数指数列
+  let ouRows = "";
+  if (pr) {
+    const oOdd = (1 / Math.max(0.15, pr.o25) * 0.94).toFixed(2);
+    const uOdd = (1 / Math.max(0.15, 1 - pr.o25) * 0.94).toFixed(2);
+    ouRows += `<tr><td>模型大小</td><td>${oOdd}</td><td><b>2.5</b></td><td>${uOdd}</td></tr>`;
+  }
+  if (jcM && jcM.tg && typeof jcM.tg === "object") {
+    const s3 = jcM.tg["3"] || jcM.tg["3球"], s2 = jcM.tg["2"] || jcM.tg["2球"];
+    if (s3 && s2) ouRows += `<tr><td>竞彩2/3球</td><td>${esc(s3)}</td><td><b>2~3</b></td><td>${esc(s2)}</td></tr>`;
+  }
+  // 3. 胜平负指数列
+  let euRows = "";
+  if (jcM && Array.isArray(jcM.odds) && jcM.odds.length >= 3) {
+    euRows += `<tr><td>竞彩官方</td><td>${esc(jcM.odds[0])}</td><td>${esc(jcM.odds[1])}</td><td>${esc(jcM.odds[2])}</td></tr>`;
+  }
+  if (io && Array.isArray(io.odds) && io.odds.length >= 3) {
+    euRows += `<tr><td>国际均赔</td><td><b>${io.odds[0].toFixed(2)}</b></td><td><b>${io.odds[1].toFixed(2)}</b></td><td><b>${io.odds[2].toFixed(2)}</b></td></tr>`;
+    if (Array.isArray(io.booksDetail)) {
+      io.booksDetail.slice(0, 5).forEach(b => {
+        euRows += `<tr><td>${esc(b[0])}</td><td>${Number(b[1]).toFixed(2)}</td><td>${Number(b[2]).toFixed(2)}</td><td>${Number(b[3]).toFixed(2)}</td></tr>`;
+      });
+    }
+  }
+  if (pr) {
+    euRows += `<tr><td>模型公平</td><td>${(1/Math.max(0.05, pr.hw)).toFixed(2)}</td><td>${(1/Math.max(0.05, pr.dr)).toFixed(2)}</td><td>${(1/Math.max(0.05, pr.aw)).toFixed(2)}</td></tr>`;
+  }
+  return `<div class="ds-odds-grid">
+    <div class="ds-odds-col"><div class="ds-odds-hd">让球指数</div><table class="ds-odds-tbl"><tr><th>源/机构</th><th>主</th><th>盘口</th><th>客</th></tr>${hcpRows || '<tr><td colspan="4" style="color:var(--mut)">暂无</td></tr>'}</table></div>
+    <div class="ds-odds-col"><div class="ds-odds-hd">进球数指数</div><table class="ds-odds-tbl"><tr><th>源/机构</th><th>大于</th><th>盘口</th><th>小于</th></tr>${ouRows || '<tr><td colspan="4" style="color:var(--mut)">暂无</td></tr>'}</table></div>
+    <div class="ds-odds-col"><div class="ds-odds-hd">胜平负指数</div><table class="ds-odds-tbl"><tr><th>源/机构</th><th>胜</th><th>平</th><th>负</th></tr>${euRows || '<tr><td colspan="4" style="color:var(--mut)">暂无</td></tr>'}</table></div>
+  </div>`;
+}
 function dsMatchInsightsHtml(homeName, awayName, lgCn) {
   let rows = "";
   const eh = lookupElo ? lookupElo(homeName) : null;
@@ -2296,7 +2352,8 @@ function dsMatchInsightsHtml(homeName, awayName, lgCn) {
     const pr = predict(lh, la);
     rows += `<div class="kv"><span>DS 维度预期（大2.5 / 双进 / 预期角球）</span><b>大2.5 ${(pr.o25*100).toFixed(0)}% · 双进 ${(pr.btts*100).toFixed(0)}% · 角球约 ${Math.round(7.5 + (lh + la) * 1.1)} 个</b></div>`;
   }
-  return rows ? `<div class="card"><h3>📊 雷速 / DS 综合指数与攻防态势</h3>${rows}</div>` : `<div class="card"><h3>📊 综合态势</h3><div class="empty">该场暂未匹配到历史 Elo 或国际盘口缓存。</div></div>`;
+  const preBoard = dsPreOddsBoardHtml(homeName, awayName, null);
+  return (rows || preBoard) ? `<div class="card"><h3>📊 雷速 / DS 综合指数与攻防态势</h3>${rows}${preBoard}</div>` : `<div class="card"><h3>📊 综合态势</h3><div class="empty">该场暂未匹配到历史 Elo 或国际盘口缓存。</div></div>`;
 }
 function openLiteMatch(src, key) {
   const _from = curView;

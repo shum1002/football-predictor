@@ -485,3 +485,15 @@ body.ds-mode .ls-card .ls-bot{margin-top:3px;padding-top:3px;border-top:1px dash
   body.ds-mode .ls-card .ls-mid{margin:0}
   body.ds-mode .ls-card .ls-bot{margin:0;padding:0;border:none;justify-content:flex-end;text-align:right;white-space:nowrap}
 }
+
+/* ---------- v165：DS 足球三栏赛前指数对比（让球 / 进球数 / 胜平负） ---------- */
+.ds-odds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:899px){.ds-odds-grid{grid-template-columns:1fr}}
+.ds-odds-col{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ds-odds-hd{font-size:12px;font-weight:700;padding-left:6px;border-left:3px solid var(--grn);margin-bottom:6px}
+.ds-odds-tbl{width:100%;border-collapse:collapse;font-size:11.5px;text-align:center}
+.ds-odds-tbl th{color:var(--mut);font-weight:600;padding:4px 2px;border-bottom:1px solid var(--line)}
+.ds-odds-tbl td{padding:5px 2px;border-bottom:1px solid var(--line2)}
+.ds-odds-tbl tr:last-child td{border-bottom:none}
+.ds-up{color:var(--grn);font-weight:700}
+.ds-dn{color:var(--red);font-weight:700}
