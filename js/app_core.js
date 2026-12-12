@@ -575,6 +575,8 @@ async function renderDoneResults() {
   }
 }
 function applyLiveFilters() {
+  enrichDsRows($("liveList"));
+  enrichDsRows($("todayList"));
   /* v94：F36 赛果标签走独立日期切换区（#doneDateBar/#doneList），不再复用仅含今明两日的 #liveList/#todayList */
   const doneBar = $("doneDateBar"), doneList = $("doneList");
   if (LIVE_TAB === "done") {
@@ -2949,6 +2951,44 @@ function espnXcheckItem(it) {
     return { src: "ESPN", home: hh.team.displayName || "", away: aa.team.displayName || "", score: [hh.score != null ? Number(hh.score) : null, aa.score != null ? Number(aa.score) : null], lg: it.lg.cn, time: it.ev.date };
   } catch (e) { return null; }
 }
+function initLiveLayout() {
+  let mode = "ds";
+  try { mode = localStorage.getItem("fp3_layout") || "ds"; } catch (e) {}
+  document.body.classList.toggle("ds-mode", mode === "ds");
+  const btn = $("btnLayoutMode");
+  if (btn) {
+    btn.classList.toggle("on", mode === "ds");
+    btn.textContent = mode === "ds" ? "📋 DS列表" : "🗂 卡片视图";
+  }
+}
+function toggleLiveLayout() {
+  const isDs = document.body.classList.contains("ds-mode");
+  const next = isDs ? "card" : "ds";
+  try { localStorage.setItem("fp3_layout", next); } catch (e) {}
+  initLiveLayout();
+}
+function enrichDsRows(box) {
+  if (!box) return;
+  box.querySelectorAll(".ls-card").forEach(card => {
+    if (card.dataset.dsEnriched) return;
+    card.dataset.dsEnriched = "1";
+    const st = card.dataset.st || "";
+    const bot = card.querySelector(".ls-bot");
+    if (st === "live") {
+      const stEl = card.querySelector(".ls-top .st");
+      const m = stEl ? (stEl.textContent || "").match(/(\d+)/) : null;
+      const min = m ? Math.min(90, Math.max(1, parseInt(m[1], 10))) : (/HT|中场/.test(stEl ? stEl.textContent : "") ? 45 : 30);
+      const pct = Math.round((min / 90) * 100);
+      const tl = `<span class="ds-tline" title="比赛进程 ${min}'"><span class="ds-pitch"><i style="width:${pct}%"></i></span><span>${min}'</span></span>`;
+      if (bot) bot.insertAdjacentHTML("afterbegin", tl);
+    }
+    const code = card.dataset.code || "";
+    const ana = code
+      ? `<span class="ds-act-ana" onclick="event.stopPropagation();predictJCByCode('${esc(code)}')">析</span>`
+      : `<span class="ds-act-ana">析</span>`;
+    if (bot) bot.insertAdjacentHTML("beforeend", ana);
+  });
+}
 function sortLiveGroupsByImportance(box) {
   if (!box) return;
   const heads = [...box.querySelectorAll(":scope > .lghead")];
@@ -3045,6 +3085,7 @@ async function loadLive() {
         ? (liveItems.length ? espnGroupsHtml(liveItems) : "") + (ssLive.length ? ssGroupsHtml(ssLive) : "") + (tsdbLive.length ? tsdbGroupsHtml(tsdbLive) : "") + (sstatsLive.length ? sstatsGroupsHtml(sstatsLive) : "") + `<p class="note" style="margin-top:6px">免密钥模式：数据源 ESPN（延迟约 1–2 分钟）${ssLive.length ? " + SportScore（长尾联赛补充）" : ""}${tsdbLive.length ? " + TheSportsDB（长尾联赛补充）" : ""}${sstatsLive.length ? " + SportStatsAPI（长尾联赛补充）" : ""}；填入 BSD Token 可解锁 7,500 次/天全量秒级直播。</p>`
         : `<div class="empty">当前暂无进行中的比赛。<br><span class="note">可查看下方今日赛程，或在「⚙️ 接口设置」中填入免费 BSD Token 解锁全球 100+ 联赛实时直播。</span></div>`;
       sortLiveGroupsByImportance(box);
+      enrichDsRows(box);
       LIVE_TOTAL_N = box.querySelectorAll('.ls-card[data-st="live"], .match[data-st="live"]').length;
       applyLiveFilters();
     } catch (e) {
@@ -3180,6 +3221,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   if (html) html += `<p class="note" style="margin-top:6px">更新于 ${new Date().toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" })} · 每分钟自动刷新，异常自动重试</p>`;
   box.innerHTML = html;
   sortLiveGroupsByImportance(box);
+  enrichDsRows(box);
   LIVE_TOTAL_N = box.querySelectorAll('.ls-card[data-st="live"], .match[data-st="live"]').length;
   applyLiveFilters();
   LIVE_OK_AT = Date.now(); LIVE_RETRY_N = 0;

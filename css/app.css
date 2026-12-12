@@ -464,3 +464,24 @@ table.stand td b, table.stand2 td b{font-size:16.5px}
   #liveList,#todayList,#doneList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
   #liveList>.lghead,#todayList>.lghead,#doneList>.lghead,#liveList>.empty,#todayList>.empty,#doneList>.empty,#liveList>.spin,#todayList>.spin,#doneList>.spin{grid-column:1 / -1}
 }
+
+/* ---------- v164：DS足球 + 极简单行高密度「比赛」栏目排版 ---------- */
+.ds-tline{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--mut);vertical-align:middle}
+.ds-pitch{position:relative;width:72px;height:6px;border-radius:999px;background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.35);overflow:hidden}
+.ds-pitch>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#10b981,#34d399);border-radius:999px}
+.ds-pitch::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.45)}
+.ds-act-ana{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--acc-bg);color:var(--acc);cursor:pointer;border:1px solid rgba(56,189,248,.28)}
+.ds-act-ana:hover{filter:brightness(1.12)}
+body.ds-mode #liveList,body.ds-mode #todayList{display:flex;flex-direction:column;gap:4px}
+body.ds-mode #liveList .lghead,body.ds-mode #todayList .lghead{margin:10px 0 4px;padding:6px 10px;border-radius:8px;background:var(--panel2);border-left:3px solid var(--acc)}
+body.ds-mode .ls-card{border-radius:10px;padding:7px 10px;margin:0;box-shadow:none}
+body.ds-mode .ls-card[data-st="live"]{border-left:3px solid var(--red-solid);background:linear-gradient(90deg,rgba(225,29,72,.07),var(--panel) 28%)}
+body.ds-mode .ls-card .ls-mid{gap:6px;margin:2px 0}
+body.ds-mode .ls-card .ls-bot{margin-top:3px;padding-top:3px;border-top:1px dashed var(--line2);font-size:11px}
+@media (min-width:900px){
+  body.ds-mode .ls-card{display:grid;grid-template-columns:175px 1fr 180px;align-items:center;column-gap:12px;padding:7px 14px}
+  body.ds-mode .ls-card .ls-top{margin:0;gap:6px;justify-content:flex-start}
+  body.ds-mode .ls-card .ls-top .r{display:none}
+  body.ds-mode .ls-card .ls-mid{margin:0}
+  body.ds-mode .ls-card .ls-bot{margin:0;padding:0;border:none;justify-content:flex-end;text-align:right;white-space:nowrap}
+}
