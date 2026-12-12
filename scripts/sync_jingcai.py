@@ -563,6 +563,44 @@ def main():
             if _fix and _m.get("league") == "杯赛":
                 _m["league"] = _fix
 
+    # 保留近 36 小时内已开赛的竞彩/北单场次索引，供进行中/已完赛卡片保留「竞」「北」标记
+    now_bj = datetime.now(BJ)
+    cutoff_bj = now_bj - timedelta(hours=36)
+    recent_jc_map = {}
+    if old:
+        for item in (old.get("recentJc") or []):
+            if item and item.get("home") and item.get("away"):
+                recent_jc_map[(item.get("kickoff", "")[:5], item["home"], item["away"])] = item
+        old_days_all = [(old.get("salesDate"), old.get("matches", []))]
+        old_days_all += [(d.get("salesDate"), d.get("matches", [])) for d in old.get("upcomingDays", [])]
+        for sd, ms in old_days_all:
+            if not sd:
+                continue
+            for m in ms:
+                ko = _kickoff_dt(m.get("kickoff", ""), sd)
+                if ko is not None and cutoff_bj <= ko <= now_bj and m.get("home") and m.get("away"):
+                    k = (m.get("kickoff", "")[:5], m["home"], m["away"])
+                    recent_jc_map[k] = {
+                        "code": m.get("code", ""),
+                        "home": m["home"],
+                        "away": m["away"],
+                        "league": m.get("league", ""),
+                        "kickoff": m.get("kickoff", ""),
+                    }
+    # 过滤掉超过 36 小时的旧 recentJc
+    recent_jc = []
+    yr = str(now_bj.year)
+    for item in recent_jc_map.values():
+        ko_str = item.get("kickoff", "")
+        try:
+            ko_dt = datetime.strptime(f"{yr}-{ko_str}", "%Y-%m-%d %H:%M").replace(tzinfo=BJ)
+            if ko_dt > now_bj + timedelta(days=30):
+                ko_dt = ko_dt.replace(year=now_bj.year - 1)
+            if ko_dt >= cutoff_bj:
+                recent_jc.append(item)
+        except Exception:
+            recent_jc.append(item)
+
     def day_label(sd):
         dt = datetime.strptime(sd, "%Y-%m-%d")
         return f"{sd} {WEEK_CN[dt.weekday()]}"
@@ -582,6 +620,7 @@ def main():
         "results": old.get("results", []) if old else [],
         # 5) 北京单场：抓不到保留旧值
         "beidan": (old.get("beidan", []) if old else []),
+        "recentJc": recent_jc,
     }
     try:
         if source == "足彩网":
@@ -590,7 +629,18 @@ def main():
         else:
             bd = parse_beidan(fetch(URL_BEIDAN))
         if bd:
+            # 保留旧 beidan 中今日已开赛但从在售页下线的场次（供「北」标显示）
+            old_bd = old.get("beidan", []) if old else []
+            recent_bd_map = {}
+            for b in (old.get("recentBd") or []):
+                if b and b.get("home") and b.get("away"):
+                    recent_bd_map[(b["home"], b["away"])] = b
+            fresh_bd_keys = {(b.get("home"), b.get("away")) for b in bd if b}
+            for b in old_bd:
+                if b and b.get("home") and b.get("away") and (b["home"], b["away"]) not in fresh_bd_keys:
+                    recent_bd_map[(b["home"], b["away"])] = b
             new["beidan"] = bd
+            new["recentBd"] = list(recent_bd_map.values())[-300:]
         else:
             print("[warn] 北京单场未解析到在售场次，保留旧 beidan", file=sys.stderr)
     except Exception as e:  # noqa: BLE001

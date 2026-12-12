@@ -17,15 +17,19 @@ ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "Mozilla/5.0 football-predictor-live-sync/1.0"}
 
 ESPN_CORE_SLUGS = [
-    ("eng.1", "英超"), ("eng.2", "英冠"),
-    ("esp.1", "西甲"), ("ita.1", "意甲"),
+    ("eng.1", "英超"), ("eng.2", "英冠"), ("eng.3", "英甲"), ("eng.4", "英乙"),
+    ("esp.1", "西甲"), ("esp.2", "西乙"),
+    ("ita.1", "意甲"), ("ita.2", "意乙"),
     ("ger.1", "德甲"), ("ger.2", "德乙"),
-    ("fra.1", "法甲"), ("ned.1", "荷甲"),
-    ("por.1", "葡超"), ("uefa.champions", "欧冠"),
+    ("fra.1", "法甲"), ("fra.2", "法乙"),
+    ("ned.1", "荷甲"), ("ned.2", "荷乙"),
+    ("por.1", "葡超"), ("bel.1", "比甲"), ("tur.1", "土超"), ("sco.1", "苏超"),
+    ("gre.1", "希腊超"), ("den.1", "丹超"), ("sui.1", "瑞士超"), ("aut.1", "奥甲"),
+    ("rus.1", "俄超"), ("uefa.champions", "欧冠"),
     ("uefa.europa", "欧联"), ("uefa.europa.conf", "欧协联"),
-    ("chn.1", "中超"), ("jpn.1", "日职联"),
-    ("aus.1", "澳超"), ("usa.1", "美职联"),
-    ("bra.1", "巴甲"), ("arg.1", "阿甲"),
+    ("chn.1", "中超"), ("jpn.1", "日职联"), ("jpn.2", "日职乙"), ("kor.1", "韩K联"),
+    ("aus.1", "澳超"), ("ksa.1", "沙特联"), ("usa.1", "美职联"),
+    ("mex.1", "墨超"), ("bra.1", "巴甲"), ("arg.1", "阿甲"),
 ]
 
 
@@ -140,11 +144,13 @@ def pull_bsd():
 def main():
     now_utc = datetime.now(timezone.utc)
     cst = now_utc + timedelta(hours=8)
+    d_yesterday = (cst - timedelta(days=1)).strftime("%Y%m%d")
     d_today = cst.strftime("%Y%m%d")
 
     all_matches = []
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [ex.submit(pull_espn_slug, slug, lg_cn, d_today) for slug, lg_cn in ESPN_CORE_SLUGS]
+        futs += [ex.submit(pull_espn_slug, slug, lg_cn, d_yesterday) for slug, lg_cn in ESPN_CORE_SLUGS]
         futs.append(ex.submit(pull_sportscore))
         futs.append(ex.submit(pull_bsd))
         for fut in as_completed(futs):

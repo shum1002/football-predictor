@@ -512,11 +512,14 @@ function toggleFav(key, btn, pairKey) {
   else if (btn) { btn.classList.toggle("on", !cur); btn.textContent = !cur ? "★" : "☆"; }
   if (LIVE_TAB === "fav") applyLiveFilters();
 }
-function fmtKickoff(iso) {
+function fmtKickoff(iso, withDate) {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return String(iso);
-  return d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+  const tm = d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+  if (!withDate) return tm;
+  const p = d.toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).split("-");
+  return p[1].padStart(2, "0") + "-" + p[2].padStart(2, "0") + " " + tm;
 }
 function fmtCountdown(iso) {
   if (!iso) return "";
@@ -597,8 +600,10 @@ function applyLiveFilters() {
   if ($("ttlLive")) $("ttlLive").style.display = (showLiveSec && LIVE_TAB !== "fav") ? "" : "none";
   if ($("liveList")) $("liveList").style.display = showLiveSec ? "" : "none";
   if ($("ttlToday")) $("ttlToday").style.display = (showTodaySec && LIVE_TAB !== "fav") ? "" : "none";
-  /* v75：子标签切换时同步今日分区标题文案（赛果标签下仍写“今日赛程”属文案错配） */
-  if ($("ttlToday")) $("ttlToday").innerHTML = lang === "en" ? (LIVE_TAB === "done" ? "📅 Today's Results" : I18N["ttlToday"]) : (LIVE_TAB === "done" ? "今日赛果。<span class=\"sub\">已完赛场次</span>" : "今日赛程。<span class=\"sub\">全球热门赛事</span>");
+  /* v75：子标签切换时同步今日分区标题文案，并在顶部标注当天具体北京时间日期（00:00 - 23:59） */
+  const _tdP = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).split("-");
+  const _tdStrCn = `${_tdP[0]}年${Number(_tdP[1])}月${Number(_tdP[2])}日`;
+  if ($("ttlToday")) $("ttlToday").innerHTML = lang === "en" ? (LIVE_TAB === "done" ? `📅 Today's Results (${_tdP[1]}-${_tdP[2]})` : `📅 Today's Schedule (${_tdP[0]}-${_tdP[1]}-${_tdP[2]} 00:00-23:59)`) : (LIVE_TAB === "done" ? `今日赛果。<span class="sub">${_tdStrCn} · 已完赛场次</span>` : `今日赛程。<span class="sub">${_tdStrCn}（00:00 - 23:59 北京时间）</span>`);
   if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
   /* v96：N1 筛选覆盖缓存兜底行——loadToday 缓存分支渲染 .match 行（此前只有 .ls-card 被筛选，今日赛程区点筛选无反应） */
   document.querySelectorAll("#liveList .ls-card, #todayList .ls-card, #liveList .match, #todayList .match").forEach(card => {
@@ -613,7 +618,7 @@ function applyLiveFilters() {
     /* v109：N1/N61 热门/竞彩筛选同样作用于进行中区（此前只滤赛程区，进行中区 3 场非竞彩比赛纹丝不动，筛选形同虚设）。
        v107 N108 的豁免改为由下方筛选感知空态承接：全被滤掉时显示「当前筛选下暂无比赛」，分区不静默消失 */
     if (LIVE_FILTER === "hot" && !hot) ok = false;
-    if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k]) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“单”标）不再混入 */
+    if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k] && !card.querySelector(".sq:not(.bd)")) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“北”标）不再混入 */
     card.style.display = ok ? "" : "none";
   });
   /* v153：分组头（.lghead）同步更新过滤后的可见场次数，无可见场次则隐藏 */
@@ -672,7 +677,9 @@ function bsdRow(ev, lgLabel, hot) {
   const pinB = (typeof jcPinFor === "function") ? jcPinFor(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"), ev.event_date ? new Date(ev.event_date).getTime() : 0) : null; /* v106：N69/N71 竞彩钉 */
   const koPast = pinB ? Date.now() - pinB.koMs > 30 * 60 * 1000 : (ev.event_date ? Date.now() - new Date(ev.event_date).getTime() > 30 * 60 * 1000 : false); /* v46：已过开赛时间仍未开赛，标待定 */
   const stTxt = isLive ? (minB != null ? `${minB}'` : (periodCn(ev.period) || "直播")) : (isDone ? "完" : (koPast ? "待定" : "未"));
-  const ko = pinB ? fmtKickoff(pinB.koISO) : fmtKickoff(ev.event_date);
+  const koIsoB = pinB ? pinB.koISO : ev.event_date;
+  const koMsB = koIsoB ? new Date(koIsoB).getTime() : 0;
+  const ko = fmtKickoff(koIsoB, stType !== "live");
   const lgShow = pinB ? lgCnCanon(pinB.league) : (lgLabel || "赛事");
   const st = BSD_LIVE_STATS[ev.id];
   const ckH = st ? st.h.ck : (ev.home_corner_kicks ?? ev.home_corners), ckA = st ? st.a.ck : (ev.away_corner_kicks ?? ev.away_corners);
@@ -689,7 +696,7 @@ function bsdRow(ev, lgLabel, hot) {
   const lpHtml = isLive ? liveProbBar(minB != null ? minB : (sanB.min != null ? sanB.min : 45), ev.home_score, ev.away_score, rcH, rcA) : "";
   const botParts = [htS, ckS, cdS].filter(Boolean);
   const tagsHtml = jcTagsHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away")) + (isLive ? xcheckMarkHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away")) : ""); /* v152：双源校验标记 */
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkB)}" data-hot="${hotB ? "1" : "0"}" data-th="${esc(tcn(bsdTeamName(ev, "home")))}" data-ta="${esc(tcn(bsdTeamName(ev, "away")))}" onclick="openBsdMatch(${ev.id})">
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMsB || 0}" data-fkey="${fkey}" data-pk="${esc(pkB)}" data-hot="${hotB ? "1" : "0"}" data-th="${esc(tcn(bsdTeamName(ev, "home")))}" data-ta="${esc(tcn(bsdTeamName(ev, "away")))}" onclick="openBsdMatch(${ev.id})">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
@@ -1047,8 +1054,9 @@ async function loadLiveBSD() {
   return bsdFetch("/api/v2/events/live/");
 }
 async function loadTodayBSD() {
+  const dPrev = ymd(new Date(Date.now() - 864e5));
   const d = ymd(new Date());
-  return bsdFetch(`/api/v2/events/?date_from=${d}&date_to=${d}&limit=120`);
+  return bsdFetch(`/api/v2/events/?date_from=${dPrev}&date_to=${d}&limit=200`);
 }
 async function bsdTodayGroupsHtml(items) {
   const leagues = await bsdLeagues();
@@ -1357,47 +1365,114 @@ function buildJcLgOv(j) {
   (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(add));
   (j.results || []).forEach(add);
 }
-async function loadJcTags(){ try{ const r = await fetch(dynUrl("matches.json?t=" + Date.now())); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) { map[m.home + "|" + m.away] = m.code || ""; /* v94：F30 同存英文键（主客双序），jcTagsHtml 按英文键兜底，避免 tcn 写法差异丢「竞」「单」标 */ try { const eh = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.home) : m.home), ea = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.away) : m.away); if (eh && ea) { map[eh + "|" + ea] = m.code || ""; map[ea + "|" + eh] = m.code || ""; } } catch (e2) {} } }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m));
-/* v55：竞彩/北单中文名有全称与简称两种写法（PSV埃因霍温/埃因霍温、LASK林茨/林茨、南安普敦/南安普顿、皇家贝蒂斯/贝蒂斯），按英文名展开全部中文别名组合建索引，避免比赛列表丢“竞”“单”红标 */
-try {
-  const normK55 = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-  const aliasByEn55 = {};
-  Object.entries(TEAM_EN).forEach(([cn, en]) => { const k = normK55(en); if (!k) return; (aliasByEn55[k] = aliasByEn55[k] || []).push(cn); });
-  const stripPre55 = cn => String(cn).replace(/^[A-Za-z0-9 .'\-\/]+/, "");
-  const cnAliases55 = cn => {
-    const out = [cn];
-    let en = TEAM_EN[cn];
-    if (!en) { const zh = stripPre55(cn); if (zh && zh !== cn) en = TEAM_EN[zh]; }
-    if (en) { (aliasByEn55[normK55(en)] || []).forEach(c => { if (!out.includes(c)) out.push(c); }); const t = tcn(en); if (t && !out.includes(t)) out.push(t); }
-    return out;
-  };
-  [JC_TAGS, BD_TAGS].forEach(map => {
-    const extra = {};
-    Object.entries(map).forEach(([k, v]) => { const sp = k.split("|"); cnAliases55(sp[0]).forEach(hh => cnAliases55(sp[1]).forEach(aa => { const kk = hh + "|" + aa; if (!(kk in map)) extra[kk] = v; })); });
-    Object.assign(map, extra);
-  });
-} catch (e) {}
-try { if (typeof scheduleLiveRefresh === "function") scheduleLiveRefresh(); } catch(e){} }catch(e){} }
+let _JC_TAGS_P = null;
+const JC_CN_ALIAS = {
+  "埃尔沃斯堡": "埃尔弗斯贝格", "埃尔弗斯贝格": "埃尔沃斯堡",
+  "首尔衣恋": "首尔依恋", "首尔依恋": "首尔衣恋",
+  "帕德博恩": "帕德博恩07", "帕德博恩07": "帕德博恩",
+  "纽卡斯尔": "纽卡斯尔联", "纽卡斯尔联": "纽卡斯尔",
+  "比尔森": "比尔森胜利", "比尔森胜利": "比尔森",
+  "塞尔塔": "维戈塞尔塔", "维戈塞尔塔": "塞尔塔",
+  "光州": "光州FC", "光州FC": "光州"
+};
+function jcNormCn(s) {
+  let t = String(s || "").trim();
+  if (JC_CN_ALIAS[t]) t = JC_CN_ALIAS[t];
+  return t.replace(/\s+/g, "").replace(/(?:FC|CF|SC|AFC)$/i, "").replace(/(?:07|04|1899|1907|1969|05)$/g, "");
+}
+async function loadJcTags(){
+  if (_JC_TAGS_P) return _JC_TAGS_P;
+  _JC_TAGS_P = (async () => {
+    try{
+      const r = await fetch(dynUrl("matches.json?t=" + Date.now()));
+      if(!r.ok) return;
+      const j = await r.json();
+      const put = (map, m) => {
+        if (!m || !m.home || !m.away) return;
+        const code = m.code || "";
+        map[m.home + "|" + m.away] = code;
+        const nh = jcNormCn(m.home), na = jcNormCn(m.away);
+        if (nh && na) { if (!(nh + "|" + na in map)) map[nh + "|" + na] = code; }
+        const ah = JC_CN_ALIAS[m.home], aa = JC_CN_ALIAS[m.away];
+        if (ah || aa) {
+          const h2 = ah || m.home, a2 = aa || m.away;
+          if (!(h2 + "|" + a2 in map)) map[h2 + "|" + a2] = code;
+        }
+        try {
+          const eh = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.home) : m.home);
+          const ea = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.away) : m.away);
+          if (eh && ea) {
+            map[eh + "|" + ea] = code; map[ea + "|" + eh] = code;
+            const eh2 = eh.replace(/\d+$/g, ""), ea2 = ea.replace(/\d+$/g, "");
+            if (eh2 && ea2) { if (!(eh2 + "|" + ea2 in map)) map[eh2 + "|" + ea2] = code; if (!(ea2 + "|" + eh2 in map)) map[ea2 + "|" + eh2] = code; }
+          }
+        } catch (e2) {}
+      };
+      (j.matches || []).forEach(m => put(JC_TAGS, m));
+      (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m)));
+      (j.recentJc || []).forEach(m => put(JC_TAGS, m));
+      (j.results || []).forEach(m => put(JC_TAGS, m));
+      (j.beidan || []).forEach(m => put(BD_TAGS, m));
+      (j.recentBd || []).forEach(m => put(BD_TAGS, m));
+      try {
+        const normK55 = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+        const aliasByEn55 = {};
+        const addAlias55 = (cn, en) => {
+          const k = normK55(en); if (k) (aliasByEn55[k] = aliasByEn55[k] || []).push(cn);
+          const k2 = teamKeyEn(en); if (k2) (aliasByEn55[k2] = aliasByEn55[k2] || []).push(cn);
+          const k3 = k2.replace(/\d+$/g, ""); if (k3) (aliasByEn55[k3] = aliasByEn55[k3] || []).push(cn);
+        };
+        Object.entries(TEAM_EN).forEach(([cn, en]) => addAlias55(cn, en));
+        if (typeof TEAM_CN !== "undefined") Object.entries(TEAM_CN).forEach(([en, cn]) => addAlias55(cn, en));
+        const stripPre55 = cn => String(cn).replace(/^[A-Za-z0-9 .'\-\/]+/, "");
+        const cnAliases55 = cn => {
+          const out = [cn];
+          if (JC_CN_ALIAS[cn] && !out.includes(JC_CN_ALIAS[cn])) out.push(JC_CN_ALIAS[cn]);
+          const nc = jcNormCn(cn); if (nc && !out.includes(nc)) out.push(nc);
+          let en = TEAM_EN[cn];
+          if (!en) { const zh = stripPre55(cn); if (zh && zh !== cn) en = TEAM_EN[zh]; }
+          if (en) {
+            [normK55(en), teamKeyEn(en), teamKeyEn(en).replace(/\d+$/g, "")].forEach(k => {
+              (aliasByEn55[k] || []).forEach(c => { if (!out.includes(c)) out.push(c); });
+            });
+            const t = tcn(en); if (t && !out.includes(t)) out.push(t);
+          }
+          return out;
+        };
+        [JC_TAGS, BD_TAGS].forEach(map => {
+          const extra = {};
+          Object.entries(map).forEach(([k, v]) => { const sp = k.split("|"); cnAliases55(sp[0]).forEach(hh => cnAliases55(sp[1]).forEach(aa => { const kk = hh + "|" + aa; if (!(kk in map)) extra[kk] = v; })); });
+          Object.assign(map, extra);
+        });
+      } catch (e) {}
+      try { if (typeof scheduleLiveRefresh === "function") scheduleLiveRefresh(); } catch(e){}
+    }catch(e){}
+  })();
+  return _JC_TAGS_P;
+}
 loadJcTags();
 let _liveRefreshTimer = 0;
 function scheduleLiveRefresh() {
-  if (typeof curView === "undefined" || curView !== "live") return;
+  const vl = $("view-live");
+  if (!vl || vl.style.display === "none") return;
   clearTimeout(_liveRefreshTimer);
   _liveRefreshTimer = setTimeout(() => {
-    try { if (curView === "live") { loadLive(); loadToday(); } } catch (e) {}
+    try { const vl2 = $("view-live"); if (vl2 && vl2.style.display !== "none") { loadLive(); loadToday(); } } catch (e) {}
   }, 180);
 }
 if (window.zhTranslator) { window.zhTranslator.init().then(() => { scheduleLiveRefresh(); }).catch(() => {}); }
-/* v94：F30 竞标判定三路兜底——中文键正序、中文键逆序、英文键双序（tcn 写法差异/主客互换不再丢「竞」「单」标） */
+/* v94：F30 竞标判定多路兜底——中文键正序、中文键逆序、归一化中文键、英文键双序（tcn 写法差异/主客互换不再丢「竞」「北」标） */
 function jcTagsHtml(homeEn, awayEn){
   const cH = tcn(homeEn), cA = tcn(awayEn);
+  const nH = jcNormCn(cH), nA = jcNormCn(cA);
   const eH = teamKeyEn(homeEn), eA = teamKeyEn(awayEn);
-  const keys = [cH + "|" + cA, cA + "|" + cH, eH + "|" + eA, eA + "|" + eH];
+  const eH2 = eH.replace(/\d+$/g, ""), eA2 = eA.replace(/\d+$/g, "");
+  const keys = [cH + "|" + cA, cA + "|" + cH, nH + "|" + nA, nA + "|" + nH, eH + "|" + eA, eA + "|" + eH, eH2 + "|" + eA2, eA2 + "|" + eH2].filter(k => k !== "|");
   let s = "";
   const jcK = keys.find(k => k in JC_TAGS);
   if (jcK) s += `${JC_TAGS[jcK] ? `<span class="tagcode">${esc(JC_TAGS[jcK])}</span>` : ""}<span class="sq" title="当日竞足">竞</span>`;
   const bdK = keys.find(k => k in BD_TAGS);
-  if (bdK) s += `<span class="sq bd" title="北京单场">单</span>`;
+  if (bdK) s += `<span class="sq bd" title="北京单场">北</span>`;
   return s;
 }
 function jcName(cn){ cn = cnDisp(cn); const en = TEAM_EN[cn] || ""; return esc(cn) + (lang !== "en" && en && en !== cn ? `<span class="tn-en">${esc(en)}</span>` : ""); }
@@ -1504,7 +1579,9 @@ function matchRow(f, from) {
     const stType = isLive ? "live" : (isFin ? "done" : "sched");
     const koPast = pinM ? Date.now() - pinM.koMs > 30 * 60 * 1000 : (f.fixture.date ? Date.now() - new Date(f.fixture.date).getTime() > 30 * 60 * 1000 : false); /* v46：已过开赛时间仍未开赛，标待定 */
     const stTxt = isLive ? `${elAdj || ""}'` : (isFin ? "完" : (koPast ? "待定" : "未"));
-    const ko = pinM ? fmtKickoff(pinM.koISO) : fmtKickoff(f.fixture.date);
+    const koIsoM = pinM ? pinM.koISO : f.fixture.date;
+    const koMsM = koIsoM ? new Date(koIsoM).getTime() : 0;
+    const ko = fmtKickoff(koIsoM, stType !== "live");
     const lgShow = pinM ? lgCnCanon(pinM.league) : leagueCN(f.league);
     const ht = f.score && f.score.halftime;
     const htS = (ht && ht.home != null && ht.away != null) ? `半:${ht.home}-${ht.away}` : "";
@@ -1517,7 +1594,7 @@ function matchRow(f, from) {
     const lpHtml = isLive ? liveProbBar(elAdj != null ? Math.min(elAdj, 90) : 45, g.home, g.away, afCards(f).h.r, afCards(f).a.r) : ""; /* v107：N92 概率条与分钟数同取守卫后的 elAdj（此前取原始 elapsed，与 sub 的 elAdj 漂移） */
     const botParts = [htS, ckS, cdS].filter(Boolean);
     const tagsHtml = jcTagsHtml(h.name, a.name) + (isLive ? xcheckMarkHtml(h.name, a.name) : ""); /* v152：双源校验标记 */
-    return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkM)}" data-hot="${pinM ? (jcLeagueHot(pinM.league) === "1" ? "1" : "0") : (HOT.includes(f.league.id) ? "1" : "0")}" data-th="${esc(tcn(h.name))}" data-ta="${esc(tcn(a.name))}" onclick="openMatch(${f.fixture.id},'live','${isLive ? "events" : "predict"}')">
+    return `<div class="ls-card" data-st="${stType}" data-ko="${koMsM || 0}" data-fkey="${fkey}" data-pk="${esc(pkM)}" data-hot="${pinM ? (jcLeagueHot(pinM.league) === "1" ? "1" : "0") : (HOT.includes(f.league.id) ? "1" : "0")}" data-th="${esc(tcn(h.name))}" data-ta="${esc(tcn(a.name))}" onclick="openMatch(${f.fixture.id},'live','${isLive ? "events" : "predict"}')">
       <div class="ls-top">
         <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
         <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
@@ -1853,7 +1930,7 @@ async function fetchEspnBoardInner(force) {
     const part = await Promise.all(batch.map(async lg => {
       try {
         const byId = {};
-        const urls = [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
+        const urls = [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(-1)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
         for (const u of urls) {
           const r = await fetchT(u, {}, 3500);
           if (!r.ok) continue;
@@ -2080,9 +2157,11 @@ function ssRow(m) {
   const lpHtml = isLive ? liveProbBar(minNumG != null ? minNumG : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinS ? pinS.koISO : m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkS)}" data-hot="${pinS ? jcLeagueHot(pinS.league) : jcLeagueHot(ssCompCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ss','${esc(fkey)}')">
+  const koIsoS = pinS ? pinS.koISO : m.time;
+  const koMsS = koIsoS ? new Date(koIsoS).getTime() : 0;
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMsS || 0}" data-fkey="${esc(fkey)}" data-pk="${esc(pkS)}" data-hot="${pinS ? jcLeagueHot(pinS.league) : jcLeagueHot(ssCompCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ss','${esc(fkey)}')">
     <div class="ls-top">
-      <div class="l"><span class="lg">${esc(pinS ? lgCnCanon(pinS.league) : ssCompCn(m))}</span><span class="ko">${esc(pinS ? fmtKickoff(pinS.koISO) : fmtKickoff(m.time))}</span></div>
+      <div class="l"><span class="lg">${esc(pinS ? lgCnCanon(pinS.league) : ssCompCn(m))}</span><span class="ko">${esc(fmtKickoff(koIsoS, stType !== "live"))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
       <div class="r"><span class="ls-tag">详情</span></div>
     </div>
@@ -2148,9 +2227,11 @@ function tsdbRow(m) {
   const lpHtml = isLive ? liveProbBar(minNumT != null ? minNumT : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinT ? pinT.koISO : m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkT)}" data-hot="${pinT ? jcLeagueHot(pinT.league) : jcLeagueHot(lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('tsdb','${esc(fkey)}')">
+  const koIsoT = pinT ? pinT.koISO : m.time;
+  const koMsT = koIsoT ? new Date(koIsoT).getTime() : 0;
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMsT || 0}" data-fkey="${esc(fkey)}" data-pk="${esc(pkT)}" data-hot="${pinT ? jcLeagueHot(pinT.league) : jcLeagueHot(lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('tsdb','${esc(fkey)}')">
     <div class="ls-top">
-      <div class="l"><span class="lg">${esc(pinT ? lgCnCanon(pinT.league) : lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}</span><span class="ko">${esc(pinT ? fmtKickoff(pinT.koISO) : fmtKickoff(m.time))}</span></div>
+      <div class="l"><span class="lg">${esc(pinT ? lgCnCanon(pinT.league) : lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}</span><span class="ko">${esc(fmtKickoff(koIsoT, stType !== "live"))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
       <div class="r"><span class="ls-tag">详情</span></div>
     </div>
@@ -2223,9 +2304,11 @@ function sstatsRow(m) {
   const lpHtml = isLive ? liveProbBar(minNumA != null ? minNumA : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinA ? pinA.koISO : m.time) : "";
   const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkA)}" data-hot="${pinA ? jcLeagueHot(pinA.league) : jcLeagueHot(sstatsLgCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ssapi','${esc(fkey)}')">
+  const koIsoA = pinA ? pinA.koISO : m.time;
+  const koMsA = koIsoA ? new Date(koIsoA).getTime() : 0;
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMsA || 0}" data-fkey="${esc(fkey)}" data-pk="${esc(pkA)}" data-hot="${pinA ? jcLeagueHot(pinA.league) : jcLeagueHot(sstatsLgCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ssapi','${esc(fkey)}')">
     <div class="ls-top">
-      <div class="l"><span class="lg">${esc(pinA ? lgCnCanon(pinA.league) : sstatsLgCn(m))}</span><span class="ko">${esc(pinA ? fmtKickoff(pinA.koISO) : fmtKickoff(m.time))}</span></div>
+      <div class="l"><span class="lg">${esc(pinA ? lgCnCanon(pinA.league) : sstatsLgCn(m))}</span><span class="ko">${esc(fmtKickoff(koIsoA, stType !== "live"))}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
       <div class="r"><span class="ls-tag">详情</span></div>
     </div>
@@ -2809,7 +2892,9 @@ function espnCardRow(item) {
   const pinE = (typeof jcPinFor === "function") ? jcPinFor(home.team && home.team.displayName || "", away.team && away.team.displayName || "", ev.date ? new Date(ev.date).getTime() : 0) : null; /* v106：N69/N71 竞彩钉 */
   const koPast = pinE ? Date.now() - pinE.koMs > 30 * 60 * 1000 : (ev.date ? Date.now() - new Date(ev.date).getTime() > 30 * 60 * 1000 : false); /* v46：已过开赛时间仍未开赛，标待定 */
   const stTxt = isLive ? (clock || "进行中") : (isDone ? "完" : (koPast ? "待定" : "未"));
-  const ko = pinE ? fmtKickoff(pinE.koISO) : fmtKickoff(ev.date);
+  const koIsoE = pinE ? pinE.koISO : ev.date;
+  const koMsE = koIsoE ? new Date(koIsoE).getTime() : 0;
+  const ko = fmtKickoff(koIsoE, stType !== "live");
   const lgShow = pinE ? lgCnCanon(pinE.league) : lgCn;
   const hs = home.score != null ? Number(home.score) : null;
   const as = away.score != null ? Number(away.score) : null;
@@ -2821,7 +2906,7 @@ function espnCardRow(item) {
   const lpHtml = isLive ? liveProbBar(minNum, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinE ? pinE.koISO : ev.date) : "";
   const tagsHtml = jcTagsHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "") + (isLive ? xcheckMarkHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "") : ""); /* v152：双源校验标记 */
-  return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkE)}" data-hot="${pinE ? (jcLeagueHot(pinE.league) === "1" ? "1" : "0") : (HOT.includes(lg.id) ? "1" : "0")}" data-th="${esc(espnTeamCn(home.team))}" data-ta="${esc(espnTeamCn(away.team))}" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMsE || 0}" data-fkey="${fkey}" data-pk="${esc(pkE)}" data-hot="${pinE ? (jcLeagueHot(pinE.league) === "1" ? "1" : "0") : (HOT.includes(lg.id) ? "1" : "0")}" data-th="${esc(espnTeamCn(home.team))}" data-ta="${esc(espnTeamCn(away.team))}" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
       <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
@@ -2859,7 +2944,7 @@ function jcLiveRow(m) {
   const fk = "jc:" + m.code;
   const pkJ = (typeof favPairKey === "function") ? favPairKey(m.home, m.away, koMs) : ""; /* v106：N74 收藏对键 */
   const isFav = (typeof favHas === "function") ? favHas(fk, pkJ) : FAV_MATCHES.has(fk);
-  return `<div class="ls-card" data-st="sched" data-fkey="${esc(fk)}" data-pk="${esc(pkJ)}" data-hot="${jcLeagueHot(m.league)}" data-th="${esc(m.home)}" data-ta="${esc(m.away)}" data-code="${esc(m.code)}" onclick="predictJCByCode('${esc(m.code)}')">
+  return `<div class="ls-card" data-st="sched" data-ko="${koMs || 0}" data-fkey="${esc(fk)}" data-pk="${esc(pkJ)}" data-hot="${jcLeagueHot(m.league)}" data-th="${esc(m.home)}" data-ta="${esc(m.away)}" data-code="${esc(m.code)}" onclick="predictJCByCode('${esc(m.code)}')">
     <div class="ls-top">
       <div class="l"><span class="code">${esc(m.code)}</span><span class="lg">${esc(lgCnCanon(m.league))}</span><span class="ko">${esc(m.kickoff)}</span></div>
       <div class="st">${koPast ? "待定" : "未"}</div>
@@ -3078,13 +3163,12 @@ function enrichDsRows(box) {
 function sortLiveGroupsByImportance(box) {
   if (!box) return;
   const heads = [...box.querySelectorAll(":scope > .lghead")];
-  if (!heads.length) return;
   const LG_PRIO = [
-    "世界杯","欧洲杯","世预赛","欧国联","美洲杯","亚洲杯","世俱杯",
-    "欧冠","欧联","欧协联","亚冠","解放者杯","南美杯",
+    "世界杯","欧洲杯","美洲杯","亚洲杯","非洲杯","世俱杯","世预赛","欧国联","女足世界杯","奥运会",
+    "欧冠","欧联","欧协联","亚冠","亚冠二级","解放者杯","南美杯","中北美冠",
     "英超","西甲","意甲","德甲","法甲",
-    "荷甲","葡超","英冠","德乙","西乙","意乙","法乙","比甲","土超","苏超","瑞士超","奥甲","丹超","瑞典超","挪超","俄超","希腊超","捷克甲","波兰超",
-    "中超","日职","日职联","日乙","韩职","澳超","沙特联","美职","美职联","墨超","巴甲","阿甲"
+    "荷甲","葡超","比甲","土超","苏超","英冠","德乙","西乙","意乙","法乙","荷乙","希腊超","瑞士超","奥甲","丹超","瑞典超","挪超","俄超","捷克甲","波兰甲","波兰超",
+    "中超","日职联","日职","韩K联","韩职","澳超","沙特联","美职联","美职","巴甲","阿甲","墨超","日乙","日职乙"
   ];
   const lgRank = title => {
     const t = String(title || "");
@@ -3109,21 +3193,30 @@ function sortLiveGroupsByImportance(box) {
     cards.sort((a, b) => (isJcCard(b) ? 1 : 0) - (isJcCard(a) ? 1 : 0));
     const hasJc = cards.some(isJcCard) ? 0 : 1;
     const rank = lgRank(h.textContent);
-    return { h, cards, hasJc, rank };
+    return { type: "group", h, cards, hasJc, rank };
   });
-  groups.sort((a, b) => a.hasJc - b.hasJc || a.rank - b.rank);
   const notes = [...box.querySelectorAll(":scope > p.note")];
-  /* v169：雷速巡检 13:31 修复——BSD 直播卡为无 .lghead 分组头的平铺卡（bsdGroupsHtml 不生成分组头），
-     此前重组 DOM 时只回填分组卡+note，平铺卡被整批丢弃（20 张剩 16 张，澳超/日职联/韩K联消失且不恢复）。
-     未归组卡片（及 .empty 空态）必须保留并置顶。 */
   const grouped = new Set();
   groups.forEach(g => g.cards.forEach(c => grouped.add(c)));
-  const orphans = [...box.children].filter(el => !grouped.has(el) && !el.classList.contains("lghead") && !notes.includes(el));
+  const orphans = [...box.children]
+    .filter(el => !grouped.has(el) && !el.classList.contains("lghead") && !notes.includes(el))
+    .map(c => {
+      const lgEl = c.querySelector(".ls-top .lg");
+      const rank = lgEl ? lgRank(lgEl.textContent) : (c.classList.contains("empty") ? -1 : 999);
+      const hasJc = isJcCard(c) ? 0 : 1;
+      return { type: "orphan", c, hasJc, rank };
+    });
+  /* 正在进行严格按国际赛事知名度（五大联赛 / 国际赛事优先）排序，同级再按竞彩/北单优先 */
+  const units = [...orphans, ...groups];
+  units.sort((a, b) => a.rank - b.rank || a.hasJc - b.hasJc);
   const frag = document.createDocumentFragment();
-  orphans.forEach(c => frag.appendChild(c));
-  groups.forEach(g => {
-    frag.appendChild(g.h);
-    g.cards.forEach(c => frag.appendChild(c));
+  units.forEach(u => {
+    if (u.type === "orphan") {
+      frag.appendChild(u.c);
+    } else {
+      frag.appendChild(u.h);
+      u.cards.forEach(c => frag.appendChild(c));
+    }
   });
   notes.forEach(p => frag.appendChild(p));
   box.innerHTML = "";
@@ -3131,6 +3224,7 @@ function sortLiveGroupsByImportance(box) {
 }
 async function loadLive() {
   const box = $("liveList");
+  await loadJcTags().catch(() => {});
   if (!getBsdKey() && !hasKey()) {
     if (typeof loadJC === "function") await loadJC().catch(() => {}); /* v106：N69 无 Key 分支暖竞彩数据，供 espnCardRow 竞彩钉 */
     try {
@@ -3320,8 +3414,26 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   LIVE_OK_AT = Date.now(); LIVE_RETRY_N = 0;
   try { localStorage.setItem("fp3_livehtml", JSON.stringify({ t: LIVE_OK_AT, h: html })); } catch (e) {}
 }
+function sortTodayChronologically(box) {
+  if (!box) return;
+  const cards = [...box.querySelectorAll(":scope > .ls-card, :scope > .match")];
+  if (!cards.length) return;
+  const notes = [...box.querySelectorAll(":scope > p.note")];
+  cards.sort((a, b) => {
+    const ka = Number(a.dataset.ko || 0) || 9e15;
+    const kb = Number(b.dataset.ko || 0) || 9e15;
+    if (ka !== kb) return ka - kb;
+    return (b.dataset.hot === "1" ? 1 : 0) - (a.dataset.hot === "1" ? 1 : 0);
+  });
+  const frag = document.createDocumentFragment();
+  cards.forEach(c => frag.appendChild(c));
+  notes.forEach(p => frag.appendChild(p));
+  box.innerHTML = "";
+  box.appendChild(frag);
+}
 async function loadToday() {
   const box = $("todayList");
+  await loadJcTags().catch(() => {});
   let afList = [], bsdList = [], afErr = null;
   if (getBsdKey() && BSD_OK !== false) {
     try { bsdList = await loadTodayBSD(); } catch (e) {}
@@ -3339,8 +3451,7 @@ async function loadToday() {
         /* v46：今日赛程只放未开赛/已完赛，进行中场次归「正在进行」区，避免同一场在两区重复出现 */
         /* v77：记分板扩围后含多日场次，今日赛程只保留北京时间今日+明日两日（晚间看球场景下今晚欧战多在次日凌晨开赛），昨日完赛不再混入 */
         const _td = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
-        const _tm = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
-        const schedItems = espnItems.filter(it => { const dd = cstDay(it.ev.date); if (dd !== _td && dd !== _tm) return false; const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state; if (st2 !== "in") return true; return !sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live || liveWallDone(it.ev.date, it.lg.cn); }); /* v93：F25/⑤ 挂钟已完赛的场次归入今日赛程（按完赛渲染），不在两区同时消失 */
+        const schedItems = espnItems.filter(it => { const dd = cstDay(it.ev.date); if (dd !== _td) return false; const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state; if (st2 !== "in") return true; return !sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live || liveWallDone(it.ev.date, it.lg.cn); }); /* 严格限制为北京时间当天 00:00-23:59 */
         /* v60：ESPN 按联赛拉取记分板，个别杯赛（如洲际杯）源站偶发漏回，在售竞彩场次会因此在比赛列表缺席（F12：周三001 帕尔梅拉斯-托卢卡缺失，竞彩筛选只剩 9 场）；用 matches.json 当日竞彩场次补齐 ESPN 未覆盖场次（中/英文双键去重，防重复），点卡片进预测 */
         let jcMiss = [];
         try {
@@ -3350,7 +3461,7 @@ async function loadToday() {
           const keysOf = (h, a) => { const out = [keyN(h) + "|" + keyN(a)]; const sh = stripPre(h), sa = stripPre(a); if (sh && sa) out.push(keyN(sh) + "|" + keyN(sa)); return out; };
           const seenK = new Set();
           schedItems.forEach(it => { const comp = it.ev.competitions && it.ev.competitions[0]; if (!comp) return; const cs = comp.competitors || []; const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1]; if (!hh || !aa || !hh.team || !aa.team) return; keysOf(espnTeamCn(hh.team), espnTeamCn(aa.team)).forEach(k => seenK.add(k)); keysOf(hh.team.displayName, aa.team.displayName).forEach(k => seenK.add(k)); ssKeysOf(espnTeamCn(hh.team), espnTeamCn(aa.team)).forEach(k => seenK.add(k)); ssKeysOf(hh.team.displayName, aa.team.displayName).forEach(k => seenK.add(k)); });
-          (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away)), ...ssKeysOf(m.home, m.away), ...ssKeysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } }); /* v106：N74 同上，无 Key 分支亦然 */
+          (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const km = jcKickoffMs(m); if (km && ymd(new Date(km)) !== _td) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away)), ...ssKeysOf(m.home, m.away), ...ssKeysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } }); /* v106：N74 同上，仅保留当天 00:00-23:59 */
         } catch (e) {}
         /* v79：SportScore 补齐 ESPN 无覆盖联赛的今日完赛/未开赛场次（印尼超/柬杯等），进行中场次已在上方直播区 */
         let ssExtra = [];
@@ -3361,13 +3472,14 @@ async function loadToday() {
           schedItems.forEach(it => { const comp = it.ev.competitions && it.ev.competitions[0]; if (!comp) return; const cs = comp.competitors || []; const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1]; if (hh && aa && hh.team && aa.team) { ssKeysOf(hh.team.displayName, aa.team.displayName).forEach(k => ssSeen.add(k)); ssKeysOf(espnTeamCn(hh.team), espnTeamCn(aa.team)).forEach(k => ssSeen.add(k)); liteSeedKeys(ssSeen, it.lg.cn, hh.team.displayName, aa.team.displayName, it.ev.date); } });
           jcMiss.forEach(m => { ssKeysOf(m.home, m.away).forEach(k => ssSeen.add(k)); liteKeysOf(m.league || "", m.home, m.away, jcKickoffMs(m) ? new Date(jcKickoffMs(m)).toISOString() : m.kickoff).forEach(k => ssSeen.add(k)); /* v107：N79 补齐去重此前传 "MM-DD HH:mm" 字符串，cstDay 解析失败致 lite 键为空、005 补齐卡漏不掉 */ });
           const ssAll = await fetchSportScore();
-          ssExtra = ssPick(ssAll, "finished", ssSeen).concat(ssPick(ssAll, "upcoming", ssSeen)).filter(m => { const dd = cstDay(m.time); return dd === _td || dd === _tm; });
+          ssExtra = ssPick(ssAll, "finished", ssSeen).concat(ssPick(ssAll, "upcoming", ssSeen)).filter(m => cstDay(m.time) === _td);
           /* v80：TheSportsDB 补齐其余长尾联赛今日场次（结构化赛果/赛程，与 SportScore 互备） */
-          tsdbExtra = tsdbPick(await fetchTsdb(), "finished", ssSeen).concat(tsdbPick(await fetchTsdb(), "upcoming", ssSeen)).filter(m => { const dd = cstDay(m.time); return dd === _td || dd === _tm; });
+          tsdbExtra = tsdbPick(await fetchTsdb(), "finished", ssSeen).concat(tsdbPick(await fetchTsdb(), "upcoming", ssSeen)).filter(m => cstDay(m.time) === _td);
           /* v81：SportStatsAPI 补齐其余长尾联赛今日场次（印尼超全日赛程等） */
-          sstatsExtra = sstatsPick(await fetchSstats(), "finished", ssSeen).concat(sstatsPick(await fetchSstats(), "upcoming", ssSeen)).filter(m => { const dd = cstDay(m.time); return dd === _td || dd === _tm; });
+          sstatsExtra = sstatsPick(await fetchSstats(), "finished", ssSeen).concat(sstatsPick(await fetchSstats(), "upcoming", ssSeen)).filter(m => cstDay(m.time) === _td);
         } catch (e) {}
         box.innerHTML = espnGroupsHtml(schedItems) + (jcMiss.length ? `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") : "") + (ssExtra.length ? ssGroupsHtml(ssExtra) : "") + (tsdbExtra.length ? tsdbGroupsHtml(tsdbExtra) : "") + (sstatsExtra.length ? sstatsGroupsHtml(sstatsExtra) : "") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐` : ""}${ssExtra.length ? `；${ssExtra.length} 场长尾联赛场次由 SportScore 补齐` : ""}${tsdbExtra.length ? `；${tsdbExtra.length} 场长尾联赛场次由 TheSportsDB 补齐` : ""}${sstatsExtra.length ? `；${sstatsExtra.length} 场长尾联赛场次由 SportStatsAPI 补齐` : ""}。</p>`;
+        sortTodayChronologically(box);
         applyLiveFilters();
         return;
       }
@@ -3404,15 +3516,34 @@ async function loadToday() {
   const afCnKeys = new Set(afList.map(f => cnKey(f.teams.home.name, f.teams.away.name)));
   const bsdOnly = bsdList.filter(ev => !afKeys.has(norm(bsdTeamName(ev, "home")) + "|" + norm(bsdTeamName(ev, "away"))) && !afCnKeys.has(cnKey(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"))));
   /* v46：今日赛程只放未开赛/已完赛，进行中场次归「正在进行」区，避免同一场在两区重复出现、分钟数/概率不同步 */
-  const afSched = afList.filter(f => !LIVE_ST.includes(f.fixture.status.short));
-  const bsdSched = bsdOnly.filter(ev => ev.status === "finished" || ev.status === "notstarted" || !sanitizeLive(ev.current_minute != null ? ev.current_minute + "'" : null, ev.event_date ? new Date(ev.event_date).getTime() : 0).live);
+  const todayStr = ymd(new Date());
+  const afSched = afList.filter(f => !LIVE_ST.includes(f.fixture.status.short) && (!f.fixture.date || cstDay(f.fixture.date) === todayStr));
+  const bsdSched = bsdOnly.filter(ev => (!ev.event_date || cstDay(ev.event_date) === todayStr) && (ev.status === "finished" || ev.status === "notstarted" || !sanitizeLive(ev.current_minute != null ? ev.current_minute + "'" : null, ev.event_date ? new Date(ev.event_date).getTime() : 0).live));
   /* v94：F28/F29/F35 BSD 渲染前暖覆盖图谱——竞彩（loadJC）+ ESPN 记分板（fetchEspnBoard，
      有 120s 缓存与并发守卫，loadLive 同刻拉取时共享同一轮，不额外多扫） */
   if (typeof loadJC === "function") await loadJC().catch(() => {});
-  await fetchEspnBoard(false).catch(() => {});
+  const espnAllToday = await fetchEspnBoard(false).catch(() => []);
   let html = "";
   if (afSched.length) html += groupByLeague(afSched, "live");
   if (bsdSched.length) html += await bsdTodayGroupsHtml(bsdSched).catch(() => "");
+  /* 合并 ESPN 今日+明日未覆盖场次（德乙/英冠/西甲/意甲/日职乙/韩K联等），与 BSD/AF 一同按北京时间排序 */
+  const espnTodayOnly = (espnAllToday || []).filter(it => {
+    const _td = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+    const dd = cstDay(it.ev.date);
+    if (dd !== _td) return false;
+    const st2 = it.ev.status && it.ev.status.type && it.ev.status.type.state;
+    if (st2 === "in" && sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live && !liveWallDone(it.ev.date, it.lg.cn)) return false;
+    const comp = it.ev.competitions && it.ev.competitions[0];
+    const cs = comp ? (comp.competitors || []) : [];
+    const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1];
+    if (!hh || !aa || !hh.team || !aa.team) return false;
+    const enK = norm(hh.team.displayName) + "|" + norm(aa.team.displayName);
+    const cnK = cnKey(hh.team.displayName, aa.team.displayName);
+    const dupBsd = bsdList.some(ev => { const bh = bsdTeamName(ev, "home"), ba = bsdTeamName(ev, "away"); return (norm(bh) + "|" + norm(ba) === enK) || (norm(ba) + "|" + norm(bh) === enK) || (cnKey(bh, ba) === cnK); });
+    const dupAf = afKeys.has(enK) || afCnKeys.has(cnK);
+    return !dupBsd && !dupAf;
+  });
+  if (espnTodayOnly.length) html += espnGroupsHtml(espnTodayOnly);
   /* v61：BSD/AF 当日赛事同样可能漏掉个别杯赛（F12：云端浏览器已保存 BSD Token，列表走 BSD 路径，洲际杯未被 BSD 返回；v60 只修了 ESPN 分支故未生效）；与 ESPN 分支同理，用 matches.json 当日竞彩场次补齐 BSD/AF 未覆盖场次（中/英文双键去重，防重复），点卡片进预测 */
   try {
     const jd = await loadJC();
@@ -3423,7 +3554,7 @@ async function loadToday() {
     (bsdList || []).forEach(ev => { if (!ev) return; const bh = bsdTeamName(ev, "home"), ba = bsdTeamName(ev, "away"); if (!bh || !ba) return; keysOf(tcn(bh), tcn(ba)).forEach(k => seenK.add(k)); keysOf(bh, ba).forEach(k => seenK.add(k)); ssKeysOf(bh, ba).forEach(k => seenK.add(k)); });
     (afList || []).forEach(f => { if (!f || !f.teams || !f.teams.home || !f.teams.away) return; const ah = f.teams.home.name, aa = f.teams.away.name; keysOf(tcn(ah), tcn(aa)).forEach(k => seenK.add(k)); keysOf(ah, aa).forEach(k => seenK.add(k)); ssKeysOf(ah, aa).forEach(k => seenK.add(k)); });
     let jcMiss = [];
-    (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away)), ...ssKeysOf(m.home, m.away), ...ssKeysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } }); /* v106：N74 补齐去重与 N68 同口径——BSD/AF 已覆盖的竞彩场次不再另出一张补齐卡，关注页不再「1 场 2 卡」 */
+    (jd.matches || []).forEach(m => { if (!m || !m.home || !m.away) return; const km = jcKickoffMs(m); if (km && ymd(new Date(km)) !== todayStr) return; const ks = [...keysOf(m.home, m.away), ...keysOf(jcEnName(m.home), jcEnName(m.away)), ...ssKeysOf(m.home, m.away), ...ssKeysOf(jcEnName(m.home), jcEnName(m.away))]; if (!ks.some(k => seenK.has(k))) { ks.forEach(k => seenK.add(k)); jcMiss.push(m); } }); /* v106：N74 补齐去重，仅保留当天 00:00-23:59 */
     if (jcMiss.length) html += `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") + `<p class="note" style="margin-top:6px">其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐。</p>`;
   } catch (e) {}
   /* v79：SportScore 补齐 BSD/AF 无覆盖联赛的今日完赛/未开赛场次（印尼超/柬杯/老甲A 等），进行中场次在上方直播区 */
@@ -3447,6 +3578,7 @@ async function loadToday() {
     if (sstatsExtra.length) html += sstatsGroupsHtml(sstatsExtra) + `<p class="note" style="margin-top:6px">其中 ${sstatsExtra.length} 场长尾联赛场次由 SportStatsAPI 补齐。</p>`;
   } catch (e) {}
   box.innerHTML = html || '<div class="empty">今天热门联赛暂无比赛。</div>';
+  sortTodayChronologically(box);
   applyLiveFilters();
   try { localStorage.setItem("fp3_todayhtml", JSON.stringify({ t: Date.now(), h: box.innerHTML })); } catch (e) {}
 }

@@ -472,18 +472,25 @@ table.stand td b, table.stand2 td b{font-size:16.5px}
 .ds-pitch::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.45)}
 .ds-act-ana{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:var(--acc-bg);color:var(--acc);cursor:pointer;border:1px solid rgba(56,189,248,.28)}
 .ds-act-ana:hover{filter:brightness(1.12)}
-body.ds-mode #liveList,body.ds-mode #todayList{display:flex;flex-direction:column;gap:4px}
-body.ds-mode #liveList .lghead,body.ds-mode #todayList .lghead{margin:10px 0 4px;padding:6px 10px;border-radius:8px;background:var(--panel2);border-left:3px solid var(--acc)}
-body.ds-mode .ls-card{border-radius:10px;padding:7px 10px;margin:0;box-shadow:none}
+body.ds-mode #liveList,body.ds-mode #todayList,body.ds-mode #doneList{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body.ds-mode #liveList .lghead,body.ds-mode #todayList .lghead,body.ds-mode #doneList .lghead{margin:10px 0 4px;padding:6px 10px;border-radius:8px;background:var(--panel2);border-left:3px solid var(--acc);width:100%;box-sizing:border-box}
+body.ds-mode .ls-card{border-radius:10px;padding:7px 10px;margin:0;box-shadow:none;width:100%;box-sizing:border-box}
 body.ds-mode .ls-card[data-st="live"]{border-left:3px solid var(--red-solid);background:linear-gradient(90deg,rgba(225,29,72,.07),var(--panel) 28%)}
 body.ds-mode .ls-card .ls-mid{gap:6px;margin:2px 0}
 body.ds-mode .ls-card .ls-bot{margin-top:3px;padding-top:3px;border-top:1px dashed var(--line2);font-size:11px}
 @media (min-width:900px){
-  body.ds-mode .ls-card{display:grid;grid-template-columns:175px 1fr 180px;align-items:center;column-gap:12px;padding:7px 14px}
-  body.ds-mode .ls-card .ls-top{margin:0;gap:6px;justify-content:flex-start}
+  body.ds-mode .ls-card{display:grid;grid-template-columns:215px minmax(0,1fr) 265px;align-items:center;column-gap:12px;padding:8px 14px}
+  body.ds-mode .ls-card .ls-top{margin:0;gap:6px;display:flex;align-items:center;justify-content:space-between;min-width:0}
+  body.ds-mode .ls-card .ls-top .l{gap:6px;flex:1;min-width:0}
+  body.ds-mode .ls-card .ls-top .lg{max-width:86px;flex-shrink:0}
+  body.ds-mode .ls-card .ls-top .ko{white-space:nowrap;flex-shrink:0}
+  body.ds-mode .ls-card .ls-top .st{flex-shrink:0;min-width:28px;text-align:right}
   body.ds-mode .ls-card .ls-top .r{display:none}
   body.ds-mode .ls-card .ls-mid{margin:0}
-  body.ds-mode .ls-card .ls-bot{margin:0;padding:0;border:none;justify-content:flex-end;text-align:right;white-space:nowrap}
+  body.ds-mode .ls-card .ls-bot{margin:0;padding:0;border:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+  body.ds-mode .ls-card .ls-bot .ls-cd{color:var(--mut);font-size:11px;margin-right:2px;flex-shrink:0}
+  body.ds-mode .ls-card .ls-bot .sq,body.ds-mode .ls-card .ls-bot .ds-act-ana{flex-shrink:0;height:20px;box-sizing:border-box}
+  body.ds-mode .ls-card .ls-bot .tagcode{flex-shrink:0}
 }
 
 /* ---------- v165：DS 足球三栏赛前指数对比（让球 / 进球数 / 胜平负） ---------- */
