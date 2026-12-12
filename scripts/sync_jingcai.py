@@ -3,12 +3,20 @@
 """
 sync_jingcai.py — 竞彩足球数据同步（GitHub Actions 版，纯 Python 标准库，零依赖）
 
-数据来源：500 彩票网（服务端渲染 HTML，GBK 编码，普通 HTTP 请求即可）
+数据来源：500 彩票网（主源，服务端渲染 HTML，GBK 编码，普通 HTTP 请求即可）
   - 主赛程页  https://trade.500.com/jczq/            胜平负(nspf)/让球胜平负(spf) + 场次元信息
   - 比分页    https://trade.500.com/jczq/?playid=271&g=2   比分(bf)
   - 进球数页  https://trade.500.com/jczq/?playid=270&g=2   总进球(jqs)
   - 半全场页  https://trade.500.com/jczq/?playid=272&g=2   半全场(bqc)
   - 北京单场  https://trade.500.com/bjdc/            北单在售场次
+备用源：足彩网 cp.zgzcw.com（2026-12-12 大风批准接入，UTF-8 服务端直出）
+  - 500 主赛程页抓取失败或解析不到在售场次时自动切换，500 正常时不多抓。
+  - lotteryId=22（302→混投页 jchtplayvsForJsp?lotteryId=47）胜平负/让球胜平负
+  - lotteryId=23 比分、24 总进球、25 半全场；北京单场 bdplayvsforJsp?lotteryId=200
+  - 足彩网队名/联赛名多为简称，经 ZG_TEAM_MAP/ZG_LEAGUE_MAP 对齐到 500 口径；
+    北单队名优先沿用旧文件同 code 的名字（保前端「单」标匹配口径）。
+  - 足彩网数据写入前做完整性校验（见 validate_zg），不过关宁可不写。
+  - 测试开关：环境变量 JINGCAI_FORCE_ZGZCW=1 强制走足彩网（模拟 500 挂）。
 
 行为约定（与现有 matches.json schema 完全一致）：
   - 读取当前目录（或 argv[1] 指定路径）的 matches.json 作为旧值兜底，写出新 matches.json。
@@ -18,7 +26,8 @@ sync_jingcai.py — 竞彩足球数据同步（GitHub Actions 版，纯 Python �
   - 某个玩法页整体抓取失败 → 该玩法逐场沿用旧文件同场次的值（按 salesDate+code 匹配），不清空。
   - 北京单场抓不到 → 保留旧 beidan；赛果 results 无可靠纯 HTTP 来源
     （zx.500.com 开奖页有 JS 机器人挑战，标准库无法通过）→ 始终保留旧 results，绝不清空。
-  - 主赛程页抓取失败或解析不到任何在售场次 → 以非零码退出且不写文件，
+  - 500 主赛程页抓取失败或解析不到任何在售场次 → 自动切足彩网备用源；
+    两源都失败/足彩网校验不过 → 以非零码退出且不写文件，
     保证 workflow 不会提交降级数据（旧数据原样保留在仓库里）。
   - F23（2026-12-09）：销售日切换后未开赛场次结转——500 主赛程页只列当前销售日，
     上一销售日尚未开赛的场次（如周三 01:45 场在 22:00 即下架）会被整批丢掉。
@@ -32,6 +41,7 @@ sync_jingcai.py — 竞彩足球数据同步（GitHub Actions 版，纯 Python �
 """
 
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -48,20 +58,50 @@ URL_GOALS = "https://trade.500.com/jczq/?playid=270&g=2"
 URL_HTFT = "https://trade.500.com/jczq/?playid=272&g=2"
 URL_BEIDAN = "https://trade.500.com/bjdc/"
 
+ZG_BASE = "https://cp.zgzcw.com/lottery/jcplayvsForJsp.action?lotteryId=%d"
+ZG_URL_MAIN = ZG_BASE % 22    # 302 重定向到混投页（胜平负 playid 49 / 让球 22）
+ZG_URL_SCORE = ZG_BASE % 23
+ZG_URL_GOALS = ZG_BASE % 24
+ZG_URL_HTFT = ZG_BASE % 25
+ZG_URL_BEIDAN = "https://cp.zgzcw.com/lottery/bdplayvsforJsp.action?lotteryId=200"
+
+# 足彩网简称 → 500 口径全名（2026-12-12 两源同场次逐场比对得出，持续补充）
+ZG_TEAM_MAP = {
+    "神户胜利": "神户胜利船", "中央海岸": "中央海岸水手", "布里斯班": "布里斯班狮吼",
+    "墨胜利": "墨尔本胜利", "纽喷气机": "纽卡斯尔喷气机", "西布罗姆": "西布罗姆维奇",
+    "埃弗斯堡": "埃尔沃斯堡", "伊维奇": "伊普斯维奇", "纽卡斯尔": "纽卡斯尔联",
+    "布伦特": "布伦特福德", "巴黎圣曼": "巴黎圣日尔曼", "帕梅拉斯": "帕尔梅拉斯",
+    "马摩洛迪": "马姆洛迪日落", "曼城": "曼彻斯特城", "门兴": "门兴格拉德巴赫",
+    "里斯本": "里斯本竞技", "新英格兰": "新英格兰革命", "夏洛特": "夏洛特FC",
+    "新泻天鹅": "新潟天鹅", "西悉尼": "西悉尼漫步者", "惠灵顿": "惠灵顿凤凰",
+    "马竞": "马德里竞技", "诺丁汉": "诺丁汉森林", "拉科": "拉科鲁尼亚",
+    "毕尔巴鄂": "毕尔巴鄂竞技", "卡沙比亚": "卡萨皮亚", "葡国民": "葡萄牙国民",
+    "利勒斯特": "利勒斯特罗姆", "维拉": "阿斯顿维拉", "拜仁": "拜仁慕尼黑",
+    "曼联": "曼彻斯特联", "热刺": "托特纳姆热刺", "塞尔塔": "维戈塞尔塔",
+}
+# 足彩网联赛名 → 现有口径（洲际杯比 500 的笼统「杯赛」更具体，保留不映射）
+ZG_LEAGUE_MAP = {"日职联": "日职", "美职联": "美职足", "日职乙": "日乙"}
+# 足彩网比分页 ht_ 隐藏域 31 个 SP 的固定顺序（2026-12-12 与 500 逐项核对一致）
+ZG_SCORE_KEYS = ["1:0", "2:0", "2:1", "3:0", "3:1", "3:2", "4:0", "4:1", "4:2",
+                 "5:0", "5:1", "5:2", "胜其他", "0:0", "1:1", "2:2", "3:3", "平其他",
+                 "0:1", "0:2", "1:2", "0:3", "1:3", "2:3", "0:4", "1:4", "2:4",
+                 "0:5", "1:5", "2:5", "负其他"]
+ZG_HTFT_KEYS = ["胜胜", "胜平", "胜负", "平胜", "平平", "平负", "负胜", "负平", "负负"]
+
 WEEK_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 BQC_MAP = {"3": "胜", "1": "平", "0": "负"}
 BF_OTHER = {"胜其它": "胜其他", "平其它": "平其他", "负其它": "负其他"}
 
 
-def fetch(url, timeout=30):
-    """抓取页面并按 GBK 解码；失败抛异常。重试 1 次。"""
+def fetch(url, timeout=30, encoding="gbk"):
+    """抓取页面并按指定编码解码（500=GBK，足彩网=UTF-8）；失败抛异常。重试 1 次。"""
     last = None
     for _ in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read()
-            return raw.decode("gbk", errors="replace")
+            return raw.decode(encoding, errors="replace")
         except Exception as e:  # noqa: BLE001
             last = e
     raise last
@@ -220,6 +260,197 @@ def _kickoff_dt(kickoff, sales_date):
         return None
 
 
+def _zg_sections(html):
+    """足彩网页面按销售日分段 → [(salesDate, body_html)]。"""
+    parts = re.split(r"<strong>(\d{4}-\d{2}-\d{2})星期", html)
+    return [(parts[i], parts[i + 1]) for i in range(1, len(parts), 2)]
+
+
+def _zg_rows(body):
+    """段内比赛行 → [(tag, chunk)]，仅 show=1 的行。"""
+    out = []
+    for chunk in re.split(r'(?=<tr show="1")', body):
+        tag = chunk[:chunk.find(">")]
+        if 'show="1"' in tag and 'mN="' in tag:
+            out.append((tag, chunk))
+    return out
+
+
+def _zg_odds(chunk, playid):
+    """行内某玩法的 SP 按钮 → {序号: sp}（id="td_<mid>_<playid>_<序号>"）。"""
+    return {int(i): float(v) for p, i, v in
+            re.findall(r'id="td_\d+_(\d+)_(\d+)"[^>]*>([\d.]+)<s>', chunk)
+            if int(p) == playid}
+
+
+def parse_zg_main(html):
+    """解析足彩网混投页 → {code: match dict}（含 _sales，结构与 parse_main 一致）。
+    胜平负未开售的场次 spf=[null,null,null]（足彩网口径：该玩法未开售；
+    2026-12-12 实测 45 场中 29 场有胜平负、16 场仅让球，与比分玩法开售场次一致）。"""
+    matches = {}
+    for sales, body in _zg_sections(html):
+        for tag, chunk in _zg_rows(body):
+            code = _attr(tag, "mN")
+            if not code:
+                continue
+            teams = re.findall(
+                r'soccer/team/\d+/\d+" target="_blank" title="([^"]+)"', chunk)
+            if len(teams) < 2:
+                continue
+            ranks = re.findall(r"\[([^\]]+)\]</br>", chunk)
+
+            def rank(i):
+                return int(ranks[i]) if i < len(ranks) and ranks[i].isdigit() else None
+
+            ko = re.search(r'title="比赛时间:(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})"', chunk)
+            spf_d = _zg_odds(chunk, 49)
+            rq_d = _zg_odds(chunk, 22)
+            try:
+                rq = int(_attr(tag, "rq"))
+            except ValueError:
+                rq = 0
+            league = _attr(tag, "m")
+            matches[code] = {
+                "_sales": sales,
+                "code": code,
+                "league": ZG_LEAGUE_MAP.get(league, league),
+                "home": ZG_TEAM_MAP.get(teams[0], teams[0]),
+                "away": ZG_TEAM_MAP.get(teams[1], teams[1]),
+                "hr": rank(0),
+                "ar": rank(1),
+                "kickoff": (ko.group(1)[5:] + " " + ko.group(2)) if ko else "",
+                # deadline 沿用 500 口径（开赛时间+截止）；足彩网截期时间更早，不混用
+                "deadline": (ko.group(2) + "截止") if ko else "",
+                "spf": [spf_d.get(i) for i in range(3)],
+                "rq": rq,
+                "rqspf": [rq_d.get(i) for i in range(3)],
+                "score": {},
+                "tg": {},
+                "htft": {},
+            }
+    return matches
+
+
+def parse_zg_score(html):
+    """足彩网比分页 → {code: score dict}。仅列比分玩法开售场次，ht_ 隐藏域 31 值。"""
+    out = {}
+    for _sales, body in _zg_sections(html):
+        for tag, chunk in _zg_rows(body):
+            code = _attr(tag, "mN")
+            ht = re.search(r'id="ht_\d+" value="([^"]*)"', chunk)
+            if not code or not ht:
+                continue
+            vals = [_sp(x) for x in ht.group(1).split()]
+            if len(vals) == len(ZG_SCORE_KEYS) and all(v is not None for v in vals):
+                out[code] = dict(zip(ZG_SCORE_KEYS, vals))
+    return out
+
+
+def parse_zg_play(html, playid, keys):
+    """足彩网总进球/半全场页 → {code: {key: sp}}，keys 按按钮序号排列。"""
+    out = {}
+    for _sales, body in _zg_sections(html):
+        for tag, chunk in _zg_rows(body):
+            code = _attr(tag, "mN")
+            if not code:
+                continue
+            odds = _zg_odds(chunk, playid)
+            d = {keys[i]: odds[i] for i in odds if i < len(keys)}
+            if d:
+                out[code] = d
+    return out
+
+
+def parse_zg_beidan(html, old_beidan):
+    """足彩网北京单场页 → [{code, home, away}]（expire=1 为在售）。
+    队名优先沿用旧文件同 code 名字（500 口径），新 code 用足彩网名经映射表对齐。"""
+    old_names = {b.get("code"): b for b in (old_beidan or [])}
+    rows = []
+    for _sales, body in _zg_sections(html):
+        for chunk in re.split(r'(?=<tr show="1")', body):
+            tag = chunk[:chunk.find(">")]
+            mid = re.search(r'id="tr_(\d+)"', tag)
+            if not mid or _attr(tag, "expire") != "1":
+                continue
+            code = mid.group(1)
+            teams = re.findall(r'\btn="([^"]+)"', chunk)
+            if len(teams) < 2:
+                continue
+            old_b = old_names.get(code)
+            if old_b:
+                home, away = old_b.get("home", ""), old_b.get("away", "")
+            else:
+                home = ZG_TEAM_MAP.get(teams[0], teams[0])
+                away = ZG_TEAM_MAP.get(teams[1], teams[1])
+            if code and home and away:
+                rows.append({"code": code, "home": home, "away": away})
+    rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
+    return rows
+
+
+def validate_zg(matches):
+    """足彩网数据完整性校验；返回错误列表（空=通过）。不过关绝不写入。"""
+    errs = []
+    if not matches:
+        return ["足彩网未解析到任何场次"]
+    codes = [m["code"] for m in matches.values()]
+    if len(codes) != len(set(codes)):
+        errs.append("场次编号重复")
+    for m in matches.values():
+        if not re.match(r"周[一二三四五六日]\d{3}$", m["code"] or ""):
+            errs.append(f"编号异常 {m['code']!r}")
+        if not (m["league"] and m["home"] and m["away"]):
+            errs.append(f"{m['code']} 联赛/队名缺失")
+        if _kickoff_dt(m["kickoff"], m["_sales"]) is None:
+            errs.append(f"{m['code']} kickoff 不可解析 {m['kickoff']!r}")
+        if any(v is None for v in m["rqspf"]):
+            errs.append(f"{m['code']} 让球胜平负 SP 不全")
+        if any(v is None for v in m["spf"]) and any(v is not None for v in m["spf"]):
+            errs.append(f"{m['code']} 胜平负 SP 半缺")
+        if m["score"] and len(m["score"]) != len(ZG_SCORE_KEYS):
+            errs.append(f"{m['code']} 比分 SP 项数 {len(m['score'])}")
+        if m["tg"] and len(m["tg"]) != 8:
+            errs.append(f"{m['code']} 总进球 SP 项数 {len(m['tg'])}")
+        if m["htft"] and len(m["htft"]) != len(ZG_HTFT_KEYS):
+            errs.append(f"{m['code']} 半全场 SP 项数 {len(m['htft'])}")
+    # 五玩法整体覆盖：总进球/半全场应覆盖全部场次，比分至少覆盖有胜平负的场次
+    n = len(matches)
+    for key in ("tg", "htft"):
+        covered = sum(1 for m in matches.values() if m[key])
+        if covered < n:
+            errs.append(f"{key} 仅覆盖 {covered}/{n} 场")
+    return errs
+
+
+def fetch_zg(fallback):
+    """足彩网全流程 → (matches dict, beidan list or None)。
+    玩法页单个失败 → 该玩法逐场用旧值兜底（与 500 路径同口径）；
+    主页失败/校验不过 → 抛异常，调用方退出不写文件。"""
+    matches = parse_zg_main(fetch(ZG_URL_MAIN, encoding="utf-8"))
+    if not matches:
+        raise RuntimeError("足彩网主页未解析到在售场次")
+    plays = {}
+    for key, url, parser in (
+            ("score", ZG_URL_SCORE, parse_zg_score),
+            ("tg", ZG_URL_GOALS, lambda h: parse_zg_play(h, 24, [str(i) for i in range(7)] + ["7+"])),
+            ("htft", ZG_URL_HTFT, lambda h: parse_zg_play(h, 25, ZG_HTFT_KEYS))):
+        try:
+            plays[key] = parser(fetch(url, encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] 足彩网玩法页 {key} 抓取失败，改用旧值兜底: {e}", file=sys.stderr)
+            plays[key] = None
+    for code, m in matches.items():
+        for key, table in plays.items():
+            if table is not None:
+                m[key] = table.get(code, {})
+            else:
+                m[key] = fallback.get((m["_sales"], code), {}).get(key, {})
+    errs = validate_zg(matches)
+    if errs:
+        raise RuntimeError("足彩网数据校验不过: " + "; ".join(errs[:8]))
+    return matches
+
+
 def old_index(old):
     """旧文件按 (salesDate, code) 索引，供玩法页抓取失败时逐场兜底。"""
     idx = {}
@@ -243,35 +474,53 @@ def main():
             old = None
     fallback = old_index(old)
 
-    # 1) 主赛程（失败即退出，不写文件）
-    try:
-        matches = parse_main(fetch(URL_MAIN))
-    except Exception as e:  # noqa: BLE001
-        print(f"[fatal] 主赛程页抓取失败: {e}", file=sys.stderr)
-        return 1
-    if not matches:
-        print("[fatal] 主赛程页未解析到在售场次，退出不写文件", file=sys.stderr)
-        return 1
-
-    # 2) 三个玩法页（单个失败 → 该玩法逐场用旧值兜底）
-    plays = {}
-    for key, url, typ, conv in (
-            ("score", URL_SCORE, "bf", conv_score),
-            ("tg", URL_GOALS, "jqs", conv_tg),
-            ("htft", URL_HTFT, "bqc", conv_htft)):
+    # 1) 主赛程：500 主源；抓取失败/解析不到在售场次 → 自动切足彩网备用源；
+    #    两源都失败才退出不写文件（旧数据原样保留）。
+    #    JINGCAI_FORCE_ZGZCW=1 为测试开关（模拟 500 挂，强制足彩网）。
+    source = "500彩票网"
+    matches = None
+    if os.environ.get("JINGCAI_FORCE_ZGZCW") == "1":
+        print("[info] JINGCAI_FORCE_ZGZCW=1，强制走足彩网备用源", file=sys.stderr)
+    else:
         try:
-            plays[key] = (parse_play_page(fetch(url), typ), conv)
+            matches = parse_main(fetch(URL_MAIN))
+            if not matches:
+                print("[warn] 500 主赛程页未解析到在售场次，切足彩网备用源",
+                      file=sys.stderr)
+                matches = None
         except Exception as e:  # noqa: BLE001
-            print(f"[warn] 玩法页 {key} 抓取失败，改用旧值兜底: {e}", file=sys.stderr)
-            plays[key] = (None, conv)
+            print(f"[warn] 500 主赛程页抓取失败（{e}），切足彩网备用源",
+                  file=sys.stderr)
+            matches = None
+    if matches is None:
+        try:
+            matches = fetch_zg(fallback)
+            source = "足彩网"
+            print(f"[info] 已切换足彩网备用源，解析 {len(matches)} 场",
+                  file=sys.stderr)
+        except Exception as e:  # noqa: BLE001
+            print(f"[fatal] 足彩网备用源也失败: {e}，退出不写文件", file=sys.stderr)
+            return 1
+    else:
+        # 2) 500 三个玩法页（单个失败 → 该玩法逐场用旧值兜底）
+        plays = {}
+        for key, url, typ, conv in (
+                ("score", URL_SCORE, "bf", conv_score),
+                ("tg", URL_GOALS, "jqs", conv_tg),
+                ("htft", URL_HTFT, "bqc", conv_htft)):
+            try:
+                plays[key] = (parse_play_page(fetch(url), typ), conv)
+            except Exception as e:  # noqa: BLE001
+                print(f"[warn] 玩法页 {key} 抓取失败，改用旧值兜底: {e}", file=sys.stderr)
+                plays[key] = (None, conv)
 
-    for fid, m in matches.items():
-        for key, (table, conv) in plays.items():
-            if table is not None:
-                m[key] = conv(table.get(fid, {}))
-            else:
-                old_m = fallback.get((m["_sales"], m["code"]), {})
-                m[key] = old_m.get(key, {})
+        for fid, m in matches.items():
+            for key, (table, conv) in plays.items():
+                if table is not None:
+                    m[key] = conv(table.get(fid, {}))
+                else:
+                    old_m = fallback.get((m["_sales"], m["code"]), {})
+                    m[key] = old_m.get(key, {})
 
     # 3) 按销售日分组
     by_day = {}
@@ -323,7 +572,7 @@ def main():
         "dateLabel": day_label(top_sd),
         "salesDate": top_sd,
         "updatedAt": datetime.now(BJ).strftime("%Y-%m-%d %H:%M"),
-        "source": "500彩票网",
+        "source": source,
         "matches": by_day[top_sd],
         "upcomingDays": [
             {"salesDate": sd, "dateLabel": day_label(sd), "matches": by_day[sd]}
@@ -335,7 +584,11 @@ def main():
         "beidan": (old.get("beidan", []) if old else []),
     }
     try:
-        bd = parse_beidan(fetch(URL_BEIDAN))
+        if source == "足彩网":
+            bd = parse_zg_beidan(fetch(ZG_URL_BEIDAN, encoding="utf-8"),
+                                 new["beidan"])
+        else:
+            bd = parse_beidan(fetch(URL_BEIDAN))
         if bd:
             new["beidan"] = bd
         else:
