@@ -1764,10 +1764,39 @@ async function fetchEspnBoard(force) {
 }
 async function fetchEspnBoardInner(force) {
   if (!force && ESPN_CACHE.items.length && Date.now() - ESPN_CACHE.t < 120 * 1000) return ESPN_CACHE.items;
-  /* v77：扩大记分板覆盖——ESPN 无参记分板只回该联赛「最近比赛日窗口」，单日 dates 又只回当天，
-     两者都可能漏掉正在进行/刚完赛的场次。改为：核心联赛拉 UTC 昨/今/明三日 + 无参窗口（4 拉），
-     长尾联赛拉 UTC 今日 + 无参窗口（2 拉），按 event id 合并去重。实测同刻事件 686→713 场、24h 内场次 52→77 场。
-     注：dates 范围写法（A-B）与逗号写法均被 ESPN 返 400，只能逐日单拉。 */
+  /* v156：优先读取服务端 5 分钟聚合的 live_now.json（0 跨域、秒开），仅当缺失或陈旧（>15 分钟）时才回退客户端直拉 ESPN_CORE */
+  try {
+    const lr = await fetchT("live_now.json?t=" + Math.floor(Date.now() / 30000), {}, 2500);
+    if (lr && lr.ok) {
+      const lj = await lr.json();
+      const upd = lj && lj.updatedAt ? new Date(lj.updatedAt.replace(" UTC", "Z").replace(" ", "T")).getTime() : 0;
+      if (lj && Array.isArray(lj.matches) && lj.matches.length && (!upd || Date.now() - upd < 15 * 60 * 1000)) {
+        const mapped = lj.matches.filter(m => m.src === "ESPN" && m.slug).map(m => ({
+          lg: ESPN_SLUGS.find(x => x.slug === m.slug) || { id: 0, slug: m.slug, cn: m.league || m.slug },
+          ev: {
+            id: String(m.id || "").replace(/^espn:/, ""),
+            date: m.time || "",
+            status: {
+              displayClock: m.min || "",
+              type: { state: m.status === "live" ? "in" : (m.status === "finished" ? "post" : "pre"), shortDetail: m.min || "" }
+            },
+            competitions: [{
+              date: m.time || "",
+              competitors: [
+                { homeAway: "home", score: m.hs != null ? String(m.hs) : "0", team: { displayName: m.home } },
+                { homeAway: "away", score: m.as != null ? String(m.as) : "0", team: { displayName: m.away } }
+              ]
+            }]
+          }
+        }));
+        if (mapped.length) {
+          ESPN_CACHE = { t: Date.now(), items: mapped };
+          try { buildEspnLgOv(mapped); } catch (e) {}
+          return mapped;
+        }
+      }
+    }
+  } catch (e) {}
   const dUTC = off => ymd(new Date(Date.now() + off * 864e5)).replace(/-/g, "");
   /* v153：仅对核心联赛（ESPN_CORE）在客户端轻量拉取今日记分板并分批限流，避免 235 个联赛 500+ 请求触发 403/CORS 风暴 */
   const coreLgs = ESPN_SLUGS.filter(lg => ESPN_CORE.has(lg.slug));
