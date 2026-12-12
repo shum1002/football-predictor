@@ -3190,9 +3190,15 @@ function sortLiveGroupsByImportance(box) {
     if (/女足|U\d+|青年|友谊|丙|丁|业余/.test(t)) r += 200;
     return r;
   };
-  const isJcCard = c => {
+  /* 底层硬性优先级（不可改动）：0=竞+北，1=仅竞，2=仅北，3=普通；同档内按国际赛事知名度排序 */
+  const cardLotteryTier = c => {
     const k = (c.dataset.th || "") + "|" + (c.dataset.ta || "");
-    return !!(typeof JC_TAGS !== "undefined" && JC_TAGS[k]) || !!c.querySelector(".sq");
+    const hasJc = !!c.querySelector(".sq:not(.bd)") || !!(typeof JC_TAGS !== "undefined" && JC_TAGS[k]);
+    const hasBd = !!c.querySelector(".sq.bd") || !!(typeof BD_TAGS !== "undefined" && BD_TAGS[k]);
+    if (hasJc && hasBd) return 0;
+    if (hasJc) return 1;
+    if (hasBd) return 2;
+    return 3;
   };
   const groups = heads.map(h => {
     const cards = [];
@@ -3201,10 +3207,10 @@ function sortLiveGroupsByImportance(box) {
       cards.push(n);
       n = n.nextElementSibling;
     }
-    cards.sort((a, b) => (isJcCard(b) ? 1 : 0) - (isJcCard(a) ? 1 : 0));
-    const hasJc = cards.some(isJcCard) ? 0 : 1;
+    cards.sort((a, b) => cardLotteryTier(a) - cardLotteryTier(b));
+    const tier = cards.length ? Math.min(...cards.map(cardLotteryTier)) : 3;
     const rank = lgRank(h.textContent);
-    return { type: "group", h, cards, hasJc, rank };
+    return { type: "group", h, cards, tier, rank };
   });
   const notes = [...box.querySelectorAll(":scope > p.note")];
   const grouped = new Set();
@@ -3214,12 +3220,12 @@ function sortLiveGroupsByImportance(box) {
     .map(c => {
       const lgEl = c.querySelector(".ls-top .lg");
       const rank = lgEl ? lgRank(lgEl.textContent) : (c.classList.contains("empty") ? -1 : 999);
-      const hasJc = isJcCard(c) ? 0 : 1;
-      return { type: "orphan", c, hasJc, rank };
+      const tier = c.classList.contains("empty") ? -1 : cardLotteryTier(c);
+      return { type: "orphan", c, tier, rank };
     });
-  /* 正在进行严格按国际赛事知名度（五大联赛 / 国际赛事优先）排序，同级再按竞彩/北单优先 */
+  /* 正在进行底层排序：有竞+北置顶 → 有竞 → 有北 → 普通，同档内严格按国际赛事重点/知名度排序 */
   const units = [...orphans, ...groups];
-  units.sort((a, b) => a.rank - b.rank || a.hasJc - b.hasJc);
+  units.sort((a, b) => a.tier - b.tier || a.rank - b.rank);
   const frag = document.createDocumentFragment();
   units.forEach(u => {
     if (u.type === "orphan") {

@@ -621,6 +621,7 @@ def main():
         # 5) 北京单场：抓不到保留旧值
         "beidan": (old.get("beidan", []) if old else []),
         "recentJc": recent_jc,
+        "recentBd": (old.get("recentBd", []) if old else []),
     }
     try:
         if source == "足彩网":
