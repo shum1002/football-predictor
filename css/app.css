@@ -497,3 +497,7 @@ body.ds-mode .ls-card .ls-bot{margin-top:3px;padding-top:3px;border-top:1px dash
 .ds-odds-tbl tr:last-child td{border-bottom:none}
 .ds-up{color:var(--grn);font-weight:700}
 .ds-dn{color:var(--red);font-weight:700}
+
+/* v168：DS 列表模式下隐藏占行高的实时胜率大文字块，保持全行单线齐平；新增北单橙色徽标 */
+body.ds-mode .ls-card .liveprob{display:none}
+.sq.bd{background:#f59e0b;color:#0f172a}

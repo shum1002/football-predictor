@@ -1388,7 +1388,17 @@ function scheduleLiveRefresh() {
 }
 if (window.zhTranslator) { window.zhTranslator.init().then(() => { scheduleLiveRefresh(); }).catch(() => {}); }
 /* v94：F30 竞标判定三路兜底——中文键正序、中文键逆序、英文键双序（tcn 写法差异/主客互换不再丢「竞」「单」标） */
-function jcTagsHtml(homeEn, awayEn){ const cH = tcn(homeEn), cA = tcn(awayEn); const eH = teamKeyEn(homeEn), eA = teamKeyEn(awayEn); const keys = [cH + "|" + cA, cA + "|" + cH, eH + "|" + eA, eA + "|" + eH]; let s = ""; const jcK = keys.find(k => JC_TAGS[k]); if (jcK) s += `<span class="tagcode">${esc(JC_TAGS[jcK])}</span><span class="sq">竞</span>`; const bdK = keys.find(k => BD_TAGS[k]); if (bdK) s += `<span class="sq">单</span>`; return s; }
+function jcTagsHtml(homeEn, awayEn){
+  const cH = tcn(homeEn), cA = tcn(awayEn);
+  const eH = teamKeyEn(homeEn), eA = teamKeyEn(awayEn);
+  const keys = [cH + "|" + cA, cA + "|" + cH, eH + "|" + eA, eA + "|" + eH];
+  let s = "";
+  const jcK = keys.find(k => k in JC_TAGS);
+  if (jcK) s += `${JC_TAGS[jcK] ? `<span class="tagcode">${esc(JC_TAGS[jcK])}</span>` : ""}<span class="sq" title="当日竞足">竞</span>`;
+  const bdK = keys.find(k => k in BD_TAGS);
+  if (bdK) s += `<span class="sq bd" title="北京单场">单</span>`;
+  return s;
+}
 function jcName(cn){ cn = cnDisp(cn); const en = TEAM_EN[cn] || ""; return esc(cn) + (lang !== "en" && en && en !== cn ? `<span class="tn-en">${esc(en)}</span>` : ""); }
 /* 点击涟漪反馈（v32）：点页面任何位置都有触感扩散 */
 (function(){ let lastRip = 0; document.addEventListener("pointerdown", function(e){ try{ if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const now = Date.now(); if (now - lastRip < 60) return; lastRip = now; const s = document.createElement("span"); s.className = "tap-rip"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; document.body.appendChild(s); setTimeout(function(){ s.remove(); }, 540); }catch(err){} }, { passive: true }); })();
@@ -2080,7 +2090,7 @@ function ssRow(m) {
       <div class="ls-tm a">${m.away_logo ? `<img class="tlogo" src="${esc(m.away_logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(m.away || "")}<span class="tname">${esc(tcn(m.away || ""))}</span></div>
       <div></div>
     </div>
-    ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
+    <div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>
     ${lpHtml}
   </div>`;
 }
@@ -2148,7 +2158,7 @@ function tsdbRow(m) {
       <div class="ls-tm a">${m.awayBadge ? `<img class="tlogo" src="${esc(m.awayBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(m.away || "")}<span class="tname">${esc(tcn(m.away || ""))}</span></div>
       <div></div>
     </div>
-    ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
+    <div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>
     ${lpHtml}
   </div>`;
 }
@@ -2219,7 +2229,7 @@ function sstatsRow(m) {
       <div class="ls-tm a">${crestImg(m.away || "")}<span class="tname">${esc(tcn(m.away || ""))}</span></div>
       <div></div>
     </div>
-    ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
+    <div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>
     ${lpHtml}
   </div>`;
 }
@@ -2817,7 +2827,7 @@ function espnCardRow(item) {
       <div class="ls-tm a">${(away.team && away.team.logo) ? `<img class="tlogo" src="${esc(away.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : crestImg(away.team && away.team.displayName || "")}<span class="tname">${esc(espnTeamCn(away.team))}</span></div>
       <div></div>
     </div>
-    ${cdS || tagsHtml ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>` : ""}
+    <div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>
     ${lpHtml}
   </div>`;
 }
