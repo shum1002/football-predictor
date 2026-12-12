@@ -2154,7 +2154,19 @@ function toggleReview() { setPredTab(reviewOpen ? "today" : "past"); }
 function setReviewDate(d) { reviewDate = d; renderReview(); }
 function learnSummaryHtml(learn) {
   const s = (learn && learn.stats) || { n: 0, wdl: 0, rq: 0, rqN: 0, ou: 0, score: 0 };
-  if (!s.n) return `<p class="note">模型尚未从历史比赛中学习（已评分 0 场）。预测过的比赛结束后，这里会累计命中率，相关球队的攻防偏置也会自动更新。</p>`;
+  if (!s.n) {
+    const ms = MODEL_PARAMS && MODEL_PARAMS.stats;
+    if (ms && ms.totalScored > 0) {
+      return `<div class="trgrid">
+        <div class="trbox"><div class="l">服务器累计学习</div><div class="v">${ms.totalScored} 场</div></div>
+        <div class="trbox"><div class="l">胜平负命中</div><div class="v">${ms.wdlHitRate}%</div></div>
+        <div class="trbox"><div class="l">平均 Brier</div><div class="v">${ms.avgBrier}</div></div>
+        <div class="trbox"><div class="l">已学习球队</div><div class="v">${ms.teamsLearned} 支</div></div>
+        <div class="trbox"><div class="l">温度校准 calS</div><div class="v">${MODEL_PARAMS.calS}</div></div>
+      </div>`;
+    }
+    return `<p class="note">模型尚未从历史比赛中学习（已评分 0 场）。预测过的比赛结束后，这里会累计命中率，相关球队的攻防偏置也会自动更新。</p>`;
+  }
   const pc = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "--";
   return `<div class="trgrid">
     <div class="trbox"><div class="l">已学习/评分</div><div class="v">${s.n} 场</div></div>
