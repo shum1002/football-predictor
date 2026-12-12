@@ -115,3 +115,4 @@ Object.assign(TEAM_CN, {"Brighton Hove":"布莱顿","Brighton & Hove Albion":"�
 Object.assign(TEAM_CN, {"Tokyo Verdy 1969":"东京绿茵","Kyoto Sanga":"京都不死鸟","JEF United Ichihara-Chiba":"千叶市原","Málaga":"马拉加","Malaga":"马拉加"});
 Object.assign(TEAM_CN, {"Blaublitz Akita":"秋田蓝闪电","Shimizu S-Pulse":"清水鼓动"});
 Object.assign(JC_EN, {"清水鼓动":"Shimizu S-Pulse","清水心跳":"Shimizu S-Pulse","秋田蓝闪电":"Blaublitz Akita"});
+Object.assign(JC_EN, {"西布罗姆维奇":"West Bromwich Albion","马姆洛迪日落":"Mamelodi Sundowns","夏洛特FC":"Charlotte FC","利勒斯特罗姆":"Lillestrom","曼彻斯特联":"Manchester United","索肖":"Sochaux","蒙彼利埃":"Montpellier"}); /* v171: v156补的7队映射在后续重构中丢失,周六020/周日014/周日018退化样本估算,补回 */
