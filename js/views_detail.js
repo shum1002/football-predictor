@@ -52,7 +52,7 @@ if (typeof openLeague !== "function") {
 if (typeof predictJCByCode !== "function") {
   window.predictJCByCode = function(code) { return ensurePredictModule().then(() => window.predictJCByCode(code)); };
 }
-/* v165：app_core 初始化期（loadLive/loadToday）会调懒加载模块里的 loadJC/loadFootballDataCache，
+/* v166：app_core 初始化期（loadLive/loadToday）会调懒加载模块里的 loadJC/loadFootballDataCache，
    模块未就绪时直接调用抛 ReferenceError 且 .catch 接不住（同步抛错），竞态下产生未处理 rejection；
    先装转发桩，模块加载后真函数声明自动覆盖桩。 */
 if (typeof loadJC !== "function") {
@@ -218,7 +218,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261212-165";
+const APP_VER = "20261212-166";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 if (typeof initLiveLayout === "function") initLiveLayout();

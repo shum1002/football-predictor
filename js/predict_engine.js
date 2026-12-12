@@ -114,7 +114,34 @@ function devigOdds(odds) {
 function valueEdgeHtml(r, spf, hn, an) {
   const mkt = devigOdds(spf);
   if (!mkt) return "";
-  const bay = bayesBlend([r.hw, r.dr, r.aw], mkt.probs, 0.65);
+  const enH = typeof jcEnName === "function" ? (jcEnName(hn) || hn) : hn;
+  const enA = typeof jcEnName === "function" ? (jcEnName(an) || an) : an;
+  const io = typeof lookupIntlOdds === "function" ? lookupIntlOdds(enH, enA) : null;
+  let mktTarget = mkt.probs.slice(), wStat = 0.65, steamHtml = "";
+  if (io && Array.isArray(io.odds) && io.odds.length >= 3) {
+    const oInit = Array.isArray(io.initOdds) && io.initOdds.length >= 3 ? io.initOdds : io.odds;
+    const oNow = Array.isArray(io.pre1hOdds) && io.pre1hOdds.length >= 3 ? io.pre1hOdds : io.odds;
+    const dInit = devigOdds(oInit), dNow = devigOdds(oNow);
+    if (dInit && dNow) {
+      const steam = [dNow.probs[0] - dInit.probs[0], dNow.probs[1] - dInit.probs[1], dNow.probs[2] - dInit.probs[2]];
+      const maxShift = Math.max(Math.abs(steam[0]), Math.abs(steam[1]), Math.abs(steam[2]));
+      if (maxShift >= 0.025) wStat = 0.58;
+      // 融合竞彩市场与外围赛前1h盘口+动量信号
+      const blendedMkt = [0, 1, 2].map(i => Math.max(0.02, (mkt.probs[i] * 0.45 + dNow.probs[i] * 0.55) + steam[i] * 0.35));
+      const ms = blendedMkt.reduce((a, b) => a + b, 0) || 1;
+      mktTarget = blendedMkt.map(x => x / ms);
+      const topIdx = steam.indexOf(Math.max(...steam));
+      const lb3 = [hn + "胜", "平局", an + "胜"][topIdx];
+      const deltaPct = (steam[topIdx] * 100);
+      const moveNote = maxShift >= 0.01
+        ? `${esc(lb3)}外围资金升温 <b>+${deltaPct.toFixed(1)}%</b>（权重已动态调优）`
+        : "初盘至赛前1小时盘口平稳，维持基准融合权重";
+      steamHtml = `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px">
+        📈 <b>外围初盘 → 赛前1h推演：</b>初盘 ${oInit[0].toFixed(2)}/${oInit[1].toFixed(2)}/${oInit[2].toFixed(2)} → 即时/1h <b>${oNow[0].toFixed(2)}/${oNow[1].toFixed(2)}/${oNow[2].toFixed(2)}</b> · ${moveNote}
+      </div>`;
+    }
+  }
+  const bay = bayesBlend([r.hw, r.dr, r.aw], mktTarget, wStat);
   const rows = [
     [hn + " 胜", r.hw, mkt.probs[0], bay[0], spf[0]],
     ["平局", r.dr, mkt.probs[1], bay[1], spf[1]],
@@ -126,7 +153,7 @@ function valueEdgeHtml(r, spf, hn, an) {
       const diff = (mp - kp) * 100;
       const cls = diff >= 3.0 ? "ehi" : diff > 0 ? "epos" : "eneg";
       return `<tr><td style="text-align:left;font-weight:600">${esc(lb)}</td><td>${Number(sp).toFixed(2)}</td><td>${(kp*100).toFixed(1)}%</td><td>${(mp*100).toFixed(1)}%</td><td><b>${(bp*100).toFixed(1)}%</b></td><td><span class="${cls}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%</span></td></tr>`;
-    }).join("") + `</table></div></div>`;
+    }).join("") + `</table></div>${steamHtml}</div>`;
 }
 function probRows(r, hn, an) {
   const mx = Math.max(r.hw, r.dr, r.aw);

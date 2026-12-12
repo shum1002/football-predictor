@@ -2309,7 +2309,19 @@ function dsPreOddsBoardHtml(homeName, awayName, jcM) {
     euRows += `<tr><td>竞彩官方</td><td>${esc(jcM.odds[0])}</td><td>${esc(jcM.odds[1])}</td><td>${esc(jcM.odds[2])}</td></tr>`;
   }
   if (io && Array.isArray(io.odds) && io.odds.length >= 3) {
-    euRows += `<tr><td>国际均赔</td><td><b>${io.odds[0].toFixed(2)}</b></td><td><b>${io.odds[1].toFixed(2)}</b></td><td><b>${io.odds[2].toFixed(2)}</b></td></tr>`;
+    if (Array.isArray(io.initOdds) && io.initOdds.length >= 3) {
+      euRows += `<tr><td>外围初盘</td><td>${io.initOdds[0].toFixed(2)}</td><td>${io.initOdds[1].toFixed(2)}</td><td>${io.initOdds[2].toFixed(2)}</td></tr>`;
+    }
+    const nowArr = Array.isArray(io.pre1hOdds) && io.pre1hOdds.length >= 3 ? io.pre1hOdds : io.odds;
+    const tag = Array.isArray(io.pre1hOdds) && io.pre1hOdds.length >= 3 ? "赛前1h" : "国际均赔";
+    const mv = (i) => {
+      if (!Array.isArray(io.initOdds) || io.initOdds.length < 3) return "";
+      const d = nowArr[i] - io.initOdds[i];
+      if (d <= -0.04) return '<span class="ds-dn">↓</span>';
+      if (d >= 0.04) return '<span class="ds-up">↑</span>';
+      return "";
+    };
+    euRows += `<tr><td>${tag}</td><td><b>${nowArr[0].toFixed(2)}</b>${mv(0)}</td><td><b>${nowArr[1].toFixed(2)}</b>${mv(1)}</td><td><b>${nowArr[2].toFixed(2)}</b>${mv(2)}</td></tr>`;
     if (Array.isArray(io.booksDetail)) {
       io.booksDetail.slice(0, 5).forEach(b => {
         euRows += `<tr><td>${esc(b[0])}</td><td>${Number(b[1]).toFixed(2)}</td><td>${Number(b[2]).toFixed(2)}</td><td>${Number(b[3]).toFixed(2)}</td></tr>`;

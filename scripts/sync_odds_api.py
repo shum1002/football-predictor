@@ -68,6 +68,11 @@ def parse_events(events: list, sport_key: str) -> list:
                     return 0.0
                 return statistics.pstdev([100.0 / x for x in arr])
             disp = round(max(imp_std(hs), imp_std(ds), imp_std(aws)), 2)
+            med_odds = [
+                round(statistics.median(hs), 2),
+                round(statistics.median(ds), 2),
+                round(statistics.median(aws), 2),
+            ]
             out.append({
                 "sport": sport_key,
                 "commence": ev.get("commence_time") or "",
@@ -75,11 +80,7 @@ def parse_events(events: list, sport_key: str) -> list:
                 "away": away,
                 "books": min(len(hs), len(ds), len(aws)),
                 "disp": disp,
-                "odds": [
-                    round(statistics.median(hs), 2),
-                    round(statistics.median(ds), 2),
-                    round(statistics.median(aws), 2),
-                ],
+                "odds": med_odds,
                 "booksDetail": b_detail,
             })
     return out
@@ -92,11 +93,35 @@ def main():
         return
 
     out_path = Path(__file__).resolve().parent.parent / "intl_odds_cache.json"
+    prev_map = {}
+    if out_path.exists():
+        try:
+            old_j = json.loads(out_path.read_text(encoding="utf-8"))
+            for pm in (old_j.get("matches") or []):
+                prev_map[(pm.get("home"), pm.get("away"))] = pm
+        except Exception:
+            pass
+    now_ts = datetime.now(timezone.utc).timestamp()
     all_matches = []
     for sk in SPORTS:
         try:
             raw = fetch_sport_odds(sk, api_key)
             parsed = parse_events(raw, sk)
+            for m in parsed:
+                pm = prev_map.get((m["home"], m["away"])) or {}
+                init_odds = pm.get("initOdds") or pm.get("odds") or m["odds"]
+                m["initOdds"] = init_odds
+                # Snapshot pre-1h odds once within 90 minutes of kickoff
+                pre1h = pm.get("pre1hOdds")
+                if not pre1h and m.get("commence"):
+                    try:
+                        ct = datetime.fromisoformat(m["commence"].replace("Z", "+00:00")).timestamp()
+                        if 0 <= (ct - now_ts) <= 5400:
+                            pre1h = m["odds"]
+                    except Exception:
+                        pass
+                if pre1h:
+                    m["pre1hOdds"] = pre1h
             all_matches.extend(parsed)
             print(f"[OK] {sk}: {len(parsed)} matches")
         except urllib.error.HTTPError as e:
