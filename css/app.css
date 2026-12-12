@@ -26,7 +26,7 @@ html[data-theme="light"]{
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-bottom:150px} /* v109：N58 scrollIntoView 落点不再滑到底部导航之下（140px 留白之外再留滚动落点余量） */
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(140px + env(safe-area-inset-bottom)) /* v107：N58 底部导航遮挡——留白 100px→140px（导航高约 60-72px + 底部 12px 偏移，100px 仍会盖住末张卡） */;-webkit-tap-highlight-color:transparent;overflow-x:hidden;position:relative;min-height:100vh;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(168px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overflow-x:hidden;position:relative;min-height:100vh;-webkit-font-smoothing:antialiased}
 
 /* ---------- 全站动态流动极光背景层（深浅双主题可见流动） ---------- */
 .bg-flow{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:var(--bg)}
@@ -414,7 +414,7 @@ section.v-in{animation:viewEnter .32s var(--ease)}
 nav.tabbar button.on .ic{animation:tabPop .28s ease}
 .card{animation:viewInUp .22s ease both}
 /* ===== 队徽 + 中英队名 + 动态背景 + 点击涟漪（v32） ===== */
-.tlogo{width:21px;height:21px;object-fit:contain;flex:0 0 auto}
+.tlogo{width:21px;height:21px;object-fit:contain;flex:0 0 auto;border-radius:4px;background:rgba(148,163,184,.1)}
 .tm .tlogo{vertical-align:-6px;margin-right:6px}
 .fxrow .tlogo{vertical-align:-6px;margin-right:4px}
 .jcrow .teams .tlogo{vertical-align:-5px;margin-right:5px}

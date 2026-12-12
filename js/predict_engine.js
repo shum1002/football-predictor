@@ -69,6 +69,8 @@ function predict(lh, la, rq) {
   const sorted3 = [hw, dr, aw].slice().sort((a, b) => b - a);
   const gap = sorted3[0] - sorted3[1];
   const conf = (agree && gap >= 0.16) ? { cls: "hi", txt: "高置信" } : (agree && gap >= 0.08) ? { cls: "md", txt: "中置信" } : { cls: "lo", txt: "胶着/谨慎" };
+  const sumWda = (hw + dr + aw) || 1;
+  hw /= sumWda; dr /= sumWda; aw /= sumWda;
   return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, mat, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
 }
 /* 贝叶斯对数池融合（Logarithmic Opinion Pool）：结合统计模型与去水市场隐含概率 */
@@ -741,14 +743,42 @@ async function openResultDetail(code, salesDate, btn) {
       }
     } catch (e) {}
   }
-  showSoftTip(btn, "数据源未收录该场详情");
+  renderResultLocalDetail(r);
+}
+function renderResultLocalDetail(r) {
+  const box = $("leagueDetail"); if (!box) return;
+  const parts = String(r.score || "").split(":");
+  const w = r.win || {};
+  const winRows = [["胜平负", w.spf], ["让球胜平负", w.rqspf], ["比分", w.score], ["总进球", w.tg], ["半全场", w.htft]]
+    .filter(([, v]) => v && v.label != null)
+    .map(([n, v]) => `<div class="kv"><span>${n}</span><b>${esc(v.label)} @${esc(v.sp)}</b></div>`).join("");
+  const eh = (typeof jcEnName === "function" && jcEnName(r.home)) || r.home;
+  const ea = (typeof jcEnName === "function" && jcEnName(r.away)) || r.away;
+  const eloH = typeof lookupElo === "function" ? lookupElo(eh) : null;
+  const eloA = typeof lookupElo === "function" ? lookupElo(ea) : null;
+  box.innerHTML = `<div class="card">
+    <button class="btn ghost" onclick="showView('jingcai')">← 返回竞猜</button>
+    <div style="margin-top:10px"><span class="badge lgbadge">${esc(lgOvLookup(r.home, r.away, String(r.kickoff || "").slice(0, 5)) || lgCnCanon(r.league))}</span> <span style="color:var(--mut);font-size:12px">${esc(r.salesDate || "")} · ${esc(r.kickoff || "")}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+      <div style="flex:1;text-align:center">${jcLogo(r.home)}<div style="font-size:17px;font-weight:700">${esc(cnDisp(r.home))}</div>${eloH ? `<div class="note">Elo ${Math.round(eloH.elo)}</div>` : ""}</div>
+      <div style="font-size:24px;font-weight:800">${esc(parts[0] || "-")} : ${esc(parts[1] || "-")}</div>
+      <div style="flex:1;text-align:center">${jcLogo(r.away)}<div style="font-size:17px;font-weight:700">${esc(cnDisp(r.away))}</div>${eloA ? `<div class="note">Elo ${Math.round(eloA.elo)}</div>` : ""}</div>
+    </div>
+    ${r.htScore ? `<div style="text-align:center;color:var(--mut);font-size:12px;margin-top:6px">半场 ${esc(r.htScore)}</div>` : ""}
+    ${winRows ? `<div style="margin-top:14px"><h3 style="margin-bottom:6px">竞彩开奖详情</h3>${winRows}</div>` : ""}
+    <div class="note" style="margin-top:10px">来源：竞彩官方赛果与站内缓存聚合</div>
+  </div>`;
+  showView("league");
+  setTabHighlight(detailTabFromView("jingcai"));
 }
 function renderResultTsdbDetail(r, ev) {
   const box = $("leagueDetail"); if (!box) return;
   const hs = ev.intHomeScore, as = ev.intAwayScore;
+  const tsdbIso = (ev.dateEvent && ev.strTime) ? `${ev.dateEvent}T${String(ev.strTime).slice(0, 8)}Z` : "";
+  const tsdbTime = tsdbIso && !isNaN(new Date(tsdbIso)) ? `${ymd(tsdbIso)} ${hhmm(tsdbIso)}` : `${ev.dateEvent || ""} ${String(ev.strTime || "").slice(0, 5)}`;
   box.innerHTML = `<div class="card">
     <button class="btn ghost" onclick="showView('jingcai')">← 返回竞猜</button>
-    <div style="margin-top:10px"><span class="badge lgbadge">${esc(lgCnCanon(r.league))}</span> <span style="color:var(--mut);font-size:12px">${esc(ev.strLeague || "")} · ${esc(ev.dateEvent || "")} ${esc(String(ev.strTime || "").slice(0, 5))}</span></div>
+    <div style="margin-top:10px"><span class="badge lgbadge">${esc(lgCnCanon(r.league))}</span> <span style="color:var(--mut);font-size:12px">${esc(ev.strLeague || "")} · ${esc(tsdbTime)}</span></div>
     <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
       <div style="flex:1;text-align:center"><div style="font-size:17px;font-weight:700">${esc(r.home)}</div><div style="font-size:11px;color:var(--mut)">${esc(ev.strHomeTeam || "")}</div></div>
       <div style="font-size:24px;font-weight:800">${hs != null && hs !== "" ? esc(hs) : "-"} : ${as != null && as !== "" ? esc(as) : "-"}</div>
@@ -1805,7 +1835,9 @@ function renderReview() {
   const arch = archLoad(), learn = learnLoad();
   const dates = [...new Set(Object.values(arch).map(s => s.salesDate))].sort().reverse();
   if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3><p class="note">还没有预测存档。在「今日预测」页签点开任意一场比赛的预测后，它会自动存档到这里；比赛结束后自动对照比分评分，并把结果学习进模型。</p>${learnSummaryHtml(learn)}</div>`; return; }
-  if (!reviewDate || !dates.includes(reviewDate)) reviewDate = dates[0];
+  if (!reviewDate || !dates.includes(reviewDate)) {
+    reviewDate = dates.find(d => Object.values(arch).some(s => s.salesDate === d && s.scored)) || dates[0];
+  }
   const chips = dates.map(d => `<button class="btn ${d === reviewDate ? "" : "ghost"} sm" style="flex:0 0 auto" onclick="setReviewDate('${d}')">${esc(d)}</button>`).join("");
   const dayMatches = Object.values(arch).filter(s => s.salesDate === reviewDate).sort((a, b) => String(a.code).localeCompare(String(b.code), "zh"));
   box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3>${learnSummaryHtml(learn)}

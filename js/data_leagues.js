@@ -129,7 +129,7 @@ function ofMatchRow(m, hot) {
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}">${crestImg(m.home)}<span class="nm">${tnm(m.home)}</span><span class="sc">${done ? m.hg : ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}">${crestImg(m.away)}<span class="nm">${tnm(m.away)}</span><span class="sc">${done ? m.ag : ""}</span></div>
     ${m.ht ? `<div class="msub"><span><span class="htico">HT</span> ${esc(m.ht)}</span></div>` : ""}
-    ${(() => { if (done) return ""; const fc = (typeof FC_CACHE !== "undefined" && FC_CACHE) ? lookupFc(m.home, m.away) : null; return fc ? `<div class="msub"><span>FC 模型：主胜 ${(fc.probHome * 100).toFixed(0)}% · 平 ${(fc.probDraw * 100).toFixed(0)}% · 客胜 ${(fc.probAway * 100).toFixed(0)}%</span></div>` : ""; })()}
+    ${(() => { if (done) return ""; const fc = (typeof FC_CACHE !== "undefined" && FC_CACHE) ? lookupFc(m.home, m.away) : null; if (!fc) return ""; const s = (fc.probHome + fc.probDraw + fc.probAway) || 1; return `<div class="msub"><span>FC 模型：主胜 ${((fc.probHome/s)*100).toFixed(0)}% · 平 ${((fc.probDraw/s)*100).toFixed(0)}% · 客胜 ${((fc.probAway/s)*100).toFixed(0)}%</span></div>`; })()}
   </div><div>${m.round ? `<span class="badge lgbadge">${esc(m.round)}</span>` : ""}</div></div>`;
 }
 let FD_CACHE = undefined, INTL_ODDS = undefined;
@@ -471,15 +471,31 @@ function switchLgSub(tab, btn) {
   document.querySelectorAll(".lg-subpane").forEach(el => { el.style.display = el.dataset.lgp === tab ? "" : "none"; });
   if (btn) { btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("on")); btn.classList.add("on"); }
 }
-function renderZoneCls(pos, total) {
-  if (pos <= 4) return ["zrow-q", pos === 1 ? '<span class="ztag q">欧冠正赛</span>' : ""];
-  if (pos === 5) return ["zrow-e", '<span class="ztag e">欧联</span>'];
+const UEFA_ZONES = new Set([39, 140, 135, 78, 61, 88, 94]);
+const AFC_ZONES = new Set([169, 98, 292]);
+function renderZoneCls(pos, total, leagueId) {
+  if (UEFA_ZONES.has(Number(leagueId))) {
+    if (pos <= 4) return ["zrow-q", pos === 1 ? '<span class="ztag q">欧冠正赛</span>' : ""];
+    if (pos === 5) return ["zrow-e", '<span class="ztag e">欧联</span>'];
+  } else if (AFC_ZONES.has(Number(leagueId))) {
+    if (pos <= 3) return ["zrow-q", pos === 1 ? '<span class="ztag q">亚冠</span>' : ""];
+  } else if (pos <= 2) {
+    return ["zrow-q", pos === 1 ? '<span class="ztag q">榜首</span>' : ""];
+  }
   if (total >= 16 && pos > total - 3) return ["zrow-r", pos === total - 2 ? '<span class="ztag r">降级区</span>' : ""];
   return ["", ""];
 }
 function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
   const tag = srcLabel || "开源缓存";
-  const rows = data.standings || [];
+  const rawRows = data.standings || [];
+  const rowPts = r => { const a = Number(r.won), b = Number(r.drawn); return (r.won != null && r.drawn != null && Number.isFinite(a) && Number.isFinite(b)) ? a * 3 + b : (Number(r.pts) || 0); };
+  const rowGd = r => (r.gd != null && Number.isFinite(Number(r.gd))) ? Number(r.gd) : ((Number(r.gf) || 0) - (Number(r.ga) || 0));
+  const rows = rawRows.slice().sort((a, b) => {
+    const dp = rowPts(b) - rowPts(a); if (dp !== 0) return dp;
+    const dg = rowGd(b) - rowGd(a); if (dg !== 0) return dg;
+    const df = (Number(b.gf) || 0) - (Number(a.gf) || 0); if (df !== 0) return df;
+    return (Number(a.position) || 999) - (Number(b.position) || 999);
+  });
   const maxP = rows.reduce((m, r) => Math.max(m, r.played || 0), 0);
   const totR = rows.length >= 18 ? (rows.length - 1) * 2 : 34;
   const pct = Math.min(100, Math.round((maxP / (totR || 34)) * 100));
@@ -491,13 +507,14 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
   </div>`;
   /* v87：缓存联赛页此前把 最近赛果/后续赛程 藏在默认隐藏的“赛程 / 赛果”子标签下，打开联赛页第一眼看不到最近赛果（F2）；改为与 BSD 路径一致的三区直出：积分榜 → 最近赛果 → 后续赛程 */
   if (rows.length) {
-    const ofStandRow = (r, listLen) => {
-      const [zcls, ztag] = renderZoneCls(r.position, listLen);
+    const ofStandRow = (r, listLen, ix) => {
+      const pos = ix + 1;
+      const [zcls, ztag] = renderZoneCls(pos, listLen, id);
       const safeTm = esc(r.team_name).replace(/'/g, "\'");
       const formCell = (r.form || "") ? `<span class="fdots">${String(r.form).split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span>` : "—";
-      return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${r.position}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${(()=>{const a=Number(r.won),b=Number(r.drawn);return (r.won!=null&&r.drawn!=null&&Number.isFinite(a)&&Number.isFinite(b))?a*3+b:r.pts;})()}</b></td><td>${formCell}</td></tr>`;
+      return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${pos}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${rowPts(r)}</b></td><td>${formCell}</td></tr>`;
     };
-    const ofStandTable = (title, list) => `<div class="card"><h3>${title} <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th><th>近5场</th></tr>` + list.map(r => ofStandRow(r, list.length)).join("") + "</table></div></div>";
+    const ofStandTable = (title, list) => `<div class="card"><h3>${title} <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th><th>近5场</th></tr>` + list.map((r, ix) => ofStandRow(r, list.length, ix)).join("") + "</table></div></div>";
     /* v107：N17 多组联赛按组分表并补「近5场」列（世界杯 12 组此前拍成一张总榜且无近5场列；无 form 的行诚实显示 —） */
     const grpTitle = g => { const mm = String(g).match(/(\d+)/); return mm ? `第 ${mm[1]} 组` : `${g} 组`; };
     if (rows.some(r => r.group != null && r.group !== "")) {
@@ -526,7 +543,9 @@ async function openCacheTeam(teamName, leagueId) {
   const elo = lookupElo(teamName);
   const nextM = upcoming[0] || null;
   const nextIso = nextM ? (nextM.date + (nextM.time ? "T" + nextM.time + ":00Z" : "T12:00:00Z")) : "";
-  const formHtml = row && row.form ? row.form.split("").map(c => `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c}</span>`).join(" ") : "—";
+  const last10 = recent.filter(m => m.hg != null && m.ag != null).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
+  const derivedForm = (row && row.form) ? row.form : last10.slice(0, 5).map(m => { const isH = m.home === teamName; const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; return gf > ga ? "W" : gf === ga ? "D" : "L"; }).join("");
+  const formHtml = derivedForm ? derivedForm.split("").map(c => `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join(" ") : "—";
   let html = `<div class="tm-hero">
     <div class="tmn">${esc(tcn(teamName))}</div>
     <div class="tme">${esc(teamName)} · ${esc(lg.cn)}</div>
@@ -538,14 +557,14 @@ async function openCacheTeam(teamName, leagueId) {
     </div>
   </div>`;
   if (nextM) {
+    const nextLocal = nextIso ? `${ymd(nextIso)} ${nextM.time ? hhmm(nextIso) : "待定"}` : `${nextM.date} ${nextM.time || "待定"}`;
     html += `<div class="next-card">
       <div class="next-head"><span>⏱️ 下一场比赛 · ${esc(lg.cn)} ${esc(nextM.round || "")}</span><span class="cd-pill">${esc(fmtCountdown(nextIso))}</span></div>
       <div class="next-vs"><span>${esc(tcn(nextM.home))}</span><span style="color:var(--mut);font-size:13px">VS</span><span>${esc(tcn(nextM.away))}</span></div>
-      <div class="note" style="margin-top:6px">开赛时间：${esc(nextM.date)} ${esc(nextM.time || "待定")}</div>
+      <div class="note" style="margin-top:6px">开赛时间（北京时间）：${esc(nextLocal)}</div>
     </div>`;
   }
   /* v77：走势汇总（近10场胜平负/进失球）+ 核心球员/球员状态补充区 */
-  const last10 = recent.filter(m => m.hg != null && m.ag != null).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
   if (last10.length) {
     let w2 = 0, d2 = 0, l2 = 0, gf2 = 0, ga2 = 0;
     last10.forEach(m => { const isH = m.home === teamName; const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; gf2 += gf; ga2 += ga; if (gf > ga) w2++; else if (gf === ga) d2++; else l2++; });
@@ -694,7 +713,34 @@ async function searchTeams() {
   const q = TEAM_EN[q0] || q0;
   const box = $("teamResults");
   if (!q0) { box.innerHTML = '<p class="note" style="margin-top:8px">输入球队名搜索，中文英文都可以，如 阿森纳、皇家马德里、Arsenal。</p>'; return; }
-  if (!hasKey()) { box.innerHTML = '<div class="empty">球队搜索需要 API-Football Key：先在「比赛」页的「⚙️ 接口设置」里填一次 Key，之后即可搜索。</div>' + keySetupHtml(); try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} return; }
+  if (!hasKey()) {
+    box.innerHTML = '<div class="spin">正在从本地缓存库搜索…</div>';
+    const [fdAll, ofAll] = await Promise.all([loadFootballDataCache(), loadOpenFootballCache()]);
+    const hits = [];
+    const seen = new Set();
+    const ql = q0.toLowerCase(), qe = q.toLowerCase();
+    const scanSrc = all => {
+      if (!all || !all.leagues) return;
+      Object.entries(all.leagues).forEach(([lid, lgData]) => {
+        (lgData.standings || []).forEach(r => {
+          const en = r.team_name || "";
+          const cn = tcn(en);
+          if (en.toLowerCase().includes(ql) || en.toLowerCase().includes(qe) || cn.toLowerCase().includes(ql)) {
+            const k = lid + "|" + en;
+            if (!seen.has(k)) { seen.add(k); hits.push({ lid: Number(lid), en, cn, lgCn: (LG[lid] && LG[lid].cn) || "" }); }
+          }
+        });
+      });
+    };
+    scanSrc(fdAll); scanSrc(ofAll);
+    if (hits.length) {
+      box.innerHTML = hits.slice(0, 15).map(h => `<div class="teamrow" onclick="openCacheTeam('${esc(h.en).replace(/'/g, "\\'")}',${h.lid})">${crestImg(h.en)}${esc(h.cn)}<span class="c">${esc(h.lgCn)}</span></div>`).join("");
+      return;
+    }
+    box.innerHTML = '<div class="empty">本地缓存未搜到该队。如需搜索全球更多球队，可点击顶部导航栏「⚙️」填入 API-Football Key。</div>' + keySetupHtml();
+    try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+    return;
+  }
   box.innerHTML = '<div class="spin">搜索中…</div>';
   try {
     const res = await api(`/teams?search=${encodeURIComponent(q)}`, 24*3600*1000);
@@ -702,7 +748,7 @@ async function searchTeams() {
     teams.forEach(r => noteTeam(r.team.id, r.team.name));
     box.innerHTML = teams.length ? teams.map(r => `<div class="teamrow" onclick="openTeam(${r.team.id})"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}${lang==="en" && TEAM_CN[r.team.name] ? `<span style="color:var(--mut);font-size:12px">${esc(TEAM_CN[r.team.name])}</span>` : ""}<span class="c">${esc(countryCN(r.team.country || ""))}</span></div>`).join("") : '<div class="empty">没搜到这支球队，换个名字试试。</div>';
   } catch (e) {
-    if (e.message === "NO_KEY") { box.innerHTML = '<div class="empty">球队搜索需要 API-Football Key：先在「比赛」页的「⚙️ 接口设置」里填一次 Key，之后即可搜索。</div>' + keySetupHtml(); return; }
+    if (e.message === "NO_KEY") { box.innerHTML = '<div class="empty">球队搜索需要 API-Football Key：点击顶部导航栏的「⚙️」填一次 Key，之后即可搜索。</div>' + keySetupHtml(); return; }
     box.innerHTML = `<div class="empty">搜索失败：${esc(e.message)}</div>`;
   }
 }

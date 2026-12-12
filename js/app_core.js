@@ -191,7 +191,26 @@ function saveKey() {
   try { localStorage.setItem("fp3_apikey", v); localStorage.removeItem(CKEY); } catch (e) {}
   location.reload();
 }
-function showKeySetup() { showView("live"); $("liveList").innerHTML = keySetupHtml(); /* v44：不再清空今日赛程——此前清空后没有任何定时任务会重载它，赛程子标签会一直显示“今日暂无赛程。”直到手动刷新 */ }
+function closeKeySetup() {
+  const m = $("keyModal");
+  if (m) m.style.display = "none";
+}
+function showKeySetup() {
+  let m = $("keyModal");
+  if (m && m.style.display !== "none") { m.style.display = "none"; return; }
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "keyModal";
+    m.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px";
+    m.onclick = e => { if (e.target === m) closeKeySetup(); };
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div style="width:100%;max-width:480px;max-height:85vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow-h)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⚙️ 数据接口设置</b><button class="btn ghost sm" onclick="closeKeySetup()">✕ 关闭</button></div>
+    ${keySetupHtml()}
+  </div>`;
+  m.style.display = "flex";
+}
 
 /* ---------- BSD（Bzzoiro）直播数据源：免费 7500 次/天 ---------- */
 function getBsdKey() { try { return localStorage.getItem("fp3_bsdkey") || ""; } catch (e) { return ""; } }
@@ -569,11 +588,16 @@ function applyLiveFilters() {
     if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k]) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“单”标）不再混入 */
     card.style.display = ok ? "" : "none";
   });
-  /* v77：分组头（.lghead）下若已无可见场次则一并隐藏，避免筛选后残留空组头 */
+  /* v153：分组头（.lghead）同步更新过滤后的可见场次数，无可见场次则隐藏 */
   document.querySelectorAll("#liveList .lghead, #todayList .lghead").forEach(h => {
-    let n = h.nextElementSibling, vis = false;
-    while (n && !n.classList.contains("lghead")) { if ((n.classList.contains("ls-card") || n.classList.contains("match")) && n.style.display !== "none") { vis = true; break; } n = n.nextElementSibling; }
-    h.style.display = vis ? "" : "none";
+    let n = h.nextElementSibling, visCount = 0;
+    while (n && !n.classList.contains("lghead")) {
+      if ((n.classList.contains("ls-card") || n.classList.contains("match")) && n.style.display !== "none") visCount++;
+      n = n.nextElementSibling;
+    }
+    h.style.display = visCount > 0 ? "" : "none";
+    const nEl = h.querySelector(".n");
+    if (nEl && visCount > 0) nEl.textContent = lang === "en" ? `${visCount}` : `共 ${visCount} 场`;
   });
   /* ★关注视图下分区自身的空态文案（如“现在没有正在进行的比赛”）与“正在进行/今日赛程”标题会误导：隐藏分区空态，改由下方全局 liveEmpty 统一提示 */
   document.querySelectorAll("#liveList > .empty, #todayList > .empty").forEach(e => { e.style.display = LIVE_TAB === "fav" ? "none" : ""; });
@@ -1745,21 +1769,26 @@ async function fetchEspnBoardInner(force) {
      长尾联赛拉 UTC 今日 + 无参窗口（2 拉），按 event id 合并去重。实测同刻事件 686→713 场、24h 内场次 52→77 场。
      注：dates 范围写法（A-B）与逗号写法均被 ESPN 返 400，只能逐日单拉。 */
   const dUTC = off => ymd(new Date(Date.now() + off * 864e5)).replace(/-/g, "");
-  const resList = await Promise.all(ESPN_SLUGS.map(async lg => {
-    try {
-      const byId = {};
-      const urls = ESPN_CORE.has(lg.slug)
-        ? [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(-1)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(1)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`]
-        : [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
-      for (const u of urls) {
-        const r = await fetchT(u, {}, 9000);
-        if (!r.ok) continue;
-        const j = await r.json();
-        (j.events || []).forEach(ev => { byId[ev.id] = ev; });
-      }
-      return Object.values(byId).map(ev => ({ ev, lg }));
-    } catch (e) { return []; }
-  }));
+  /* v153：仅对核心联赛（ESPN_CORE）在客户端轻量拉取今日记分板并分批限流，避免 235 个联赛 500+ 请求触发 403/CORS 风暴 */
+  const coreLgs = ESPN_SLUGS.filter(lg => ESPN_CORE.has(lg.slug));
+  const resList = [];
+  for (let i = 0; i < coreLgs.length; i += 6) {
+    const batch = coreLgs.slice(i, i + 6);
+    const part = await Promise.all(batch.map(async lg => {
+      try {
+        const byId = {};
+        const urls = [`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${dUTC(0)}`, `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`];
+        for (const u of urls) {
+          const r = await fetchT(u, {}, 3500);
+          if (!r.ok) continue;
+          const j = await r.json();
+          (j.events || []).forEach(ev => { byId[ev.id] = ev; });
+        }
+        return Object.values(byId).map(ev => ({ ev, lg }));
+      } catch (e) { return []; }
+    }));
+    resList.push(...part);
+  }
   const flat = resList.flat();
   /* 跨联赛去重：同一赛事可能出现在多个联赛记分板，按 event id 只保留第一条，避免实时列表重复出现 */
   const _seenEv = new Set();
@@ -1808,6 +1837,7 @@ const SS_COMP_CN = {
   "ALG U20": "阿尔U20", "Algeria Women's Cup": "阿尔及利亚女足杯", "Aus Champ": "澳锦标", "Bangladesh Premier League": "孟加拉超", "Indonesian Championship": "印尼甲", "Israel C League": "以丙", "Malaysia A1 Semi-Pro League": "马来A1半职业联赛", "Malaysian Super League": "马来超", "Myanmar League 1": "缅甸联", "University Athletic Association of the Philippines": "菲律宾大学体育协会", /* v140：雷速巡检 17:31 十联赛名整名英文未译，补 SS_COMP_CN */
   "Ethiopia HL W": "埃塞高女联", "Ethiopian Higher League": "埃塞高联", "Indian Bangalore Super Division": "印度班加罗尔超级联赛", /* v139：雷速巡检 15:32 三联赛名整名英文未译，补 SS_COMP_CN */
   "Copa Ecuador": "厄瓜多尔杯", "Suriname Major League": "苏里南超级联赛", "Costa Rica Primera Division": "哥斯达黎加甲级", /* v133：SportScore 哥斯甲联赛名未译，与 ESPN「哥斯达黎加甲级」联赛段不归一，致同场双卡 */ /* v132：苏里南联联赛名未译，补 SS_COMP_CN */ /* v131：雷速巡检 08:08 SportScore 厄瓜杯联赛名未译（v130 补 BSD_LG_CN 未覆盖此源路径），补 SS_COMP_CN */
+  "Australia A-League": "澳超", "Japanese J1 League": "日职联", "Japanese J2 League": "日职乙", "Chongqing City Football League": "重庆城市联赛", "Ganzhou City Football League": "赣州城市联赛", "Sichuan City Football League": "四川城市联赛", "Chinese Taiwan Football League Division 2": "台湾乙级联赛", "Liga Portugal 2": "葡甲", "2. Bundesliga": "德乙",
   "Indonesian Super League": "印尼超", "Indonesian Liga 1": "印尼超", "Indo D4": "印尼丁级联赛",
   "Cambodia Cup": "柬埔寨杯", "Cambodian Premier League": "柬超",
   "Heritage Football Star League": "老甲A明星联赛",
@@ -2174,6 +2204,35 @@ function liteLookup(src, key) {
   const prog = String(m.progress || "");
   return { srcName: "SportStatsAPI", lgCn: sstatsLgCn(m), home: m.home || "", away: m.away || "", homeLogo: m.homeBadge || "", awayLogo: m.awayBadge || "", hs: num(m.hs), as: num(m.as), status: m.status, statusTxt: m.statusTxt || "", minNum: /^\d+$/.test(prog) ? Number(prog) : (m.statusTxt === "HT" ? 45 : null), time: m.time || "", venue: m.venue || "", round: m.round && m.round !== "0" ? String(m.round) : "" };
 }
+function dsMatchInsightsHtml(homeName, awayName, lgCn) {
+  let rows = "";
+  const eh = lookupElo ? lookupElo(homeName) : null;
+  const ea = lookupElo ? lookupElo(awayName) : null;
+  if (eh || ea) {
+    const hVal = eh ? Math.round(eh.elo) : 1500, aVal = ea ? Math.round(ea.elo) : 1500;
+    const tot = (hVal + aVal) || 1;
+    rows += `<div class="statbar"><div class="lab"><span class="h">${eh ? hVal : "—"}</span><span style="color:var(--mut)">Club Elo 实力对比</span><span class="a">${ea ? aVal : "—"}</span></div><div class="tr"><i class="f" style="width:${(hVal / tot * 100).toFixed(1)}%"></i><i style="width:${(aVal / tot * 100).toFixed(1)}%"></i></div></div>`;
+  }
+  const fc = (typeof FC_CACHE !== "undefined" && FC_CACHE && typeof lookupFc === "function") ? lookupFc(homeName, awayName) : null;
+  if (fc) {
+    const s = (fc.probHome + fc.probDraw + fc.probAway) || 1;
+    rows += `<div class="kv"><span>多模型胜平负倾向</span><b>主胜 ${((fc.probHome/s)*100).toFixed(1)}% · 平 ${((fc.probDraw/s)*100).toFixed(1)}% · 客胜 ${((fc.probAway/s)*100).toFixed(1)}%</b></div>`;
+  }
+  const io = (typeof lookupIntlOdds === "function") ? lookupIntlOdds(homeName, awayName) : null;
+  if (io && Array.isArray(io.odds) && io.odds.length >= 3) {
+    const dv = typeof devigOdds === "function" ? devigOdds(io.odds) : null;
+    rows += `<div class="kv"><span>国际即时均赔 (${io.books || ""}家)</span><b>${io.odds[0].toFixed(2)} / ${io.odds[1].toFixed(2)} / ${io.odds[2].toFixed(2)}</b></div>`;
+    if (dv) rows += `<div class="kv"><span>市场隐含概率（去水）</span><b>${(dv.probs[0]*100).toFixed(1)}% / ${(dv.probs[1]*100).toFixed(1)}% / ${(dv.probs[2]*100).toFixed(1)}%</b></div>`;
+  }
+  if (typeof predict === "function" && eh && ea) {
+    const diff = (eh.elo - ea.elo) / 400;
+    const lh = Math.max(0.6, Math.min(2.6, 1.42 * Math.pow(10, diff * 0.45)));
+    const la = Math.max(0.5, Math.min(2.4, 1.15 * Math.pow(10, -diff * 0.45)));
+    const pr = predict(lh, la);
+    rows += `<div class="kv"><span>DS 维度预期（大2.5 / 双进 / 预期角球）</span><b>大2.5 ${(pr.o25*100).toFixed(0)}% · 双进 ${(pr.btts*100).toFixed(0)}% · 角球约 ${Math.round(7.5 + (lh + la) * 1.1)} 个</b></div>`;
+  }
+  return rows ? `<div class="card"><h3>📊 雷速 / DS 综合指数与攻防态势</h3>${rows}</div>` : `<div class="card"><h3>📊 综合态势</h3><div class="empty">该场暂未匹配到历史 Elo 或国际盘口缓存。</div></div>`;
+}
 function openLiteMatch(src, key) {
   const _from = curView;
   showView("league");
@@ -2199,14 +2258,15 @@ function openLiteMatch(src, key) {
     </div>
     <div class="card"><h3>比赛信息</h3>
       <div class="kv"><span>联赛</span><b>${esc(d.lgCn)}</b></div>
+      <div class="kv"><span>状态</span><b>${esc(stTxt)}</b></div>
       <div class="kv"><span>开赛时间</span><b>${esc(ko)}</b></div>
       ${d.round ? `<div class="kv"><span>轮次</span><b>第 ${esc(d.round)} 轮</b></div>` : ""}
       ${d.venue ? `<div class="kv"><span>球场</span><b>${esc(d.venue)}</b></div>` : ""}
-      <div class="kv"><span>数据来源</span><b>${esc(d.srcName)}（长尾联赛补充）</b></div>
+      <div class="kv"><span>数据来源</span><b>${esc(d.srcName)}</b></div>
     </div>
     <div id="dtPred-lite" class="card">🔮 预测 — 计算中…</div>
     <div id="dtHist-lite"></div>
-    <div class="empty">该长尾数据源暂未提供事件、阵容、技术统计等更细数据，基础信息如上。</div>`;
+    ${dsMatchInsightsHtml(d.home, d.away, d.lgCn)}`;
   detailAutoPred("dtPred-lite", d.home, d.away, d.lgCn, d.time ? new Date(d.time).getTime() : 0);
 }
 function cstDay(iso) { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }); } catch (e) { return ""; } }
@@ -2765,7 +2825,27 @@ async function openEspnMatch(slug, eventId, lgCn) {
     box.innerHTML = html;
     detailAutoPred(`dtPred-espn-${eventId}`, hName, aName, lgCn, comp && comp.date ? new Date(comp.date).getTime() : 0);
   } catch (e) {
-    box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button><div class="empty">ESPN 详情加载失败：${esc(e.message)}</div>`;
+    const hit = (ESPN_CACHE.items || []).find(it => it.ev && String(it.ev.id) === String(eventId));
+    if (hit) {
+      const comp = hit.ev.competitions && hit.ev.competitions[0];
+      const cs = (comp && comp.competitors) || [];
+      const h = cs.find(c => c.homeAway === "home") || cs[0], a = cs.find(c => c.homeAway === "away") || cs[1];
+      const hName = (h && h.team && h.team.displayName) || "主队";
+      const aName = (a && a.team && a.team.displayName) || "客队";
+      const sc = (h && h.score != null && a && a.score != null) ? `${h.score} : ${a.score}` : "VS";
+      box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button>
+        <div class="dhead"><div class="vs">
+          <div class="tm">${crestImg(hName)}<div class="n">${tnm(hName)}</div></div>
+          <div class="mid">${esc(sc)}<div class="tm2">${esc(lgCnCanon(lgCn) || slug)}<br>${esc((hit.ev.date || "").slice(0, 10))}</div></div>
+          <div class="tm">${crestImg(aName)}<div class="n">${tnm(aName)}</div></div>
+        </div></div>
+        <div id="dtPred-espn-${eventId}" class="card">🔮 预测 — 计算中…</div>
+        ${dsMatchInsightsHtml(hName, aName, lgCn)}
+        <div class="note" style="margin-top:8px">注：ESPN 实时事件接口当前受浏览器跨域限制，已自动切换站内 Elo / 国际盘口 / DS 攻防模型展示。</div>`;
+      detailAutoPred(`dtPred-espn-${eventId}`, hName, aName, lgCn, hit.ev.date ? new Date(hit.ev.date).getTime() : 0);
+      return;
+    }
+    box.innerHTML = `<button class="backbtn" onclick="showView('live')">← 返回比赛</button><div class="empty">详情暂不可用（${esc(e.message)}），已记录待同步。</div>`;
   }
 }
 /* OpenLigaDB（ODbL 1.0 开放授权免密钥兜底：德甲 bl1 / 德乙 bl2） */

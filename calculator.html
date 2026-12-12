@@ -144,10 +144,10 @@
     </div>
     <div class="tabs">
       <div class="tabs-inner">
-        <div data-play="mix" class="on" onclick="setPlay('mix')">混合过关</div>
-        <div data-play="score" onclick="setPlay('score')">猜比分</div>
-        <div data-play="tg" onclick="setPlay('tg')">总进球</div>
-        <div data-play="htft" onclick="setPlay('htft')">半全场</div>
+        <div data-play="mix" class="on" role="button" tabindex="0" onclick="setPlay('mix')">混合过关</div>
+        <div data-play="score" role="button" tabindex="0" onclick="setPlay('score')">猜比分</div>
+        <div data-play="tg" role="button" tabindex="0" onclick="setPlay('tg')">总进球</div>
+        <div data-play="htft" role="button" tabindex="0" onclick="setPlay('htft')">半全场</div>
       </div>
     </div>
   </div>
@@ -362,14 +362,14 @@
       const sel = m.picks.includes(key) ? ' sel' : '';
       if (editMode) return `<div class="cell${sel}">${label} <input type="number" step="0.01" min="1" value="${odd == null ? '' : odd}" onchange="setMixOdd(${idx},'${kind}',${pos},this.value)"></div>`;
       if (odd == null) return `<div class="cell" style="color:#9ca3af;cursor:default">${label} <span class="odd">--</span></div>`;
-      return `<div class="cell${sel}" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span>${arrowHtml(m.code, kind === 'rq' ? 'rqspf' : 'spf', pos)}</div>`;
+      return `<div class="cell${sel}" role="button" tabindex="0" onclick="togglePick(${idx},'${key}')">${label} <span class="odd">${Number(odd).toFixed(2)}</span>${arrowHtml(m.code, kind === 'rq' ? 'rqspf' : 'spf', pos)}</div>`;
     }
     function optCell(m, idx, label) {
       const odd = m.oddsX[play][label];
       const sel = m.sel[play][label] ? ' sel' : '';
       const empty = !(parseFloat(odd) > 1) ? ' empty' : '';
       if (editMode) return `<div class="opt${sel}">${label}<span class="o"><input type="number" step="0.01" min="1" value="${odd || ''}" placeholder="赔率" onchange="setXOdd(${idx},'${label}',this.value)"></span></div>`;
-      return `<div class="opt${sel}${empty}" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span>${arrowHtml(m.code, play, label)}</div>`;
+      return `<div class="opt${sel}${empty}" role="button" tabindex="0" onclick="toggleX(${idx},'${label}')">${label}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span>${arrowHtml(m.code, play, label)}</div>`;
     }
     function render() {
       document.getElementById('datebar').innerHTML = DAYS > 1
@@ -405,7 +405,7 @@
             <span class="team">${clogo(m.away)}${m.away}</span><span class="rank">${m.ar ? '[' + m.ar + ']' : ''}</span><span class="tag-a">客</span>
           </div>
           <div class="body">
-            <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div class="anabtn" onclick="analyzeMatch(${idx})" title="查看预测">分析 ›</div></div>
+            <div class="meta"><div class="code">${m.code}</div><div>${m.deadline}</div><div class="anabtn" role="button" tabindex="0" onclick="analyzeMatch(${idx})" title="查看预测">分析 ›</div></div>
             ${inner}
           </div>`;
         wrap.appendChild(div);
