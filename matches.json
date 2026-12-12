@@ -1965,9 +1965,9 @@
    "league": "英超",
    "rq": -1,
    "rqspf": [
-    3.03,
+    3.13,
     3.4,
-    1.94
+    1.9
    ],
    "score": {
     "0:0": 14.0,
@@ -2570,19 +2570,19 @@
    }
   },
   {
-   "salesDate": "2026-12-11",
-   "dateLabel": "2026-12-11 周五",
-   "code": "周五004",
-   "league": "德甲",
-   "home": "汉堡",
    "away": "沙尔克04",
-   "kickoff": "12-12 03:30",
-   "score": "1:3",
+   "code": "周五004",
+   "dateLabel": "2026-12-11 周五",
+   "home": "汉堡",
    "htScore": "0:3",
+   "kickoff": "12-12 03:30",
+   "league": "德甲",
+   "salesDate": "2026-12-11",
+   "score": "1:3",
    "win": {
-    "spf": {
-     "label": "负",
-     "sp": 3.22
+    "htft": {
+     "label": "负负",
+     "sp": 5.2
     },
     "rqspf": {
      "label": "负",
@@ -2592,30 +2592,30 @@
      "label": "1:3",
      "sp": 20.0
     },
+    "spf": {
+     "label": "负",
+     "sp": 3.22
+    },
     "tg": {
      "label": "4",
      "sp": 4.4
-    },
-    "htft": {
-     "label": "负负",
-     "sp": 5.2
     }
    }
   },
   {
-   "salesDate": "2026-12-11",
-   "dateLabel": "2026-12-11 周五",
-   "code": "周五005",
-   "league": "意甲",
-   "home": "乌迪内斯",
    "away": "弗洛西诺内",
-   "kickoff": "12-12 03:45",
-   "score": "2:3",
+   "code": "周五005",
+   "dateLabel": "2026-12-11 周五",
+   "home": "乌迪内斯",
    "htScore": "1:2",
+   "kickoff": "12-12 03:45",
+   "league": "意甲",
+   "salesDate": "2026-12-11",
+   "score": "2:3",
    "win": {
-    "spf": {
-     "label": "负",
-     "sp": 2.06
+    "htft": {
+     "label": "负负",
+     "sp": 3.35
     },
     "rqspf": {
      "label": "平",
@@ -2625,30 +2625,30 @@
      "label": "2:3",
      "sp": 16.0
     },
+    "spf": {
+     "label": "负",
+     "sp": 2.06
+    },
     "tg": {
      "label": "5",
      "sp": 7.0
-    },
-    "htft": {
-     "label": "负负",
-     "sp": 3.35
     }
    }
   },
   {
-   "salesDate": "2026-12-11",
-   "dateLabel": "2026-12-11 周五",
-   "code": "周五007",
-   "league": "英冠",
-   "home": "博尔顿",
    "away": "雷克斯汉姆",
-   "kickoff": "12-12 04:00",
-   "score": "1:0",
+   "code": "周五007",
+   "dateLabel": "2026-12-11 周五",
+   "home": "博尔顿",
    "htScore": "1:0",
+   "kickoff": "12-12 04:00",
+   "league": "英冠",
+   "salesDate": "2026-12-11",
+   "score": "1:0",
    "win": {
-    "spf": {
-     "label": "胜",
-     "sp": 2.8
+    "htft": {
+     "label": "胜胜",
+     "sp": 4.8
     },
     "rqspf": {
      "label": "胜",
@@ -2658,30 +2658,30 @@
      "label": "1:0",
      "sp": 8.25
     },
+    "spf": {
+     "label": "胜",
+     "sp": 2.8
+    },
     "tg": {
      "label": "1",
      "sp": 4.7
-    },
-    "htft": {
-     "label": "胜胜",
-     "sp": 4.8
     }
    }
   },
   {
-   "salesDate": "2026-12-11",
-   "dateLabel": "2026-12-11 周五",
-   "code": "周五008",
-   "league": "西甲",
-   "home": "埃尔切",
    "away": "塞维利亚",
-   "kickoff": "12-12 04:00",
-   "score": "0:0",
+   "code": "周五008",
+   "dateLabel": "2026-12-11 周五",
+   "home": "埃尔切",
    "htScore": "0:0",
+   "kickoff": "12-12 04:00",
+   "league": "西甲",
+   "salesDate": "2026-12-11",
+   "score": "0:0",
    "win": {
-    "spf": {
-     "label": "平",
-     "sp": 3.38
+    "htft": {
+     "label": "平平",
+     "sp": 4.5
     },
     "rqspf": {
      "label": "胜",
@@ -2691,13 +2691,13 @@
      "label": "0:0",
      "sp": 12.0
     },
+    "spf": {
+     "label": "平",
+     "sp": 3.38
+    },
     "tg": {
      "label": "0",
      "sp": 12.0
-    },
-    "htft": {
-     "label": "平平",
-     "sp": 4.5
     }
    }
   },
@@ -4268,5 +4268,5 @@
    "salesDate": "2026-12-13"
   }
  ],
- "updatedAt": "2026-12-12 04:07"
+ "updatedAt": "2026-12-12 10:33"
 }
