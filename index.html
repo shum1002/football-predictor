@@ -372,6 +372,8 @@
     .ls-sc{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;color:var(--txt)}
     .ls-sc.live{color:var(--red-solid)}
     .ls-sc.vs{color:var(--mut);font-size:13px;font-weight:700}
+    .xc-ok{font-size:10px;font-weight:700;color:var(--acc)}
+    .xc-pending{font-size:10px;font-weight:700;color:var(--red-solid)}
     .ls-bot{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:var(--mut);margin-top:5px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
     .ls-fbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
     .ls-fbar::-webkit-scrollbar{display:none}
@@ -1046,6 +1048,83 @@ function dropTeamDayClash(extra, prim) {
     return !ks.some(k => (tm.get(k) || []).some(pt => Math.abs(t - pt) <= 12 * 3600 * 1000));
   });
 }
+/* v152：实时比分双源交叉校验——同一场被两个及以上合法源同时报比分时比对：
+   一致标「✓双源」；分歧先宽限约 2 分钟（进球刚发生时源间短暂不一致属正常），
+   持续分歧超 2 分钟标「比分待核」并记 console/内部日志（window.__scoreXcheckLog）供巡检排查；
+   单源照常显示不加标记。只比比分数字，分钟/状态差一档不算分歧。
+   校验方只用新鲜源（BSD/ESPN/SportScore，AF 缓存 5 分钟内才参与）；
+   TSDB/SportStats 为落库缓存可能滞后数小时，只作被校验方不作校验方，防滞后比分误标。
+   不新增网络请求：候选比分取合并流程中已被去重丢弃的同场重复项。 */
+function scoreXcheckVerdict(scores, sinceMs, nowMs) {
+  const valid = (scores || []).filter(x => x && x[0] != null && x[1] != null && isFinite(x[0]) && isFinite(x[1]));
+  if (valid.length < 2) return { state: "single", since: null };
+  const first = valid[0][0] + "-" + valid[0][1];
+  if (valid.every(x => x[0] + "-" + x[1] === first)) return { state: "ok", since: null };
+  const since = sinceMs || nowMs;
+  return { state: nowMs - since > 120000 ? "pending" : "grace", since };
+}
+const XCHECK_MARKS = new Map();
+const XCHECK_SINCE = {};
+const XCHECK_LOGGED = {};
+const XCHECK_LOG = [];
+function xcheckSameTeam(a, b) {
+  if (!a || !b) return false;
+  try { const ka = teamKeyEn(a); if (ka && ka === teamKeyEn(b)) return true; } catch (e) {}
+  try { const ca = ssNormCn(tcn(a)); if (ca && ca === ssNormCn(tcn(b))) return true; } catch (e) {}
+  return false;
+}
+function xcheckKeysOf(lg, home, away, time) {
+  const keys = new Set();
+  try { liteSeedKeys(keys, lg || "", home, away, time); } catch (e) {}
+  try { ssKeysOf(home, away).forEach(k => keys.add(k)); } catch (e) {}
+  return keys;
+}
+/* primaries: 实际渲染的卡片 [{src,home,away,score:[h,a],lg,time}]
+   candidates: 各新鲜源全部 live 项（含被去重丢弃的同场重复项），同结构 */
+function xcheckRun(primaries, candidates) {
+  XCHECK_MARKS.clear();
+  const now = Date.now();
+  Object.keys(XCHECK_SINCE).forEach(k => { if (now - XCHECK_SINCE[k] > 6 * 3600 * 1000) { delete XCHECK_SINCE[k]; delete XCHECK_LOGGED[k]; } });
+  const prim = (primaries || []).filter(p => p && p.home && p.away && p.score && p.score[0] != null && p.score[1] != null)
+    .map(p => ({ src: p.src, home: p.home, away: p.away, lg: p.lg || "", time: p.time, score: [Number(p.score[0]), Number(p.score[1])], keys: xcheckKeysOf(p.lg, p.home, p.away, p.time), others: [] }));
+  (candidates || []).forEach(c => {
+    if (!c || !c.home || !c.away || !c.score || c.score[0] == null || c.score[1] == null) return;
+    const ckeys = [...xcheckKeysOf(c.lg, c.home, c.away, c.time)];
+    const p = prim.find(x => x.src !== c.src && ckeys.some(k => x.keys.has(k)));
+    if (!p) return;
+    let sc = [Number(c.score[0]), Number(c.score[1])];
+    if (xcheckSameTeam(c.home, p.away) && !xcheckSameTeam(c.home, p.home)) sc = [sc[1], sc[0]]; /* 主客互换的源（F24）先对齐方向再比 */
+    if (!p.others.some(o => o.src === c.src)) p.others.push({ src: c.src, score: sc });
+  });
+  prim.forEach(p => {
+    if (!p.others.length) return;
+    const key = ssKeysOf(p.home, p.away)[0] + "|" + (p.time ? cstDay(p.time) : "");
+    const scores = [p.score].concat(p.others.map(o => o.score));
+    const v = scoreXcheckVerdict(scores, XCHECK_SINCE[key], now);
+    if (v.since) XCHECK_SINCE[key] = v.since; else { delete XCHECK_SINCE[key]; delete XCHECK_LOGGED[key]; }
+    if (v.state !== "ok" && v.state !== "pending") return;
+    const mark = { state: v.state, n: 1 + p.others.length };
+    ssKeysOf(p.home, p.away).forEach(k => XCHECK_MARKS.set(k, mark));
+    if (v.state === "pending" && (!XCHECK_LOGGED[key] || now - XCHECK_LOGGED[key] > 10 * 60 * 1000)) {
+      XCHECK_LOGGED[key] = now;
+      const rec = { t: new Date(now).toISOString(), lg: p.lg, home: p.home, away: p.away, shown: p.src + " " + p.score.join("-"), others: p.others.map(o => o.src + " " + o.score.join("-")) };
+      XCHECK_LOG.push(rec); if (XCHECK_LOG.length > 200) XCHECK_LOG.shift();
+      try { console.warn("[score-xcheck] 比分分歧待核", rec); } catch (e) {}
+    }
+  });
+  try { window.__scoreXcheckLog = XCHECK_LOG; } catch (e) {}
+}
+function xcheckMarkHtml(home, away) {
+  try {
+    for (const k of ssKeysOf(home || "", away || "")) {
+      const m = XCHECK_MARKS.get(k);
+      if (m) return m.state === "pending"
+        ? `<span class="xc-pending" title="${lang === "en" ? "Sources disagree on the score" : "多源比分不一致，待核对"}">${lang === "en" ? "Score disputed" : "比分待核"}</span>`
+        : `<span class="xc-ok" title="${lang === "en" ? "Score confirmed by " + m.n + " sources" : m.n + " 个数据源比分一致"}">${lang === "en" ? "✓" + m.n + " sources" : "✓双源"}</span>`;
+    }
+  } catch (e) {}
+  return "";
+}
 function favPairKey(hCn, aCn, koMs) {
   const n = s => String(s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
   const a = n(hCn), b = n(aCn);
@@ -1244,7 +1323,7 @@ function bsdRow(ev, lgLabel, hot) {
   const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${ev.home_score ?? 0}-${ev.away_score ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
   const lpHtml = isLive ? liveProbBar(minB != null ? minB : (sanB.min != null ? sanB.min : 45), ev.home_score, ev.away_score, rcH, rcA) : "";
   const botParts = [htS, ckS, cdS].filter(Boolean);
-  const tagsHtml = jcTagsHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away"));
+  const tagsHtml = jcTagsHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away")) + (isLive ? xcheckMarkHtml(bsdTeamName(ev, "home"), bsdTeamName(ev, "away")) : ""); /* v152：双源校验标记 */
   return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkB)}" data-hot="${hotB ? "1" : "0"}" data-th="${esc(tcn(bsdTeamName(ev, "home")))}" data-ta="${esc(tcn(bsdTeamName(ev, "away")))}" onclick="openBsdMatch(${ev.id})">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
@@ -2158,7 +2237,7 @@ function matchRow(f, from) {
     const scHtml = (isLive || isFin) ? `<div class="ls-sc ${isLive ? "live" : ""}">${g.home ?? 0}-${g.away ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
     const lpHtml = isLive ? liveProbBar(elAdj != null ? Math.min(elAdj, 90) : 45, g.home, g.away, afCards(f).h.r, afCards(f).a.r) : ""; /* v107：N92 概率条与分钟数同取守卫后的 elAdj（此前取原始 elapsed，与 sub 的 elAdj 漂移） */
     const botParts = [htS, ckS, cdS].filter(Boolean);
-    const tagsHtml = jcTagsHtml(h.name, a.name);
+    const tagsHtml = jcTagsHtml(h.name, a.name) + (isLive ? xcheckMarkHtml(h.name, a.name) : ""); /* v152：双源校验标记 */
     return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkM)}" data-hot="${pinM ? (jcLeagueHot(pinM.league) === "1" ? "1" : "0") : (HOT.includes(f.league.id) ? "1" : "0")}" data-th="${esc(tcn(h.name))}" data-ta="${esc(tcn(a.name))}" onclick="openMatch(${f.fixture.id},'live','${isLive ? "events" : "predict"}')">
       <div class="ls-top">
         <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
@@ -2682,7 +2761,7 @@ function ssRow(m) {
   const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${hs ?? 0}-${as ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
   const lpHtml = isLive ? liveProbBar(minNumG != null ? minNumG : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinS ? pinS.koISO : m.time) : "";
-  const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
+  const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
   return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkS)}" data-hot="${pinS ? jcLeagueHot(pinS.league) : jcLeagueHot(ssCompCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ss','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(pinS ? lgCnCanon(pinS.league) : ssCompCn(m))}</span><span class="ko">${esc(pinS ? fmtKickoff(pinS.koISO) : fmtKickoff(m.time))}</span></div>
@@ -2750,7 +2829,7 @@ function tsdbRow(m) {
   const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${hs ?? 0}-${as ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
   const lpHtml = isLive ? liveProbBar(minNumT != null ? minNumT : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinT ? pinT.koISO : m.time) : "";
-  const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
+  const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
   return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkT)}" data-hot="${pinT ? jcLeagueHot(pinT.league) : jcLeagueHot(lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('tsdb','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(pinT ? lgCnCanon(pinT.league) : lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""))}</span><span class="ko">${esc(pinT ? fmtKickoff(pinT.koISO) : fmtKickoff(m.time))}</span></div>
@@ -2821,7 +2900,7 @@ function sstatsRow(m) {
   const scHtml = (isLive || isDone) ? `<div class="ls-sc ${isLive ? "live" : ""}">${hs ?? 0}-${as ?? 0}</div>` : `<div class="ls-sc vs">VS</div>`;
   const lpHtml = isLive ? liveProbBar(minNumA != null ? minNumA : 45, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinA ? pinA.koISO : m.time) : "";
-  const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
+  const tagsHtml = jcTagsHtml(m.home || "", m.away || "") + (isLive ? xcheckMarkHtml(m.home || "", m.away || "") : ""); /* v152：双源校验标记 */
   return `<div class="ls-card" data-st="${stType}" data-fkey="${esc(fkey)}" data-pk="${esc(pkA)}" data-hot="${pinA ? jcLeagueHot(pinA.league) : jcLeagueHot(sstatsLgCn(m))}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ssapi','${esc(fkey)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(pinA ? lgCnCanon(pinA.league) : sstatsLgCn(m))}</span><span class="ko">${esc(pinA ? fmtKickoff(pinA.koISO) : fmtKickoff(m.time))}</span></div>
@@ -3320,7 +3399,7 @@ function espnCardRow(item) {
   const minNum = monoMin("espn:" + ev.id, san.min != null ? san.min : null) ?? 45; /* v107：N92 分钟数单调守卫（时钟原文仍用源字符串） */
   const lpHtml = isLive ? liveProbBar(minNum, hs, as, 0, 0) : "";
   const cdS = stType === "sched" && !koPast ? fmtCountdown(pinE ? pinE.koISO : ev.date) : "";
-  const tagsHtml = jcTagsHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "");
+  const tagsHtml = jcTagsHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "") + (isLive ? xcheckMarkHtml(home.team && home.team.displayName || "", away.team && away.team.displayName || "") : ""); /* v152：双源校验标记 */
   return `<div class="ls-card" data-st="${stType}" data-fkey="${fkey}" data-pk="${esc(pkE)}" data-hot="${pinE ? (jcLeagueHot(pinE.league) === "1" ? "1" : "0") : (HOT.includes(lg.id) ? "1" : "0")}" data-th="${esc(espnTeamCn(home.team))}" data-ta="${esc(espnTeamCn(away.team))}" onclick="openEspnMatch('${lg.slug}','${esc(ev.id)}','${esc(lg.cn)}')">
     <div class="ls-top">
       <div class="l"><span class="lg">${esc(lgShow)}</span><span class="ko">${esc(ko)}</span></div>
@@ -3508,6 +3587,15 @@ async function loadOpenLigaDB(id, lg) {
   return renderOpenFootballLeague(id, lg, { season: `${yr}-${String(yr+1).slice(2)}`, standings, recent, upcoming }, "实时", "OpenLigaDB (ODbL)");
 }
 
+function espnXcheckItem(it) {
+  try {
+    const comp = it.ev.competitions && it.ev.competitions[0]; if (!comp) return null;
+    const cs = comp.competitors || [];
+    const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1];
+    if (!hh || !aa || !hh.team || !aa.team) return null;
+    return { src: "ESPN", home: hh.team.displayName || "", away: aa.team.displayName || "", score: [hh.score != null ? Number(hh.score) : null, aa.score != null ? Number(aa.score) : null], lg: it.lg.cn, time: it.ev.date };
+  } catch (e) { return null; }
+}
 async function loadLive() {
   const box = $("liveList");
   if (!getBsdKey() && !hasKey()) {
@@ -3538,6 +3626,16 @@ async function loadLive() {
         ssLive.forEach(m => ssAllKeys(m).forEach(k => seenS.add(k)));
         tsdbLive.forEach(m => tsdbAllKeys(m).forEach(k => seenS.add(k)));
         sstatsLive = sstatsPick(await fetchSstats(), "live", seenS);
+      } catch (e) {}
+      /* v152：双源交叉校验（无 Key 分支）——渲染前登记标记，候选取已被去重丢弃的同场重复项，不新增请求 */
+      try {
+        const _prim = [], _cand = [];
+        liveItems.forEach(it => { const x = espnXcheckItem(it); if (x) { _prim.push(x); _cand.push(x); } });
+        ssLive.forEach(m => _prim.push({ src: "SportScore", home: m.home, away: m.away, score: [m.home_score, m.away_score], lg: ssCompCn(m), time: m.time }));
+        tsdbLive.forEach(m => _prim.push({ src: "TheSportsDB", home: m.home, away: m.away, score: [m.hs, m.as], lg: lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""), time: m.time }));
+        sstatsLive.forEach(m => _prim.push({ src: "SportStatsAPI", home: m.home, away: m.away, score: [m.hs, m.as], lg: sstatsLgCn(m), time: m.time }));
+        (await fetchSportScore()).filter(m => m && m.status === "live" && m.home && m.away).forEach(m => _cand.push({ src: "SportScore", home: m.home, away: m.away, score: [m.home_score, m.away_score], lg: ssCompCn(m), time: m.time }));
+        xcheckRun(_prim, _cand);
       } catch (e) {}
       const totalLive = liveItems.length + ssLive.length + tsdbLive.length + sstatsLive.length;
       const srcTxt = "ESPN 免密钥" + (ssLive.length ? " + SportScore" : "") + (tsdbLive.length ? " + TheSportsDB" : "") + (sstatsLive.length ? " + SportStatsAPI" : "");
@@ -3581,9 +3679,10 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   const bsdKeys = new Set((bsd || []).flatMap(ev => { const h = norm(bsdTeamName(ev, "home")), a = norm(bsdTeamName(ev, "away")); return [h + "|" + a, a + "|" + h]; }));
   const bsdCnKeys = new Set((bsd || []).flatMap(ev => { const h = bsdTeamName(ev, "home"), a = bsdTeamName(ev, "away"); return [cnKey(h, a), cnKey(a, h)]; }));
   const afOnly = af.filter(f => !bsdKeys.has(norm(f.teams.home.name) + "|" + norm(f.teams.away.name)) && !bsdCnKeys.has(cnKey(f.teams.home.name, f.teams.away.name)) && !liveWallDone(f.fixture && f.fixture.date, leagueCN(f.league))); /* v93：F25/⑤ AF 直播场次同样挂钟完赛过滤 */
-  let espnLive = [];
+  let espnLive = [], espnAllLive = [];
   try {
     const items = await fetchEspnBoard(false);
+    espnAllLive = items.filter(it => it.ev.status && it.ev.status.type && it.ev.status.type.state === "in" && sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live && !liveWallDone(it.ev.date, it.lg.cn)).map(espnXcheckItem).filter(Boolean); /* v152：含将被去重丢弃的同场项，供双源校验 */
     const seen = new Set([...bsdKeys, ...afOnly.flatMap(f => { const h = norm(f.teams.home.name), a = norm(f.teams.away.name); return [h + "|" + a, a + "|" + h]; })]);
     const seenCn = new Set([...bsdCnKeys, ...afOnly.flatMap(f => { const h = f.teams.home.name, a = f.teams.away.name; return [cnKey(h, a), cnKey(a, h)]; })]);
     /* v148：ESPN 去重补分层键（03:31 雷速巡检法乙/荷乙 BSD 与 ESPN 同场双卡4+2组——队名写法各异致英文/中文双键均分裂，L6 首词键可合） */
@@ -3640,6 +3739,20 @@ async function loadLiveInner(box, bsd, bsdFailed) {
     ssLive.forEach(m => ssAllKeys(m).forEach(k => seenS.add(k)));
     tsdbLive.forEach(m => tsdbAllKeys(m).forEach(k => seenS.add(k)));
     sstatsLive = dropTeamDayClash(sstatsPick(await fetchSstats(), "live", seenS), _tdPrim);
+  } catch (e) {}
+  /* v152：双源交叉校验（有 Key 分支）——渲染前登记标记；校验方 BSD/ESPN/SportScore，AF 缓存 5 分钟内才参与（其直播缓存最长 30 分钟，滞后比分会误标待核） */
+  try {
+    const _prim = [], _cand = [];
+    (bsd || []).forEach(ev => { const x = { src: "BSD", home: bsdTeamName(ev, "home"), away: bsdTeamName(ev, "away"), score: [ev.home_score, ev.away_score], lg: bsdLgCn(ev, bsdLgMap[ev.league_id ?? (ev.league && ev.league.id) ?? 0] || ""), time: ev.event_date }; _prim.push(x); _cand.push(x); });
+    afOnly.forEach(f => _prim.push({ src: "API-Football", home: f.teams.home.name, away: f.teams.away.name, score: [f.goals.home, f.goals.away], lg: leagueCN(f.league), time: f.fixture.date }));
+    if (AF_LIVE_AT && Date.now() - AF_LIVE_AT < 5 * 60 * 1000) af.filter(f => LIVE_ST.includes(f.fixture.status.short)).forEach(f => _cand.push({ src: "API-Football", home: f.teams.home.name, away: f.teams.away.name, score: [f.goals.home, f.goals.away], lg: leagueCN(f.league), time: f.fixture.date }));
+    espnLive.forEach(it => { const x = espnXcheckItem(it); if (x) _prim.push(x); });
+    espnAllLive.forEach(x => _cand.push(x));
+    ssLive.forEach(m => _prim.push({ src: "SportScore", home: m.home, away: m.away, score: [m.home_score, m.away_score], lg: ssCompCn(m), time: m.time }));
+    tsdbLive.forEach(m => _prim.push({ src: "TheSportsDB", home: m.home, away: m.away, score: [m.hs, m.as], lg: lgCnCanon(TSDB_LG_CN[m.leagueId] || m.league || ""), time: m.time }));
+    sstatsLive.forEach(m => _prim.push({ src: "SportStatsAPI", home: m.home, away: m.away, score: [m.hs, m.as], lg: sstatsLgCn(m), time: m.time }));
+    (await fetchSportScore()).filter(m => m && m.status === "live" && m.home && m.away).forEach(m => _cand.push({ src: "SportScore", home: m.home, away: m.away, score: [m.home_score, m.away_score], lg: ssCompCn(m), time: m.time }));
+    xcheckRun(_prim, _cand);
   } catch (e) {}
   const n = (bsd ? bsd.length : 0) + afOnly.length + espnLive.length + ssLive.length + tsdbLive.length + sstatsLive.length;
   const srcs = [];
@@ -6760,7 +6873,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261210-151";
+const APP_VER = "20261212-152";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
