@@ -1,9 +1,24 @@
-/* 足球预测 PWA service worker v59（+ 预测页签「今日预测/往期复盘」+ 预测列表日期分组）：
-   - HTML 外壳 stale-while-revalidate：先出缓存秒开、后台拉新，新版下次打开生效，不再当场强制刷新（根治开屏动画双播的一半成因）
+/* 足球预测 PWA service worker v153（极速拆分版）：
+   - HTML 外壳与拆分后的 CSS/JS、crests.json、zh_dict.json 走 stale-while-revalidate：缓存秒开、后台静默更新
    - matches.json / version.json 网络优先保新鲜
    - 其余同源静态资源网络优先、失败回退缓存 */
-const CACHE = 'football-predictor-v152';
-const CORE = ['./', './index.html', './calculator.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'football-predictor-v153';
+const CORE = [
+  './',
+  './index.html',
+  './calculator.html',
+  './css/app.css?v=20261212-153',
+  './js/zh_translator.js?v=20261212-153',
+  './js/cn_dict.js?v=20261212-153',
+  './js/app_core.js?v=20261212-153',
+  './js/data_leagues.js?v=20261212-153',
+  './js/predict_engine.js?v=20261212-153',
+  './js/views_detail.js?v=20261212-153',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -14,7 +29,6 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
-    /* v56：不再 navigate 已打开页面强制刷新——新版外壳已在缓存中，下次打开自动生效 */
   })());
 });
 
@@ -23,11 +37,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   const isDoc = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
-  if (isDoc) {
-    /* stale-while-revalidate：有缓存先秒出，后台更新缓存供下次打开 */
+  const isStaticShell = url.pathname.endsWith('.css') || url.pathname.endsWith('.js') || url.pathname.endsWith('crests.json') || url.pathname.endsWith('zh_dict.json');
+  if (isDoc || isStaticShell) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(event.request, { ignoreSearch: true }) || await cache.match('./index.html', { ignoreSearch: true });
+      const hit = await cache.match(event.request, { ignoreSearch: isDoc }) || (isDoc ? await cache.match('./index.html', { ignoreSearch: true }) : null);
       const net = fetch(event.request).then(res => {
         if (res && res.ok) cache.put(event.request, res.clone()).catch(() => {});
         return res;
@@ -39,7 +53,6 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.pathname.endsWith('matches.json') || url.pathname.endsWith('version.json')) {
-    /* 数据新鲜度优先：网络直达，失败才回退缓存 */
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request, { ignoreSearch: true })));
     return;
   }

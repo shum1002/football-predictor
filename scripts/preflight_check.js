@@ -35,9 +35,19 @@ const htmlPath = path.join(REPO, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const blocks = [];
 {
-  const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+  const re = /<script([^>]*)>([\s\S]*?)<\/script>/g;
   let m;
-  while ((m = re.exec(html)) !== null) blocks.push(m[1]);
+  while ((m = re.exec(html)) !== null) {
+    const srcM = m[1].match(/\bsrc=["']([^"']+)["']/);
+    if (srcM) {
+      const rel = srcM[1].replace(/^\.\//, '').split('?')[0];
+      if (rel.startsWith('js/') && !rel.endsWith('zh_translator.js')) {
+        try { blocks.push(fs.readFileSync(path.join(REPO, rel), 'utf8')); } catch (e) {}
+      }
+    } else {
+      blocks.push(m[2]);
+    }
+  }
 }
 let translatorSrc = '';
 try { translatorSrc = fs.readFileSync(path.join(REPO, 'js', 'zh_translator.js'), 'utf8'); } catch (e) { /* 缺失时审计范围缩小 */ }
@@ -175,7 +185,8 @@ auditRefs();
 
 /* ---------------- 4. 版本三处一致 ---------------- */
 {
-  const appVer = (html.match(/const APP_VER\s*=\s*"([^"]+)"/) || [])[1];
+  const allSrc = html + '\n' + blocks.join('\n');
+  const appVer = (allSrc.match(/const APP_VER\s*=\s*"([^"]+)"/) || [])[1];
   let vj = null; try { vj = JSON.parse(fs.readFileSync(path.join(REPO, 'version.json'), 'utf8')).v; } catch (e) {}
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8');
   const swN = (sw.match(/football-predictor-v(\d+)/) || [])[1];
@@ -216,7 +227,8 @@ async function smoke() {
   const repoFile = rel => { try { return fs.readFileSync(path.join(REPO, rel), 'utf8'); } catch (e) { return null; } };
   class Loader extends ResourceLoader {
     fetch(url) {
-      if (url.includes('zh_translator.js')) { const c = repoFile('js/zh_translator.js'); if (c !== null) return Promise.resolve(Buffer.from(c)); }
+      const m = url.match(/football-predictor\/([^?]+)/);
+      if (m) { const c = repoFile(m[1]); if (c !== null) return Promise.resolve(Buffer.from(c)); }
       return Promise.resolve(Buffer.from(''));
     }
   }
