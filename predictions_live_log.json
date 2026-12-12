@@ -3696,7 +3696,12 @@
    "modelVer": "20261210-116",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1796909358399,
-   "scored": false
+   "scored": true,
+   "actualScore": "3:3",
+   "actualResult": "D",
+   "hit": false,
+   "brier": 0.9491,
+   "scoredAt": 1797088251735
   },
   {
    "kickoffISO": "2026-12-12T21:00:00+08:00",
@@ -3733,7 +3738,12 @@
    "modelVer": "20261210-116",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1796909358399,
-   "scored": false
+   "scored": true,
+   "actualScore": "3:3",
+   "actualResult": "D",
+   "hit": false,
+   "brier": 1.2954,
+   "scoredAt": 1797088251735
   },
   {
    "kickoffISO": "2026-12-12T21:00:00+08:00",
@@ -3770,7 +3780,12 @@
    "modelVer": "20261210-116",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1796909358399,
-   "scored": false
+   "scored": true,
+   "actualScore": "3:3",
+   "actualResult": "D",
+   "hit": false,
+   "brier": 0.9719,
+   "scoredAt": 1797088251735
   },
   {
    "kickoffISO": "2026-12-12T21:00:00+08:00",
@@ -3807,7 +3822,12 @@
    "modelVer": "20261210-116",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1796909358399,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:0",
+   "actualResult": "H",
+   "hit": true,
+   "brier": 0.3297,
+   "scoredAt": 1797088251735
   },
   {
    "kickoffISO": "2026-12-12T21:00:00+08:00",
@@ -3844,7 +3864,12 @@
    "modelVer": "20261210-116",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1796909358399,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:2",
+   "actualResult": "A",
+   "hit": false,
+   "brier": 0.7259,
+   "scoredAt": 1797088251735
   },
   {
    "kickoffISO": "2026-12-12T22:00:00+08:00",
@@ -9397,6 +9422,6 @@
    "scored": false
   }
  ],
- "generatedAt": "2026-12-12 22:54",
+ "generatedAt": "2026-12-12 23:10",
  "modelVer": "20261210-150"
 }
