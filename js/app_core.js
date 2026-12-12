@@ -600,15 +600,17 @@ function applyLiveFilters() {
   if ($("ttlLive")) $("ttlLive").style.display = (showLiveSec && LIVE_TAB !== "fav") ? "" : "none";
   if ($("liveList")) $("liveList").style.display = showLiveSec ? "" : "none";
   if ($("ttlToday")) $("ttlToday").style.display = (showTodaySec && LIVE_TAB !== "fav") ? "" : "none";
-  /* v175：今日赛程顶部标注当天具体北京时间日期 + 旁置「赛程 / 完赛」切换按钮 */
+  /* v176：今日赛程「赛程」显示当前至 23:59 未完赛场次（升序）；「完赛」显示 00:00 至当前已完赛场次（倒序） */
   const _tdP = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).split("-");
   const _tdStrCn = `${_tdP[0]}年${Number(_tdP[1])}月${Number(_tdP[2])}日`;
   if ($("ttlToday")) {
     $("ttlToday").classList.add("today-hd");
     const tglHtml = `<span class="today-tgl"><button type="button" class="${TODAY_SUB === "sched" ? "on" : ""}" onclick="setTodaySub('sched')">${lang === "en" ? "Schedule" : "赛程"}</button><button type="button" class="${TODAY_SUB === "done" ? "on" : ""}" onclick="setTodaySub('done')">${lang === "en" ? "Finished" : "完赛"}</button></span>`;
-    $("ttlToday").innerHTML = lang === "en"
-      ? (LIVE_TAB === "done" ? `📅 Today's Results (${_tdP[1]}-${_tdP[2]})` : `📅 Today's Schedule (${_tdP[0]}-${_tdP[1]}-${_tdP[2]} 00:00-23:59)`) + tglHtml
-      : (LIVE_TAB === "done" ? `今日赛果。<span class="sub">${_tdStrCn} · 已完赛场次</span>` : `今日赛程。<span class="sub">${_tdStrCn}（00:00 - 23:59 北京时间）</span>`) + tglHtml;
+    const subZh = (LIVE_TAB === "done" || TODAY_SUB === "done") ? `${_tdStrCn}（00:00 至当前已完赛）` : `${_tdStrCn}（当前至 23:59 北京时间）`;
+    const subEn = (LIVE_TAB === "done" || TODAY_SUB === "done") ? `${_tdP[1]}-${_tdP[2]} Finished` : `${_tdP[0]}-${_tdP[1]}-${_tdP[2]} Now-23:59`;
+    $("ttlToday").innerHTML = (lang === "en"
+      ? (LIVE_TAB === "done" ? `📅 Today's Results (${subEn})` : `📅 Today's Schedule (${subEn})`)
+      : (LIVE_TAB === "done" ? `今日赛果。<span class="sub">${subZh}</span>` : `今日赛程。<span class="sub">${subZh}</span>`)) + tglHtml;
   }
   if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
   /* v96：N1 筛选覆盖缓存兜底行——loadToday 缓存分支渲染 .match 行（此前只有 .ls-card 被筛选，今日赛程区点筛选无反应） */
@@ -622,6 +624,7 @@ function applyLiveFilters() {
     if (LIVE_TAB === "sched" && st !== "sched") ok = false;
     if (LIVE_TAB === "done" && st !== "done") ok = false;
     if (LIVE_TAB === "fav" && !fav) ok = false;
+    if (inToday && LIVE_TAB === "all" && TODAY_SUB === "sched" && st === "done") ok = false;
     if (inToday && LIVE_TAB === "all" && TODAY_SUB === "done" && st !== "done") ok = false;
     /* v109：N1/N61 热门/竞彩筛选同样作用于进行中区（此前只滤赛程区，进行中区 3 场非竞彩比赛纹丝不动，筛选形同虚设）。
        v107 N108 的豁免改为由下方筛选感知空态承接：全被滤掉时显示「当前筛选下暂无比赛」，分区不静默消失 */
