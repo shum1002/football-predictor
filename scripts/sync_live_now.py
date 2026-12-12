@@ -188,6 +188,7 @@ def main():
             m["awayLogo"] = crest_map.get(norm_tn(m.get("away"))) or ""
     out = {
         "updatedAt": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+        "updatedIso": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "updatedCst": cst.strftime("%Y-%m-%d %H:%M"),
         "count": len(final_list),
         "liveCount": sum(1 for m in final_list if m.get("status") == "live"),

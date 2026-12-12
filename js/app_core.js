@@ -1802,8 +1802,9 @@ async function fetchEspnBoardInner(force) {
     const lr = await fetchT(dynUrl("live_now.json?t=" + Math.floor(Date.now() / 30000)), {}, 2500);
     if (lr && lr.ok) {
       const lj = await lr.json();
-      const upd = lj && lj.updatedAt ? new Date(lj.updatedAt.replace(" UTC", "Z").replace(" ", "T")).getTime() : 0;
-      if (lj && Array.isArray(lj.matches) && lj.matches.length && (!upd || Date.now() - upd < 15 * 60 * 1000)) {
+      const updRaw = (lj && (lj.updatedIso || lj.updatedAt)) || "";
+      const upd = updRaw ? Date.parse(updRaw.includes("T") ? updRaw : updRaw.replace(" UTC", ":00Z").replace(" ", "T")) : 0;
+      if (lj && Array.isArray(lj.matches) && lj.matches.length && (!upd || Date.now() - upd < 30 * 60 * 1000)) {
         const mapped = lj.matches.filter(m => m.src === "ESPN" && m.slug).map(m => ({
           lg: ESPN_SLUGS.find(x => x.slug === m.slug) || { id: 0, slug: m.slug, cn: m.league || m.slug },
           ev: {
@@ -2951,7 +2952,7 @@ function espnXcheckItem(it) {
 async function loadLive() {
   const box = $("liveList");
   if (!getBsdKey() && !hasKey()) {
-    await loadJC().catch(() => {}); /* v106：N69 无 Key 分支暖竞彩数据，供 espnCardRow 竞彩钉 */
+    if (typeof loadJC === "function") await loadJC().catch(() => {}); /* v106：N69 无 Key 分支暖竞彩数据，供 espnCardRow 竞彩钉 */
     try {
       const items = await fetchEspnBoard(false);
       const liveItems = items.filter(it => it.ev.status && it.ev.status.type && it.ev.status.type.state === "in" && sanitizeLive(it.ev.status.displayClock || "", it.ev.date ? new Date(it.ev.date).getTime() : 0).live && !liveWallDone(it.ev.date, it.lg.cn)); /* v45：过滤上游过期直播状态；v93：F25/⑤ 挂钟已完赛同样过滤 */
@@ -3020,7 +3021,7 @@ async function loadLiveInner(box, bsd, bsdFailed) {
   const af = AF_LIVE_CACHE || [];
   /* v94：F28/F29/F35 先暖竞彩联赛覆盖图谱（loadJC 本地文件，廉价），供 bsdLgCn 覆盖 BSD 错标
      与同队冲突仲裁；ESPN 图谱由下方 fetchEspnBoard（espnLive 拉取）构建，渲染前已就绪 */
-  await loadJC().catch(() => {});
+  if (typeof loadJC === "function") await loadJC().catch(() => {});
   /* v43：BSD 直播端点偶尔会带回未开赛场次（如晚场的女足比赛），正在进行列表与计数只保留进行中；未开赛场次归今日赛程 */
   if (bsd) bsd = bsd.filter(ev => ev.status !== "finished" && ev.status !== "notstarted" && ev.period !== "NS" && sanitizeLive(ev.current_minute != null ? ev.current_minute + "'" : null, ev.event_date ? new Date(ev.event_date).getTime() : 0).live && !liveWallDone(ev.event_date, bsdLgCn(ev, ev.league_name || ""))); /* v45：过滤上游过期直播状态；v93：F25/⑤ 挂钟已完赛同样过滤 */
   const norm = s => teamKeyEn(s); /* v91：与 ssKeysOf 同键（去 FC 后缀/重音），BSD/AF/ESPN 间同场不再因队名写法漏合并 */
@@ -3223,7 +3224,7 @@ async function loadToday() {
   const bsdSched = bsdOnly.filter(ev => ev.status === "finished" || ev.status === "notstarted" || !sanitizeLive(ev.current_minute != null ? ev.current_minute + "'" : null, ev.event_date ? new Date(ev.event_date).getTime() : 0).live);
   /* v94：F28/F29/F35 BSD 渲染前暖覆盖图谱——竞彩（loadJC）+ ESPN 记分板（fetchEspnBoard，
      有 120s 缓存与并发守卫，loadLive 同刻拉取时共享同一轮，不额外多扫） */
-  await loadJC().catch(() => {});
+  if (typeof loadJC === "function") await loadJC().catch(() => {});
   await fetchEspnBoard(false).catch(() => {});
   let html = "";
   if (afSched.length) html += groupByLeague(afSched, "live");
