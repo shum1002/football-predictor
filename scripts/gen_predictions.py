@@ -562,7 +562,8 @@ def score_calc(snap, score_str):
     if snap.get("btts") is not None:
         hits["btts"] = (snap["btts"] >= 50) == (hg > 0 and ag > 0)
     if snap.get("topScores"):
-        hits["score"] = snap["topScores"][0] == f"{hg}:{ag}"
+        hits["score"] = f"{hg}:{ag}" in snap["topScores"][:3]
+        hits["scoreTop1"] = snap["topScores"][0] == f"{hg}:{ag}"
     return {"hg": hg, "ag": ag, "hits": hits}
 
 

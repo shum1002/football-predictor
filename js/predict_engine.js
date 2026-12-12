@@ -1853,11 +1853,38 @@ function scoreSnapshotCalc(snap, scoreStr) {
   if (rqi && rqi.v != null && rqi.pick) { const d = hg + rqi.v - ag; hits.rq = rqi.pick === (d > 0 ? "H" : d < 0 ? "A" : "D"); }
   if (snap.ou25 != null) hits.ou = (snap.ou25 >= 50) === (hg + ag >= 3);
   if (snap.btts != null) hits.btts = (snap.btts >= 50) === (hg > 0 && ag > 0);
-  if (Array.isArray(snap.topScores) && snap.topScores.length) hits.score = snap.topScores[0] === `${hg}:${ag}`;
+  if (Array.isArray(snap.topScores) && snap.topScores.length) {
+    hits.score = snap.topScores.slice(0, 3).includes(`${hg}:${ag}`);
+    hits.scoreTop1 = snap.topScores[0] === `${hg}:${ag}`;
+  }
   return { hg, ag, outcome, hits };
+}
+function scoreDualAgainstResults(results) {
+  const dual = dualPredLoad();
+  const byKey = {};
+  (results || []).forEach(r => { if (r && r.salesDate && r.code && r.score) byKey[`${r.salesDate}|${r.code}`] = r; });
+  let changed = false;
+  Object.keys(dual).forEach(k => {
+    const rec = dual[k], r = byKey[k];
+    if (!rec || !r || !r.score) return;
+    const parts = String(r.score).split(":");
+    const hg = Number(parts[0]), ag = Number(parts[1]);
+    if (isNaN(hg) || isNaN(ag)) return;
+    const actPick = hg > ag ? "主胜" : hg < ag ? "客胜" : "平局";
+    const actScore = `${hg}:${ag}`;
+    const evalStage = st => !st ? null : {
+      wdl: st.pick === actPick,
+      ou: st.o25 != null ? (st.o25 >= 50) === (hg + ag >= 3) : null,
+      score: Array.isArray(st.top) ? st.top.includes(actScore) : null
+    };
+    if (rec.t1 && !rec.t1Hit) { rec.t1Hit = evalStage(rec.t1); rec.actualScore = actScore; rec.actualPick = actPick; changed = true; }
+    if (rec.t2 && !rec.t2Hit) { rec.t2Hit = evalStage(rec.t2); rec.actualScore = actScore; rec.actualPick = actPick; changed = true; }
+  });
+  if (changed) dualPredSave(dual);
 }
 /* 把 results[] 里已有赛果的未评分快照全部评分 + 学习（scored 把关，重复调用不重复计入） */
 function scorePending(results) {
+  try { scoreDualAgainstResults(results); } catch (e) {}
   const arch = archLoad(), learn = learnLoad();
   const byKey = {};
   (results || []).forEach(r => { if (r && r.salesDate && r.code) byKey[`${r.salesDate}|${r.code}`] = r; });
@@ -1907,7 +1934,7 @@ function pruneArchive() {
 async function reviewRefresh() {
   /* v62：复盘日志改走同源直取——fetchStatic 优先 jsDelivr CDN，其缓存的 predictions_log.json 是 11:40 的 7 条旧版（缺 001/003/010），而同源已是 13:44 的 18 条；复盘因此长期少 001。matches.json 同款 no-store 直取 */
   try { const r = await fetch(dynUrl("predictions_log.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
-  try { const r = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending(j.results || []); } } catch (e) {}
+  try { const r = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending((j.results || []).concat((j.beidan || []).filter(b => b && b.score))); } } catch (e) {}
   pruneArchive();
 }
 /* 学习修正：返回 {fH, fA, lines} 并已就地修正 p.lh/p.la；无有效偏置时返回 null */
@@ -2096,7 +2123,11 @@ function reviewRowHtml(s) {
   const badge = (lb, v) => v == null ? "" : ` <span class="badge" style="background:${v ? "rgba(34,197,94,.18)" : "rgba(239,68,68,.15)"};color:${v ? "var(--grn)" : "var(--red)"}">${lb} ${v ? "✓" : "✗"}</span>`;
   /* v101：与 v100 预测卡一致的双列项——胜平负、让球胜平负各占一行，命中标记并入行尾；
      原徽章行只保留大小球/双进/比分，避免与两行行尾标记重复。让球标注口径同 v100（rqDirTxt，含 +/- 符号与模型盘字样） */
-  const h = s.scored ? (s.hits || {}) : {};
+  const h = s.scored ? Object.assign({}, s.hits || {}) : {};
+  if (s.scored && s.actualScore && Array.isArray(s.topScores) && s.topScores.length) {
+    const parts = String(s.actualScore).split(":");
+    if (parts.length >= 2) h.score = s.topScores.slice(0, 3).includes(`${Number(parts[0])}:${Number(parts[1])}`);
+  }
   const hitMark = v => v == null ? "" : ` <b style="color:${v ? "var(--grn)" : "var(--red)"}">${v ? "✓" : "✗"}</b>`;
   const rqi = snapRqInfo(s);
   const rqPickCN = rqi && rqi.pick ? ({ H: "让胜", D: "让平", A: "让负" }[rqi.pick] || "") : "";
@@ -2122,7 +2153,11 @@ function toggleReviewDetail(salesDate, code) {
   const arch = archLoad();
   const s = arch[`${salesDate}|${code}`];
   if (!s) return;
-  const h = s.scored ? (s.hits || {}) : {};
+  const h = s.scored ? Object.assign({}, s.hits || {}) : {};
+  if (s.scored && s.actualScore && Array.isArray(s.topScores) && s.topScores.length) {
+    const parts = String(s.actualScore).split(":");
+    if (parts.length >= 2) h.score = s.topScores.slice(0, 3).includes(`${Number(parts[0])}:${Number(parts[1])}`);
+  }
   const pickCN = { H: "主胜", D: "平局", A: "客胜" }[pickLetterOf(s.probs)] || "";
   const rqi = snapRqInfo(s);
   const dual = (typeof dualPredLoad === "function" ? dualPredLoad()[`${salesDate}|${code}`] : null) || null;
@@ -2148,7 +2183,9 @@ function toggleReviewDetail(salesDate, code) {
     sumLines.push(`本场尚未完赛（${esc(s.kickoff || "")} 开赛），当前保留赛前预测快照等待赛果结算。`);
   }
   if (dual && dual.t1) {
-    sumLines.push(`双阶段留存：T1 盘前基准首选 <b>${esc(dual.t1.pick)}</b> (${dual.t1.probs.join("%/")}%)${dual.t2 ? ` · T2 赛前1h首选 <b>${esc(dual.t2.pick)}</b> (${dual.t2.probs.join("%/")}%)` : ""}。`);
+    const t1Ok = dual.t1Hit ? (dual.t1Hit.wdl ? "✓命中" : "✗未中") : "待核";
+    const t2Ok = dual.t2 ? (dual.t2Hit ? (dual.t2Hit.wdl ? "✓命中" : "✗未中") : "待核") : "";
+    sumLines.push(`双阶段赛后核查：T1 盘前基准 <b>${esc(dual.t1.pick)}</b> (${dual.t1.probs.join("%/")}%) [${t1Ok}]${dual.t2 ? ` · T2 赛前1h <b>${esc(dual.t2.pick)}</b> (${dual.t2.probs.join("%/")}%) [${t2Ok}]` : ""}。`);
   }
   const summaryHtml = `<div style="padding:10px 12px;border-radius:10px;background:${s.scored ? (h.wdl ? "var(--grn-bg)" : "var(--panel2)") : "var(--panel2)"};border:1px solid var(--line);margin-bottom:10px">
     <div style="font-weight:700;font-size:13px;margin-bottom:4px">📋 赛后复盘总结</div>
