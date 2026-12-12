@@ -3,8 +3,19 @@
 let jcLoaded = false, predictLoaded = false;
 let curView = "live";
 const TAB_ORDER = ["live", "data", "jingcai", "predict"];
+let _skipHash = false;
+function syncHash(v) {
+  if (_skipHash || typeof location === "undefined") return;
+  if (TAB_ORDER.includes(v)) {
+    const h = "#/" + v;
+    if (location.hash !== h) {
+      try { history.replaceState(null, "", h); } catch (e) { location.hash = h; }
+    }
+  }
+}
 showView = function (v) {
   try { localStorage.setItem("fp3_view", v); } catch (e) {}
+  syncHash(v);
   VIEWS.forEach(x => { const el = $("view-" + x); if (el) el.style.display = x === v ? "" : "none"; });
   /* 过场动画：主标签之间按方向横滑，进二级页从右滑入，返回时从左滑回 */
   const target = $("view-" + v);
@@ -192,7 +203,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261212-157";
+const APP_VER = "20261212-158";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
@@ -216,6 +227,13 @@ try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; c
 })();
 loadLive(); loadToday(); startLiveTimer();
 (function restoreView() {
+  const h = (typeof location !== "undefined" ? location.hash : "").replace(/^#\/?/, "");
+  if (h) {
+    const parts = h.split("/");
+    if (TAB_ORDER.includes(parts[0])) { showView(parts[0]); return; }
+    if (parts[0] === "league" && parts[1]) { ensureDataModule().then(() => openLeague(Number(parts[1]))); return; }
+    if (parts[0] === "team" && parts[1]) { ensureDataModule().then(() => openTeam(Number(parts[1]))); return; }
+  }
   let v = null, lid = null, tid = null, did = null, dfrom = "live";
   try {
     v = localStorage.getItem("fp3_view");
@@ -237,6 +255,18 @@ loadLive(); loadToday(); startLiveTimer();
     }
   }
 })();
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", () => {
+    const h = (location.hash || "").replace(/^#\/?/, "");
+    const parts = h.split("/");
+    _skipHash = true;
+    try {
+      if (TAB_ORDER.includes(parts[0]) && curView !== parts[0]) showView(parts[0]);
+      else if (parts[0] === "league" && parts[1]) ensureDataModule().then(() => openLeague(Number(parts[1])));
+      else if (parts[0] === "team" && parts[1]) ensureDataModule().then(() => openTeam(Number(parts[1])));
+    } finally { _skipHash = false; }
+  });
+}
 /* v55：计算器“分析”入口深链：index.html?pred=周三002 跳预测板块并展开该场 */
 (function predParam() {
   try {
