@@ -746,6 +746,7 @@ async function openResultDetail(code, salesDate, btn) {
   renderResultLocalDetail(r);
 }
 function renderResultLocalDetail(r) {
+  if ($("backLeague")) $("backLeague").style.display = "none";
   const box = $("leagueDetail"); if (!box) return;
   const parts = String(r.score || "").split(":");
   const w = r.win || {};
@@ -772,6 +773,7 @@ function renderResultLocalDetail(r) {
   setTabHighlight(detailTabFromView("jingcai"));
 }
 function renderResultTsdbDetail(r, ev) {
+  if ($("backLeague")) $("backLeague").style.display = "none";
   const box = $("leagueDetail"); if (!box) return;
   const hs = ev.intHomeScore, as = ev.intAwayScore;
   const tsdbIso = (ev.dateEvent && ev.strTime) ? `${ev.dateEvent}T${String(ev.strTime).slice(0, 8)}Z` : "";
@@ -853,19 +855,35 @@ async function loadJCBgFromCache(m) {
     const pe = typeof lookupPlayerElo === "function" ? lookupPlayerElo(enName) : null;
     const ft = (typeof FPL_CACHE !== "undefined" && FPL_CACHE && FPL_CACHE.teams) ? FPL_CACHE.teams[enName] : null;
     const rec = hit ? hit.recent : [];
-    let w3 = 0, d3 = 0, l3 = 0, gf = 0, ga = 0;
+    let w3 = 0, d3 = 0, l3 = 0, gf = 0, ga = 0, o25 = 0, btts = 0;
+    const seq = [];
     rec.forEach(x => {
       const isH = x.home === hit.tn;
       const s = isH ? x.hg : x.ag, c = isH ? x.ag : x.hg;
       gf += s; ga += c;
-      if (s > c) w3++; else if (s === c) d3++; else l3++;
+      if (s + c > 2.5) o25++;
+      if (s > 0 && c > 0) btts++;
+      if (s > c) { w3++; seq.push("W"); } else if (s === c) { d3++; seq.push("D"); } else { l3++; seq.push("L"); }
     });
     const rk = (hit && hit.row && hit.row.position) || rankHint || "";
+    const o25Pct = rec.length ? Math.round((o25 / rec.length) * 100) : null;
+    const bttsPct = rec.length ? Math.round((btts / rec.length) * 100) : null;
+    let streakTag = "";
+    if (seq.length >= 2) {
+      let winRun = 0, noWinRun = 0;
+      for (const r0 of seq) { if (r0 === "W") winRun++; else break; }
+      for (const r0 of seq) { if (r0 !== "W") noWinRun++; else break; }
+      if (winRun >= 3) streakTag = `<span class="badge bW">🔥 ${winRun}连胜</span>`;
+      else if (noWinRun >= 3) streakTag = `<span class="badge bL">⚠️ ${noWinRun}场不胜</span>`;
+    }
     const meta = [
       rk ? `排名 ${rk}` : "",
       elo ? `Elo ${Math.round(elo.elo)}` : "",
       pe ? `核心球员 Elo ${pe.avg}` : ""
     ].filter(Boolean).join(" · ");
+    const dsStatLine = rec.length
+      ? `大2.5率 <b>${o25Pct}%</b> · 双进率 <b>${bttsPct}%</b> · 场均净胜 <b>${((gf - ga) / rec.length >= 0 ? "+" : "") + ((gf - ga) / rec.length).toFixed(2)}</b>`
+      : "";
     const recRows = rec.map(x => {
       const isH = x.home === hit.tn;
       const s = isH ? x.hg : x.ag, c = isH ? x.ag : x.hg;
@@ -874,14 +892,27 @@ async function loadJCBgFromCache(m) {
       return `<div class="fxrow"><span class="badge ${res === "W" ? "bW" : res === "D" ? "bD" : "bL"}">${res === "W" ? "胜" : res === "D" ? "平" : "负"}</span><span class="dt">${esc((x.date || "").slice(5))}</span><span class="vs">${isH ? "主" : "客"} vs ${esc(tcn(opp))}</span><span class="rs">${s}:${c}</span></div>`;
     }).join("");
     return `<div>
-      <div style="font-weight:700;font-size:13.5px">${esc(cnName)}${rk ? ` <span style="color:var(--mut);font-size:11px">[排名 ${rk}]</span>` : ""}</div>
+      <div style="font-weight:700;font-size:13.5px">${esc(cnName)}${rk ? ` <span style="color:var(--mut);font-size:11px">[排名 ${rk}]</span>` : ""} ${streakTag}</div>
       <div style="font-size:11.5px;color:var(--mut);margin:2px 0 4px">${rec.length ? `近${rec.length}场 ${w3}胜${d3}平${l3}负 · 进${gf} 失${ga}` : (meta || "免密钥缓存汇总")}</div>
+      ${dsStatLine ? `<div style="font-size:11px;color:var(--acc);margin:0 0 4px">${dsStatLine}</div>` : ""}
       ${rec.length && meta ? `<div style="font-size:11px;color:var(--mut);margin:0 0 4px">${esc(meta)}</div>` : ""}
       ${ft && (ft.flags || []).length ? `<div style="font-size:11.5px;color:var(--mut);margin:0 0 4px">🚑 ${ft.flags.slice(0, 3).map(p => esc(p.name) + " " + esc(p.status)).join("、")}</div>` : ""}
       ${recRows || `<div class="note">该联赛暂未收录近10场明细（可点击顶部「⚙️」填 Key 获取全量历史）</div>`}
     </div>`;
   };
-  return `<div class="jcbg-grid">${sideHtml(m.home, enH, m.hr)}${sideHtml(m.away, enA, m.ar)}</div>`;
+  const ehObj = typeof lookupElo === "function" ? lookupElo(enH) : null;
+  const eaObj = typeof lookupElo === "function" ? lookupElo(enA) : null;
+  const ioObj = typeof lookupIntlOdds === "function" ? lookupIntlOdds(enH, enA) : null;
+  let preBar = "";
+  if (ehObj && eaObj) {
+    const diff = (ehObj.elo - eaObj.elo + 55) / 400;
+    const expDiff = Math.max(-2.2, Math.min(2.2, diff * 1.45));
+    const hcp = Math.round(expDiff * 4) / 4;
+    const hcpTxt = hcp === 0 ? "平手盘 (0)" : (hcp > 0 ? `主让 ${hcp.toFixed(2).replace(/\.00$/, "")} 球` : `客让 ${Math.abs(hcp).toFixed(2).replace(/\.00$/, "")} 球`);
+    const ioTxt = (ioObj && Array.isArray(ioObj.odds) && ioObj.odds.length >= 3) ? ` · 国际均赔 ${ioObj.odds[0].toFixed(2)}/${ioObj.odds[1].toFixed(2)}/${ioObj.odds[2].toFixed(2)}` : "";
+    preBar = `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:11.5px">📐 <b>外围参考盘口：</b>${hcpTxt} · 大小球参考 2.5 球${ioTxt}</div>`;
+  }
+  return `<div class="jcbg-grid">${sideHtml(m.home, enH, m.hr)}${sideHtml(m.away, enA, m.ar)}</div>${preBar}`;
 }
 async function loadJCBg(btn, code) {
   const m = JC_BY_CODE[code];

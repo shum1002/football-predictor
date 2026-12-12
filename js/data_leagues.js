@@ -497,7 +497,7 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
     return (Number(a.position) || 999) - (Number(b.position) || 999);
   });
   const maxP = rows.reduce((m, r) => Math.max(m, r.played || 0), 0);
-  const totR = rows.length >= 18 ? (rows.length - 1) * 2 : 34;
+  const totR = rows.length >= 10 ? (rows.length - 1) * 2 : 34;
   const pct = Math.min(100, Math.round((maxP / (totR || 34)) * 100));
   let html = `<div class="lg-hero">
     <img src="${leagueLogo(id)}" alt="" onerror="this.style.display='none'">
@@ -507,11 +507,22 @@ function renderOpenFootballLeague(id, lg, data, updatedAt, srcLabel) {
   </div>`;
   /* v87：缓存联赛页此前把 最近赛果/后续赛程 藏在默认隐藏的“赛程 / 赛果”子标签下，打开联赛页第一眼看不到最近赛果（F2）；改为与 BSD 路径一致的三区直出：积分榜 → 最近赛果 → 后续赛程 */
   if (rows.length) {
+    const recentFormOf = tn => {
+      const k = typeof normTN === "function" ? normTN(tn) : String(tn || "").toLowerCase();
+      const ms = (data.recent || []).filter(m => m.hg != null && m.ag != null && ((typeof normTN === "function" ? normTN(m.home) : String(m.home).toLowerCase()) === k || (typeof normTN === "function" ? normTN(m.away) : String(m.away).toLowerCase()) === k))
+        .slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
+      return ms.map(m => {
+        const isH = (typeof normTN === "function" ? normTN(m.home) : String(m.home).toLowerCase()) === k;
+        const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg;
+        return gf > ga ? "W" : gf === ga ? "D" : "L";
+      }).join("");
+    };
     const ofStandRow = (r, listLen, ix) => {
       const pos = ix + 1;
       const [zcls, ztag] = renderZoneCls(pos, listLen, id);
       const safeTm = esc(r.team_name).replace(/'/g, "\'");
-      const formCell = (r.form || "") ? `<span class="fdots">${String(r.form).split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span>` : "—";
+      const rawForm = (r.form || "") || recentFormOf(r.team_name);
+      const formCell = rawForm ? `<span class="fdots">${String(rawForm).split("").map(c => `<span class="badge ${c === "W" ? "bW" : c === "D" ? "bD" : "bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join("")}</span>` : "—";
       return `<tr class="trow ${zcls}" onclick="openCacheTeam('${safeTm}',${id})"><td><b>${pos}</b></td><td class="tm">${crestImg(r.team_name)}${esc(tcn(r.team_name))}${ztag}</td><td>${r.played}</td><td>${r.won}/${r.drawn}/${r.lost}</td><td>${r.gf ?? "-"}/${r.ga ?? "-"}</td><td><b>${rowPts(r)}</b></td><td>${formCell}</td></tr>`;
     };
     const ofStandTable = (title, list) => `<div class="card"><h3>${title} <span style="font-size:11px;color:var(--mut);font-weight:400">点任意球队查看后续赛程与倒计时</span></h3><div class="tblwrap"><table class="stand2"><tr><th>#</th><th style="text-align:left">球队</th><th>赛</th><th>胜/平/负</th><th>进/失</th><th>积分</th><th>近5场</th></tr>` + list.map((r, ix) => ofStandRow(r, list.length, ix)).join("") + "</table></div></div>";
@@ -537,14 +548,23 @@ async function openCacheTeam(teamName, leagueId) {
   const [fdAll, ofAll, eloAll] = await Promise.all([loadFootballDataCache(), loadOpenFootballCache(), loadEloCache()]);
   const src = (fdAll && fdAll.leagues && fdAll.leagues[String(leagueId)]) || (ofAll && ofAll.leagues && ofAll.leagues[String(leagueId)]);
   const lg = LG[leagueId] || { cn: "联赛" };
-  const row = src && (src.standings || []).find(r => r.team_name === teamName);
-  const recent = (src && src.recent || []).filter(m => m.home === teamName || m.away === teamName);
-  const upcoming = (src && src.upcoming || []).filter(m => m.home === teamName || m.away === teamName);
+  const tmKey = typeof normTN === "function" ? normTN(teamName) : String(teamName || "").toLowerCase();
+  const sameTm = s => {
+    const sk = typeof normTN === "function" ? normTN(s) : String(s || "").toLowerCase();
+    return sk === tmKey || (typeof lpNameEq === "function" && lpNameEq(s, teamName));
+  };
+  const allSrcs = [fdAll && fdAll.leagues && fdAll.leagues[String(leagueId)], ofAll && ofAll.leagues && ofAll.leagues[String(leagueId)]].filter(Boolean);
+  let row = null, recent = [], upcoming = [];
+  for (const s of allSrcs) {
+    if (!row) row = (s.standings || []).find(r => sameTm(r.team_name));
+    if (!recent.length) recent = (s.recent || []).filter(m => sameTm(m.home) || sameTm(m.away));
+    if (!upcoming.length) upcoming = (s.upcoming || []).filter(m => sameTm(m.home) || sameTm(m.away));
+  }
   const elo = lookupElo(teamName);
   const nextM = upcoming[0] || null;
   const nextIso = nextM ? (nextM.date + (nextM.time ? "T" + nextM.time + ":00Z" : "T12:00:00Z")) : "";
   const last10 = recent.filter(m => m.hg != null && m.ag != null).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
-  const derivedForm = (row && row.form) ? row.form : last10.slice(0, 5).map(m => { const isH = m.home === teamName; const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; return gf > ga ? "W" : gf === ga ? "D" : "L"; }).join("");
+  const derivedForm = (row && row.form) ? row.form : last10.slice(0, 5).map(m => { const isH = sameTm(m.home); const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; return gf > ga ? "W" : gf === ga ? "D" : "L"; }).join("");
   const formHtml = derivedForm ? derivedForm.split("").map(c => `<span class="badge ${c==="W"?"bW":c==="D"?"bD":"bL"}">${c === "W" ? "胜" : c === "D" ? "平" : "负"}</span>`).join(" ") : "—";
   let html = `<div class="tm-hero">
     <div class="tmn">${esc(tcn(teamName))}</div>
@@ -567,7 +587,7 @@ async function openCacheTeam(teamName, leagueId) {
   /* v77：走势汇总（近10场胜平负/进失球）+ 核心球员/球员状态补充区 */
   if (last10.length) {
     let w2 = 0, d2 = 0, l2 = 0, gf2 = 0, ga2 = 0;
-    last10.forEach(m => { const isH = m.home === teamName; const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; gf2 += gf; ga2 += ga; if (gf > ga) w2++; else if (gf === ga) d2++; else l2++; });
+    last10.forEach(m => { const isH = sameTm(m.home); const gf = isH ? m.hg : m.ag, ga = isH ? m.ag : m.hg; gf2 += gf; ga2 += ga; if (gf > ga) w2++; else if (gf === ga) d2++; else l2++; });
     const n2 = w2 + d2 + l2;
     html += `<div class="card"><h3>📈 近${n2}场走势</h3><div class="kv"><span>战绩</span><b>${w2}胜 ${d2}平 ${l2}负</b></div><div class="kv"><span>进 / 失</span><b>${gf2} / ${ga2}</b></div><div class="kv"><span>场均进球 / 场均失球</span><b>${(gf2 / n2).toFixed(2)} / ${(ga2 / n2).toFixed(2)}</b></div></div>`;
   }
