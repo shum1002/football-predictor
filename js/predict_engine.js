@@ -791,20 +791,46 @@ function renderResultTsdbDetail(r, ev) {
   showView("league");
     setTabHighlight(detailTabFromView("jingcai")); /* v107：N83 TSDB 赛果详情高亮跟随来源板块「竞猜」（此前亮「数据」） */
 }
+let JC_HIST_CACHE = undefined;
+async function loadJcHistoryCache() {
+  if (JC_HIST_CACHE !== undefined) return JC_HIST_CACHE;
+  try {
+    const r = await fetchStatic("jc_history_cache.json", "jc_history_cache.json?t=" + Math.floor(Date.now() / 300000));
+    if (r && r.ok) { const j = await r.json(); JC_HIST_CACHE = (j && j.teams) ? j.teams : null; return JC_HIST_CACHE; }
+  } catch (e) {}
+  JC_HIST_CACHE = null;
+  return null;
+}
 async function loadJCBgFromCache(m) {
   if (typeof loadFootballDataCache !== "function" && typeof ensureDataModule === "function") {
     await ensureDataModule().catch(() => {});
   }
-  const [fdAll, ofAll] = await Promise.all([
+  const [fdAll, ofAll, , , , jcHist] = await Promise.all([
     typeof loadFootballDataCache === "function" ? loadFootballDataCache().catch(() => null) : null,
     typeof loadOpenFootballCache === "function" ? loadOpenFootballCache().catch(() => null) : null,
     typeof loadEloCache === "function" ? loadEloCache().catch(() => null) : null,
     loadPlayereloCache().catch(() => {}),
-    loadFplCache().catch(() => {})
+    loadFplCache().catch(() => {}),
+    loadJcHistoryCache().catch(() => null)
   ]);
   const enH = (typeof jcEnName === "function" && jcEnName(m.home)) || m.home;
   const enA = (typeof jcEnName === "function" && jcEnName(m.away)) || m.away;
   const findCacheTeam = (cnName, enName) => {
+    if (jcHist && jcHist[cnName] && Array.isArray(jcHist[cnName].recent) && jcHist[cnName].recent.length) {
+      const disp = jcHist[cnName].en || enName;
+      return {
+        row: null,
+        tn: disp,
+        recent: jcHist[cnName].recent.map(x => ({
+          date: x.date,
+          home: x.isH ? disp : x.home,
+          away: x.isH ? x.away : disp,
+          hg: x.hs,
+          ag: x.as,
+          _raw: x
+        }))
+      };
+    }
     const k1 = typeof normTN === "function" ? normTN(enName) : String(enName || "").toLowerCase();
     const scan = all => {
       if (!all || !all.leagues) return null;
