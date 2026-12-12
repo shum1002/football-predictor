@@ -1030,7 +1030,28 @@ async function ensureJcList() {
   })();
   try { return await _jcListProm; } finally { _jcListProm = null; }
 }
+/* v170：今日热门快速通道——此前无 Key 时走 fetchEspnBoard 全量横扫（57 联赛分批串行，
+   最坏约 70 秒），中文界面长时间停在「加载今日比赛…」，切 EN 时缓存已暖才出。
+   热门只需 HOT 联赛：并行拉其 ESPN 记分板（今明两日），5 秒超时，失败回退空态。 */
+async function hotEspnFast() {
+  const ids = (typeof HOT !== "undefined" ? HOT : []).filter(id => typeof ESPN_BY_ID !== "undefined" && ESPN_BY_ID[id]);
+  const ds = off => { const d = new Date(Date.now() + off * 864e5); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`; };
+  const parts = await Promise.all(ids.map(async id => {
+    const slug = ESPN_BY_ID[id];
+    try {
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ds(-1)}-${ds(1)}&limit=200`, {}, 5000);
+      if (!r || !r.ok) return [];
+      const j = await r.json();
+      const lg = (typeof ESPN_SLUGS !== "undefined" && ESPN_SLUGS.find(x => x.slug === slug)) || { id, slug, cn: (LG[id] && LG[id].cn) || slug };
+      return (j.events || []).map(ev => ({ ev, lg }));
+    } catch (e) { return []; }
+  }));
+  const seen = new Set();
+  return parts.flat().filter(it => { if (!it.ev || seen.has(it.ev.id)) return false; seen.add(it.ev.id); return true; });
+}
 async function _loadPredictHubImpl() {
+  /* v170：热门区看门狗——15 秒仍转圈给重试入口，杜绝无限加载 */
+  setTimeout(() => { const h = $("hotPredictList"); if (h && h.querySelector(".spin")) h.innerHTML = `<div class="empty">今日热门加载超时，网络可能较慢。<br><button class="btn ghost" onclick="predictLoadedAt=0;loadPredictHub()" style="margin-top:10px">重试</button></div>`; }, 15000);
   try { await ensureJcList(); } catch (e) { $("jcPredictList").innerHTML = `<div class="empty">竞彩场次加载失败：${esc(e.message)}</div>`; }
   try {
     const all = await api(`/fixtures?date=${ymd(new Date())}&timezone=Asia/Shanghai`, 4*60*1000);
@@ -1056,7 +1077,7 @@ async function _loadPredictHubImpl() {
     else {
       /* v77：无 Key 时热门列表改走 ESPN 分组赛程（此前直接显示 Key 设置卡，访客看不到任何热门场次）；点卡片进 ESPN 详情页自动出预测 */
       try {
-        const items = await fetchEspnBoard(false);
+        const items = await hotEspnFast();
         const _td = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
         const _tm = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
         const todays = items.filter(it => { const dd = cstDay(it.ev.date); return dd === _td || dd === _tm; });

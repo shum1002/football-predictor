@@ -555,11 +555,44 @@ async function openCacheTeam(teamName, leagueId) {
   };
   const allSrcs = [fdAll && fdAll.leagues && fdAll.leagues[String(leagueId)], ofAll && ofAll.leagues && ofAll.leagues[String(leagueId)]].filter(Boolean);
   let row = null, recent = [], upcoming = [];
+  /* v170：缓存 recent 是全联赛最近约 15 场、单队通常只占约 2 场，此前取首个非空源
+     导致球队页「近10场」只剩 2 场。改为双源合并去重，并用 ESPN 该联赛近 70 天
+     记分板补齐真实近 10 场（免 Key，失败静默回退缓存）。 */
+  const dedupeMs = list => { const seen = new Set(); return list.filter(m => { const k = [m.date, normTN(m.home || ""), normTN(m.away || "")].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }); };
   for (const s of allSrcs) {
     if (!row) row = (s.standings || []).find(r => sameTm(r.team_name));
-    if (!recent.length) recent = (s.recent || []).filter(m => sameTm(m.home) || sameTm(m.away));
-    if (!upcoming.length) upcoming = (s.upcoming || []).filter(m => sameTm(m.home) || sameTm(m.away));
+    recent = recent.concat((s.recent || []).filter(m => sameTm(m.home) || sameTm(m.away)));
+    upcoming = upcoming.concat((s.upcoming || []).filter(m => sameTm(m.home) || sameTm(m.away)));
   }
+  recent = dedupeMs(recent);
+  /* v170：双源合并后须剔除已过期「后续赛程」（陈旧缓存的 upcoming 混入会让下一场显示旧场次） */
+  const _todayIso = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  upcoming = dedupeMs(upcoming).filter(m => String(m.date || "") >= _todayIso).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  try {
+    const slug = (typeof ESPN_BY_ID !== "undefined" && ESPN_BY_ID[leagueId]) || null;
+    if (slug) {
+      const ds = off => { const d = new Date(Date.now() + off * 864e5); return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`; };
+      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ds(-70)}-${ds(0)}&limit=400`, {}, 6000);
+      if (r && r.ok) {
+        const j = await r.json();
+        const espnRecent = [];
+        (j.events || []).forEach(ev => {
+          const comp = ev.competitions && ev.competitions[0]; if (!comp) return;
+          const st = comp.status && comp.status.type && comp.status.type.state;
+          if (st !== "post") return;
+          const cs = comp.competitors || [];
+          const hh = cs.find(c => c.homeAway === "home") || cs[0], aa = cs.find(c => c.homeAway === "away") || cs[1];
+          if (!hh || !aa || !hh.team || !aa.team) return;
+          if (!sameTm(hh.team.displayName) && !sameTm(aa.team.displayName)) return;
+          const hg = Number(hh.score), ag = Number(aa.score);
+          if (!isFinite(hg) || !isFinite(ag)) return;
+          espnRecent.push({ date: String(ev.date || "").slice(0, 10), time: String(ev.date || "").slice(11, 16), round: lg.cn, home: hh.team.displayName, away: aa.team.displayName, hg, ag, _espnId: ev.id, _slug: slug });
+        });
+        if (espnRecent.length) recent = dedupeMs(espnRecent.concat(recent));
+      }
+    }
+  } catch (e) {}
+  recent.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const elo = lookupElo(teamName);
   const nextM = upcoming[0] || null;
   const nextIso = nextM ? (nextM.date + (nextM.time ? "T" + nextM.time + ":00Z" : "T12:00:00Z")) : "";
@@ -594,6 +627,8 @@ async function openCacheTeam(teamName, leagueId) {
   await Promise.all([loadPlayereloCache(), loadFplCache()]).catch(() => {});
   html += peFplHtml(teamName);
   const allMs = upcoming.map(m => ({ ...m, _up: true })).concat(recent.map(m => ({ ...m, _up: false })));
+  allMs.forEach((m, i) => { m._idx = i; });
+  window._cacheTeamCtx = { teamName, leagueId, list: allMs };
   const byMonth = {};
   allMs.forEach(m => { const mk = (m.date || "").slice(0, 7).replace("-", "/") || "近期"; (byMonth[mk] = byMonth[mk] || []).push(m); });
   if (Object.keys(byMonth).length) {
@@ -604,8 +639,10 @@ async function openCacheTeam(teamName, leagueId) {
         const win = done && (isH ? m.hg > m.ag : m.ag > m.hg);
         const draw = done && m.hg === m.ag;
         const badge = done ? `<span class="badge ${win?"bW":draw?"bD":"bL"}">${win?"W":draw?"D":"L"}</span>` : `<span class="badge lgbadge">${esc(fmtCountdown(m.date + (m.time ? "T" + m.time + ":00Z" : "T12:00:00Z")))}</span>`;
-        return `<div class="tm-fx">
-          <div class="meta">${esc(m.round || lg.cn)}<br>${esc(m.date)}<br>${esc(m.time || "")}</div>
+        const cst = (m.date && m.time) ? new Date(m.date + "T" + m.time + ":00Z") : null;
+        const cstTxt = cst && !isNaN(cst) ? `${cst.toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" })}<br>${cst.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" })}` : `${esc(m.date)}<br>${esc(m.time || "")}`;
+        return `<div class="tm-fx" onclick="openCacheMatch(${m._idx})" style="cursor:pointer" title="查看比赛详情">
+          <div class="meta">${esc(m.round || lg.cn)}<br>${cstTxt}</div>
           <div class="pair"><div class="${isH?"me":""}">${esc(tcn(m.home))}</div><div class="${!isH?"me":""}">${esc(tcn(m.away))}</div></div>
           <div class="rt">${done ? `<div style="font-weight:800;font-size:15px">${m.hg} : ${m.ag}</div>` : ""}<div style="margin-top:3px">${badge}</div></div>
         </div>`;
@@ -615,6 +652,31 @@ async function openCacheTeam(teamName, leagueId) {
     html += `<div class="empty">当前免费缓存中暂无该队更多赛程，可配置 BSD Token 或 API-Football Key 获取实时全量数据。</div>`;
   }
   box.innerHTML = html;
+}
+/* v170：缓存球队页比赛行此前无点击绑定（点不开）。ESPN 补齐的场次直达 ESPN 详情；
+   纯缓存场次渲染本地详情卡（比分/半场/时间/轮次），可返回球队页。 */
+function openCacheMatch(idx) {
+  const ctx = window._cacheTeamCtx;
+  if (!ctx || !ctx.list || !ctx.list[idx]) return;
+  const m = ctx.list[idx];
+  const lg = LG[ctx.leagueId] || { cn: "联赛" };
+  if (m._espnId && m._slug && typeof openEspnMatch === "function") { openEspnMatch(m._slug, m._espnId, lg.cn); return; }
+  const box = $("teamDetail");
+  const done = m.hg != null && m.ag != null;
+  const iso = m.date ? (m.date + (m.time ? "T" + m.time + ":00Z" : "T12:00:00Z")) : "";
+  const when = iso ? `${ymd(iso)} ${m.time ? hhmm(iso) : "待定"}（北京时间）` : "时间待定";
+  box.innerHTML = `<div class="card">
+    <button class="btn ghost" onclick="openCacheTeam('${esc(ctx.teamName).replace(/'/g, "\\'")}', ${Number(ctx.leagueId) || 0})">← 返回球队</button>
+    <div style="margin-top:10px"><span class="badge lgbadge">${esc(m.round || lg.cn)}</span> <span style="color:var(--mut);font-size:12px">${esc(when)}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+      <div style="flex:1;text-align:center">${crestImg(m.home)}<div style="font-size:17px;font-weight:700">${esc(tcn(m.home))}</div><div class="note">${esc(m.home)}</div></div>
+      <div style="font-size:26px;font-weight:800">${done ? `${m.hg} : ${m.ag}` : "VS"}</div>
+      <div style="flex:1;text-align:center">${crestImg(m.away)}<div style="font-size:17px;font-weight:700">${esc(tcn(m.away))}</div><div class="note">${esc(m.away)}</div></div>
+    </div>
+    ${m.ht ? `<div style="text-align:center;color:var(--mut);font-size:12px;margin-top:6px">半场 ${esc(m.ht)}</div>` : ""}
+    <div class="note" style="margin-top:12px">${done ? "已完赛" : "未开赛 · " + esc(fmtCountdown(iso))} · 数据来源：免费缓存聚合</div>
+  </div>`;
+  showView("team");
 }
 let LG_WD_GEN = 0;
 async function openLeague(id) {
