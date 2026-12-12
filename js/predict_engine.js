@@ -2084,11 +2084,69 @@ function reviewRowHtml(s) {
   if (s.scored) {
     body = `<div style="font-size:12.5px;margin-top:4px">实际比分 <b style="font-size:15px">${esc(s.actualScore || "-")}</b>${badge("大小球", h.ou)}${badge("双进", h.btts)}${badge("比分", h.score)}</div>${learnDeltaHtml(s)}`;
   } else body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">待赛果（${esc(s.kickoff || "")} 开赛）</div>`;
-  return `<div class="jcrow"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)}</span></div>
+  const detId = `revDet-${s.salesDate}-${s.code}`;
+  return `<div class="jcrow" style="cursor:pointer" onclick="toggleReviewDetail('${esc(s.salesDate)}','${esc(s.code)}')"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)} · <span style="color:var(--acc)">详情 ›</span></span></div>
     <div class="teams">${jcLogo(s.home)}${esc(s.home)} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(s.away)}${esc(s.away)}</div>
     <div style="font-size:12.5px;color:var(--mut);margin-top:3px">当时预测${srcLb}</div>
     <div style="font-size:12.5px;margin-top:2px">胜平负：胜 ${s.probs[0]}% / 平 ${s.probs[1]}% / 负 ${s.probs[2]}% · 首选 <b>${pickCN}</b>${hitMark(h.wdl)}</div>${rqLine}
-    <div style="font-size:12px;color:var(--mut);margin-top:2px">最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}</div>`;
+    <div style="font-size:12px;color:var(--mut);margin-top:2px">最可能比分 ${(s.topScores || []).join("、") || "-"} · 大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</div>${body}
+    <div id="${esc(detId)}" style="display:none;margin-top:10px" onclick="event.stopPropagation()"></div>
+  </div>`;
+}
+function toggleReviewDetail(salesDate, code) {
+  const id = `revDet-${salesDate}-${code}`;
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.style.display !== "none") { el.style.display = "none"; return; }
+  const arch = archLoad();
+  const s = arch[`${salesDate}|${code}`];
+  if (!s) return;
+  const h = s.scored ? (s.hits || {}) : {};
+  const pickCN = { H: "主胜", D: "平局", A: "客胜" }[pickLetterOf(s.probs)] || "";
+  const rqi = snapRqInfo(s);
+  const dual = (typeof dualPredLoad === "function" ? dualPredLoad()[`${salesDate}|${code}`] : null) || null;
+  // 最上方：总结区
+  let sumLines = [];
+  if (s.scored) {
+    const parts = String(s.actualScore || "").split(":");
+    const hg = Number(parts[0]), ag = Number(parts[1]);
+    const actCN = (!isNaN(hg) && !isNaN(ag)) ? (hg > ag ? "主胜" : hg < ag ? "客胜" : "平局") : "";
+    const hitItems = [];
+    if (h.wdl != null) hitItems.push(`胜平负${h.wdl ? "✓命中" : "✗未中"}`);
+    if (h.rq != null) hitItems.push(`让球${h.rq ? "✓命中" : "✗未中"}`);
+    if (h.ou != null) hitItems.push(`大小球${h.ou ? "✓命中" : "✗未中"}`);
+    if (h.btts != null) hitItems.push(`双进${h.btts ? "✓命中" : "✗未中"}`);
+    if (h.score != null) hitItems.push(`比分${h.score ? "✓命中" : "✗未中"}`);
+    sumLines.push(`赛果：<b>${esc(s.home)} ${esc(s.actualScore || "-")} ${esc(s.away)}</b>（${actCN}），当时首选 <b>${pickCN}</b>。`);
+    if (hitItems.length) sumLines.push(`复盘战绩：${hitItems.join(" · ")}。`);
+    if (s.lamH != null && s.lamA != null && !isNaN(hg) && !isNaN(ag)) {
+      sumLines.push(`期望进球偏差：模型预期 ${Number(s.lamH).toFixed(2)} : ${Number(s.lamA).toFixed(2)} vs 实际 ${hg} : ${ag}。`);
+    }
+    if (s.learnDelta) sumLines.push(`自学习反馈：已根据本场偏差自动更新两队攻防权重。`);
+  } else {
+    sumLines.push(`本场尚未完赛（${esc(s.kickoff || "")} 开赛），当前保留赛前预测快照等待赛果结算。`);
+  }
+  if (dual && dual.t1) {
+    sumLines.push(`双阶段留存：T1 盘前基准首选 <b>${esc(dual.t1.pick)}</b> (${dual.t1.probs.join("%/")}%)${dual.t2 ? ` · T2 赛前1h首选 <b>${esc(dual.t2.pick)}</b> (${dual.t2.probs.join("%/")}%)` : ""}。`);
+  }
+  const summaryHtml = `<div style="padding:10px 12px;border-radius:10px;background:${s.scored ? (h.wdl ? "var(--grn-bg)" : "var(--panel2)") : "var(--panel2)"};border:1px solid var(--line);margin-bottom:10px">
+    <div style="font-weight:700;font-size:13px;margin-bottom:4px">📋 赛后复盘总结</div>
+    <div style="font-size:12px;line-height:1.6">${sumLines.join("<br>")}</div>
+  </div>`;
+  // 下方：前面的完整预测结果
+  const bar = (lb, pct, col) => `<div class="prow"><span class="lb">${lb}</span><div class="bar"><i style="width:${pct}%;background:${col}"></i></div><span class="pc">${pct}%</span></div>`;
+  const predHtml = `<div style="padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)">
+    <div style="font-weight:700;font-size:13px;margin-bottom:6px">🔮 当时预测结果明细</div>
+    ${bar(esc(s.home) + " 胜", s.probs[0], "#e5484d")}
+    ${bar("平局", s.probs[1], "#5b6b84")}
+    ${bar(esc(s.away) + " 胜", s.probs[2], "#3b82f6")}
+    ${rqi && rqi.probs ? `<div class="kv" style="margin-top:6px"><span>让球胜平负 (${rqi.v != null ? rqDirTxt(rqi.v) : ""})</span><b>让胜 ${rqi.probs[0]}% / 让平 ${rqi.probs[1]}% / 让负 ${rqi.probs[2]}%</b></div>` : ""}
+    <div class="kv"><span>大小球 / 双方进球</span><b>大2.5 ${s.ou25 != null ? s.ou25 + "%" : "-"} · 双进 ${s.btts != null ? s.btts + "%" : "-"}</b></div>
+    <div class="kv"><span>最可能比分</span><b>${(s.topScores || []).join("、") || "-"}</b></div>
+    ${s.lamH != null && s.lamA != null ? `<div class="kv"><span>当时期望进球 (λ)</span><b>${Number(s.lamH).toFixed(2)} vs ${Number(s.lamA).toFixed(2)}</b></div>` : ""}
+  </div>`;
+  el.innerHTML = summaryHtml + predHtml;
+  el.style.display = "";
 }
 function renderReview() {
   const box = $("reviewBox"); if (!box) return;

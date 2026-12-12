@@ -52,7 +52,7 @@ if (typeof openLeague !== "function") {
 if (typeof predictJCByCode !== "function") {
   window.predictJCByCode = function(code) { return ensurePredictModule().then(() => window.predictJCByCode(code)); };
 }
-/* v168：app_core 初始化期（loadLive/loadToday）会调懒加载模块里的 loadJC/loadFootballDataCache，
+/* v169：app_core 初始化期（loadLive/loadToday）会调懒加载模块里的 loadJC/loadFootballDataCache，
    模块未就绪时直接调用抛 ReferenceError 且 .catch 接不住（同步抛错），竞态下产生未处理 rejection；
    先装转发桩，模块加载后真函数声明自动覆盖桩。 */
 if (typeof loadJC !== "function") {
