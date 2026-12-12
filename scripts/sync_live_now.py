@@ -126,8 +126,8 @@ def pull_bsd():
     now_utc = datetime.now(timezone.utc)
     cst = now_utc + timedelta(hours=8)
     d_yest = (cst - timedelta(days=1)).strftime("%Y-%m-%d")
-    d_today = cst.strftime("%Y-%m-%d")
-    for path in ["/api/v2/events/live/", f"/api/v2/events/?date_from={d_yest}&date_to={d_today}&limit=300"]:
+    d_plus2 = (cst + timedelta(days=2)).strftime("%Y-%m-%d")
+    for path in ["/api/v2/events/live/", f"/api/v2/events/?date_from={d_yest}&date_to={d_plus2}&limit=300"]:
         try:
             j = fetch_json("https://sports.bzzoiro.com" + path, headers={"Authorization": f"Token {token}"}, timeout=12)
             evs = j if isinstance(j, list) else (j.get("results") or j.get("events") or j.get("data") or [])
@@ -157,11 +157,14 @@ def main():
     cst = now_utc + timedelta(hours=8)
     d_yesterday = (cst - timedelta(days=1)).strftime("%Y%m%d")
     d_today = cst.strftime("%Y%m%d")
+    d_plus1 = (cst + timedelta(days=1)).strftime("%Y%m%d")
+    d_plus2 = (cst + timedelta(days=2)).strftime("%Y%m%d")
 
     all_matches = []
-    with ThreadPoolExecutor(max_workers=10) as ex:
-        futs = [ex.submit(pull_espn_slug, slug, lg_cn, d_today) for slug, lg_cn in ESPN_CORE_SLUGS]
-        futs += [ex.submit(pull_espn_slug, slug, lg_cn, d_yesterday) for slug, lg_cn in ESPN_CORE_SLUGS]
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futs = []
+        for d_espn in (d_yesterday, d_today, d_plus1, d_plus2):
+            futs.extend(ex.submit(pull_espn_slug, slug, lg_cn, d_espn) for slug, lg_cn in ESPN_CORE_SLUGS)
         futs.append(ex.submit(pull_sportscore))
         futs.append(ex.submit(pull_bsd))
         for fut in as_completed(futs):
