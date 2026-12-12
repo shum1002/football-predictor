@@ -1,0 +1,48 @@
+name: Live Matches 10-Min Cross Check
+
+# 每隔 10 分钟在后台自动检索雷速体育和 DS 足球正在进行中的比赛，
+# 与本站正在进行比赛交叉对比并自动找回缺失比赛源写入 live_extra_cache.json（无需用户在线）。
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-cross-check
+  cancel-in-progress: false
+
+jobs:
+  cross-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Run 10-min live cross-check
+        run: python3 scripts/live_cross_check.py
+
+      - name: Commit live_extra_cache.json if changed
+        run: |
+          if git diff --quiet -- live_extra_cache.json live_cross_report.md; then
+            echo "No changes to live_extra_cache.json"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add live_extra_cache.json live_cross_report.md
+            git commit -m "chore: 10-min live cross-check (Leisu/DS)"
+            git pull --rebase --autostash origin main
+            git push
+          fi
