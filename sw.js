@@ -2,7 +2,7 @@
    - HTML 外壳与拆分后的 CSS/JS、crests.json、zh_dict.json 走 stale-while-revalidate：缓存秒开、后台静默更新
    - matches.json / version.json 网络优先保新鲜
    - 其余同源静态资源网络优先、失败回退缓存 */
-const CACHE = 'football-predictor-v171';
+const CACHE = 'football-predictor-v172';
 const CORE = [
   './',
   './index.html',

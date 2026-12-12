@@ -1906,6 +1906,7 @@ function espnGroupsHtml(items) {
    赛季；BSD 直播不含这些联赛）。SportScore widget feed 恰覆盖且 CORS 开放，作为客户端
    补充源并入实时与今日赛程；数据取自 SportScore 本身，署名已挂站内交叉核对行。 */
 const SS_COMP_CN = {
+  "Australia W-League": "澳女联", "Chinese Hong Kong Premier League": "香港超", "Chinese Taiwan Mulan Football League": "台木兰联", "Chongqing City Football Super League": "重庆城市联赛", "Ganzhou City Football Super League": "赣州城市联赛", /* v172：雷速巡检 15:31 五联赛名整名英文未译，补 SS_COMP_CN（渝/赣与既有 City Football League 同中文名归一防双卡） */
   "Japanese Football League": "日足联", "J.League U-21": "日联U21", /* v169：雷速巡检 13:31 两联赛名整名英文未译，补 SS_COMP_CN */
   "Chinese Taiwan Football League Division 2": "中台乙", "Indian Championship I-League": "印度甲级联赛", /* v154：雷速巡检 11:31 两联赛名整名英文未译，补 SS_COMP_CN */
   "Aruba Division Di Honor": "阿鲁巴联", "El Salvador Women's Primera Division": "萨尔女联", "Mexico Liga MX Femenil": "墨女足甲", "Trinidad and Tobago Pro League": "特多甲", /* v151：雷速巡检 09:31 四联赛名整名英文未译，墨女足甲与 ESPN 侧归一防双卡 */
@@ -2200,8 +2201,12 @@ async function fetchSstats() {
   try { const v = await _loadCacheJson("sportstats_cache.json", j => !!(j && Array.isArray(j.matches)), x => x); if (v) { SSTATS_LIVE = v; SSTATS_LIVE_AT = Date.now(); } } catch (e) {}
   return SSTATS_LIVE;
 }
+function sstatsWallDone(m) { /* v172：雷速巡检 15:31 韩K联升降级附加赛加时（statusTxt=ET、开球后153分钟）被 liveWallDone 非杯赛130分钟阈值误杀——联赛长名 Relegation 与映射名韩K联均不含附加赛字样；源明确报 ET/PEN 时放宽至200分钟，仍防完赛滞留 */
+  if (/^(ET|PEN)$/i.test(String(m.statusTxt || ""))) { const ko = new Date(m.time || 0).getTime(); return !!ko && (Date.now() - ko) / 60000 > 200; }
+  return liveWallDone(m.time, sstatsLgCn(m));
+}
 function sstatsRow(m) {
-  const wallDone = liveWallDone(m.time, sstatsLgCn(m)); /* v93：F25/⑤ 行级兜底：挂钟已完赛按完赛渲染 */
+  const wallDone = sstatsWallDone(m); /* v93：F25/⑤ 行级兜底：挂钟已完赛按完赛渲染 */
   const stType = (m.status === "live" && !wallDone) ? "live" : ((m.status === "finished" || wallDone) ? "done" : "sched");
   const isLive = stType === "live", isDone = stType === "done";
   const prog = String(m.progress || "");
@@ -2248,7 +2253,7 @@ function sstatsPick(cache, status, seenKeys) {
   ((cache && cache.matches) || []).forEach(m => {
     if (!m || m.status !== status || !m.home || !m.away) return;
     if (isPlaceholderTeam(m.home) || isPlaceholderTeam(m.away)) return; /* v107：源内占位队名不上屏 */
-    if (status === "live" && liveWallDone(m.time, sstatsLgCn(m))) return; /* v93：⑤ 挂钟已完赛不再入选进行中（印度超莫亨巴根 90+6' 滞留案） */
+    if (status === "live" && sstatsWallDone(m)) return; /* v93：⑤ 挂钟已完赛不再入选进行中（印度超莫亨巴根 90+6' 滞留案）；v172 ET/PEN 放宽见 sstatsWallDone */
     if (status === "live" && staleClockDone(m.time, m.progress)) return; /* v94：F31 时钟停滞不再入选进行中 */
     const ks = sstatsAllKeys(m);
     if (ks.some(k => seenKeys.has(k))) return;
