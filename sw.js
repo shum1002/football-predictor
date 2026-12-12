@@ -1,19 +1,19 @@
-/* 足球预测 PWA service worker v159（极速拆分版）：
+/* 足球预测 PWA service worker v160（极速拆分版）：
    - HTML 外壳与拆分后的 CSS/JS、crests.json、zh_dict.json 走 stale-while-revalidate：缓存秒开、后台静默更新
    - matches.json / version.json 网络优先保新鲜
    - 其余同源静态资源网络优先、失败回退缓存 */
-const CACHE = 'football-predictor-v159';
+const CACHE = 'football-predictor-v160';
 const CORE = [
   './',
   './index.html',
   './calculator.html',
-  './css/app.css?v=20261212-159',
-  './js/zh_translator.js?v=20261212-159',
-  './js/cn_dict.js?v=20261212-159',
-  './js/app_core.js?v=20261212-159',
-  './js/data_leagues.js?v=20261212-159',
-  './js/predict_engine.js?v=20261212-159',
-  './js/views_detail.js?v=20261212-159',
+  './css/app.css?v=20261212-160',
+  './js/zh_translator.js?v=20261212-160',
+  './js/cn_dict.js?v=20261212-160',
+  './js/app_core.js?v=20261212-160',
+  './js/data_leagues.js?v=20261212-160',
+  './js/predict_engine.js?v=20261212-160',
+  './js/views_detail.js?v=20261212-160',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -791,16 +791,88 @@ function renderResultTsdbDetail(r, ev) {
   showView("league");
     setTabHighlight(detailTabFromView("jingcai")); /* v107：N83 TSDB 赛果详情高亮跟随来源板块「竞猜」（此前亮「数据」） */
 }
+async function loadJCBgFromCache(m) {
+  if (typeof loadFootballDataCache !== "function" && typeof ensureDataModule === "function") {
+    await ensureDataModule().catch(() => {});
+  }
+  const [fdAll, ofAll] = await Promise.all([
+    typeof loadFootballDataCache === "function" ? loadFootballDataCache().catch(() => null) : null,
+    typeof loadOpenFootballCache === "function" ? loadOpenFootballCache().catch(() => null) : null,
+    typeof loadEloCache === "function" ? loadEloCache().catch(() => null) : null,
+    loadPlayereloCache().catch(() => {}),
+    loadFplCache().catch(() => {})
+  ]);
+  const enH = (typeof jcEnName === "function" && jcEnName(m.home)) || m.home;
+  const enA = (typeof jcEnName === "function" && jcEnName(m.away)) || m.away;
+  const findCacheTeam = (cnName, enName) => {
+    const k1 = typeof normTN === "function" ? normTN(enName) : String(enName || "").toLowerCase();
+    const scan = all => {
+      if (!all || !all.leagues) return null;
+      for (const lgData of Object.values(all.leagues)) {
+        const hit = (lgData.standings || []).find(r => (typeof normTN === "function" ? normTN(r.team_name) : String(r.team_name || "").toLowerCase()) === k1 || tcn(r.team_name) === cnName);
+        if (hit) {
+          const tn = hit.team_name;
+          const rec = (lgData.recent || []).filter(x => (x.home === tn || x.away === tn) && x.hg != null && x.ag != null)
+            .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
+          return { row: hit, recent: rec, tn };
+        }
+      }
+      return null;
+    };
+    return scan(fdAll) || scan(ofAll);
+  };
+  const sideHtml = (cnName, enName, rankHint) => {
+    const hit = findCacheTeam(cnName, enName);
+    const elo = typeof lookupElo === "function" ? lookupElo(enName) : null;
+    const pe = typeof lookupPlayerElo === "function" ? lookupPlayerElo(enName) : null;
+    const ft = (typeof FPL_CACHE !== "undefined" && FPL_CACHE && FPL_CACHE.teams) ? FPL_CACHE.teams[enName] : null;
+    const rec = hit ? hit.recent : [];
+    let w3 = 0, d3 = 0, l3 = 0, gf = 0, ga = 0;
+    rec.forEach(x => {
+      const isH = x.home === hit.tn;
+      const s = isH ? x.hg : x.ag, c = isH ? x.ag : x.hg;
+      gf += s; ga += c;
+      if (s > c) w3++; else if (s === c) d3++; else l3++;
+    });
+    const rk = (hit && hit.row && hit.row.position) || rankHint || "";
+    const meta = [
+      rk ? `排名 ${rk}` : "",
+      elo ? `Elo ${Math.round(elo.elo)}` : "",
+      pe ? `核心球员 Elo ${pe.avg}` : ""
+    ].filter(Boolean).join(" · ");
+    const recRows = rec.map(x => {
+      const isH = x.home === hit.tn;
+      const s = isH ? x.hg : x.ag, c = isH ? x.ag : x.hg;
+      const opp = isH ? x.away : x.home;
+      const res = s > c ? "W" : s === c ? "D" : "L";
+      return `<div class="fxrow"><span class="badge ${res === "W" ? "bW" : res === "D" ? "bD" : "bL"}">${res === "W" ? "胜" : res === "D" ? "平" : "负"}</span><span class="dt">${esc((x.date || "").slice(5))}</span><span class="vs">${isH ? "主" : "客"} vs ${esc(tcn(opp))}</span><span class="rs">${s}:${c}</span></div>`;
+    }).join("");
+    return `<div>
+      <div style="font-weight:700;font-size:13.5px">${esc(cnName)}${rk ? ` <span style="color:var(--mut);font-size:11px">[排名 ${rk}]</span>` : ""}</div>
+      <div style="font-size:11.5px;color:var(--mut);margin:2px 0 4px">${rec.length ? `近${rec.length}场 ${w3}胜${d3}平${l3}负 · 进${gf} 失${ga}` : (meta || "免密钥缓存汇总")}</div>
+      ${rec.length && meta ? `<div style="font-size:11px;color:var(--mut);margin:0 0 4px">${esc(meta)}</div>` : ""}
+      ${ft && (ft.flags || []).length ? `<div style="font-size:11.5px;color:var(--mut);margin:0 0 4px">🚑 ${ft.flags.slice(0, 3).map(p => esc(p.name) + " " + esc(p.status)).join("、")}</div>` : ""}
+      ${recRows || `<div class="note">该联赛暂未收录近10场明细（可点击顶部「⚙️」填 Key 获取全量历史）</div>`}
+    </div>`;
+  };
+  return `<div class="jcbg-grid">${sideHtml(m.home, enH, m.hr)}${sideHtml(m.away, enA, m.ar)}</div>`;
+}
 async function loadJCBg(btn, code) {
   const m = JC_BY_CODE[code];
   const box = btn.parentElement.querySelector(".jcbg");
   if (!m || !box) return;
   btn.disabled = true;
   box.innerHTML = '<div class="spin">加载两队近况…</div>';
+  if (!hasKey()) {
+    try {
+      box.innerHTML = await loadJCBgFromCache(m);
+      return;
+    } catch (e) {}
+  }
   try {
     await Promise.all([loadPlayereloCache(), loadFplCache()]).catch(() => {});
     const [hid, aid] = await Promise.all([findTeamId(m.home), findTeamId(m.away)]);
-    if (!hid || !aid) throw new Error("这两支球队暂时没在数据库匹配到");
+    if (!hid || !aid) throw new Error("NO_KEY");
     const [hf, af] = await Promise.all([teamSeasonFx(hid), teamSeasonFx(aid)]);
     const block = (id, name, list) => {
       const rows = fxLast(list, 10);
@@ -817,8 +889,12 @@ async function loadJCBg(btn, code) {
     const h2hHtml = h2h.length ? `<div style="margin-top:10px"><div style="font-weight:700;font-size:13.5px">⚔️ 历史交锋（近${h2h.length}次）</div>${h2h.map(f => `<div class="fxrow"><span class="dt">${mmdd(f.fixture.date)}</span><span class="vs">${esc(tcn(f.teams.home.name))} <b>${f.goals.home}:${f.goals.away}</b> ${esc(tcn(f.teams.away.name))}</span><span class="cp">${esc(leagueCN(f.league))}</span></div>`).join("")}</div>` : "";
     box.innerHTML = `<div class="jcbg-grid">${block(hid, m.home, hf)}${block(aid, m.away, af)}</div>` + h2hHtml;
   } catch (e) {
-    box.innerHTML = `<div class="empty">${e.message === "NO_KEY" ? "请先设置密钥" : esc(e.message)}</div>`;
-    btn.disabled = false;
+    try {
+      box.innerHTML = await loadJCBgFromCache(m);
+    } catch (e2) {
+      box.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+      btn.disabled = false;
+    }
   }
 }
 
