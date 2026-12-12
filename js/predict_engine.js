@@ -266,7 +266,7 @@ const ELO_ALIAS = {
 async function loadEloCache() {
   if (ELO_CACHE !== undefined) return ELO_CACHE;
   try {
-    const res = await fetch("elo_cache.json?t=" + Math.floor(Date.now() / 300000));
+    const res = await fetch(dynUrl("elo_cache.json?t=" + Math.floor(Date.now() / 300000)));
     if (!res.ok) { ELO_CACHE = null; return null; }
     const j = await res.json();
     if (j && j.ratings) {
@@ -551,7 +551,7 @@ async function runCustomPredict() {
    仅周三 10 场的 jcData.matches，索引 10+ 为 undefined 静默返回，周四 8 场点不开。 */
 let jcData = null, jcAll = null;
 async function loadJC() {
-  const res = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" });
+  const res = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" });
   if (!res.ok) throw new Error("竞彩数据读取失败");
   jcData = await res.json();
   try { buildJcLgOv(jcData); } catch (e) {} /* v94：F28 竞彩联赛覆盖图谱（当日+未来日+赛果） */
@@ -1725,8 +1725,8 @@ function pruneArchive() {
 }
 async function reviewRefresh() {
   /* v62：复盘日志改走同源直取——fetchStatic 优先 jsDelivr CDN，其缓存的 predictions_log.json 是 11:40 的 7 条旧版（缺 001/003/010），而同源已是 13:44 的 18 条；复盘因此长期少 001。matches.json 同款 no-store 直取 */
-  try { const r = await fetch("predictions_log.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
-  try { const r = await fetch("matches.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending(j.results || []); } } catch (e) {}
+  try { const r = await fetch(dynUrl("predictions_log.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
+  try { const r = await fetch(dynUrl("matches.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); scorePending(j.results || []); } } catch (e) {}
   pruneArchive();
 }
 /* 学习修正：返回 {fH, fA, lines} 并已就地修正 p.lh/p.la；无有效偏置时返回 null */

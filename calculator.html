@@ -218,6 +218,8 @@
       { code:'周一005', league:'葡超', home:'阿尔维卡', away:'摩雷伦斯', hr:null, ar:null, deadline:'21:58截止', spf:[1.78,2.92,4.26], rq:-1, rqspf:[4.00,3.05,1.78] }
     ];
     const PASSMAP = { 2:[[2]], 3:[[3],[2],[3,2]], 4:[[4],[2],[4,3,2]], 5:[[5],[2],[5,4,3],[5,4,3,2]], 6:[[6]] };
+    /* v159：Cloudflare Pages 镜像域名下竞彩数据走 GitHub Pages 主站（镜像只随代码构建，数据快照会旧） */
+    const DATA_BASE = /\.pages\.dev$/i.test(location.hostname) ? 'https://shum1002.github.io/football-predictor/' : '';
     const LG_CANON_CALC = { "欧罗巴": "欧联", "欧罗巴联赛": "欧联", "欧联杯": "欧联" }; /* v97：F35 计算器联赛名与预测徽标统一（matches.json 写“欧罗巴”，预测徽标经 lgCnCanon 显示“欧联”） */
     function combCount(n, k) { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); }
     function passLabel(n, sizes) {
@@ -280,7 +282,7 @@
     }
     async function pollOdds() {
       try {
-        const res = await fetch('matches.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(DATA_BASE + 'matches.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data.updatedAt && data.updatedAt !== LAST_UPD && data.matches && data.matches.length) { applyData(data); render(); }
@@ -318,7 +320,7 @@
     }
     async function initData() {
       try {
-        const res = await fetch('matches.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(DATA_BASE + 'matches.json?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data.matches && data.matches.length) applyData(data);

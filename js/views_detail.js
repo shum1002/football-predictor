@@ -52,6 +52,21 @@ if (typeof openLeague !== "function") {
 if (typeof predictJCByCode !== "function") {
   window.predictJCByCode = function(code) { return ensurePredictModule().then(() => window.predictJCByCode(code)); };
 }
+/* v159：app_core 初始化期（loadLive/loadToday）会调懒加载模块里的 loadJC/loadFootballDataCache，
+   模块未就绪时直接调用抛 ReferenceError 且 .catch 接不住（同步抛错），竞态下产生未处理 rejection；
+   先装转发桩，模块加载后真函数声明自动覆盖桩。 */
+if (typeof loadJC !== "function") {
+  window.loadJC = function() { return ensurePredictModule().then(() => window.loadJC()); };
+}
+if (typeof loadFootballDataCache !== "function") {
+  window.loadFootballDataCache = function() { return ensureDataModule().then(() => window.loadFootballDataCache()); };
+}
+if (typeof loadSportapiCache !== "function") {
+  window.loadSportapiCache = function() { return ensureDataModule().then(() => window.loadSportapiCache()); };
+}
+if (typeof loadOpenFootballCache !== "function") {
+  window.loadOpenFootballCache = function() { return ensureDataModule().then(() => window.loadOpenFootballCache()); };
+}
 
 /* ---------- 比赛详情 ---------- */
 let curFx = null;
@@ -203,12 +218,12 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261212-158";
+const APP_VER = "20261212-159";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 applyI18n();
 restoreCustomForm(); /* v96：N10 语言切换 reload 后恢复手动预测表单已填内容 */
-const _warmLazy = () => { ensureDataModule().catch(() => {}); ensurePredictModule().catch(() => {}); };
+const _warmLazy = () => { ensureDataModule().then(() => { const g = $("leagueGrid"); if (g && !g.children.length && typeof renderRegions === "function") renderRegions(); }).catch(() => {}); ensurePredictModule().catch(() => {}); };
 if (window.requestIdleCallback) requestIdleCallback(_warmLazy, { timeout: 1800 }); else setTimeout(_warmLazy, 1200);
 try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; const vl = $("appVerLine"); if (vl) vl.textContent = "版本 " + APP_VER + " · 竞彩数据每 5 分钟同步"; } catch (e) {}
 (function () {
@@ -221,7 +236,7 @@ try { const vt = $("appVerTag"); if (vt) vt.textContent = "版本 " + APP_VER; c
     chk("liveList", "loadLive", "实时比赛"); chk("todayList", "loadToday", "今日赛事");
     if ($("liveList") && $("liveList").querySelector(".spin")) loadLive();
   }, 15000);
-  fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+  fetch(dynUrl("version.json?t=" + Date.now()), { cache: "no-store" }).then(r => r.json()).then(j => {
     if (j && j.v && j.v !== APP_VER && !sessionStorage.getItem("fp3_vchk")) { sessionStorage.setItem("fp3_vchk", "1"); try { sessionStorage.setItem("fp3_splash_done", "1"); } catch (e) {} location.reload(); }
   }).catch(() => {});
 })();

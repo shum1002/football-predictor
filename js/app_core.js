@@ -145,21 +145,26 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-157";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-159";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-157";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261212-159";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
+/* v159：Cloudflare Pages 镜像（*.pages.dev）只在代码变更时构建，数据 json 更新不触发部署，
+   同源 matches.json 等是部署快照会变旧；镜像域名下动态数据改从 GitHub Pages 主站取
+   （主站返回 Access-Control-Allow-Origin: *，跨源 fetch 可行），主站域名行为不变。 */
+const DATA_BASE = /\.pages\.dev$/i.test(location.hostname) ? "https://shum1002.github.io/football-predictor/" : "";
+function dynUrl(u) { return DATA_BASE + u; }
 const STATIC_MEM_CACHE = new Map();
 async function fetchStatic(path, fallbackUrl) {
   if (STATIC_MEM_CACHE.has(path)) {
     const cached = STATIC_MEM_CACHE.get(path);
     return new Response(cached.body, { status: 200, headers: { "Content-Type": cached.ct } });
   }
-  const url = fallbackUrl || (path + "?t=" + Math.floor(Date.now() / 300000));
+  const url = DATA_BASE + (fallbackUrl || (path + "?t=" + Math.floor(Date.now() / 300000)));
   let res = null;
   try {
     const r = await fetchT(url, {}, 2500);
@@ -1349,7 +1354,7 @@ function buildJcLgOv(j) {
   (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(add));
   (j.results || []).forEach(add);
 }
-async function loadJcTags(){ try{ const r = await fetch("matches.json?t=" + Date.now()); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) { map[m.home + "|" + m.away] = m.code || ""; /* v94：F30 同存英文键（主客双序），jcTagsHtml 按英文键兜底，避免 tcn 写法差异丢「竞」「单」标 */ try { const eh = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.home) : m.home), ea = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.away) : m.away); if (eh && ea) { map[eh + "|" + ea] = m.code || ""; map[ea + "|" + eh] = m.code || ""; } } catch (e2) {} } }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m));
+async function loadJcTags(){ try{ const r = await fetch(dynUrl("matches.json?t=" + Date.now())); if(!r.ok) return; const j = await r.json(); const put = (map, m) => { if (m && m.home && m.away) { map[m.home + "|" + m.away] = m.code || ""; /* v94：F30 同存英文键（主客双序），jcTagsHtml 按英文键兜底，避免 tcn 写法差异丢「竞」「单」标 */ try { const eh = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.home) : m.home), ea = teamKeyEn(typeof jcEnName === "function" ? jcEnName(m.away) : m.away); if (eh && ea) { map[eh + "|" + ea] = m.code || ""; map[ea + "|" + eh] = m.code || ""; } } catch (e2) {} } }; (j.matches || []).forEach(m => put(JC_TAGS, m)); (j.upcomingDays || []).forEach(d => (d.matches || []).forEach(m => put(JC_TAGS, m))); (j.beidan || []).forEach(m => put(BD_TAGS, m));
 /* v55：竞彩/北单中文名有全称与简称两种写法（PSV埃因霍温/埃因霍温、LASK林茨/林茨、南安普敦/南安普顿、皇家贝蒂斯/贝蒂斯），按英文名展开全部中文别名组合建索引，避免比赛列表丢“竞”“单”红标 */
 try {
   const normK55 = s => deacc(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -1794,7 +1799,7 @@ async function fetchEspnBoardInner(force) {
   if (!force && ESPN_CACHE.items.length && Date.now() - ESPN_CACHE.t < 120 * 1000) return ESPN_CACHE.items;
   /* v156：优先读取服务端 5 分钟聚合的 live_now.json（0 跨域、秒开），仅当缺失或陈旧（>15 分钟）时才回退客户端直拉 ESPN_CORE */
   try {
-    const lr = await fetchT("live_now.json?t=" + Math.floor(Date.now() / 30000), {}, 2500);
+    const lr = await fetchT(dynUrl("live_now.json?t=" + Math.floor(Date.now() / 30000)), {}, 2500);
     if (lr && lr.ok) {
       const lj = await lr.json();
       const upd = lj && lj.updatedAt ? new Date(lj.updatedAt.replace(" UTC", "Z").replace(" ", "T")).getTime() : 0;
@@ -2594,7 +2599,7 @@ let LIVE_PRED_LOG = null, LIVE_PRED_LOG_P = null;
 function loadLivePredLog() {
   if (LIVE_PRED_LOG) return Promise.resolve(LIVE_PRED_LOG);
   if (!LIVE_PRED_LOG_P) LIVE_PRED_LOG_P = (async () => {
-    try { const r = await fetch("predictions_live_log.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); LIVE_PRED_LOG = (j && j.entries) || []; return LIVE_PRED_LOG; } } catch (e) {}
+    try { const r = await fetch(dynUrl("predictions_live_log.json?t=" + Date.now()), { cache: "no-store" }); if (r.ok) { const j = await r.json(); LIVE_PRED_LOG = (j && j.entries) || []; return LIVE_PRED_LOG; } } catch (e) {}
     try { const r2 = await fetchStatic("predictions_live_log.json"); if (r2 && r2.ok) { const j2 = await r2.json(); LIVE_PRED_LOG = (j2 && j2.entries) || []; } } catch (e) {}
     if (!LIVE_PRED_LOG) LIVE_PRED_LOG = [];
     return LIVE_PRED_LOG;
