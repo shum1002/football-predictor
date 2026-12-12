@@ -2342,6 +2342,43 @@ function sstatsGroupsHtml(list) {
     return `<div class="lghead">${esc(cn)}<span class="n">共 ${ms.length} 场</span></div>` + rows;
   }).join("");
 }
+let LEISU_DS_CACHE = null, LEISU_DS_AT = 0;
+async function fetchLeisuDs() {
+  if (LEISU_DS_CACHE && Date.now() - LEISU_DS_AT < 4 * 60 * 1000) return LEISU_DS_CACHE;
+  try {
+    const v = await _loadCacheJson("leisu_ds_cache.json", j => !!(j && Array.isArray(j.matches)), x => x);
+    if (v) { LEISU_DS_CACHE = v; LEISU_DS_AT = Date.now(); }
+  } catch (e) {}
+  return LEISU_DS_CACHE;
+}
+function leisuDsRow(m) {
+  const stType = m.status === "live" ? "live" : (m.status === "finished" ? "done" : "sched");
+  const isLive = stType === "live", isDone = stType === "done";
+  const koMs = m.time ? new Date(m.time).getTime() : 0;
+  const koPast = koMs ? Date.now() - koMs > 30 * 60 * 1000 : false;
+  const stTxt = isLive ? "进行中" : (isDone ? "完" : (koPast ? "待定" : "未"));
+  const fkey = m.id || ("ld:" + ssNorm(m.home) + "|" + ssNorm(m.away));
+  const pkL = (typeof favPairKey === "function") ? favPairKey(tcn(m.home || ""), tcn(m.away || ""), koMs) : "";
+  const isFav = (typeof favHas === "function") ? favHas(fkey, pkL) : FAV_MATCHES.has(fkey);
+  const scHtml = (isLive || isDone) && m.hs != null && m.as != null ? `<div class="ls-sc ${isLive ? "live" : ""}">${m.hs}-${m.as}</div>` : (isDone ? `<div class="ls-sc">完赛</div>` : `<div class="ls-sc vs">VS</div>`);
+  const cdS = stType === "sched" && !koPast && m.time ? fmtCountdown(m.time) : "";
+  const tagsHtml = jcTagsHtml(m.home || "", m.away || "");
+  return `<div class="ls-card" data-st="${stType}" data-ko="${koMs || 0}" data-fkey="${esc(fkey)}" data-pk="${esc(pkL)}" data-hot="${jcLeagueHot(m.league || "")}" data-th="${esc(tcn(m.home || ""))}" data-ta="${esc(tcn(m.away || ""))}" onclick="openLiteMatch('ssapi','${esc(fkey)}')">
+    <div class="ls-top">
+      <div class="l"><span class="lg">${esc(lgCnCanon(m.league || "赛事"))}</span><span class="ko">${esc(fmtKickoff(m.time, stType !== "live"))}</span></div>
+      <div class="st ${isLive ? "live" : ""}">${esc(stTxt)}</div>
+      <div class="r"><span class="ls-tag">详情</span></div>
+    </div>
+    <div class="ls-mid">
+      <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fkey)}',this,'${esc(pkL)}')" title="关注">${isFav ? "★" : "☆"}</button>
+      <div class="ls-tm h">${crestImg(m.home || "")}<span class="tname">${esc(tcn(m.home || ""))}</span></div>
+      ${scHtml}
+      <div class="ls-tm a">${crestImg(m.away || "")}<span class="tname">${esc(tcn(m.away || ""))}</span></div>
+      <div></div>
+    </div>
+    <div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tagsHtml}</div>
+  </div>`;
+}
 function sstatsPick(cache, status, seenKeys) {
   const out = [];
   ((cache && cache.matches) || []).forEach(m => {
@@ -3503,8 +3540,13 @@ async function loadToday() {
           tsdbExtra = tsdbPick(await fetchTsdb(), "finished", ssSeen).concat(tsdbPick(await fetchTsdb(), "upcoming", ssSeen)).filter(m => cstDay(m.time) === _td);
           /* v81：SportStatsAPI 补齐其余长尾联赛今日场次（印尼超全日赛程等） */
           sstatsExtra = sstatsPick(await fetchSstats(), "finished", ssSeen).concat(sstatsPick(await fetchSstats(), "upcoming", ssSeen)).filter(m => cstDay(m.time) === _td);
+          const ldCache = await fetchLeisuDs();
+          const ldExtra = ((ldCache && ldCache.matches) || []).filter(m => m && m.home && m.away && (!m.time || cstDay(m.time) === _td) && !ssKeysOf(m.home, m.away).some(k => ssSeen.has(k)));
+          ldExtra.forEach(m => ssKeysOf(m.home, m.away).forEach(k => ssSeen.add(k)));
+          if (ldExtra.length) sstatsExtra = sstatsExtra; /* keep */
+          var _ldHtmlEspn = ldExtra.map(leisuDsRow).join("");
         } catch (e) {}
-        box.innerHTML = espnGroupsHtml(schedItems) + (jcMiss.length ? `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") : "") + (ssExtra.length ? ssGroupsHtml(ssExtra) : "") + (tsdbExtra.length ? tsdbGroupsHtml(tsdbExtra) : "") + (sstatsExtra.length ? sstatsGroupsHtml(sstatsExtra) : "") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐` : ""}${ssExtra.length ? `；${ssExtra.length} 场长尾联赛场次由 SportScore 补齐` : ""}${tsdbExtra.length ? `；${tsdbExtra.length} 场长尾联赛场次由 TheSportsDB 补齐` : ""}${sstatsExtra.length ? `；${sstatsExtra.length} 场长尾联赛场次由 SportStatsAPI 补齐` : ""}。</p>`;
+        box.innerHTML = espnGroupsHtml(schedItems) + (jcMiss.length ? `<div class="lghead">竞彩场次<span class="n">共 ${jcMiss.length} 场</span></div>` + jcMiss.map(jcLiveRow).join("") : "") + (ssExtra.length ? ssGroupsHtml(ssExtra) : "") + (tsdbExtra.length ? tsdbGroupsHtml(tsdbExtra) : "") + (sstatsExtra.length ? sstatsGroupsHtml(sstatsExtra) : "") + (typeof _ldHtmlEspn === "string" ? _ldHtmlEspn : "") + `<p class="note" style="margin-top:6px">数据源：ESPN 公开赛程（免密钥，含五大联赛/欧冠/中超/日职）${jcMiss.length ? `；其中 ${jcMiss.length} 场竞彩场次由竞彩数据补齐` : ""}${ssExtra.length ? `；${ssExtra.length} 场长尾联赛场次由 SportScore 补齐` : ""}${tsdbExtra.length ? `；${tsdbExtra.length} 场长尾联赛场次由 TheSportsDB 补齐` : ""}${sstatsExtra.length ? `；${sstatsExtra.length} 场长尾联赛场次由 SportStatsAPI 补齐` : ""}。</p>`;
         sortTodayChronologically(box);
         applyLiveFilters();
         return;
@@ -3602,6 +3644,9 @@ async function loadToday() {
     /* v81：SportStatsAPI 补齐其余长尾联赛今日场次（与 SportScore/TSDB 互备） */
     const sstatsExtra = dropTeamDayClash(sstatsPick(await fetchSstats(), "finished", ssSeen).concat(sstatsPick(await fetchSstats(), "upcoming", ssSeen)).filter(m => cstDay(m.time) === todayStr), _tdPrimT);
     if (sstatsExtra.length) html += sstatsGroupsHtml(sstatsExtra) + `<p class="note" style="margin-top:6px">其中 ${sstatsExtra.length} 场长尾联赛场次由 SportStatsAPI 补齐。</p>`;
+    const ldCache = await fetchLeisuDs();
+    const ldExtra = ((ldCache && ldCache.matches) || []).filter(m => m && m.home && m.away && (!m.time || cstDay(m.time) === todayStr) && !ssKeysOf(m.home, m.away).some(k => ssSeen.has(k)));
+    if (ldExtra.length) { ldExtra.forEach(m => ssKeysOf(m.home, m.away).forEach(k => ssSeen.add(k))); html += ldExtra.map(leisuDsRow).join("") + `<p class="note" style="margin-top:6px">其中 ${ldExtra.length} 场全网赛程由雷速/DS交叉巡检补齐。</p>`; }
   } catch (e) {}
   box.innerHTML = html || '<div class="empty">今天热门联赛暂无比赛。</div>';
   sortTodayChronologically(box);

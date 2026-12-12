@@ -18,18 +18,22 @@ UA = {"User-Agent": "Mozilla/5.0 football-predictor-live-sync/1.0"}
 
 ESPN_CORE_SLUGS = [
     ("eng.1", "英超"), ("eng.2", "英冠"), ("eng.3", "英甲"), ("eng.4", "英乙"),
-    ("esp.1", "西甲"), ("esp.2", "西乙"),
+    ("eng.w.1", "英女足超"), ("eng.w.fa", "英女足总杯"),
+    ("esp.1", "西甲"), ("esp.2", "西乙"), ("esp.w.1", "西女足甲"),
     ("ita.1", "意甲"), ("ita.2", "意乙"),
     ("ger.1", "德甲"), ("ger.2", "德乙"),
-    ("fra.1", "法甲"), ("fra.2", "法乙"),
-    ("ned.1", "荷甲"), ("ned.2", "荷乙"),
-    ("por.1", "葡超"), ("bel.1", "比甲"), ("tur.1", "土超"), ("sco.1", "苏超"),
+    ("fra.1", "法甲"), ("fra.2", "法乙"), ("fra.w.1", "法女足甲"),
+    ("ned.1", "荷甲"), ("ned.2", "荷乙"), ("ned.w.knvb_cup", "荷兰女足杯"),
+    ("por.1", "葡超"), ("bel.1", "比甲"), ("tur.1", "土超"), ("sco.1", "苏超"), ("sco.2", "苏冠"),
     ("gre.1", "希腊超"), ("den.1", "丹超"), ("sui.1", "瑞士超"), ("aut.1", "奥甲"),
     ("rus.1", "俄超"), ("uefa.champions", "欧冠"),
     ("uefa.europa", "欧联"), ("uefa.europa.conf", "欧协联"),
     ("chn.1", "中超"), ("jpn.1", "日职联"), ("jpn.2", "日职乙"), ("kor.1", "韩K联"),
-    ("aus.1", "澳超"), ("ksa.1", "沙特联"), ("usa.1", "美职联"),
-    ("mex.1", "墨超"), ("bra.1", "巴甲"), ("arg.1", "阿甲"),
+    ("aus.1", "澳超"), ("aus.w.1", "澳女足"), ("ind.1", "印超"),
+    ("ksa.1", "沙特联"), ("usa.1", "美职联"), ("usa.ncaa.m.1", "美国大学联赛"),
+    ("mex.1", "墨超"), ("mex.w.1", "墨女足甲"),
+    ("bra.1", "巴甲"), ("arg.1", "阿甲"), ("bol.1", "玻利维亚甲级"), ("ecu.1", "厄瓜多尔甲级"),
+    ("par.1.supercopa", "巴拉圭超级杯"), ("club.friendly", "俱乐部友谊赛"),
 ]
 
 
@@ -119,25 +123,32 @@ def pull_bsd():
     if not token:
         return []
     out = []
-    try:
-        j = fetch_json("https://sports.bzzoiro.com/api/v2/events/live/", headers={"Authorization": f"Token {token}"}, timeout=10)
-        evs = j if isinstance(j, list) else (j.get("results") or j.get("events") or j.get("data") or [])
-        for ev in evs:
-            out.append({
-                "id": f"bsd:{ev.get('id')}",
-                "src": "BSD",
-                "league": (ev.get("league") or {}).get("name") or ev.get("league_name") or "",
-                "home": ev.get("home_team") or (ev.get("home") or {}).get("name") or "",
-                "away": ev.get("away_team") or (ev.get("away") or {}).get("name") or "",
-                "hs": ev.get("home_score"),
-                "as": ev.get("away_score"),
-                "ht": ev.get("ht_score") or "",
-                "status": "live",
-                "min": f"{ev.get('current_minute')}'" if ev.get("current_minute") is not None else "",
-                "time": ev.get("event_date") or "",
-            })
-    except Exception:
-        pass
+    now_utc = datetime.now(timezone.utc)
+    cst = now_utc + timedelta(hours=8)
+    d_yest = (cst - timedelta(days=1)).strftime("%Y-%m-%d")
+    d_today = cst.strftime("%Y-%m-%d")
+    for path in ["/api/v2/events/live/", f"/api/v2/events/?date_from={d_yest}&date_to={d_today}&limit=300"]:
+        try:
+            j = fetch_json("https://sports.bzzoiro.com" + path, headers={"Authorization": f"Token {token}"}, timeout=12)
+            evs = j if isinstance(j, list) else (j.get("results") or j.get("events") or j.get("data") or [])
+            for ev in evs:
+                st_raw = (ev.get("status") or "").lower()
+                st = "finished" if st_raw == "finished" else ("sched" if st_raw == "notstarted" else "live")
+                out.append({
+                    "id": f"bsd:{ev.get('id')}",
+                    "src": "BSD",
+                    "league": (ev.get("league") or {}).get("name") or ev.get("league_name") or "",
+                    "home": ev.get("home_team") or (ev.get("home") or {}).get("name") or "",
+                    "away": ev.get("away_team") or (ev.get("away") or {}).get("name") or "",
+                    "hs": ev.get("home_score"),
+                    "as": ev.get("away_score"),
+                    "ht": ev.get("ht_score") or "",
+                    "status": st,
+                    "min": f"{ev.get('current_minute')}'" if ev.get("current_minute") is not None else "",
+                    "time": ev.get("event_date") or "",
+                })
+        except Exception:
+            pass
     return out
 
 
