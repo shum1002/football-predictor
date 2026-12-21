@@ -135,8 +135,10 @@ function espnXgCardHtml(j, h, a) {
 /* 适配层：按优先级取标准化射门数据；全部失败返回 null（调用方不渲染卡片） */
 async function shotLoadData(eventId, slug, ctx) {
   const candidates = [];
-  // ① Cloudflare Pages Functions / Workers 代理（部署后在 window.FP_API_BASE 配置地址，或同源 /api）
-  const apiBase = (typeof window !== 'undefined' && window.FP_API_BASE) ? window.FP_API_BASE.replace(/\/$/, '') : '';
+  // ① Cloudflare Pages Functions / Workers 代理（window.FP_API_BASE 或 localStorage.fp3_api_base 配置，或 pages.dev 同源 /api）
+  let lsBase = '';
+  try { lsBase = localStorage.getItem('fp3_api_base') || ''; } catch (e) {}
+  const apiBase = ((typeof window !== 'undefined' && window.FP_API_BASE) || lsBase || '').replace(/\/$/, '');
   if (apiBase || location.protocol === 'https:' && /\.pages\.dev$/.test(location.hostname)) {
     const base = apiBase || '';
     candidates.push(base + '/api/football/shots?event=' + encodeURIComponent(eventId) + '&slug=' + encodeURIComponent(slug || '') +

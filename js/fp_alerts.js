@@ -163,12 +163,29 @@ function fpAlertStart() {
 function fpAlertStop() { if (FPAlert.timer) { clearInterval(FPAlert.timer); FPAlert.timer = null; } }
 
 /* ---------------- 面板 UI ---------------- */
+function fpLsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function fpApiOverride() {
+  // 部署 Cloudflare 中继后，可在控制台执行 localStorage.setItem('fp3_api_base','https://xxx.pages.dev') 免改代码接入
+  return (fpLsGet('fp3_push_api') || fpLsGet('fp3_api_base') || '').replace(/\/$/, '');
+}
 function fpPushApiBase() {
   if (FPAlert.cfg.endpoint) return FPAlert.cfg.endpoint.replace(/\/$/, '');
   if (typeof window !== 'undefined' && window.FP_PUSH_API) return String(window.FP_PUSH_API).replace(/\/$/, '');
+  const ov = fpApiOverride();
+  if (ov) return ov;
   // 部署在 Cloudflare Pages 镜像（同源 Functions）时默认同源
   if (location.protocol === 'https:' && /\.pages\.dev$/.test(location.hostname)) return '';
   return '';
+}
+function fpCollectFavs() {
+  try {
+    const raw = localStorage.getItem('fp3_favs');
+    if (!raw) return [];
+    const p = JSON.parse(raw);
+    if (Array.isArray(p)) return p.filter(Boolean);
+    if (p && typeof p === 'object') return Object.keys(p);
+  } catch (e) {}
+  return [];
 }
 
 function fpRenderPanel() {
@@ -264,7 +281,21 @@ async function fpBgSubscribe() {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fpUrlBase64ToUint8Array(vapid) });
-    const r = await fetch(base + '/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON ? sub.toJSON() : sub) });
+    const subJson = sub.toJSON ? sub.toJSON() : sub;
+    const favList = fpCollectFavs();
+    const espnIds = Array.from(new Set(favList.map(function (f) {
+      const m = String(f).match(/espn:(\d+)/i);
+      return m ? m[1] : null;
+    }).filter(Boolean)));
+    const payload = {
+      subscription: subJson,
+      cfg: { goals: !!FPAlert.cfg.goals, kickoff: !!FPAlert.cfg.kickoff, fulltime: !!FPAlert.cfg.fulltime, scope: FPAlert.cfg.scope || 'fav' },
+      favs: favList,
+      espnIds: espnIds,
+      ua: navigator.userAgent.slice(0, 160),
+      t: Date.now()
+    };
+    const r = await fetch(base + '/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     if (!r.ok) throw new Error('订阅上报失败 ' + r.status);
     FPAlert.cfg.bgPush = true;
     fpAlertSaveCfg();

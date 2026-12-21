@@ -1,0 +1,18 @@
+# 依赖
+node_modules/
+functions/node_modules/
+
+# Cloudflare 本地密钥与缓存（切勿提交）
+.dev.vars
+**/.dev.vars
+.wrangler/
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地一次性探针/临时样本
+/_probe_*.mjs
+/_test_*.mjs
+/_espn_*.json
