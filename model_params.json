@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-22 15:28",
+  "updatedAt": "2026-12-22 23:43",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -219,10 +219,10 @@
       "lastUpdate": "2026-12-18"
     },
     "Bengaluru FC": {
-      "attBias": 1.0655,
-      "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-18"
+      "attBias": 0.85,
+      "defBias": 0.85,
+      "n": 3,
+      "lastUpdate": "2026-12-22"
     },
     "贝蒂斯": {
       "attBias": 0.8687,
@@ -3305,8 +3305,8 @@
     "Punjab FC": {
       "attBias": 0.85,
       "defBias": 0.85,
-      "n": 1,
-      "lastUpdate": "2026-12-15"
+      "n": 2,
+      "lastUpdate": "2026-12-22"
     },
     "Gaziantep FK": {
       "attBias": 1.18,
@@ -4611,13 +4611,14 @@
     "pll:2026-12-22T03:30:00+08:00|RC Celta Fortuna|Eldense",
     "pll:2026-12-22T04:00:00+08:00|切尔西|阿斯顿维拉",
     "pll:2026-12-22T04:00:00+08:00|毕尔巴鄂竞技|贝蒂斯",
-    "pll:2026-12-22T04:45:00+08:00|FC Famalicao|FC Porto"
+    "pll:2026-12-22T04:45:00+08:00|FC Famalicao|FC Porto",
+    "pll:2026-12-22T19:30:00+08:00|Bengaluru FC|Punjab FC"
   ],
   "stats": {
-    "totalScored": 820,
+    "totalScored": 821,
     "wdlHits": 401,
-    "wdlHitRate": 48.9,
-    "avgBrier": 0.6593,
+    "wdlHitRate": 48.84,
+    "avgBrier": 0.66,
     "teamsLearned": 626
   },
   "publicModelsRef": [
