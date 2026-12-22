@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-22 23:43",
+  "updatedAt": "2026-12-23 05:21",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -207,16 +207,16 @@
       "lastUpdate": "2026-12-21"
     },
     "FC GOA": {
-      "attBias": 1.0012,
-      "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-14"
+      "attBias": 1.0239,
+      "defBias": 1.1417,
+      "n": 3,
+      "lastUpdate": "2026-12-23"
     },
     "Mohun Bagan Super Giant": {
       "attBias": 0.85,
       "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-18"
+      "n": 3,
+      "lastUpdate": "2026-12-23"
     },
     "Bengaluru FC": {
       "attBias": 0.85,
@@ -1137,10 +1137,10 @@
       "lastUpdate": "2026-12-12"
     },
     "Académico de Viseu": {
-      "attBias": 0.8887,
-      "defBias": 0.9703,
-      "n": 1,
-      "lastUpdate": "2026-12-12"
+      "attBias": 0.9724,
+      "defBias": 1.0106,
+      "n": 2,
+      "lastUpdate": "2026-12-23"
     },
     "Arouca": {
       "attBias": 1.0713,
@@ -3346,9 +3346,9 @@
     },
     "Braga": {
       "attBias": 1.18,
-      "defBias": 1.0667,
-      "n": 1,
-      "lastUpdate": "2026-12-15"
+      "defBias": 1.1672,
+      "n": 2,
+      "lastUpdate": "2026-12-23"
     },
     "亚特兰大": {
       "attBias": 1.1571,
@@ -4612,13 +4612,15 @@
     "pll:2026-12-22T04:00:00+08:00|切尔西|阿斯顿维拉",
     "pll:2026-12-22T04:00:00+08:00|毕尔巴鄂竞技|贝蒂斯",
     "pll:2026-12-22T04:45:00+08:00|FC Famalicao|FC Porto",
-    "pll:2026-12-22T19:30:00+08:00|Bengaluru FC|Punjab FC"
+    "pll:2026-12-22T19:30:00+08:00|Bengaluru FC|Punjab FC",
+    "pll:2026-12-22T22:00:00+08:00|FC GOA|Mohun Bagan Super Giant",
+    "pll:2026-12-23T02:45:00+08:00|Braga|Académico de Viseu"
   ],
   "stats": {
-    "totalScored": 821,
-    "wdlHits": 401,
-    "wdlHitRate": 48.84,
-    "avgBrier": 0.66,
+    "totalScored": 823,
+    "wdlHits": 403,
+    "wdlHitRate": 48.97,
+    "avgBrier": 0.6593,
     "teamsLearned": 626
   },
   "publicModelsRef": [
