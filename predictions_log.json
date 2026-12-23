@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24 00:27",
+ "generatedAt": "2026-12-24 05:52",
  "source": "系统预测日志：2026-12-09 十场为 v54·VM整合模型（ESPN 近10场复刻网站核心 + v52 归一化 + v54 温度校准），见 goals/github-500/files/校准层_v54重预测_20261209.md；后续销售日由 scripts/gen_predictions.py 每日生成（同口径，伤停调整 0）",
  "modelVer": "20261223-205",
  "entries": [
@@ -35726,7 +35726,16 @@
    "modelVer": "20261221-202",
    "note": "系统预测（beidan · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
    "ts": 1797924449048,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:1",
+   "hits": {
+    "wdl": false,
+    "ou": true,
+    "btts": false,
+    "score": false,
+    "scoreTop1": false
+   },
+   "scoredAt": 1798062753113
   },
   {
    "salesDate": "2026-12-24",

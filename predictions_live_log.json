@@ -19757,9 +19757,15 @@
    "modelVer": "20261221-202",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1797898741419,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:1",
+   "actualResult": "D",
+   "hit": false,
+   "rqHit": true,
+   "brier": 0.7815,
+   "scoredAt": 1798062753193
   }
  ],
- "generatedAt": "2026-12-23 10:03",
- "modelVer": "20261221-202"
+ "generatedAt": "2026-12-24 05:52",
+ "modelVer": "20261223-205"
 }

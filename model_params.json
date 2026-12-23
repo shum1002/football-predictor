@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-24 00:27",
+  "updatedAt": "2026-12-24 05:53",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -633,10 +633,10 @@
       "lastUpdate": "2026-12-12"
     },
     "奥林匹亚科斯": {
-      "attBias": 1.1356,
-      "defBias": 1.062,
-      "n": 3,
-      "lastUpdate": "2026-12-21"
+      "attBias": 1.069,
+      "defBias": 1.18,
+      "n": 5,
+      "lastUpdate": "2026-12-24"
     },
     "奥莫尼亚": {
       "attBias": 1.022,
@@ -3117,10 +3117,10 @@
       "lastUpdate": "2026-12-21"
     },
     "雅典AEK": {
-      "attBias": 0.85,
+      "attBias": 1.18,
       "defBias": 0.85,
-      "n": 4,
-      "lastUpdate": "2026-12-21"
+      "n": 6,
+      "lastUpdate": "2026-12-24"
     },
     "Volos NFC": {
       "attBias": 1.18,
@@ -4142,6 +4142,7 @@
     "pl:2026-12-22|BD203",
     "pl:2026-12-22|BD205",
     "pl:2026-12-22|周二003",
+    "pl:2026-12-24|BD10",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -4617,13 +4618,14 @@
     "pll:2026-12-22T22:00:00+08:00|FC GOA|Mohun Bagan Super Giant",
     "pll:2026-12-23T02:45:00+08:00|Braga|Académico de Viseu",
     "pll:2026-12-23T03:45:00+08:00|Mansfield Town|Leyton Orient",
-    "pll:2026-12-23T04:45:00+08:00|葡萄牙体育|Estoril"
+    "pll:2026-12-23T04:45:00+08:00|葡萄牙体育|Estoril",
+    "pll:2026-12-24T02:00:00+08:00|奥林匹亚科斯|雅典AEK"
   ],
   "stats": {
-    "totalScored": 826,
+    "totalScored": 828,
     "wdlHits": 405,
-    "wdlHitRate": 49.03,
-    "avgBrier": 0.6579,
+    "wdlHitRate": 48.91,
+    "avgBrier": 0.6582,
     "teamsLearned": 626
   },
   "publicModelsRef": [
