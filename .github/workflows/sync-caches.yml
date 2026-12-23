@@ -1,0 +1,73 @@
+name: Sync Data Source Caches (6h)
+
+# 每 6 小时同步各数据源静态缓存（2026-12-23 大风下令恢复；此前 20 个缓存冻结于 2026-12-09）。
+# 无密钥源直接跑；需密钥源从 GitHub Secrets 注入，secret 未配置时脚本自动跳过不报错，
+# 前端另有 48 小时新鲜度守卫，过期缓存不会上站。
+# 需要大风在仓库 Settings → Secrets 中补齐（缺哪个哪个源不更新）：
+#   SPORTMONKS_TOKEN（已付费保留，优先）、FIVEDOLLAR_API_KEY、FOOTBALLCHARTS_API_KEY、
+#   GOALAPI_KEY、OPENFOOT_API_KEY、PLAYERELO_API_KEY、SCOREBAT_TOKEN、SDP_API_KEY、
+#   SOCCERDATAAPI_KEY、SPORTAPI_KEY、SPORTRADAR_API_KEY、SGO_API_KEY、SPORTSTATS_API_KEY
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-caches
+  cancel-in-progress: false
+
+jobs:
+  sync-caches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync caches (keyless + keyed, missing secret = skip)
+        env:
+          SPORTMONKS_TOKEN: ${{ secrets.SPORTMONKS_TOKEN }}
+          FIVEDOLLAR_API_KEY: ${{ secrets.FIVEDOLLAR_API_KEY }}
+          FOOTBALLCHARTS_API_KEY: ${{ secrets.FOOTBALLCHARTS_API_KEY }}
+          GOALAPI_KEY: ${{ secrets.GOALAPI_KEY }}
+          OPENFOOT_API_KEY: ${{ secrets.OPENFOOT_API_KEY }}
+          PLAYERELO_API_KEY: ${{ secrets.PLAYERELO_API_KEY }}
+          SCOREBAT_TOKEN: ${{ secrets.SCOREBAT_TOKEN }}
+          SDP_API_KEY: ${{ secrets.SDP_API_KEY }}
+          SOCCERDATAAPI_KEY: ${{ secrets.SOCCERDATAAPI_KEY }}
+          SPORTAPI_KEY: ${{ secrets.SPORTAPI_KEY }}
+          SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
+          SGO_API_KEY: ${{ secrets.SGO_API_KEY }}
+          SPORTSTATS_API_KEY: ${{ secrets.SPORTSTATS_API_KEY }}
+        run: |
+          for s in sync_betbetter sync_fpl sync_kleague sync_sportscore sync_tsdb sync_xs_teams \
+                   sync_sportmonks sync_5dollar sync_footballcharts sync_goalapi sync_openfoot \
+                   sync_playerelo sync_scorebat sync_sdp sync_soccerdataapi sync_sportapi \
+                   sync_sportradar sync_sportsgameodds sync_sportstats; do
+            echo "== $s"
+            python3 "scripts/$s.py" || echo "[warn] $s failed, continue"
+          done
+
+      - name: Commit updated caches if changed
+        run: |
+          git add betbetter_cache.json fpl_cache.json kleague_cache.json sportscore_cache.json \
+                  tsdb_cache.json xs_teams_cache.json sportmonks_cache.json fivedollar_cache.json \
+                  footballcharts_cache.json goalapi_cache.json openfoot_cache.json playerelo_cache.json \
+                  scorebat_cache.json sdp_cache.json soccerdataapi_cache.json sportapi_cache.json \
+                  sportradar_cache.json sgo_cache.json sportstats_cache.json
+          if git diff --cached --quiet; then
+            echo "No cache changes"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: sync data source caches (6h)"
+            git pull --rebase --autostash origin main
+            git push
+          fi

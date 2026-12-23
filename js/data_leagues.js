@@ -158,12 +158,25 @@ async function loadIntlOddsCache() {
    前端只消费缓存、访客免 Key 可见；缓存文件缺失时一律返回 null，页面行为与此前完全一致。 */
 let SPORTAPI_CACHE = undefined, SPORTMONKS_CACHE = undefined, FD5_CACHE = undefined,
     EXTHL_CACHE = undefined, XCHK_CACHE = undefined;
+/* v203：数据新鲜度守卫（大风 2026-12-23 定）——cache 的 updatedAt/updatedIso 超过 48 小时
+   一律忽略该源数据，防止冻结缓存把过期数据挂上站（20 个源冻 14 天事故）。
+   无时间戳字段的缓存不受影响（保持原行为）。 */
+function _cacheFresh(j) {
+  if (!j || typeof j !== "object") return true;
+  const raw = j.updatedIso || j.updatedAt || j.updated_at || j.generatedAt || "";
+  if (!raw) return true;
+  const m = String(raw).match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if (!m) return true;
+  const isUtc = /UTC|Z$/.test(String(raw));
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - (isUtc ? 0 : 8 * 3600 * 1000);
+  return Date.now() - t < 48 * 3600 * 1000;
+}
 async function _loadCacheJson(path, okFn, setter) {
   try {
     const res = await fetchStatic(path, path + "?t=" + Math.floor(Date.now() / 300000));
     if (!res.ok) { setter(null); return null; }
     const j = await res.json();
-    const v = okFn(j) ? j : null;
+    const v = (okFn(j) && _cacheFresh(j)) ? j : null;
     setter(v);
     return v;
   } catch (e) { setter(null); return null; }
@@ -182,12 +195,10 @@ async function loadFivedollarCache() {
 }
 async function loadExtHlCache() {
   if (EXTHL_CACHE !== undefined) return EXTHL_CACHE;
-  const [a, b] = await Promise.all([
-    _loadCacheJson("highlightly_cache.json", j => !!(j && Array.isArray(j.matches)), () => {}),
+  const [b] = await Promise.all([
     _loadCacheJson("scorebat_cache.json", j => !!(j && Array.isArray(j.matches)), () => {})
   ]);
   const out = [];
-  if (a) a.matches.forEach(m => out.push({ ...m, src: "Highlightly" }));
   if (b) b.matches.forEach(m => out.push({ ...m, src: "ScoreBat" }));
   EXTHL_CACHE = out.length ? { matches: out } : null;
   return EXTHL_CACHE;
@@ -201,10 +212,10 @@ async function loadCrosscheckCache() {
     _loadCacheJson("goalapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("openfoot_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("footballcharts_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("isports_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
+    Promise.resolve(null), /* iSports 试用已到期，2026-12-23 下线 */
     _loadCacheJson("sgo_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
     _loadCacheJson("sportradar_cache.json", j => !!(j && typeof j.checked === "number"), () => {}),
-    _loadCacheJson("thestatsapi_cache.json", j => !!(j && typeof j.checked === "number"), () => {})
+    Promise.resolve(null) /* TheStatsAPI 试用已过期，2026-12-23 下线 */
   ]);
   const parts = [];
   if (a) parts.push(`KickoffAPI ${a.matched}/${a.checked}（Powered by KickoffAPI）`);
@@ -218,14 +229,10 @@ async function loadCrosscheckCache() {
   if (e && e.matched > 0) parts.push(`OpenFoot ${e.matched}/${e.checked}`);
   /* v65：Football Charts 为日更赛程 feed，仅命中时展示 */
   if (f && f.matched > 0) parts.push(`Football Charts ${f.matched}/${f.checked}`);
-  /* v70：iSports 试用仅做交叉核对计数展示（其条款限制再分发，不展示其比分/赔率），仅命中时展示 */
-  if (g && g.matched > 0) parts.push(`iSports ${g.matched}/${g.checked}`);
   /* v71：SportsGameOdds 为赔率核对源（欧冠/MLS），仅命中时展示 */
   if (h && h.matched > 0) parts.push(`SportsGameOdds ${h.matched}/${h.checked}`);
   /* v73：Sportradar 试用（至 2027-01-08）为覆盖型核对源，仅命中时展示 */
   if (i && i.matched > 0) parts.push(`Sportradar ${i.matched}/${i.checked}`);
-  /* v76：TheStatsAPI Starter 试用（至 2026-12-16，试用总盘 200 次）为覆盖型核对源，仅命中时展示 */
-  if (j && j.matched > 0) parts.push(`TheStatsAPI ${j.matched}/${j.checked}`);
   /* v77：逐场核对映射——统计每场竞彩对阵被多少个源的赛程表覆盖，供竞猜行展示「✓ N 源已核对」；
      各源 matches/fixtures 的中英队名变体都入键，查询侧用同一归一化函数 */
   const pairSrc = new Map();
@@ -239,10 +246,8 @@ async function loadCrosscheckCache() {
   });
   feedPairs("OpenFoot", e && e.matches);
   feedPairs("Football Charts", f && f.fixtures);
-  feedPairs("iSports", g && g.matches);
   feedPairs("SportsGameOdds", h && h.matches);
   feedPairs("Sportradar", i && i.matches);
-  feedPairs("TheStatsAPI", j && j.matches);
   /* v107：ESPN 记分板并入核对源——005/010 两场欧协联不在 6 个缓存源的赛程里（其 fixture 集只含欧联 8 场），但 ESPN 扫板含 uefa.europa.conf；用记分板对子补齐后两场亦可显示「✓ N 源已核对」，绝不编造 */
   try {
     const board = await fetchEspnBoard(false).catch(() => []);
