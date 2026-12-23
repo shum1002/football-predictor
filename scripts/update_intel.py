@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -354,6 +355,153 @@ def fetch_api_football_league_injuries(season: int, reverse_index: dict, en_to_z
     return result
 
 
+# Sportmonks v3 伤停无独立端点（官方文档 2026 核实）：经 teams/{id}?include=sidelined.sideline;
+# sidelined.player;sidelined.type 取当前缺阵，Starter 套餐包含。鉴权同 sync_sportmonks.py：
+# api_token 查询参数。五大联赛 SM ID：英超8/西甲564/德甲82/意甲384/法甲301。
+# 流程：每联赛 leagues/{id}?include=currentSeason -> teams/seasons/{season_id} 列队匹配目标队
+# -> 仅对命中的目标队逐队拉 sidelined。单轮硬顶 45 次（Starter 2000/小时，绰绰有余）。
+# 无权限/404/空数据时打印日志跳过，绝不报错、绝不清空已有 intel 数据。
+SM_LEAGUES = (8, 564, 82, 384, 301)
+SM_API_BASE = "https://api.sportmonks.com/v3/football"
+SM_MAX_CALLS = 45
+
+
+def _sm_get(path: str, token: str, counter: list) -> dict:
+    counter[0] += 1
+    if counter[0] > SM_MAX_CALLS:
+        raise RuntimeError("sportmonks call budget exceeded")
+    sep = "&" if "?" in path else "?"
+    resp = requests.get(f"{SM_API_BASE}{path}{sep}api_token={token}",
+                        headers={"User-Agent": "football-predictor-sync/1.0"}, timeout=25)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def _resolve_leisu(tname: str, reverse_index: dict, en_to_zh: dict):
+    leisu = (reverse_index.get(tname.lower()) or reverse_index.get(norm_en(tname))
+             or en_to_zh.get(tname.lower()) or en_to_zh.get(norm_en(tname)))
+    if leisu:
+        leisu = reverse_index.get(leisu.lower(), leisu)
+    return leisu
+
+
+def parse_sportmonks_sidelined(rows: list) -> list[dict]:
+    """解析 sidelined 记录为统一伤停条目；只保留未完成（仍缺阵）的。"""
+    out = []
+    for row in rows or []:
+        if not isinstance(row, dict) or row.get("completed"):
+            continue
+        player = row.get("player") or {}
+        pname = (player.get("display_name") or player.get("name")
+                 or row.get("player_name") or "").strip()
+        if not pname:
+            continue
+        typ = row.get("type") or {}
+        type_name = (typ.get("name") if isinstance(typ, dict) else "") or ""
+        sideline = row.get("sideline") or {}
+        category = ""
+        if isinstance(sideline, dict):
+            category = sideline.get("category") or sideline.get("name") or ""
+        category = category or row.get("category") or ""
+        blob = f"{type_name} {category}".lower()
+        is_susp = any(k in blob for k in ("suspend", "suspension", "red card", "yellow card", "ban"))
+        detail = type_name or category or "官方伤停名单"
+        start = str(row.get("start_date") or "")[:10]
+        out.append({
+            "player": pname,
+            "type": "停赛" if is_susp else "伤病",
+            "detail": detail,
+            "date": start,
+            "source": "Sportmonks",
+        })
+    return out
+
+
+def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
+                               en_to_zh: dict) -> dict[str, list[dict]]:
+    """拉五大联赛目标队的 Sportmonks 当前伤停，映射回雷速中文队名。无 token 返回 {}。"""
+    token = os.getenv("SPORTMONKS_TOKEN", "").strip().strip('"').strip("'")
+    if not token:
+        print("[intel] SPORTMONKS_TOKEN not set, skip sportmonks sidelined")
+        return {}
+    counter = [0]
+    out: dict[str, list[dict]] = {}
+    for league_id in SM_LEAGUES:
+        try:
+            lg = _sm_get(f"/leagues/{league_id}?include=currentSeason", token, counter)
+            d = lg.get("data") or {}
+            cs = d.get("currentseason") or d.get("currentSeason") or {}
+            season_id = cs.get("id")
+            if not season_id:
+                print(f"[intel] SM league={league_id} no current season, skip")
+                continue
+            teams_payload = _sm_get(f"/teams/seasons/{season_id}", token, counter)
+            matched = []
+            for t in teams_payload.get("data") or []:
+                tname = t.get("name") or ""
+                leisu = _resolve_leisu(tname, reverse_index, en_to_zh)
+                if leisu and leisu in target_names and t.get("id"):
+                    matched.append((t["id"], tname, leisu))
+            kept = 0
+            for team_id, tname, leisu in matched:
+                try:
+                    payload = _sm_get(
+                        f"/teams/{team_id}?include=sidelined.sideline;sidelined.player;sidelined.type",
+                        token, counter)
+                    rows = (payload.get("data") or {}).get("sidelined") or []
+                    entries = parse_sportmonks_sidelined(rows)
+                    if entries:
+                        out.setdefault(leisu, []).extend(entries)
+                        kept += len(entries)
+                except Exception as e:
+                    print(f"[intel] SM sidelined team={tname} failed: {type(e).__name__} (skip)")
+            print(f"[intel] SM league={league_id} matched_teams={len(matched)} kept={kept}")
+        except Exception as e:
+            # 套餐无权限/404 等：容错跳过，不影响其他源与已有数据
+            print(f"[intel] SM league={league_id} unavailable: {type(e).__name__} (skip, plan may not include)")
+    print(f"[intel] SM structured injuries: calls={counter[0]} teams={len(out)} "
+          f"entries={sum(len(v) for v in out.values())}")
+    return out
+
+
+def _player_key(name: str) -> str:
+    s = unicodedata.normalize("NFKD", name or "")
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return norm_en(s)
+
+
+def merge_structured_injuries(*sources: list[dict]) -> list[dict]:
+    """同队同球员跨源合并去重：source 合并标注（如 API-Football+Sportmonks 双源佐证），
+    detail 保留更具体者并拼接不同信息，date 取最新，任一源判停赛则记停赛。"""
+    merged: dict[str, dict] = {}
+    order: list[str] = []
+    for entries in sources:
+        for e in entries or []:
+            key = _player_key(e.get("player", ""))
+            if not key:
+                continue
+            if key not in merged:
+                merged[key] = dict(e)
+                order.append(key)
+                continue
+            cur = merged[key]
+            srcs = []
+            for src in (cur.get("source", "") + "+" + e.get("source", "")).split("+"):
+                if src and src not in srcs:
+                    srcs.append(src)
+            cur["source"] = "+".join(srcs)
+            if e.get("type") == "停赛":
+                cur["type"] = "停赛"
+            if (e.get("date") or "") > (cur.get("date") or ""):
+                cur["date"] = e["date"]
+            d_new, d_cur = (e.get("detail") or "").strip(), (cur.get("detail") or "").strip()
+            if d_new and d_new.lower() not in d_cur.lower():
+                cur["detail"] = f"{d_cur}；{d_new}" if d_cur and d_cur != "官方伤停名单" else d_new
+            if len(e.get("player", "")) > len(cur.get("player", "")):
+                cur["player"] = e["player"]
+    return [merged[k] for k in order]
+
+
 def fetch_team_news(leisu_name: str, en_name: str) -> tuple[list[dict], list[dict]]:
     zh_q = urllib.parse.quote(f'"{leisu_name}" (伤停 OR 伤缺 OR 停赛 OR 换帅 OR 突发 OR 雷速)')
     zh_url = f"https://news.google.com/rss/search?q={zh_q}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
@@ -415,6 +563,7 @@ def main():
     af_injuries = fetch_api_football_league_injuries(season, reverse_index, en_to_zh, canonical_map)
     fpl_injuries = load_fpl_injuries(reverse_index, en_to_zh)
     target_teams, alias_index, unmapped = collect_target_teams()
+    sm_injuries = fetch_sportmonks_sidelined(set(target_teams.keys()), reverse_index, en_to_zh)
 
     global_feeds = (
         fetch_rss("https://feeds.bbci.co.uk/sport/football/rss.xml", "BBC Sport", 45)
@@ -432,7 +581,9 @@ def main():
         en_name = meta.get("en", "")
         aliases = [a.lower() for a in meta.get("aliases", [leisu_name]) if a and len(a) >= 2]
 
-        structured_inj = fpl_injuries.get(leisu_name, []) + af_injuries.get(leisu_name, [])
+        structured_inj = merge_structured_injuries(
+            fpl_injuries.get(leisu_name, []), af_injuries.get(leisu_name, []),
+            sm_injuries.get(leisu_name, []))
         zh_raw, en_raw = fetch_team_news(leisu_name, en_name)
 
         tier1_hits = [

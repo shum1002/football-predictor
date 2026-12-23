@@ -30,6 +30,7 @@ jobs:
       - name: Run multi-source injury & global cross-verification
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          SPORTMONKS_TOKEN: ${{ secrets.SPORTMONKS_TOKEN }}
           MAX_INTEL_TEAMS: "80"
         run: python3 scripts/update_intel.py
 
