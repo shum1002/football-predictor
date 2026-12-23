@@ -284,34 +284,74 @@ def classify_event(text: str) -> str | None:
     return None
 
 
-def fetch_api_football_injuries(team_id: int | None, season: int) -> list[dict]:
-    """仅当 GitHub Secrets 配置 API_FOOTBALL_KEY 时生效，无硬编码密钥。"""
-    api_key = os.getenv("API_FOOTBALL_KEY", "").strip()
-    if not api_key or not team_id:
-        return []
-    try:
-        resp = requests.get(
-            "https://v3.football.api-sports.io/injuries",
-            headers={"x-apisports-key": api_key},
-            params={"team": team_id, "season": season},
-            timeout=15,
-        )
-        resp.raise_for_status()
-        results = []
-        for row in resp.json().get("response", []):
-            player = row.get("player", {})
-            fixture = row.get("fixture", {})
-            ptype = (player.get("type") or "").lower()
-            results.append({
-                "player": player.get("name", "未知球员"),
-                "type": "停赛" if "suspend" in ptype else "伤病",
-                "detail": player.get("reason") or "官方伤停名单",
-                "date": (fixture.get("date") or "")[:10],
-                "source": "API-Football",
-            })
-        return results
-    except Exception:
-        return []
+# API-Football 免费额度 100 次/天：按联赛一次拉全联赛伤停（/injuries?league=&season=），
+# 6 联赛 × 每4小时6轮 = 36 次/天，远低于额度；禁止逐队请求（80队一轮即爆）。
+AF_INJURY_LEAGUES = (39, 140, 78, 135, 61, 94)  # 英超/西甲/德甲/意甲/法甲/葡超
+
+
+def fetch_api_football_league_injuries(season: int, reverse_index: dict, en_to_zh: dict,
+                                       canonical_map: dict) -> dict[str, list[dict]]:
+    """按联赛批量拉结构化伤停，映射回雷速中文队名。无 key 时返回 {}。"""
+    api_key = os.getenv("API_FOOTBALL_KEY", "").strip().strip('"').strip("'")
+    if not api_key:
+        print("[intel] API_FOOTBALL_KEY not set, skip structured injuries")
+        return {}
+    id_to_leisu = {cfg["api_id"]: name for name, cfg in canonical_map.items() if cfg.get("api_id")}
+    cutoff = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
+    out: dict[str, dict[str, dict]] = {}
+    total_calls = 0
+    for league_id in AF_INJURY_LEAGUES:
+        try:
+            resp = requests.get(
+                "https://v3.football.api-sports.io/injuries",
+                headers={"x-apisports-key": api_key},
+                params={"league": league_id, "season": season},
+                timeout=20,
+            )
+            total_calls += 1
+            body = resp.json()
+            errs = body.get("errors")
+            if errs:
+                print(f"[intel] AF injuries league={league_id} errors={errs}")
+                continue
+            rows = body.get("response", [])
+            kept = 0
+            for row in rows:
+                player = row.get("player", {}) or {}
+                team = row.get("team", {}) or {}
+                fixture = row.get("fixture", {}) or {}
+                fdate = (fixture.get("date") or "")[:10]
+                if fdate and fdate < cutoff:
+                    continue
+                tname = team.get("name", "")
+                leisu = (id_to_leisu.get(team.get("id"))
+                         or reverse_index.get(tname.lower())
+                         or reverse_index.get(norm_en(tname))
+                         or en_to_zh.get(tname.lower())
+                         or en_to_zh.get(norm_en(tname)))
+                if not leisu:
+                    continue
+                leisu = reverse_index.get(leisu.lower(), leisu)
+                ptype = (player.get("type") or "").lower()
+                entry = {
+                    "player": player.get("name", "未知球员"),
+                    "type": "停赛" if "suspend" in ptype else "伤病",
+                    "detail": player.get("reason") or "官方伤停名单",
+                    "date": fdate,
+                    "source": "API-Football",
+                }
+                bucket = out.setdefault(leisu, {})
+                key = entry["player"].lower()
+                if key not in bucket or fdate > bucket[key]["date"]:
+                    bucket[key] = entry
+                    kept += 1
+            print(f"[intel] AF injuries league={league_id} rows={len(rows)} kept={kept}")
+        except Exception as e:
+            print(f"[intel] AF injuries league={league_id} failed: {type(e).__name__}")
+    result = {k: sorted(v.values(), key=lambda x: x["date"], reverse=True) for k, v in out.items()}
+    print(f"[intel] AF structured injuries: calls={total_calls} teams={len(result)} "
+          f"entries={sum(len(v) for v in result.values())}")
+    return result
 
 
 def fetch_team_news(leisu_name: str, en_name: str) -> tuple[list[dict], list[dict]]:
@@ -371,7 +411,8 @@ def main():
     existing = load_existing_intel()
     teams_out = existing.get("teams", {})
     en_to_zh, _ = load_zh_dict_maps()
-    _, reverse_index = load_aliases_config()
+    canonical_map, reverse_index = load_aliases_config()
+    af_injuries = fetch_api_football_league_injuries(season, reverse_index, en_to_zh, canonical_map)
     fpl_injuries = load_fpl_injuries(reverse_index, en_to_zh)
     target_teams, alias_index, unmapped = collect_target_teams()
 
@@ -391,7 +432,7 @@ def main():
         en_name = meta.get("en", "")
         aliases = [a.lower() for a in meta.get("aliases", [leisu_name]) if a and len(a) >= 2]
 
-        structured_inj = fpl_injuries.get(leisu_name, []) + fetch_api_football_injuries(meta.get("api_id"), season)
+        structured_inj = fpl_injuries.get(leisu_name, []) + af_injuries.get(leisu_name, [])
         zh_raw, en_raw = fetch_team_news(leisu_name, en_name)
 
         tier1_hits = [

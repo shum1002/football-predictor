@@ -31,7 +31,8 @@
       "Inter",
       "Inter Milan",
       "Internazionale"
-    ]
+    ],
+    "api_id": 505
   },
   "拉齐奥": {
     "en": "Lazio",
@@ -40,7 +41,8 @@
       "拉素",
       "SS Lazio",
       "Lazio"
-    ]
+    ],
+    "api_id": 487
   },
   "阿森纳": {
     "en": "Arsenal",
@@ -50,7 +52,8 @@
       "枪手",
       "Arsenal",
       "Arsenal FC"
-    ]
+    ],
+    "api_id": 42
   },
   "曼城": {
     "en": "Manchester City",
@@ -60,7 +63,8 @@
       "蓝月亮",
       "Man City",
       "Manchester City"
-    ]
+    ],
+    "api_id": 50
   },
   "利物浦": {
     "en": "Liverpool",
@@ -69,7 +73,8 @@
       "红军",
       "Liverpool",
       "Liverpool FC"
-    ]
+    ],
+    "api_id": 40
   },
   "切尔西": {
     "en": "Chelsea",
@@ -79,7 +84,8 @@
       "蓝军",
       "Chelsea",
       "Chelsea FC"
-    ]
+    ],
+    "api_id": 49
   },
   "曼联": {
     "en": "Manchester United",
@@ -90,7 +96,8 @@
       "Man Utd",
       "Man United",
       "Manchester United"
-    ]
+    ],
+    "api_id": 33
   },
   "热刺": {
     "en": "Tottenham Hotspur",
@@ -101,7 +108,8 @@
       "Tottenham",
       "Spurs",
       "Tottenham Hotspur"
-    ]
+    ],
+    "api_id": 47
   },
   "纽卡斯尔联": {
     "en": "Newcastle United",
@@ -111,7 +119,8 @@
       "纽卡",
       "Newcastle",
       "Newcastle United"
-    ]
+    ],
+    "api_id": 34
   },
   "阿斯顿维拉": {
     "en": "Aston Villa",
@@ -119,7 +128,8 @@
       "阿斯顿维拉",
       "维拉",
       "Aston Villa"
-    ]
+    ],
+    "api_id": 66
   },
   "皇家马德里": {
     "en": "Real Madrid",
@@ -127,7 +137,8 @@
       "皇家马德里",
       "皇马",
       "Real Madrid"
-    ]
+    ],
+    "api_id": 541
   },
   "巴塞罗那": {
     "en": "Barcelona",
@@ -137,7 +148,8 @@
       "巴塞",
       "Barcelona",
       "FC Barcelona"
-    ]
+    ],
+    "api_id": 529
   },
   "马德里竞技": {
     "en": "Atletico Madrid",
@@ -146,7 +158,8 @@
       "马竞",
       "Atletico Madrid",
       "Atlético Madrid"
-    ]
+    ],
+    "api_id": 530
   },
   "拜仁慕尼黑": {
     "en": "Bayern Munich",
@@ -155,7 +168,8 @@
       "拜仁",
       "Bayern Munich",
       "FC Bayern"
-    ]
+    ],
+    "api_id": 157
   },
   "多特蒙德": {
     "en": "Borussia Dortmund",
@@ -165,7 +179,8 @@
       "Dortmund",
       "Borussia Dortmund",
       "BVB"
-    ]
+    ],
+    "api_id": 165
   },
   "勒沃库森": {
     "en": "Bayer Leverkusen",
@@ -174,7 +189,8 @@
       "药厂",
       "Leverkusen",
       "Bayer Leverkusen"
-    ]
+    ],
+    "api_id": 168
   },
   "AC米兰": {
     "en": "AC Milan",
@@ -183,7 +199,8 @@
       "米兰",
       "AC Milan",
       "Milan"
-    ]
+    ],
+    "api_id": 489
   },
   "尤文图斯": {
     "en": "Juventus",
@@ -192,7 +209,8 @@
       "尤文",
       "Juventus",
       "Juve"
-    ]
+    ],
+    "api_id": 496
   },
   "那不勒斯": {
     "en": "Napoli",
@@ -201,7 +219,8 @@
       "拿玻里",
       "Napoli",
       "SSC Napoli"
-    ]
+    ],
+    "api_id": 492
   },
   "巴黎圣日耳曼": {
     "en": "Paris Saint-Germain",
@@ -212,6 +231,7 @@
       "PSG",
       "Paris Saint-Germain",
       "Paris SG"
-    ]
+    ],
+    "api_id": 85
   }
 }
