@@ -438,23 +438,50 @@ def _sm_rows(payload: dict) -> list:
     return rows if isinstance(rows, list) else []
 
 
+def _sm_sample_log(rows: list) -> None:
+    """诊断：打印首条 raw 的 keys 与非敏感字段样例（绝不含 token）。"""
+    for row in rows or []:
+        if isinstance(row, dict):
+            sample = {k: row.get(k) for k in
+                      ("id", "player_id", "team_id", "season_id", "type_id",
+                       "category", "sideline_id", "start_date", "end_date",
+                       "completed", "games_missed") if k in row}
+            print(f"[intel] SM raw sample keys={sorted(row.keys())} sample={sample}")
+            return
+
+
 def parse_sportmonks_sidelined(rows: list) -> list[dict]:
-    """解析 sidelined 记录为统一伤停条目；只保留未完成（仍缺阵）的。"""
+    """解析 sidelined 记录为统一伤停条目；只保留仍缺阵的。
+
+    plain include=sidelined 的行只有 player_id/type_id/category/start/end/completed，
+    没有 player/type 对象（2026-12-23 实测 Lazio raw=4 kept=0 即因此被全滤）。
+    故：无 completed 时按 end_date 判定（空/未来=仍缺阵，过去=已复出）；
+    无球员名时先用 player_id 占位，fetch 层再查 players/{id} 回填真名。
+    """
     out = []
+    today = datetime.date.today().isoformat()
     for row in rows or []:
         if not isinstance(row, dict):
             continue
         completed = row.get("completed")
         if completed is True or str(completed).lower() in ("true", "1"):
             continue
+        end = str(row.get("end_date") or "")[:10]
+        if end and end < today:
+            continue
         player = row.get("player") or {}
         if isinstance(player, list):
             player = player[0] if player else {}
         if isinstance(player, str):
             pname = player.strip()
-        else:
+        elif isinstance(player, dict):
             pname = (player.get("display_name") or player.get("name")
                      or player.get("common_name") or row.get("player_name") or "").strip()
+        else:
+            pname = ""
+        player_id = row.get("player_id") or (player.get("id") if isinstance(player, dict) else None)
+        if not pname and player_id:
+            pname = f"球员#{player_id}"
         if not pname:
             continue
         typ = row.get("type") or {}
@@ -466,7 +493,11 @@ def parse_sportmonks_sidelined(rows: list) -> list[dict]:
         category = category or row.get("category") or ""
         blob = f"{type_name} {category}".lower()
         is_susp = any(k in blob for k in ("suspend", "suspension", "red card", "yellow card", "ban"))
-        detail = type_name or category or "官方伤停名单"
+        detail = type_name or (str(category) if category else "") or "官方伤停名单"
+        if row.get("games_missed"):
+            detail = f"{detail}（已缺阵{row['games_missed']}场）"
+        if end:
+            detail = f"{detail}，预计{end}复出"
         start = str(row.get("start_date") or "")[:10]
         out.append({
             "player": pname,
@@ -474,8 +505,35 @@ def parse_sportmonks_sidelined(rows: list) -> list[dict]:
             "detail": detail,
             "date": start,
             "source": "Sportmonks",
+            "_player_id": player_id,
         })
     return out
+
+
+def _sm_resolve_player_names(out: dict, token: str, counter: list) -> None:
+    """plain 版占位名回填：逐个查 players/{id}（上限40，Starter额度宽裕），失败保留占位。"""
+    ids = []
+    for entries in out.values():
+        for e in entries:
+            pid = e.pop("_player_id", None)
+            if pid and str(e.get("player", "")).startswith("球员#") and pid not in ids:
+                ids.append(pid)
+    resolved = 0
+    for pid in ids[:40]:
+        try:
+            payload = _sm_get(f"/players/{pid}", token, counter)
+            d = payload.get("data") or {}
+            name = (d.get("display_name") or d.get("name") or d.get("common_name") or "").strip()
+            if name:
+                for entries in out.values():
+                    for e in entries:
+                        if e.get("player") == f"球员#{pid}":
+                            e["player"] = name
+                resolved += 1
+        except Exception as exc:
+            print(f"[intel] SM player resolve id={pid} failed: {type(exc).__name__} (keep placeholder)")
+    if ids:
+        print(f"[intel] SM player names resolved {resolved}/{min(len(ids), 40)}")
 
 
 def _sm_fixture_rows(payload: dict, team_id) -> list:
@@ -551,6 +609,8 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
     variants = [
         ("nested", lambda tid: f"/teams/{tid}?include=sidelined.sideline;sidelined.player;sidelined.type",
          lambda payload, tid: _sm_rows(payload)),
+        ("player_type", lambda tid: f"/teams/{tid}?include=sidelined.player;sidelined.type",
+         lambda payload, tid: _sm_rows(payload)),
         ("plain", lambda tid: f"/teams/{tid}?include=sidelined",
          lambda payload, tid: _sm_rows(payload)),
         ("fixtures", lambda tid: (f"/fixtures/between/{today.isoformat()}/"
@@ -566,6 +626,7 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
         try:
             payload = _sm_get(path_fn(probe[1]), token, counter)
             rows = rows_fn(payload, probe[1])
+            _sm_sample_log(rows)
             probe_entries = parse_sportmonks_sidelined(rows)
             mode = (name, path_fn, rows_fn)
             print(f"[intel] SM probe variant={name} team={probe[2]} OK raw={len(rows)} "
@@ -605,6 +666,7 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
                 break
         except Exception as e:
             print(f"[intel] SM sidelined team={tname} failed: {type(e).__name__} (skip)")
+    _sm_resolve_player_names(out, token, counter)
     print(f"[intel] SM structured injuries: calls={counter[0]} teams={len(out)} "
           f"entries={sum(len(v) for v in out.values())} variant={name}")
     return out
