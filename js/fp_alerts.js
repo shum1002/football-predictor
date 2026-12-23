@@ -1,13 +1,10 @@
 /* ============================================================
- * fp_alerts.js  v200  比赛提醒 / 推送中心（纯前端部分）
- *  - 零后端即可用：浏览器前台提醒（页面开着时），轮询 ESPN 比分，
- *    对 ★关注 比赛的 开赛 / 进球 / 完赛 弹系统通知 + 站内 Toast。
+ * fp_alerts.js  v205  比赛提醒 / 推送中心（含关注球队赛前伤停突发提醒）
+ *  - 零后端即可用：浏览器前台提醒（页面开着时），轮询 ESPN 比分与 intel.json，
+ *    对 ★关注 比赛的 开赛 / 进球 / 完赛 / 重大伤停突发 弹系统通知 + 站内 Toast。
  *  - 后台 Web Push（浏览器关闭也能收）需要 Cloudflare 免费中继：
  *    在 window.FP_PUSH_API 配置地址并部署 functions/api/push/* 后，
  *    面板会自动出现“开通后台推送”，调用 PushManager 订阅。
- *  - 说明：标准 Web Push 在中国大陆部分浏览器依赖 FCM，可能不可用；
- *    Safari / 带代理的 Chrome·Edge 可用。国内可达的离线推送建议后续接
- *    Telegram Bot / 邮件 / 微信服务号（需另配）。
  * ============================================================ */
 'use strict';
 
@@ -17,11 +14,12 @@ var FP_ALERT_SEEN_KEY = 'fp3_alert_seen';
 var FP_ALERT_FAV_KEY = 'fp3_favs';
 
 var FPAlert = {
-  cfg: { enabled: false, scope: 'fav', goals: true, kickoff: true, fulltime: true, bgPush: false, endpoint: '' },
+  cfg: { enabled: false, scope: 'fav', goals: true, kickoff: true, fulltime: true, injuries: true, bgPush: false, endpoint: '' },
   seen: {},
   timer: null,
   busy: false
 };
+var _fpLastIntelChk = 0;
 
 function fpAlertLoad() {
   try { Object.assign(FPAlert.cfg, JSON.parse(localStorage.getItem(FP_ALERT_CFG_KEY) || '{}')); } catch (e) {}
@@ -35,7 +33,7 @@ function fpAlertSaveSeen() {
     localStorage.setItem(FP_ALERT_SEEN_KEY, JSON.stringify(FPAlert.seen));
   } catch (e) {}
 }
-function fpAlertNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9一-鿿]/g, ''); }
+function fpAlertNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, ''); }
 function fpAlertBeijingDay(iso) {
   try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' }); } catch (e) { return ''; }
 }
@@ -131,7 +129,7 @@ async function fpAlertPollLeague(code) {
     const hn = (h.team && (typeof tnm === 'function' ? tnm(h.team.displayName) : h.team.displayName)) || '主队';
     const an = (a.team && (typeof tnm === 'function' ? tnm(a.team.displayName) : a.team.displayName)) || '客队';
     const label = hn + ' vs ' + an;
-    if (!prev) { FPAlert.seen[id] = { hs: hs, as: as, state: state }; continue; } // 首次只建基线，不轰炸
+    if (!prev) { FPAlert.seen[id] = { hs: hs, as: as, state: state }; continue; }
     if (FPAlert.cfg.kickoff && prev.state !== 'in' && state === 'in') {
       fpNotify('⚽ 比赛开始', label, 'ko-' + id);
     }
@@ -145,11 +143,41 @@ async function fpAlertPollLeague(code) {
   }
 }
 
+/* v205：每 10 分钟检查一次 intel.json，对关注球队新增的高可信伤停或换帅突发推送提醒 */
+async function fpAlertCheckInjuries() {
+  if (!FPAlert.cfg.injuries || !window.FootballIntel) return;
+  if (Date.now() - _fpLastIntelChk < 10 * 60 * 1000) return;
+  _fpLastIntelChk = Date.now();
+  await window.FootballIntel.load(true);
+  const mt = fpAlertFavMatchers();
+  const favNorms = new Set();
+  mt.pairs.forEach(function (p) {
+    if (p.a) favNorms.add(p.a);
+    if (p.b) favNorms.add(p.b);
+  });
+  const teams = (window.FootballIntel.state && window.FootballIntel.state.teams) || {};
+  Object.entries(teams).forEach(function (entry) {
+    const teamZh = entry[0], info = entry[1];
+    const matched = FPAlert.cfg.scope === 'all' || favNorms.has(fpAlertNorm(teamZh));
+    if (!matched) return;
+    const alerts = (info.breakingNews || []).filter(function (n) {
+      return (n.confidence || '').indexOf('高可信') >= 0 || n.category === '换帅/更衣室突发';
+    });
+    alerts.slice(0, 2).forEach(function (n) {
+      const key = 'intel:' + teamZh + '|' + String(n.title || '').slice(0, 28);
+      if (FPAlert.seen[key]) return;
+      FPAlert.seen[key] = { t: Date.now() };
+      fpNotify('🏥 ' + teamZh + ' · ' + n.category, n.title, key);
+    });
+  });
+}
+
 async function fpAlertTick() {
   if (!FPAlert.cfg.enabled || FPAlert.busy) return;
   FPAlert.busy = true;
   try {
     for (const code of FP_ALERT_LEAGUES) { await fpAlertPollLeague(code); }
+    await fpAlertCheckInjuries();
     fpAlertSaveSeen();
   } catch (e) {} finally { FPAlert.busy = false; }
 }
@@ -171,7 +199,6 @@ function fpAlertStop() {
 function fpPushApiBase() {
   if (FPAlert.cfg.endpoint) return FPAlert.cfg.endpoint.replace(/\/$/, '');
   if (typeof window !== 'undefined' && window.FP_PUSH_API) return String(window.FP_PUSH_API).replace(/\/$/, '');
-  // 部署在 Cloudflare Pages 镜像（同源 Functions）时默认同源
   if (location.protocol === 'https:' && /\.pages\.dev$/.test(location.hostname)) return '';
   return '';
 }
@@ -184,7 +211,7 @@ function fpRenderPanel() {
   const enableBtn = document.getElementById('paEnableBtn');
   const bgBox = document.getElementById('paBgBox');
   if (status && statusTxt) {
-    if (FPAlert.cfg.enabled) { status.className = 'pa-status ok'; statusTxt.textContent = '前台提醒已开启（页面打开时接收进球/开赛/完赛）'; }
+    if (FPAlert.cfg.enabled) { status.className = 'pa-status ok'; statusTxt.textContent = '前台提醒已开启（页面打开时接收进球/开赛/完赛/伤停突发）'; }
     else if ('Notification' in window && Notification.permission === 'denied') { status.className = 'pa-status warn'; statusTxt.textContent = '浏览器通知被拦截，请在站点设置里允许通知'; }
     else { status.className = 'pa-status'; statusTxt.textContent = '尚未开启提醒'; }
   }
@@ -192,7 +219,7 @@ function fpRenderPanel() {
     enableBtn.textContent = FPAlert.cfg.enabled ? '关闭前台提醒' : ('Notification' in window && Notification.permission === 'granted' ? '开启前台提醒' : '授权并开启提醒');
     enableBtn.className = FPAlert.cfg.enabled ? 'pa-btn ghost' : 'pa-btn';
   }
-  ['goals', 'kickoff', 'fulltime'].forEach(function (k) {
+  ['goals', 'kickoff', 'fulltime', 'injuries'].forEach(function (k) {
     const cb = document.getElementById('pa-' + k);
     if (cb) cb.checked = !!FPAlert.cfg[k];
   });
@@ -224,7 +251,7 @@ async function fpEnableAlerts() {
     fpAlertSaveCfg();
     fpAlertStart();
     fpRenderPanel();
-    paToast('已开启：★关注比赛的进球/开赛/完赛将提醒你');
+    paToast('已开启：★关注比赛的进球/开赛/完赛与伤停突发将提醒你');
   } catch (e) { paToast('开启失败：' + (e && e.message)); }
 }
 function fpDisableAlerts() {

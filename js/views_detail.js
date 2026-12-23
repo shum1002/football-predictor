@@ -95,24 +95,31 @@ function renderDetail(tab) {
   const done = FINISHED.includes(f.fixture.status.short), live = LIVE_ST.includes(f.fixture.status.short);
   const mid = done || live ? `${g.home} : ${g.away}` : "VS";
   const lg = LG[f.league.id];
+  const koText = new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"});
+  const htLine = f.score && f.score.halftime && f.score.halftime.home != null ? `<br>半场 ${f.score.halftime.home} - ${f.score.halftime.away}` : "";
+  const liveProbHtml = live ? (() => { const c = afCards(f); return `<div style="margin-top:10px;text-align:left">${liveProbBar(Math.min(f.fixture.status.elapsed ?? 45, 90), g.home, g.away, c.h.r, c.a.r)}</div>`; })() : "";
+  const venueLine = f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : "";
+  const refLine = f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : "";
   $("detailBody").innerHTML = `<div class="dhead">
     <div class="vs">
       <div class="tm clk" onclick="openTeam(${h.id})" title="查看球队详情"><img src="${teamLogo(h.id)}" alt="" onerror="this.style.display='none'"><div class="n">${tnm(h.name)}</div></div>
-      <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${new Date(f.fixture.date).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",weekday:"short"})}<br>${fxStatus(f)}${f.score && f.score.halftime && f.score.halftime.home != null ? `<br>半场 ${f.score.halftime.home} - ${f.score.halftime.away}` : ""}</div></div>
+      <div class="mid">${mid}<div class="tm2">${esc(leagueCN(f.league))}<br>${koText}<br>${fxStatus(f)}${htLine}</div></div>
       <div class="tm clk" onclick="openTeam(${a.id})" title="查看球队详情"><img src="${teamLogo(a.id)}" alt="" onerror="this.style.display='none'"><div class="n">${tnm(a.name)}</div></div>
     </div>
-    ${live ? (() => { const c = afCards(f); return `<div style="margin-top:10px;text-align:left">${liveProbBar(Math.min(f.fixture.status.elapsed ?? 45, 90), g.home, g.away, c.h.r, c.a.r)}</div>`; })() : ""}
-    <div class="meta">${f.fixture.venue && f.fixture.venue.name ? "球场：" + esc(f.fixture.venue.name) + (f.fixture.venue.city ? "（" + esc(f.fixture.venue.city) + "）" : "") + "<br>" : ""}${f.fixture.referee ? "裁判：" + esc(f.fixture.referee) : ""}</div>
+    ${liveProbHtml}
+    <div class="meta">${venueLine}${refLine}</div>
   </div>
   <div class="dtabs">
     <button class="${tab==="events"?"on":""}" onclick="dtab('events')">📋 事件</button>
     <button class="${tab==="predict"?"on":""}" onclick="dtab('predict')">🔮 预测</button>
+    <button class="${tab==="intel"?"on":""}" onclick="dtab('intel')">🏥 伤停</button>
     <button class="${tab==="form"?"on":""}" onclick="dtab('form')">📈 近况</button>
     <button class="${tab==="h2h"?"on":""}" onclick="dtab('h2h')">⚔️ 交锋</button>
     <button class="${tab==="stats"?"on":""}" onclick="dtab('stats')">📊 数据</button>
   </div>
   <div id="dtabBody"><div class="spin">加载中…</div></div>`;
-  ({ events: loadEventsTab, predict: loadPredictTab, form: loadFormTab, h2h: loadH2hTab, stats: loadStatsTab })[tab]();
+  const handlers = { events: loadEventsTab, predict: loadPredictTab, intel: loadIntelTab, form: loadFormTab, h2h: loadH2hTab, stats: loadStatsTab };
+  if (handlers[tab]) handlers[tab]();
 }
 let EV_FILTER = "all";
 function evFilter(kind, btn) {
@@ -169,14 +176,28 @@ async function loadEventsTab() {
       ${items.length ? items.slice().reverse().map(i => `<div class="tlrow" data-et="${i.et}"><span class="min">${i.min}</span>${i.html}</div>`).join("") : '<div class="empty">这场比赛暂时没有事件记录（进球/罚牌/换人）。</div>'}
     </div></div>`;
 }
+async function loadIntelTab() {
+  const el = $("dtabBody"); if (!el || !curFx) return;
+  if (!window.FootballIntel) { el.innerHTML = '<div class="empty">伤停情报模块未加载。</div>'; return; }
+  el.innerHTML = '<div class="spin">加载双方伤停与全球交叉佐证…</div>';
+  await window.FootballIntel.load();
+  el.innerHTML = window.FootballIntel.renderMatchIntelCard(
+    tcn(curFx.teams.home.name),
+    tcn(curFx.teams.away.name),
+    false
+  );
+}
 async function loadPredictTab() {
   const el = $("dtabBody"); if (!el || !curFx) return;
   try {
+    if (window.FootballIntel) await window.FootballIntel.load();
     const p = await computePrediction(curFx.teams.home.id, curFx.teams.away.id, curFx.fixture.id, curFx.teams.home.name, curFx.teams.away.name, curFx.fixture.date, null, curFx.league ? { name: curFx.league.name, country: curFx.league.country } : null);
     if (!p) { el.innerHTML = '<div class="empty">两队历史数据不足，无法预测。</div>'; return; }
-    const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name)) : "";
-    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${rqSectionFor(p.r, null)}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${eloLineHtml(p.elo, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${piLineHtml(p.pi, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${restLineHtml(p.rest, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, tcn(curFx.teams.home.name), tcn(curFx.teams.away.name))}
-      <p class="note" style="margin-top:9px">期望进球：${esc(tcn(curFx.teams.home.name))} ${p.lh.toFixed(2)} · ${esc(tcn(curFx.teams.away.name))} ${p.la.toFixed(2)}${(p.lh >= 4.2 || p.la >= 4.2) ? "（期望进球已达模型上限 4.20，非模板值）" : ""}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
+    const hCn = tcn(curFx.teams.home.name), aCn = tcn(curFx.teams.away.name);
+    const intlTbl = p.intl ? valueEdgeHtml(p.r, p.intl.odds, hCn, aCn) : "";
+    const intelSummary = window.FootballIntel ? window.FootballIntel.renderMatchIntelCard(hCn, aCn, true) : "";
+    el.innerHTML = `<div class="card"><h3><span>三模型融合预测（DC + 双泊松 + 负二项）</span><span class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span></h3>${probRows(p.r, hCn, aCn)}${rqSectionFor(p.r, null)}${upsetRadarHtml(p.r, p.intl ? p.intl.odds : null, p.intl)}${intelSummary}${eloLineHtml(p.elo, hCn, aCn)}${piLineHtml(p.pi, hCn, aCn)}${restLineHtml(p.rest, hCn, aCn)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${intlTbl}${modelBreakdownHtml(p.r, hCn, aCn)}
+      <p class="note" style="margin-top:9px">期望进球：${esc(hCn)} ${p.lh.toFixed(2)} · ${esc(aCn)} ${p.la.toFixed(2)}${(p.lh >= 4.2 || p.la >= 4.2) ? "（期望进球已达模型上限 4.20，非模板值）" : ""}。${p.baseTxt ? esc(p.baseTxt) + "。" : ""}模型为 Dixon-Coles (45%) + 双变量泊松 (30%) + 负二项 (25%)${p.elo ? " + Club Elo" : ""}${p.pi ? " + Pi-Rating" : ""}${p.rest && p.rest.adj ? " + 休息天数疲劳修正" : ""}，仅供参考。</p></div>`;
   } catch (e) { el.innerHTML = e.message === "NO_KEY" ? keySetupHtml() : `<div class="empty">预测加载失败：${esc(e.message)}</div>`; }
 }
 async function loadFormTab() {
@@ -225,7 +246,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261223-204";
+const APP_VER = "20261223-205";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 if (typeof initLiveLayout === "function") initLiveLayout();

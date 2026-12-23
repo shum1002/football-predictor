@@ -603,9 +603,61 @@ async function renderDoneResults() {
     list.innerHTML = rows.length ? rows.map(jcResultRow).join("") : `<div class="empty">该日暂无赛果。</div>`;
   }
 }
+function enrichIntelCards(root) {
+  const intel = window.FootballIntel;
+  if (!root || !intel) return;
+  root.querySelectorAll(".ls-card, .match").forEach(card => {
+    const tmH = card.querySelector(".ls-tm.h .tname");
+    const tmA = card.querySelector(".ls-tm.a .tname");
+    const rawH = card.dataset.th || (tmH ? tmH.textContent : "");
+    const rawA = card.dataset.ta || (tmA ? tmA.textContent : "");
+    if (!rawH && !rawA) return;
+
+    const hZh = intel.resolveLeisuName(rawH);
+    const aZh = intel.resolveLeisuName(rawA);
+    const hBadge = intel.renderMatchBadge(hZh);
+    const aBadge = intel.renderMatchBadge(aZh);
+    const hasIntel = Boolean(hBadge || aBadge);
+    card.dataset.hasIntel = hasIntel ? "1" : "0";
+
+    let wrap = card.querySelector(".intel-inline");
+    if (!hasIntel) {
+      if (wrap) wrap.remove();
+      return;
+    }
+    if (!wrap) {
+      let bot = card.querySelector(".ls-bot");
+      if (!bot) {
+        bot = document.createElement("div");
+        bot.className = "ls-bot";
+        const lp = card.querySelector(".lp-wrap, .live-prob");
+        if (lp) card.insertBefore(bot, lp);
+        else card.appendChild(bot);
+      }
+      wrap = document.createElement("span");
+      wrap.className = "intel-inline";
+      wrap.style.cssText = "display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;";
+      bot.appendChild(wrap);
+    }
+    const parts = [];
+    if (hBadge) parts.push('<span title="主队：' + esc(hZh) + '">' + hBadge + "</span>");
+    if (aBadge) parts.push('<span title="客队：' + esc(aZh) + '">' + aBadge + "</span>");
+    wrap.innerHTML = parts.join("");
+  });
+}
+
+if (window.FootballIntel) {
+  window.FootballIntel.load().then(() => {
+    enrichIntelCards($("liveList"));
+    enrichIntelCards($("todayList"));
+  });
+}
+
 function applyLiveFilters() {
   enrichDsRows($("liveList"));
   enrichDsRows($("todayList"));
+  enrichIntelCards($("liveList"));
+  enrichIntelCards($("todayList"));
   /* v94：F36 赛果标签走独立日期切换区（#doneDateBar/#doneList），不再复用仅含今明两日的 #liveList/#todayList */
   const doneBar = $("doneDateBar"), doneList = $("doneList");
   if (LIVE_TAB === "done") {

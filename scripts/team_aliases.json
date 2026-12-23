@@ -1,0 +1,217 @@
+{
+  "_meta": {
+    "namingStandard": "雷速体育中文队名基准",
+    "note": "顶层 Key 必须为雷速体育标准中文名；aliases 收录 matches.json、live_now.json 及各数据源可能出现的中英文变体"
+  },
+  "布拉加": {
+    "en": "Braga",
+    "aliases": [
+      "布拉加",
+      "布拉加竞技",
+      "SC Braga",
+      "Braga"
+    ]
+  },
+  "维塞乌": {
+    "en": "Academico Viseu",
+    "aliases": [
+      "维塞乌",
+      "维塞乌学院",
+      "Academico de Viseu",
+      "Académico de Viseu",
+      "Academico Viseu",
+      "Viseu"
+    ]
+  },
+  "国际米兰": {
+    "en": "Inter Milan",
+    "aliases": [
+      "国际米兰",
+      "国米",
+      "Inter",
+      "Inter Milan",
+      "Internazionale"
+    ]
+  },
+  "拉齐奥": {
+    "en": "Lazio",
+    "aliases": [
+      "拉齐奥",
+      "拉素",
+      "SS Lazio",
+      "Lazio"
+    ]
+  },
+  "阿森纳": {
+    "en": "Arsenal",
+    "aliases": [
+      "阿森纳",
+      "阿仙奴",
+      "枪手",
+      "Arsenal",
+      "Arsenal FC"
+    ]
+  },
+  "曼城": {
+    "en": "Manchester City",
+    "aliases": [
+      "曼城",
+      "曼彻斯特城",
+      "蓝月亮",
+      "Man City",
+      "Manchester City"
+    ]
+  },
+  "利物浦": {
+    "en": "Liverpool",
+    "aliases": [
+      "利物浦",
+      "红军",
+      "Liverpool",
+      "Liverpool FC"
+    ]
+  },
+  "切尔西": {
+    "en": "Chelsea",
+    "aliases": [
+      "切尔西",
+      "车路士",
+      "蓝军",
+      "Chelsea",
+      "Chelsea FC"
+    ]
+  },
+  "曼联": {
+    "en": "Manchester United",
+    "aliases": [
+      "曼联",
+      "曼彻斯特联",
+      "红魔",
+      "Man Utd",
+      "Man United",
+      "Manchester United"
+    ]
+  },
+  "热刺": {
+    "en": "Tottenham Hotspur",
+    "aliases": [
+      "热刺",
+      "托特纳姆热刺",
+      "托特纳姆",
+      "Tottenham",
+      "Spurs",
+      "Tottenham Hotspur"
+    ]
+  },
+  "纽卡斯尔联": {
+    "en": "Newcastle United",
+    "aliases": [
+      "纽卡斯尔联",
+      "纽卡斯尔",
+      "纽卡",
+      "Newcastle",
+      "Newcastle United"
+    ]
+  },
+  "阿斯顿维拉": {
+    "en": "Aston Villa",
+    "aliases": [
+      "阿斯顿维拉",
+      "维拉",
+      "Aston Villa"
+    ]
+  },
+  "皇家马德里": {
+    "en": "Real Madrid",
+    "aliases": [
+      "皇家马德里",
+      "皇马",
+      "Real Madrid"
+    ]
+  },
+  "巴塞罗那": {
+    "en": "Barcelona",
+    "aliases": [
+      "巴塞罗那",
+      "巴萨",
+      "巴塞",
+      "Barcelona",
+      "FC Barcelona"
+    ]
+  },
+  "马德里竞技": {
+    "en": "Atletico Madrid",
+    "aliases": [
+      "马德里竞技",
+      "马竞",
+      "Atletico Madrid",
+      "Atlético Madrid"
+    ]
+  },
+  "拜仁慕尼黑": {
+    "en": "Bayern Munich",
+    "aliases": [
+      "拜仁慕尼黑",
+      "拜仁",
+      "Bayern Munich",
+      "FC Bayern"
+    ]
+  },
+  "多特蒙德": {
+    "en": "Borussia Dortmund",
+    "aliases": [
+      "多特蒙德",
+      "多特",
+      "Dortmund",
+      "Borussia Dortmund",
+      "BVB"
+    ]
+  },
+  "勒沃库森": {
+    "en": "Bayer Leverkusen",
+    "aliases": [
+      "勒沃库森",
+      "药厂",
+      "Leverkusen",
+      "Bayer Leverkusen"
+    ]
+  },
+  "AC米兰": {
+    "en": "AC Milan",
+    "aliases": [
+      "AC米兰",
+      "米兰",
+      "AC Milan",
+      "Milan"
+    ]
+  },
+  "尤文图斯": {
+    "en": "Juventus",
+    "aliases": [
+      "尤文图斯",
+      "尤文",
+      "Juventus",
+      "Juve"
+    ]
+  },
+  "那不勒斯": {
+    "en": "Napoli",
+    "aliases": [
+      "那不勒斯",
+      "拿玻里",
+      "Napoli",
+      "SSC Napoli"
+    ]
+  },
+  "巴黎圣日耳曼": {
+    "en": "Paris Saint-Germain",
+    "aliases": [
+      "巴黎圣日耳曼",
+      "大巴黎",
+      "巴黎",
+      "PSG",
+      "Paris Saint-Germain",
+      "Paris SG"
+    ]
+  }
+}

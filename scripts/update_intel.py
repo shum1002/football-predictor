@@ -1,0 +1,502 @@
+import datetime
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import requests
+
+MATCHES_PATH = Path("matches.json")
+LIVE_NOW_PATH = Path("live_now.json")
+ZH_DICT_PATH = Path("data/zh_dict.json")
+FPL_CACHE_PATH = Path("fpl_cache.json")
+ALIASES_PATH = Path("scripts/team_aliases.json")
+INTEL_PATH = Path("intel.json")
+
+MAX_TEAMS_PER_RUN = int(os.getenv("MAX_INTEL_TEAMS", "80"))
+PRIORITY_SECTIONS = ("matches", "beidan", "upcomingDays", "recentJc", "recentBd", "results")
+
+TIER1_DOMAINS = (
+    "bbc.co.uk", "skysports.com", "espn.com",
+    "theguardian.com", "reuters.com", "goal.com", "transfermarkt"
+)
+
+EVENT_RULES = {
+    "换帅/更衣室突发": [
+        "sacked", "fired", "resigns", "parts ways", "dressing room", "bust-up",
+        "manager leaves", "head coach", "下课", "解雇", "辞职", "换帅", "内讧", "更衣室", "突发", "欠薪", "罢训"
+    ],
+    "停赛": [
+        "suspended", "suspension", "red card", "banned", "ban",
+        "停赛", "红牌", "禁赛", "累计黄牌"
+    ],
+    "伤病": [
+        "injury", "injured", "ruled out", "hamstring", "acl", "knee", "ankle",
+        "doubtful", "sidelined", "surgery", "absent", "miss", "knock",
+        "受伤", "伤缺", "伤停", "拉伤", "缺阵", "手术", "报销", "出战成疑"
+    ],
+}
+
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; FootballIntelBot/3.0)"}
+
+
+def norm_en(name: str) -> str:
+    if not name:
+        return ""
+    s = name.lower().strip()
+    s = re.sub(r"[._'\"/()-]", " ", s)
+    s = re.sub(
+        r"\b(fc|sc|cf|cd|ac|as|fk|sk|bk|if|ik|sv|ud|sd|rc|ca|cs|ss|us|uc|afc|sad|club|deportivo|futebol|futbol|sport|calcio)\b",
+        " ",
+        s,
+    )
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def extract_name(val) -> str:
+    if isinstance(val, str):
+        return val.strip()
+    if isinstance(val, dict):
+        for k in ("zh", "zhName", "cn", "name_zh", "name", "shortName"):
+            v = val.get(k)
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+    return ""
+
+
+def iter_match_objects(node):
+    if isinstance(node, list):
+        for item in node:
+            yield from iter_match_objects(item)
+    elif isinstance(node, dict):
+        if "home" in node and "away" in node:
+            yield node
+        else:
+            for sub_key in ("matches", "beidan", "list", "games", "fixtures", "items"):
+                if sub_key in node:
+                    yield from iter_match_objects(node[sub_key])
+
+
+def load_zh_dict_maps() -> tuple[dict[str, str], dict[str, list[str]]]:
+    """只读加载 data/zh_dict.json：构建 en_lower -> zh 与 zh -> [en...] 映射。"""
+    en_to_zh: dict[str, str] = {}
+    zh_to_en: dict[str, list[str]] = {}
+    if not ZH_DICT_PATH.exists():
+        return en_to_zh, zh_to_en
+    try:
+        data = json.loads(ZH_DICT_PATH.read_text(encoding="utf-8"))
+        for en_k, zh_v in (data.get("teams_by_name") or {}).items():
+            if not isinstance(en_k, str) or not isinstance(zh_v, str):
+                continue
+            ek, zv = en_k.strip().lower(), zh_v.strip()
+            if not ek or not zv:
+                continue
+            en_to_zh[ek] = zv
+            en_to_zh[norm_en(ek)] = zv
+            zh_to_en.setdefault(zv, [])
+            if en_k.strip() not in zh_to_en[zv]:
+                zh_to_en[zv].append(en_k.strip())
+    except Exception:
+        pass
+    return en_to_zh, zh_to_en
+
+
+def load_aliases_config() -> tuple[dict[str, dict], dict[str, str]]:
+    """雷速体育中文名基准表（最高优先级，覆盖 zh_dict 异写）。"""
+    canonical_map: dict[str, dict] = {}
+    reverse_index: dict[str, str] = {}
+    if not ALIASES_PATH.exists():
+        return canonical_map, reverse_index
+    try:
+        raw = json.loads(ALIASES_PATH.read_text(encoding="utf-8"))
+        for leisu_name, cfg in raw.items():
+            if leisu_name.startswith("_") or not isinstance(cfg, dict):
+                continue
+            canonical_map[leisu_name] = cfg
+            keys = [leisu_name, cfg.get("en", ""), *cfg.get("aliases", [])]
+            for k in keys:
+                if isinstance(k, str) and k.strip():
+                    reverse_index[k.strip().lower()] = leisu_name
+                    ne = norm_en(k)
+                    if ne:
+                        reverse_index[ne] = leisu_name
+    except Exception:
+        pass
+    return canonical_map, reverse_index
+
+
+def load_fpl_injuries(reverse_index: dict[str, str], en_to_zh: dict[str, str]) -> dict[str, list[dict]]:
+    """可选：复用仓库已有的 fpl_cache.json 提取零密钥英超官方伤停状态。"""
+    out: dict[str, list[dict]] = {}
+    if not FPL_CACHE_PATH.exists():
+        return out
+    try:
+        raw = json.loads(FPL_CACHE_PATH.read_text(encoding="utf-8"))
+        teams_by_id = {}
+        for t in raw.get("teams", []) if isinstance(raw, dict) else []:
+            if isinstance(t, dict) and t.get("id") and t.get("name"):
+                teams_by_id[t["id"]] = t["name"]
+        players = raw.get("elements", []) if isinstance(raw, dict) else []
+        for p in players:
+            if not isinstance(p, dict):
+                continue
+            status = (p.get("status") or "").lower()
+            news = (p.get("news") or "").strip()
+            if status not in ("i", "s", "d", "u") or not news:
+                continue
+            t_en = teams_by_id.get(p.get("team"), "")
+            if not t_en:
+                continue
+            leisu = (
+                reverse_index.get(t_en.lower())
+                or reverse_index.get(norm_en(t_en))
+                or en_to_zh.get(t_en.lower())
+                or en_to_zh.get(norm_en(t_en))
+                or t_en
+            )
+            out.setdefault(leisu, []).append({
+                "player": p.get("web_name") or p.get("second_name") or "英超球员",
+                "type": "停赛" if status == "s" else "伤病",
+                "detail": news,
+                "date": str(datetime.date.today()),
+                "source": "FPL官方",
+            })
+    except Exception:
+        pass
+    return out
+
+
+def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
+    """按优先级只读扫描 matches.json 与 live_now.json，统一归一化为雷速体育中文名。"""
+    en_to_zh, zh_to_en = load_zh_dict_maps()
+    canonical_map, reverse_index = load_aliases_config()
+    alias_index = dict(reverse_index)
+    teams: dict[str, dict] = {}
+    unmapped: list[str] = []
+
+    def resolve_to_leisu(raw_name: str) -> tuple[str, str]:
+        cleaned = raw_name.strip()
+        low = cleaned.lower()
+        ne = norm_en(cleaned)
+        if low in reverse_index:
+            leisu = reverse_index[low]
+        elif ne in reverse_index:
+            leisu = reverse_index[ne]
+        elif low in en_to_zh:
+            zh = en_to_zh[low]
+            leisu = reverse_index.get(zh.lower(), zh)
+        elif ne in en_to_zh:
+            zh = en_to_zh[ne]
+            leisu = reverse_index.get(zh.lower(), zh)
+        else:
+            leisu = cleaned
+
+        preset = canonical_map.get(leisu, {})
+        en_candidates = ([preset["en"]] if preset.get("en") else []) + zh_to_en.get(leisu, [])
+        if not re.search(r"[\u4e00-\u9fff]", cleaned):
+            en_candidates.insert(0, cleaned)
+        en_name = next((x for x in en_candidates if x), "")
+        return leisu, en_name
+
+    def register_team(raw_name: str):
+        if not raw_name or re.match(r"^Team [a-z0-9]{8,}$", raw_name, re.I):
+            return
+        leisu, en_name = resolve_to_leisu(raw_name)
+        alias_index[raw_name.strip().lower()] = leisu
+        ne = norm_en(raw_name)
+        if ne:
+            alias_index[ne] = leisu
+
+        preset = canonical_map.get(leisu)
+        if not preset and not en_name and leisu not in unmapped:
+            unmapped.append(leisu)
+
+        if leisu not in teams:
+            preset = preset or {}
+            aliases = list(dict.fromkeys(
+                [leisu, raw_name.strip()]
+                + preset.get("aliases", [])
+                + zh_to_en.get(leisu, [])[:4]
+                + ([en_name] if en_name else [])
+            ))
+            teams[leisu] = {
+                "en": en_name,
+                "aliases": [a for a in aliases if a],
+                "api_id": preset.get("api_id"),
+            }
+        elif en_name and not teams[leisu]["en"]:
+            teams[leisu]["en"] = en_name
+            if en_name not in teams[leisu]["aliases"]:
+                teams[leisu]["aliases"].append(en_name)
+
+    if MATCHES_PATH.exists():
+        try:
+            raw = json.loads(MATCHES_PATH.read_text(encoding="utf-8"))
+            sections = [raw.get(k) for k in PRIORITY_SECTIONS if isinstance(raw, dict) and k in raw] or [raw]
+            for sec in sections:
+                for m in iter_match_objects(sec):
+                    register_team(extract_name(m.get("home")))
+                    register_team(extract_name(m.get("away")))
+        except Exception:
+            pass
+
+    if LIVE_NOW_PATH.exists():
+        try:
+            raw_live = json.loads(LIVE_NOW_PATH.read_text(encoding="utf-8"))
+            for m in iter_match_objects(raw_live):
+                register_team(extract_name(m.get("home")))
+                register_team(extract_name(m.get("away")))
+        except Exception:
+            pass
+
+    for leisu_name in canonical_map:
+        register_team(leisu_name)
+
+    return teams, alias_index, unmapped
+
+
+def fetch_rss(url: str, source_label: str, limit: int = 12) -> list[dict]:
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=15)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.content)
+        out = []
+        for item in root.findall(".//item")[:limit]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_date = (item.findtext("pubDate") or "").strip()
+            if title:
+                out.append({"title": title, "url": link, "pubDate": pub_date, "source": source_label})
+        return out
+    except Exception:
+        return []
+
+
+def classify_event(text: str) -> str | None:
+    lower = text.lower()
+    for category, keywords in EVENT_RULES.items():
+        if any(k in lower for k in keywords):
+            return category
+    return None
+
+
+def fetch_api_football_injuries(team_id: int | None, season: int) -> list[dict]:
+    """仅当 GitHub Secrets 配置 API_FOOTBALL_KEY 时生效，无硬编码密钥。"""
+    api_key = os.getenv("API_FOOTBALL_KEY", "").strip()
+    if not api_key or not team_id:
+        return []
+    try:
+        resp = requests.get(
+            "https://v3.football.api-sports.io/injuries",
+            headers={"x-apisports-key": api_key},
+            params={"team": team_id, "season": season},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        results = []
+        for row in resp.json().get("response", []):
+            player = row.get("player", {})
+            fixture = row.get("fixture", {})
+            ptype = (player.get("type") or "").lower()
+            results.append({
+                "player": player.get("name", "未知球员"),
+                "type": "停赛" if "suspend" in ptype else "伤病",
+                "detail": player.get("reason") or "官方伤停名单",
+                "date": (fixture.get("date") or "")[:10],
+                "source": "API-Football",
+            })
+        return results
+    except Exception:
+        return []
+
+
+def fetch_team_news(leisu_name: str, en_name: str) -> tuple[list[dict], list[dict]]:
+    zh_q = urllib.parse.quote(f'"{leisu_name}" (伤停 OR 伤缺 OR 停赛 OR 换帅 OR 突发 OR 雷速)')
+    zh_url = f"https://news.google.com/rss/search?q={zh_q}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+    zh_items = fetch_rss(zh_url, "中文资讯索引", limit=10)
+
+    en_items = []
+    if en_name:
+        en_q = urllib.parse.quote(f'"{en_name}" (injury OR injured OR suspended OR "ruled out" OR sacked)')
+        en_url = f"https://news.google.com/rss/search?q={en_q}&hl=en-GB&gl=GB&ceid=GB:en"
+        en_items = fetch_rss(en_url, "国际权威索引", limit=10)
+    return zh_items, en_items
+
+
+def parse_domain(url: str) -> str:
+    try:
+        return urllib.parse.urlparse(url).netloc.lower()
+    except Exception:
+        return ""
+
+
+def prune_365_days(history: list[dict], today: datetime.date) -> list[dict]:
+    cutoff = today - datetime.timedelta(days=365)
+    kept, seen = [], set()
+    for entry in history:
+        d_str = (entry.get("date") or str(today))[:10]
+        try:
+            d = datetime.date.fromisoformat(d_str)
+        except ValueError:
+            d = today
+            d_str = str(today)
+        if d >= cutoff:
+            fp = hashlib.md5(f"{d_str}|{entry.get('category')}|{entry.get('summary')}".encode("utf-8")).hexdigest()
+            if fp not in seen:
+                seen.add(fp)
+                entry["date"] = d_str
+                kept.append(entry)
+    kept.sort(key=lambda x: x.get("date", ""), reverse=True)
+    return kept[:150]
+
+
+def load_existing_intel() -> dict:
+    if INTEL_PATH.exists():
+        try:
+            return json.loads(INTEL_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"updatedAt": "", "teams": {}}
+
+
+def main():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    today = now.date()
+    season = today.year if today.month >= 7 else today.year - 1
+
+    existing = load_existing_intel()
+    teams_out = existing.get("teams", {})
+    en_to_zh, _ = load_zh_dict_maps()
+    _, reverse_index = load_aliases_config()
+    fpl_injuries = load_fpl_injuries(reverse_index, en_to_zh)
+    target_teams, alias_index, unmapped = collect_target_teams()
+
+    global_feeds = (
+        fetch_rss("https://feeds.bbci.co.uk/sport/football/rss.xml", "BBC Sport", 45)
+        + fetch_rss("https://www.skysports.com/rss/12040", "Sky Sports", 45)
+        + fetch_rss("https://www.espn.com/espn/rss/soccer/news", "ESPN FC", 45)
+        + fetch_rss("https://www.theguardian.com/football/rss", "The Guardian", 45)
+    )
+
+    processed = 0
+    for leisu_name, meta in target_teams.items():
+        if processed >= MAX_TEAMS_PER_RUN:
+            break
+        processed += 1
+
+        en_name = meta.get("en", "")
+        aliases = [a.lower() for a in meta.get("aliases", [leisu_name]) if a and len(a) >= 2]
+
+        structured_inj = fpl_injuries.get(leisu_name, []) + fetch_api_football_injuries(meta.get("api_id"), season)
+        zh_raw, en_raw = fetch_team_news(leisu_name, en_name)
+
+        tier1_hits = [
+            item for item in global_feeds
+            if any(a in item["title"].lower() for a in aliases)
+        ]
+
+        zh_events = [dict(i, category=classify_event(i["title"])) for i in zh_raw if classify_event(i["title"])]
+        en_events = [dict(i, category=classify_event(i["title"])) for i in (en_raw + tier1_hits) if classify_event(i["title"])]
+
+        cross_cats = {e["category"] for e in zh_events} & {e["category"] for e in en_events}
+        has_structured = len(structured_inj) > 0
+
+        zh_domains_by_cat: dict[str, set[str]] = {}
+        for ev in zh_events:
+            zh_domains_by_cat.setdefault(ev["category"], set()).add(parse_domain(ev["url"]) or ev["title"][:10])
+
+        breaking_list = []
+        seen_titles = set()
+        for ev in (tier1_hits + en_events + zh_events):
+            tk = ev["title"].strip().lower()
+            if tk in seen_titles:
+                continue
+            seen_titles.add(tk)
+            cat = ev.get("category") or classify_event(ev["title"])
+            if not cat:
+                continue
+
+            is_tier1 = ev["source"] in ("BBC Sport", "Sky Sports", "ESPN FC", "The Guardian") or any(
+                d in ev["url"].lower() for d in TIER1_DOMAINS
+            )
+            multi_zh = len(zh_domains_by_cat.get(cat, set())) >= 2
+
+            if cat in cross_cats or (has_structured and cat in ("伤病", "停赛")) or (not en_name and multi_zh):
+                confidence = "高可信（已交叉佐证）"
+            elif is_tier1:
+                confidence = "中可信（单一权威源）"
+            else:
+                confidence = "待核实（突发快讯）"
+
+            breaking_list.append({
+                "title": ev["title"],
+                "category": cat,
+                "confidence": confidence,
+                "publishedAt": str(today),
+                "source": ev["source"],
+                "url": ev["url"],
+            })
+            if len(breaking_list) >= 10:
+                break
+
+        prev_history = teams_out.get(leisu_name, {}).get("history365d", [])
+        new_history = [
+            {
+                "date": inj["date"] or str(today),
+                "category": inj["type"],
+                "summary": f"{inj['player']}：{inj['detail']}",
+                "confidence": "高可信（已交叉佐证）" if (zh_events or en_events) else "中可信（单一权威源）",
+                "source": inj["source"],
+            }
+            for inj in structured_inj
+        ] + [
+            {
+                "date": str(today),
+                "category": b["category"],
+                "summary": b["title"],
+                "confidence": b["confidence"],
+                "source": b["source"],
+            }
+            for b in breaking_list
+            if b["confidence"] != "待核实（突发快讯）"
+        ]
+        merged_history = prune_365_days(prev_history + new_history, today)
+
+        high_cnt = sum(1 for b in breaking_list if b["category"] in ("伤病", "停赛") and "高可信" in b["confidence"])
+        mid_cnt = sum(1 for b in breaking_list if b["category"] in ("伤病", "停赛") and "中可信" in b["confidence"])
+        eff_units = max(high_cnt + mid_cnt * 0.5, min(len(structured_inj) * 0.45, 4))
+        morale_alert = any(b["category"] == "换帅/更衣室突发" and "待核实" not in b["confidence"] for b in breaking_list)
+
+        atk_penalty = -min(round(eff_units * 0.03 + (0.04 if morale_alert else 0.0), 3), 0.18)
+        def_penalty = -min(round(eff_units * 0.025 + (0.04 if morale_alert else 0.0), 3), 0.16)
+
+        teams_out[leisu_name] = {
+            "enName": en_name,
+            "impactModifier": {
+                "attack": atk_penalty,
+                "defense": def_penalty,
+                "moraleAlert": morale_alert,
+            },
+            "activeInjuries": structured_inj[:12],
+            "breakingNews": breaking_list,
+            "history365d": merged_history,
+        }
+        time.sleep(0.28)
+
+    output = {
+        "updatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "namingStandard": "雷速体育中文队名基准",
+        "teamCount": len(teams_out),
+        "aliasIndex": alias_index,
+        "unmappedTeams": unmapped[:80],
+        "teams": teams_out,
+    }
+    INTEL_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

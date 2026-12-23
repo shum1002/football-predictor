@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- 资讯模块：ESPN 免费新闻流（免密钥） ---------- */
+/* ---------- 资讯模块：ESPN 免费新闻流 + 全球伤停突发交叉佐证（免密钥） ---------- */
 const NEWS_LEAGUES = [
   { code: "ENG.1", cn: "英超" },
   { code: "ESP.1", cn: "西甲" },
@@ -29,13 +29,33 @@ function newsCardHtml(a) {
   const t = newsTime(a.lastModified || a.published);
   const lg = a._lg || "";
   const by = a.byline ? esc(a.byline) + " · " : "";
+  const imgHtml = img ? '<span class="news-img"><img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></span>' : "";
+  const lgHtml = lg ? '<span class="news-lg">' + esc(lg) + "</span>" : "";
+  const descHtml = a.description ? '<span class="news-d">' + esc(a.description) + "</span>" : "";
   return `<a class="newscard" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-    ${img ? `<span class="news-img"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentElement.style.display='none'"></span>` : ""}
+    ${imgHtml}
     <span class="news-body">
-      <span class="news-top">${lg ? `<span class="news-lg">${esc(lg)}</span>` : ""}<span class="news-t">${esc(t)}</span></span>
+      <span class="news-top">${lgHtml}<span class="news-t">${esc(t)}</span></span>
       <span class="news-h">${esc(a.headline || "")}</span>
-      ${a.description ? `<span class="news-d">${esc(a.description)}</span>` : ""}
+      ${descHtml}
       <span class="news-meta">${by}ESPN</span>
+    </span>
+  </a>`;
+}
+
+function intelNewsCardHtml(n) {
+  const cls = (n.confidence || "").includes("高可信") ? "hi" : (n.confidence || "").includes("中可信") ? "md" : "lo";
+  const confShort = (n.confidence || "").split("（")[0];
+  const safeHref = /^https?:\/\//i.test(n.url || "") ? n.url : "#";
+  return `<a class="newscard" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">
+    <span class="news-body">
+      <span class="news-top">
+        <span class="news-lg">${esc(n.teamZh)} · ${esc(n.category)}</span>
+        <span class="intel-tag ${cls}">${esc(confShort)}</span>
+        <span class="news-t">${esc(n.publishedAt || "")}</span>
+      </span>
+      <span class="news-h">${esc(n.title || "")}</span>
+      <span class="news-meta">交叉佐证来源：${esc(n.source || "")}</span>
     </span>
   </a>`;
 }
@@ -43,6 +63,15 @@ function newsCardHtml(a) {
 function renderNews() {
   const box = $("#newsList");
   if (!box) return;
+  if (NEWS_FILTER === "伤停突发") {
+    const items = window.FootballIntel ? window.FootballIntel.getAllBreakingNews() : [];
+    if (!items.length) {
+      box.innerHTML = '<div class="empty">暂无已聚合的伤停与突发情报（等待定时任务同步 intel.json）。</div>';
+      return;
+    }
+    box.innerHTML = '<div class="news-src">来源：BBC / Sky Sports / ESPN / The Guardian / 中文资讯索引 · 雷速中文名基准交叉佐证</div>' + items.map(intelNewsCardHtml).join("");
+    return;
+  }
   const list = NEWS_FILTER === "all" ? NEWS_ALL : NEWS_ALL.filter(a => a._lg === NEWS_FILTER);
   if (!list.length) {
     box.innerHTML = `<div class="empty">${NEWS_READY ? "暂无相关资讯" : "加载足球资讯…"}</div>`;
@@ -58,10 +87,17 @@ function setNewsFilter(f, btn) {
     const wrap = $("#newsFilter");
     if (wrap) wrap.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn));
   }
+  if (f === "伤停突发" && window.FootballIntel) {
+    window.FootballIntel.load().then(() => renderNews());
+    return;
+  }
   renderNews();
 }
 
 async function loadNews() {
+  if (window.FootballIntel) {
+    window.FootballIntel.load().then(() => { if (NEWS_FILTER === "伤停突发") renderNews(); });
+  }
   const box = $("#newsList");
   if (NEWS_READY && Date.now() - NEWS_LOADED_AT < 10 * 60 * 1000) { renderNews(); return; }
   if (box) box.innerHTML = '<div class="spin">加载足球资讯…</div>';

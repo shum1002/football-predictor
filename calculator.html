@@ -146,6 +146,38 @@
     @keyframes tapRip { to { transform: translate(-50%,-50%) scale(1.15); opacity: 0; } }
   </style>
   <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("fp3_theme")||"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<style>
+  .intel-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;vertical-align:middle;margin-left:4px;white-space:nowrap}
+  .intel-badge.inj{background:rgba(217,119,6,.14);color:#b45309;border:1px solid rgba(217,119,6,.32)}
+  .intel-badge.alert{background:rgba(220,38,38,.14);color:#b91c1c;border:1px solid rgba(220,38,38,.36)}
+  .intel-panel{margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a}
+  .intel-phd,.intel-mhd,.intel-thd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+  .intel-meta,.intel-src,.intel-hdate{font-size:11px;color:#64748b;margin-left:6px;font-weight:500}
+  .intel-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:#0f172a}
+  .intel-match{margin-top:10px;padding:12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0}
+  .intel-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .intel-team{flex:1;min-width:240px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0}
+  .intel-mod{font-size:11.5px;color:#475569;font-weight:600}
+  .intel-sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;font-size:11px;color:#334155}
+  .intel-sliders input[type="range"]{width:100%}
+  .intel-news{list-style:none;margin:6px 0 0;padding:0}
+  .intel-news li{margin:4px 0;font-size:12px;line-height:1.45}
+  .intel-news a{color:#2563eb;text-decoration:none}
+  .intel-tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10.5px;font-weight:700;margin-right:4px}
+  .intel-tag.hi{background:#dc2626;color:#fff}
+  .intel-tag.md{background:#d97706;color:#fff}
+  .intel-tag.lo{background:#475569;color:#f1f5f9}
+  .intel-injlist{margin-top:6px;font-size:12px;color:#b91c1c;line-height:1.5}
+  .intel-hist{margin-top:6px}
+  .intel-hist summary{cursor:pointer;font-size:11.5px;color:#0284c7;font-weight:600}
+  .intel-hlist{max-height:160px;overflow-y:auto;margin-top:4px}
+  .intel-hrow{padding:3px 0;border-bottom:1px dashed #e2e8f0;font-size:11.5px;color:#334155}
+  .intel-hcat{color:#b45309;margin-right:4px}
+  .intel-probbar{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;padding:8px 10px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;color:#1e3a8a}
+  .intel-up{color:#16a34a;margin-left:3px;font-weight:700}
+  .intel-dn{color:#dc2626;margin-left:3px;font-weight:700}
+  .intel-empty{font-size:12px;color:#64748b}
+</style>
 </head>
 <body>
   <div class="sticky-hdr">
@@ -204,6 +236,8 @@
       <div class="metric"><div class="l">最高回报</div><div class="v" id="mRoi" style="font-size:17px;">--</div></div>
     </div>
     <div id="breakdown"></div>
+    <div id="intelPanel"></div>
+    <script src="./js/intel_module.js?v=20261223-205"></script>
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
@@ -595,16 +629,28 @@
     function setMultSoft(v) { const n = parseInt(v, 10); if (n >= 1) { mult = Math.min(999, n); save(); calc(); } }
     function stepFree(d) { const n = selectedMatches().length; freeN = Math.min(n, Math.max(2, freeN + d)); save(); render(); }
 
-    function calc() {
+function calc() {
       const act = selectedMatches();
+      const intel = window.FootballIntel;
       const list = document.getElementById('pickList');
       list.innerHTML = act.map(m => {
         const os = optList(m).map(o => `${o.t} <b>${Number(o.odd).toFixed(2)}</b>`).join('、');
-        return `<div class="pick-line">${m.code} ${m.home} vs ${m.away}：${os}</div>`;
+        const hName = intel ? intel.resolveLeisuName(m.home) : m.home;
+        const aName = intel ? intel.resolveLeisuName(m.away) : m.away;
+        const hBadge = intel ? intel.renderMatchBadge(hName) : '';
+        const aBadge = intel ? intel.renderMatchBadge(aName) : '';
+        return `<div class="pick-line">${m.code} ${hName}${hBadge} vs ${aName}${aBadge}：${os}</div>`;
       }).join('') || '<div class="pick-line">还没选任何比赛</div>';
+
+      if (intel) intel.renderParlayIntelPanel('intelPanel', act);
+
       const opts = passOptions();
       const cur = opts.find(o => o.key === passSel);
-      if (!cur || act.length === 0) { ['mLines','mCost','mBest','mProfit','mWorst','mRoi'].forEach(id => document.getElementById(id).textContent = '--'); document.getElementById('breakdown').innerHTML = ''; return; }
+      if (!cur || act.length === 0) {
+        ['mLines','mCost','mBest','mProfit','mWorst','mRoi'].forEach(id => document.getElementById(id).textContent = '--');
+        document.getElementById('breakdown').innerHTML = '';
+        return;
+      }
       const sizes = cur.key === 'free' ? [freeN] : cur.sizes;
       let lines = 0, best = 0, worst = 0; const rows = [];
       sizes.forEach(s => {
@@ -626,6 +672,12 @@
       document.getElementById('mRoi').textContent = cost > 0 ? (best / cost).toFixed(2) + ' 倍' : '--';
       document.getElementById('breakdown').innerHTML =
         `<div class="tblwrap"><table><thead><tr><th>组合</th><th>组合数</th><th>注数</th><th>最高奖金（元）</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    }
+
+    if (window.FootballIntel) {
+      window.FootballIntel.load().then(() => {
+        if (typeof calc === 'function') calc();
+      });
     }
     // 过关/倍数 chips 用事件委托：chips 每次 render 都会重建节点，逐个绑定的点击在重建瞬间可能丢失
     document.getElementById('passChips').addEventListener('click', e => {

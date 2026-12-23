@@ -644,3 +644,42 @@ body:not(.ds-mode) .ls-card{border-radius:16px;padding:12px 14px;margin-bottom:1
 .pa-note{font-size:10.5px;line-height:1.65;color:var(--mut);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-top:4px}
 .pa-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:90;max-width:92vw;background:var(--tabbg);border:1px solid var(--line);color:var(--txt);font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:var(--shadow-h);opacity:0;pointer-events:none;transition:all .3s var(--ease);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center}
 .pa-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================================================================
+ * 使用说明：直接将本文件全部内容追加到仓库 css/app.css 的最末尾即可
+ * 说明：全部颜色绑定现有深浅色 CSS 变量，兼容 fp3_theme 深/浅色模式
+ * ============================================================================ */
+
+/* ---------- v205 伤停情报与全球交叉佐证模块（深浅双主题变量） ---------- */
+.intel-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.35;vertical-align:middle;margin-left:4px;white-space:nowrap}
+.intel-badge.inj{background:var(--amb-bg,rgba(251,191,36,.16));color:var(--amb,#d97706);border:1px solid rgba(251,191,36,.32)}
+.intel-badge.alert{background:var(--red-bg,rgba(244,63,94,.16));color:var(--red,#e11d48);border:1px solid rgba(244,63,94,.36)}
+.intel-panel,.intel-card{margin-top:12px;padding:14px;border-radius:var(--rad-sm,14px);background:var(--panel,rgba(16,23,40,.62));border:1px solid var(--line,rgba(148,163,184,.25));color:var(--txt,#f8fafc)}
+.intel-phd,.intel-mhd,.intel-thd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.intel-meta,.intel-src,.intel-hdate{font-size:11px;color:var(--mut,#94a3b8);margin-left:6px;font-weight:500}
+.intel-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:var(--txt,#f8fafc)}
+.intel-match{margin-top:10px;padding:12px;border-radius:12px;background:var(--panel2,rgba(10,15,28,.56));border:1px solid var(--line2,rgba(148,163,184,.15))}
+.intel-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.intel-team{flex:1;min-width:240px;padding:10px;border-radius:10px;background:var(--panel,rgba(16,23,40,.5));border:1px solid var(--line,rgba(148,163,184,.18))}
+.intel-mod{font-size:11.5px;color:var(--mut,#94a3b8);font-weight:600}
+.intel-sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;font-size:11px;color:var(--mut,#94a3b8)}
+.intel-sliders input[type="range"]{width:100%;accent-color:var(--acc,#38bdf8)}
+.intel-news{list-style:none;margin:6px 0 0;padding:0}
+.intel-news li{margin:5px 0;font-size:12px;line-height:1.45}
+.intel-news a{color:var(--acc,#38bdf8);text-decoration:none}
+.intel-news a:hover{text-decoration:underline}
+.intel-tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10.5px;font-weight:700;margin-right:5px}
+.intel-tag.hi{background:var(--red-solid,#e11d48);color:#fff}
+.intel-tag.md{background:var(--amb,#d97706);color:#fff}
+.intel-tag.lo{background:var(--blbg,#334155);color:var(--bltx,#cbd5e1)}
+.intel-injlist{margin-top:6px;font-size:12px;color:var(--red,#fb7185);line-height:1.5}
+.intel-hist{margin-top:8px}
+.intel-hist summary{cursor:pointer;font-size:11.5px;color:var(--acc,#38bdf8);font-weight:600}
+.intel-hlist{max-height:170px;overflow-y:auto;margin-top:6px}
+.intel-hrow{padding:4px 0;border-bottom:1px dashed var(--line2,rgba(148,163,184,.2));font-size:11.5px;line-height:1.4}
+.intel-hcat{color:var(--amb,#fbbf24);margin-right:4px}
+.intel-probbar{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--acc-bg,rgba(56,189,248,.14));border:1px solid var(--line,rgba(56,189,248,.28));font-size:12px}
+.intel-up{color:var(--grn,#34d399);margin-left:3px;font-weight:700}
+.intel-dn{color:var(--red,#fb7185);margin-left:3px;font-weight:700}
+.intel-summary{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--amb-bg,rgba(251,191,36,.12));border:1px solid rgba(251,191,36,.32);font-size:12.5px;line-height:1.6}
+.intel-empty{font-size:12px;color:var(--mut,#94a3b8)}

@@ -610,7 +610,11 @@ async function manualRealPrediction(hn, an) {
   try { return await detailComputePrediction(hn, an, lgCn, koMs); } catch (e) { return null; }
 }
 async function runCustomPredict() {
-  await Promise.all([loadEloCache(), loadOpenFootballCache()]);
+  await Promise.all([
+    loadEloCache(),
+    loadOpenFootballCache(),
+    window.FootballIntel ? window.FootballIntel.load() : Promise.resolve()
+  ]);
   const v = id => parseFloat($(id).value) || 0;
   const hn = $("pHomeName").value || "主队", an = $("pAwayName").value || "客队";
   let lh = Math.max(0.15, (v("pHomeGF") + v("pAwayGA"))/2 * 1.08);
@@ -630,11 +634,26 @@ async function runCustomPredict() {
     lh *= (1 + pfac); la *= (1 - pfac);
     pi = { h: ph.h, a: pa.a, diff: pdiff };
   }
+  let intelNote = "";
+  let intelCardHtml = "";
+  if (window.FootballIntel) {
+    const im = window.FootballIntel.applyLambdaModifier(lh, la, hn, an);
+    lh = im.lh;
+    la = im.la;
+    if (im.applied) {
+      intelNote =
+        " + 伤停佐证修正(主攻" + Math.round(im.homeMod.attack * 100) +
+        "%/守" + Math.round(im.homeMod.defense * 100) +
+        "%, 客攻" + Math.round(im.awayMod.attack * 100) +
+        "%/守" + Math.round(im.awayMod.defense * 100) + "%)";
+    }
+    intelCardHtml = window.FootballIntel.renderMatchIntelCard(hn, an, true);
+  }
   lh = Math.min(4.2, Math.max(0.15, lh)); la = Math.min(4.2, Math.max(0.15, la));
   const res = predict(lh, la);
   /* v53：自定义预测补蒙特卡洛模块（与 v52 无密钥估算卡同款调用，仅需 λ+矩阵） */
-  const trialHtml = probRows(res, hn, an) + mcHtml(mcFromMatrix(res.mat, 10000, mcRng(mcSeedStr(mcSeedMat(res.mat)))), mcMinuteSim(lh, la, null, null, 6000, mcRng(mcSeedStr(mcSeedMin(lh, la, null, null)))), hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
-    `<p class="note" style="margin-top:8px">手动试算：期望进球 ${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（按表单输入的场均进失球计算，未使用真实赛果样本；Dixon-Coles + 双变量泊松 + 负二项融合${elo ? " + Club Elo" : ""}${pi ? " + Pi-Rating" : ""}）</p>`;
+  const trialHtml = intelCardHtml + probRows(res, hn, an) + mcHtml(mcFromMatrix(res.mat, 10000, mcRng(mcSeedStr(mcSeedMat(res.mat)))), mcMinuteSim(lh, la, null, null, 6000, mcRng(mcSeedStr(mcSeedMin(lh, la, null, null)))), hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
+    `<p class="note" style="margin-top:8px">手动试算：期望进球 ${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（按表单输入的场均进失球计算，未使用真实赛果样本；Dixon-Coles + 双变量泊松 + 负二项融合${elo ? " + Club Elo" : ""}${pi ? " + Pi-Rating" : ""}${intelNote}）</p>`;
   const out = $("customOut");
   out.innerHTML = '<div class="spin">正在取两队真实赛果并计算…</div>';
   let rp = null;
@@ -660,6 +679,8 @@ async function loadJC() {
 }
 let JC_ODDS_30M = null, JC_ODDS_INIT = null;
 function jcRow(m) {
+  const hIntel = window.FootballIntel ? window.FootballIntel.renderMatchBadge(m.home) : "";
+  const aIntel = window.FootballIntel ? window.FootballIntel.renderMatchBadge(m.away) : "";
   const p30 = m.prev30 || ((JC_ODDS_30M && JC_ODDS_30M.matches && JC_ODDS_30M.matches[m.code]) ? { at: JC_ODDS_30M.at, ...JC_ODDS_30M.matches[m.code] } : {});
   const initRec = (JC_ODDS_INIT && JC_ODDS_INIT.byCode && JC_ODDS_INIT.byCode[m.code]) || null;
   const cmpBase = initRec || p30 || {};
@@ -722,7 +743,7 @@ function jcRow(m) {
   const pSpf = cmpBase.spf || [], pRq = cmpBase.rqspf || [];
   return `<div class="jcrow">
     <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(lgCnCanon(m.league))}</span><span>${esc(m.kickoff)} 开赛</span><span class="xchk77" data-xh="${esc(m.home)}" data-xa="${esc(m.away)}" style="color:var(--grn);font-weight:600"></span><span style="margin-left:auto">${cmpBase.at ? `对比${esc(cmpLabel)}赔率 · ` : ""}${esc(String(m.deadline || "").replace(/\s*截止$/, ""))} 截止</span></div>
-    <div class="teams" onclick="const d=this.closest('.jcrow').querySelector('details.jcall');if(d)d.open=!d.open;" title="点此展开/收起全部玩法赔率" style="cursor:pointer"><span>${jcLogo(m.home)}${jcName(m.home)}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${jcLogo(m.away)}${jcName(m.away)}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><button type="button" class="predgo" style="border:none;cursor:pointer;position:relative;z-index:2" onclick="event.stopPropagation();predictJCByCode('${esc(m.code)}')">预测 ›</button></div>
+    <div class="teams" onclick="const d=this.closest('.jcrow').querySelector('details.jcall');if(d)d.open=!d.open;" title="点此展开/收起全部玩法赔率" style="cursor:pointer"><span>${jcLogo(m.home)}${jcName(m.home)}${hIntel}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${jcLogo(m.away)}${jcName(m.away)}${aIntel}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><button type="button" class="predgo" style="border:none;cursor:pointer;position:relative;z-index:2" onclick="event.stopPropagation();predictJCByCode('${esc(m.code)}')">预测 ›</button></div>
     <div class="odrow">${od("胜", m.spf[0], pSpf[0], "spf", 0)}${od("平", m.spf[1], pSpf[1], "spf", 1)}${od("负", m.spf[2], pSpf[2], "spf", 2)}</div>
     ${(() => { const mv = devigOdds(m.spf); return mv ? `<div class="impbar"><span>去水隐含</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
     <div class="odrow">${od("让胜", m.rqspf[0], pRq[0], "rqspf", 0)}${od("让平", m.rqspf[1], pRq[1], "rqspf", 1)}${od("让负", m.rqspf[2], pRq[2], "rqspf", 2)}</div>
@@ -749,7 +770,8 @@ async function loadJingcai() {
     const [d, o30, oinit] = await Promise.all([
       loadJC(),
       fetchDyn("jc_odds_30m.json?t=" + Math.floor(Date.now() / 60000)).then(r => r && r.ok ? r.json() : null).catch(() => null),
-      fetchDyn("jc_odds_init.json?t=" + Math.floor(Date.now() / 60000)).then(r => r && r.ok ? r.json() : null).catch(() => null)
+      fetchDyn("jc_odds_init.json?t=" + Math.floor(Date.now() / 60000)).then(r => r && r.ok ? r.json() : null).catch(() => null),
+      window.FootballIntel ? window.FootballIntel.load().catch(() => null) : Promise.resolve(null)
     ]);
     if (o30 && o30.matches) JC_ODDS_30M = o30;
     if (oinit && oinit.byCode) JC_ODDS_INIT = oinit;
