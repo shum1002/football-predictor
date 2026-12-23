@@ -175,13 +175,16 @@ def load_fpl_injuries(reverse_index: dict[str, str], en_to_zh: dict[str, str]) -
     return out
 
 
-def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
-    """按优先级只读扫描 matches.json 与 live_now.json，统一归一化为雷速体育中文名。"""
+def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str], list[str]]:
+    """竞彩优先：matches.json 在售竞彩场次（matches 数组）主客队排最前，
+    其次 beidan/upcoming/recent/results 与 live_now，preset 豪门队垫底。
+    返回 (teams, alias_index, unmapped, jingcai_team_names)。"""
     en_to_zh, zh_to_en = load_zh_dict_maps()
     canonical_map, reverse_index = load_aliases_config()
     alias_index = dict(reverse_index)
     teams: dict[str, dict] = {}
     unmapped: list[str] = []
+    jingcai_names: list[str] = []
 
     def resolve_to_leisu(raw_name: str) -> tuple[str, str]:
         cleaned = raw_name.strip()
@@ -207,7 +210,7 @@ def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
         en_name = next((x for x in en_candidates if x), "")
         return leisu, en_name
 
-    def register_team(raw_name: str):
+    def register_team(raw_name: str, is_jingcai: bool = False):
         if not raw_name or re.match(r"^Team [a-z0-9]{8,}$", raw_name, re.I):
             return
         leisu, en_name = resolve_to_leisu(raw_name)
@@ -216,6 +219,8 @@ def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
         if ne:
             alias_index[ne] = leisu
 
+        if is_jingcai and leisu not in jingcai_names:
+            jingcai_names.append(leisu)
         preset = canonical_map.get(leisu)
         if not preset and not en_name and leisu not in unmapped:
             unmapped.append(leisu)
@@ -241,7 +246,13 @@ def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
     if MATCHES_PATH.exists():
         try:
             raw = json.loads(MATCHES_PATH.read_text(encoding="utf-8"))
-            sections = [raw.get(k) for k in PRIORITY_SECTIONS if isinstance(raw, dict) and k in raw] or [raw]
+            if isinstance(raw, dict):
+                for m in iter_match_objects(raw.get("matches") or []):
+                    register_team(extract_name(m.get("home")), is_jingcai=True)
+                    register_team(extract_name(m.get("away")), is_jingcai=True)
+                sections = [raw.get(k) for k in PRIORITY_SECTIONS[1:] if k in raw]
+            else:
+                sections = [raw]
             for sec in sections:
                 for m in iter_match_objects(sec):
                     register_team(extract_name(m.get("home")))
@@ -261,7 +272,12 @@ def collect_target_teams() -> tuple[dict[str, dict], dict[str, str], list[str]]:
     for leisu_name in canonical_map:
         register_team(leisu_name)
 
-    return teams, alias_index, unmapped
+    # 竞彩球队置顶，保证 MAX_TEAMS_PER_RUN 截断时竞彩伤停必覆盖；其余保持原顺序
+    ordered = {n: teams[n] for n in jingcai_names if n in teams}
+    for n, meta in teams.items():
+        ordered.setdefault(n, meta)
+    print(f"[intel] 竞彩在售球队 {len(jingcai_names)} 支优先: {jingcai_names}")
+    return ordered, alias_index, unmapped, jingcai_names
 
 
 def fetch_rss(url: str, source_label: str, limit: int = 12) -> list[dict]:
@@ -367,7 +383,22 @@ def fetch_api_football_league_injuries(season: int, reverse_index: dict, en_to_z
 # 无权限/404/空数据时打印日志跳过，绝不报错、绝不清空已有 intel 数据。
 SM_LEAGUES = (8, 564, 82, 384, 301)
 SM_API_BASE = "https://api.sportmonks.com/v3/football"
-SM_MAX_CALLS = 45
+SM_MAX_CALLS = 80  # 探针+逐队，Starter 2000/小时绰绰有余
+
+
+class SMHttpError(Exception):
+    """Sportmonks HTTP 错误，携带状态码与响应 message（已截断、绝不含 token）。"""
+    def __init__(self, status, message):
+        self.status = status
+        self.message = message
+        super().__init__(f"HTTP {status}: {message}")
+
+    @property
+    def is_plan_denied(self) -> bool:
+        m = (self.message or "").lower()
+        return self.status == 403 and any(
+            k in m for k in ("plan", "subscription", "access", "not included",
+                             "upgrade", "permission", "forbidden", "trial"))
 
 
 def _sm_get(path: str, token: str, counter: list) -> dict:
@@ -377,7 +408,16 @@ def _sm_get(path: str, token: str, counter: list) -> dict:
     sep = "&" if "?" in path else "?"
     resp = requests.get(f"{SM_API_BASE}{path}{sep}api_token={token}",
                         headers={"User-Agent": "football-predictor-sync/1.0"}, timeout=25)
-    resp.raise_for_status()
+    if resp.status_code >= 400:
+        msg = ""
+        try:
+            body = resp.json()
+            msg = str(body.get("message") or body.get("error") or "")[:300]
+        except Exception:
+            msg = (resp.text or "")[:300]
+        if token:
+            msg = msg.replace(token, "***")
+        raise SMHttpError(resp.status_code, msg or resp.reason or "")
     return resp.json()
 
 
@@ -438,15 +478,37 @@ def parse_sportmonks_sidelined(rows: list) -> list[dict]:
     return out
 
 
+def _sm_fixture_rows(payload: dict, team_id) -> list:
+    """fixtures/between 返回 data=[fixture...]，每场含 sidelined；只取该队行。"""
+    rows = []
+    for fx in payload.get("data") or []:
+        if not isinstance(fx, dict):
+            continue
+        sl = fx.get("sidelined")
+        if isinstance(sl, dict):
+            sl = sl.get("data") or []
+        for r in sl or []:
+            if isinstance(r, dict) and r.get("team_id") in (None, team_id):
+                rows.append(r)
+    return rows
+
+
 def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
-                               en_to_zh: dict) -> dict[str, list[dict]]:
-    """拉五大联赛目标队的 Sportmonks 当前伤停，映射回雷速中文队名。无 token 返回 {}。"""
+                               en_to_zh: dict, jingcai_names: list | None = None) -> dict[str, list[dict]]:
+    """拉五大联赛目标队的 Sportmonks 当前伤停，映射回雷速中文队名。无 token 返回 {}。
+
+    探针定性：首队（优先竞彩队）依次试 ①嵌套 include ②纯 include=sidelined
+    ③fixtures/between?include=sidelined；哪种通就全队用哪种，全不通则打印
+    HTTP 状态码+message 定性后整源跳过，绝不 21 队逐个打失败请求耗额度。
+    """
     token = os.getenv("SPORTMONKS_TOKEN", "").strip().strip('"').strip("'")
     if not token:
         print("[intel] SPORTMONKS_TOKEN not set, skip sportmonks sidelined")
         return {}
+    jingcai = list(jingcai_names or [])
     counter = [0]
     out: dict[str, list[dict]] = {}
+    matched_all: list[tuple] = []  # (league_id, team_id, tname, leisu)
     for league_id in SM_LEAGUES:
         try:
             lg = _sm_get(f"/leagues/{league_id}?include=currentSeason", token, counter)
@@ -463,47 +525,89 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
                 tname = t.get("name") or ""
                 leisu = _resolve_leisu(tname, reverse_index, en_to_zh)
                 if leisu and leisu in target_names and t.get("id"):
-                    matched.append((t["id"], tname, leisu))
+                    matched.append((league_id, t["id"], tname, leisu))
+            matched_all.extend(matched)
             print(f"[intel] SM league={league_id} season={season_id} listed={len(listed)} "
-                  f"matched={[m[1] for m in matched]} "
-                  f"msg={teams_payload.get('message') or ''}")
-            kept = 0
-            probed = False
-            for team_id, tname, leisu in matched:
-                try:
-                    payload = _sm_get(
-                        f"/teams/{team_id}?include=sidelined.sideline;sidelined.player;sidelined.type",
-                        token, counter)
-                    rows = _sm_rows(payload)
-                    entries = parse_sportmonks_sidelined(rows)
-                    n_completed = sum(1 for r in rows if isinstance(r, dict)
-                                      and str(r.get("completed")).lower() in ("true", "1"))
-                    print(f"[intel] SM team={tname} raw={len(rows)} completed={n_completed} "
-                          f"kept={len(entries)} keys={sorted((payload.get('data') or {}).keys())} "
-                          f"msg={payload.get('message') or ''}")
-                    if not rows and not probed:
-                        # 探针：嵌套 include 可能被套餐静默丢弃，纯 sidelined 再试一次定性
-                        probed = True
-                        probe = _sm_get(f"/teams/{team_id}?include=sidelined", token, counter)
-                        prows = _sm_rows(probe)
-                        print(f"[intel] SM probe plain-include team={tname} raw={len(prows)} "
-                              f"msg={probe.get('message') or ''}")
-                        if prows:
-                            rows = prows
-                            entries = parse_sportmonks_sidelined(rows)
-                    if entries:
-                        out.setdefault(leisu, []).extend(entries)
-                        kept += len(entries)
-                except Exception as e:
-                    print(f"[intel] SM sidelined team={tname} failed: {type(e).__name__} (skip)")
-            print(f"[intel] SM league={league_id} matched_teams={len(matched)} kept={kept}")
+                  f"matched={[m[2] for m in matched]}")
+        except SMHttpError as e:
+            print(f"[intel] SM league={league_id} unavailable: HTTP {e.status} msg={e.message!r} (skip)")
         except Exception as e:
-            # 套餐无权限/404 等：容错跳过，不影响其他源与已有数据
-            print(f"[intel] SM league={league_id} unavailable: {type(e).__name__} (skip, plan may not include)")
-    print(f"[intel] SM structured injuries: calls={counter[0]} teams={len(out)} "
-          f"entries={sum(len(v) for v in out.values())}")
-    return out
+            print(f"[intel] SM league={league_id} unavailable: {type(e).__name__} (skip)")
 
+    sm_covered = {m[3] for m in matched_all}
+    jc_in = [n for n in jingcai if n in sm_covered]
+    jc_out = [n for n in jingcai if n not in sm_covered]
+    print(f"[intel] SM 竞彩覆盖: 五大联赛内 {len(jc_in)}/{len(jingcai)} {jc_in}; "
+          f"范围外(靠API-Football葡超/RSS/FPL佐证) {jc_out}")
+    if not matched_all:
+        print(f"[intel] SM structured injuries: calls={counter[0]} teams=0 entries=0 (no matched teams)")
+        return out
+
+    seen_ids = set()
+    matched_all = [m for m in matched_all if not (m[1] in seen_ids or seen_ids.add(m[1]))]
+    # 竞彩队排前面，探针优先用竞彩队
+    matched_all.sort(key=lambda m: 0 if m[3] in jingcai else 1)
+    today = datetime.date.today()
+    variants = [
+        ("nested", lambda tid: f"/teams/{tid}?include=sidelined.sideline;sidelined.player;sidelined.type",
+         lambda payload, tid: _sm_rows(payload)),
+        ("plain", lambda tid: f"/teams/{tid}?include=sidelined",
+         lambda payload, tid: _sm_rows(payload)),
+        ("fixtures", lambda tid: (f"/fixtures/between/{today.isoformat()}/"
+                                  f"{(today + datetime.timedelta(days=14)).isoformat()}/{tid}"
+                                  f"?include=sidelined;participants"),
+         _sm_fixture_rows),
+    ]
+    probe = matched_all[0]
+    mode = None
+    probe_entries: list[dict] = []
+    last_err = None
+    for name, path_fn, rows_fn in variants:
+        try:
+            payload = _sm_get(path_fn(probe[1]), token, counter)
+            rows = rows_fn(payload, probe[1])
+            probe_entries = parse_sportmonks_sidelined(rows)
+            mode = (name, path_fn, rows_fn)
+            print(f"[intel] SM probe variant={name} team={probe[2]} OK raw={len(rows)} "
+                  f"kept={len(probe_entries)} msg={payload.get('message') or ''!r}")
+            break
+        except SMHttpError as e:
+            last_err = e
+            print(f"[intel] SM probe variant={name} team={probe[2]} failed: "
+                  f"HTTP {e.status} msg={e.message!r}")
+        except Exception as e:
+            print(f"[intel] SM probe variant={name} team={probe[2]} failed: {type(e).__name__}")
+    if mode is None:
+        if last_err is not None and last_err.is_plan_denied:
+            print("[intel] SM 定性: 套餐无 sidelined 权限 (403 plan/access)。"
+                  "建议: 后台核查 token 所属套餐/功能范围或升级套餐；本源整轮跳过，不再重试耗额度。")
+        elif last_err is not None:
+            print(f"[intel] SM 定性: 三种 include 路径全失败，最后 HTTP {last_err.status} "
+                  f"msg={last_err.message!r}（403=套餐权限/400=include参数/404=端点）；整源跳过。")
+        print(f"[intel] SM structured injuries: calls={counter[0]} teams=0 entries=0 (probe failed)")
+        return out
+
+    name, path_fn, rows_fn = mode
+    if probe_entries:
+        out.setdefault(probe[3], []).extend(probe_entries)
+    for league_id, team_id, tname, leisu in matched_all[1:]:
+        try:
+            payload = _sm_get(path_fn(team_id), token, counter)
+            rows = rows_fn(payload, team_id)
+            entries = parse_sportmonks_sidelined(rows)
+            print(f"[intel] SM team={tname} variant={name} raw={len(rows)} kept={len(entries)}")
+            if entries:
+                out.setdefault(leisu, []).extend(entries)
+        except SMHttpError as e:
+            print(f"[intel] SM sidelined team={tname} failed: HTTP {e.status} msg={e.message!r} (skip)")
+            if e.is_plan_denied:
+                print("[intel] SM 定性: 套餐无 sidelined 权限，停止逐队请求。")
+                break
+        except Exception as e:
+            print(f"[intel] SM sidelined team={tname} failed: {type(e).__name__} (skip)")
+    print(f"[intel] SM structured injuries: calls={counter[0]} teams={len(out)} "
+          f"entries={sum(len(v) for v in out.values())} variant={name}")
+    return out
 
 def _player_key(name: str) -> str:
     s = unicodedata.normalize("NFKD", name or "")
@@ -603,8 +707,13 @@ def main():
     canonical_map, reverse_index = load_aliases_config()
     af_injuries = fetch_api_football_league_injuries(season, reverse_index, en_to_zh, canonical_map)
     fpl_injuries = load_fpl_injuries(reverse_index, en_to_zh)
-    target_teams, alias_index, unmapped = collect_target_teams()
-    sm_injuries = fetch_sportmonks_sidelined(set(target_teams.keys()), reverse_index, en_to_zh)
+    target_teams, alias_index, unmapped, jingcai_names = collect_target_teams()
+    sm_injuries = fetch_sportmonks_sidelined(set(target_teams.keys()), reverse_index, en_to_zh,
+                                             jingcai_names=jingcai_names)
+    jc_structured = [n for n in jingcai_names
+                     if fpl_injuries.get(n) or af_injuries.get(n) or sm_injuries.get(n)]
+    print(f"[intel] 竞彩球队结构化伤停覆盖 {len(jc_structured)}/{len(jingcai_names)}: {jc_structured}; "
+          f"未覆盖(仅RSS资讯佐证): {[n for n in jingcai_names if n not in jc_structured]}")
 
     global_feeds = (
         fetch_rss("https://feeds.bbci.co.uk/sport/football/rss.xml", "BBC Sport", 45)
