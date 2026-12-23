@@ -159,15 +159,15 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261221-202";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261223-203";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261221-202";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261223-203";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 function ensureNewsModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261221-202";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261223-203";
   return ensureScript("./js/views_news.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
@@ -2886,7 +2886,8 @@ let LIVE_PRED_LOG = null, LIVE_PRED_LOG_P = null;
 function loadLivePredLog() {
   if (LIVE_PRED_LOG) return Promise.resolve(LIVE_PRED_LOG);
   if (!LIVE_PRED_LOG_P) LIVE_PRED_LOG_P = (async () => {
-    try { const r = await fetchDyn("predictions_live_log.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); LIVE_PRED_LOG = (j && j.entries) || []; return LIVE_PRED_LOG; } } catch (e) {}
+    /* v203：改静态 CDN + 5 分钟缓存桶懒加载（仅详情预测时触发），不再 no-store 全量拉取 */
+    try { const r = await fetchStatic("predictions_live_log.json", "predictions_live_log.json?t=" + Math.floor(Date.now() / 300000)); if (r && r.ok) { const j = await r.json(); LIVE_PRED_LOG = (j && j.entries) || []; return LIVE_PRED_LOG; } } catch (e) {}
     try { const r2 = await fetchStatic("predictions_live_log.json"); if (r2 && r2.ok) { const j2 = await r2.json(); LIVE_PRED_LOG = (j2 && j2.entries) || []; } } catch (e) {}
     if (!LIVE_PRED_LOG) LIVE_PRED_LOG = [];
     return LIVE_PRED_LOG;

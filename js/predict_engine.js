@@ -2126,10 +2126,12 @@ function pruneArchive() {
 async function reviewRefresh() {
   /* v62：复盘日志改走同源直取；v181：同步加载 model_params.json 与 live_now/leisu_ds 赛果补全竞足+北单评分 */
   await loadModelParams().catch(() => {});
-  try { const r = await fetchDyn("predictions_log.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); mergeLogEntries(j.entries || []); } } catch (e) {}
+  /* v203：预测日志瘦身加载——走静态 CDN 通道 + 5 分钟缓存桶，不再每次 no-store 全量拉取；
+     只合并近 45 天条目（本地存档本就只保留 30 天），旧条目仍完整保留在仓库文件中供模型学习读取 */
+  try { const r = await fetchStatic("predictions_log.json", "predictions_log.json?t=" + Math.floor(Date.now() / 300000)); if (r && r.ok) { const j = await r.json(); const cut = Date.now() - 45 * 24 * 3600 * 1000; mergeLogEntries((j.entries || []).filter(e => !e.salesDate || new Date(e.salesDate + "T23:59:59+08:00").getTime() >= cut)); } } catch (e) {}
   try {
     const extraRes = [];
-    for (const fn of ["live_now.json", "leisu_ds_cache.json"]) {
+    for (const fn of ["live_now.json"]) /* v203：leisu_ds_cache 已清空停用，不再拉取 */ {
       try {
         const rr = await fetchDyn(fn + "?t=" + Math.floor(Date.now() / 60000));
         if (rr && rr.ok) {
