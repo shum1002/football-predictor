@@ -14,10 +14,11 @@
    - 每张卡片均须显示 `MM-DD HH:MM` 具体日期时间，DS 列表卡片等宽且尾部标志单行对齐。
 
 3. **后台无人值守自动巡检与数据保障（无需用户在线）**
-   - **每 10 分钟**（`.github/workflows/live-cross-check.yml` + `scripts/live_cross_check.py`）：交叉对比雷速体育与 DS 足球正在进行的比赛，自动找回缺失比赛源。
-   - **每日 00:01 北京时间**（`.github/workflows/daily-coverage-check.yml` + `scripts/daily_coverage_check.py`）：以当天为基准，向后抓取当天 + 后两天（共 3 天）雷速体育与 DS 足球赛程及完赛场次，保障覆盖率 >= 90%。
+   - **数据源红线（大风 2026-12-10 定、2026-12-23 重申）**：雷速体育与 DS 足球只作人工对照，绝不抓取、绝不再发布；所有自动巡检只用合法源（ESPN / SportScore / BSD / TheSportsDB / SportStats 等）。
+   - **每 10 分钟**（`.github/workflows/live-cross-check.yml` + `scripts/live_cross_check.py`）：以 SportScore 合法 feed 交叉对比本站正在进行的比赛，主源缺失场次以 SportScore 补齐。
+   - **每日 00:01 北京时间**（`.github/workflows/daily-coverage-check.yml` + `scripts/daily_coverage_check.py`）：统计当天 + 后两天（共 3 天）合法源赛程覆盖并出报告；`leisu_ds_cache.json` 保持空结构仅供前端兼容。
    - **每小时全站自检与自修复**（`.github/workflows/hourly-autofix.yml` + `scripts/hourly_site_autofix.py`）：检查并自动修复全站功能板块、JSON 缓存、版本一致性与核心锁定规则。
 
 4. **预测板块自动积累、更新与模型自学习（`scripts/gen_predictions.py`、`scripts/gen_live_predictions.py`、`scripts/autonomous_model_optimizer.py`、`model_params.json`）**
    - 每小时自动刷新并同步赛果评分，覆盖当天及后两天所有**竞足 + 北单**比赛。
-   - 全天自动检索公开库预测模型与本地 Brier 交叉验证，优化参数与球队偏置并自动入库作为长期预测大模型基础。
+   - 全天自动检索公开库预测模型与本地 Brier 交叉验证；参数优化须过门槛（已评分样本 >= 100、Brier 改善 >= 0.002）才可入库，每次变更写入 `model_params_changelog.json` 可回滚，不满足门槛只出报告不改参数（大风 2026-12-23 定）。
