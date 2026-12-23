@@ -4,8 +4,9 @@
 1. 检索 GitHub 公开足球预测模型库，汇总前沿方法与模型参考写入 model_research_log.json；
 2. 汇总 predictions_log.json（竞足 + 北单）与 predictions_live_log.json 全部已评分赛果；
 3. 按在线学习规则持久化更新各队攻防偏置 teamBias（model_params.json），并记录训练数据集统计；
-4. 在样本量 >= 30 时，基于 (lamH, lamA) 对历史已完赛场次做坐标搜索，寻找更优的 (calS, w_dc, w_bp, w_nb)，
-   仅在 Brier Score 严格改善时自动更新入库。
+4. 门槛（大风 2026-12-23 定）：已评分样本 < 100 时只出报告、不改任何参数；
+   样本 >= 100 时基于 (lamH, lamA) 做坐标搜索，Brier 改善 >= 0.002 才更新 (calS, w_dc, w_bp, w_nb)；
+5. 每次参数/偏置变更追加写入 model_params_changelog.json（改前/改后/Brier/样本量/时间），可回滚。
 """
 import json
 import math
@@ -20,6 +21,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import gen_predictions as G  # noqa: E402
 
 CST = timezone(timedelta(hours=8))
+MIN_SCORED_SAMPLES = 100   # 已评分样本门槛（大风 2026-12-23 定）
+MIN_BRIER_GAIN = 0.002     # Brier 改善幅度门槛（大风 2026-12-23 定）
 UA = {"User-Agent": "football-predictor-model-optimizer/1.0", "Accept": "application/vnd.github+json"}
 
 
@@ -150,6 +153,21 @@ def main() -> int:
     scored_keys = set(mp.get("scoredKeys") or [])
     records = load_scored_records()
 
+    # 门槛：已评分样本不足 100 只出报告，不改参数/偏置、不推进 scoredKeys
+    if len(records) < MIN_SCORED_SAMPLES:
+        note = {
+            "updatedAt": now_bj.strftime("%Y-%m-%d %H:%M"),
+            "note": f"已评分样本 {len(records)} < {MIN_SCORED_SAMPLES}，本轮只报告不改参数（门槛规则 2026-12-23）",
+            "totalScored": len(records),
+        }
+        (ROOT / "model_research_log.json").write_text(
+            json.dumps(note, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({"totalScored": len(records), "gated": True,
+                          "reason": f"samples<{MIN_SCORED_SAMPLES}"}, ensure_ascii=False))
+        return 0
+    before_params = {"calS": mp.get("calS"), "weights": dict(mp.get("weights") or {}),
+                     "teamsLearned": len(team_bias)}
+
     # 1) 在线球队攻防偏置累积学习（仅对未计入的新赛果更新）
     new_bias_updates = 0
     for r in records:
@@ -178,20 +196,23 @@ def main() -> int:
     wdl_hits = sum(1 for r in records if r["wdl_hit"])
     avg_brier = sum(brier_3(r["probs"], r["outcome"]) for r in records) / total_scored if total_scored else 0.0
 
-    # 3) 基于样本的 Brier 校准参数微调（仅在样本 >= 30 且严格更优时更新）
+    # 3) 基于样本的 Brier 校准参数微调（样本 >= 100 且 Brier 改善 >= 0.002 才更新）
     cur_s = float(mp.get("calS") or 0.66)
     wts = mp.get("weights") or {"dc": 0.45, "bp": 0.30, "nb": 0.25}
     cur_w = (float(wts.get("dc", 0.45)), float(wts.get("bp", 0.30)), float(wts.get("nb", 0.25)))
     lam_samples = [r for r in records if r.get("lamH") is not None and r.get("lamA") is not None][-200:]
     opt_improved = False
-    if len(lam_samples) >= 30:
-        best_b = eval_params_brier(lam_samples, cur_s, *cur_w)
+    base_b = None
+    best_b = None
+    if len(lam_samples) >= MIN_SCORED_SAMPLES:
+        base_b = eval_params_brier(lam_samples, cur_s, *cur_w)
+        best_b = base_b
         best_s, best_w = cur_s, cur_w
         # 小步安全网格搜索（防过拟合）
         for cand_s in (0.60, 0.63, 0.66, 0.69, 0.72, 0.75):
             for cand_w in ((0.45, 0.30, 0.25), (0.50, 0.28, 0.22), (0.40, 0.35, 0.25), (0.45, 0.35, 0.20), (0.52, 0.26, 0.22)):
                 b = eval_params_brier(lam_samples, cand_s, *cand_w)
-                if b < best_b - 0.0005:
+                if b < best_b - MIN_BRIER_GAIN:
                     best_b = b
                     best_s, best_w = cand_s, cand_w
                     opt_improved = True
@@ -223,6 +244,30 @@ def main() -> int:
         "avgBrier": round(avg_brier, 4),
         "teamsLearned": len(team_bias),
     }
+    # 变更日志：参数或偏置有变更才追加，可按 before 回滚
+    if opt_improved or new_bias_updates:
+        cl_path = ROOT / "model_params_changelog.json"
+        try:
+            changelog = json.loads(cl_path.read_text(encoding="utf-8")) if cl_path.exists() else []
+            if not isinstance(changelog, list):
+                changelog = []
+        except Exception:
+            changelog = []
+        changelog.append({
+            "time": now_bj.strftime("%Y-%m-%d %H:%M"),
+            "totalScored": total_scored,
+            "lamSamples": len(lam_samples),
+            "brierBefore": round(base_b, 4) if base_b is not None else None,
+            "brierAfter": round(best_b, 4) if (opt_improved and best_b is not None) else None,
+            "avgBrier": round(avg_brier, 4),
+            "before": before_params,
+            "after": {"calS": cur_s, "weights": {"dc": cur_w[0], "bp": cur_w[1], "nb": cur_w[2]},
+                      "teamsLearned": len(team_bias)},
+            "newBiasUpdates": new_bias_updates,
+            "optImproved": opt_improved,
+        })
+        cl_path.write_text(json.dumps(changelog[-500:], ensure_ascii=False, indent=2), encoding="utf-8")
+
     mp_path.write_text(json.dumps(mp, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(json.dumps({
