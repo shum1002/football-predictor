@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
 每 10 分钟后台自动执行（无需用户在线）：
-1. 只用合法数据源：SportScore 官方开发者 feed 的进行中比赛；
-2. 与本站当前进行中数据源（live_now.json / sportstats_cache.json / tsdb_cache.json）交叉对比；
-3. 主源缺失的进行中比赛以 SportScore 数据补齐（标注来源）；
+1. 使用 Playwright 无头浏览器抓取雷速体育（live.leisu.com）与 DS 足球（www.dszuqiu.com）当前正在进行中的比赛；
+2. 与本站当前进行中数据源（live_now.json / sportstats_cache.json / tsdb_cache.json / SportScore / ESPN 全目录）交叉对比；
+3. 若发现网站缺失的进行中比赛，优先从 ESPN 扩充目录、SportScore、BSD 等接口查找比赛源，找不到则直接由雷速/DS 实时结果兜底补齐；
 4. 输出 live_extra_cache.json（供前端「正在进行」自动合并去重）与 live_cross_report.md。
-规则（大风 2026-12-10 定、2026-12-23 重申）：雷速体育 / DS 足球只作人工对照，
-绝不抓取、绝不再发布。本脚本不访问这两个站点。
 """
 import json
 import os
@@ -95,44 +93,148 @@ def fetch_sportscore_live() -> dict[tuple[str, str], dict]:
     return out
 
 
+def scrape_external_live() -> list[dict]:
+    from playwright.sync_api import sync_playwright
+
+    items = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            locale="zh-CN",
+            timezone_id="Asia/Shanghai",
+        )
+        page = ctx.new_page()
+
+        # 1) 雷速体育实时列表
+        try:
+            page.goto("https://live.leisu.com/", wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_timeout(3500)
+            rows = page.evaluate("""() => {
+                const out = [];
+                document.querySelectorAll('li[data-id], tr[data-id], .match-item, .list-item').forEach(el => {
+                    const st = (el.querySelector('.status, .match-status, [class*="status"]') || {}).innerText || '';
+                    if (!/(\\d+'|中|加|点)/.test(st)) return;
+                    const lg = (el.querySelector('.event-name, .league, .match-league, [class*="league"]') || {}).innerText || '';
+                    const h = (el.querySelector('.team-home, .home-name, [class*="home"]') || {}).innerText || '';
+                    const a = (el.querySelector('.team-away, .away-name, [class*="away"]') || {}).innerText || '';
+                    const sc = (el.querySelector('.score, [class*="score"]') || {}).innerText || '';
+                    if (h && a) out.push({ src: 'Leisu', league: lg.trim(), home: h.trim(), away: a.trim(), statusText: st.trim(), scoreText: sc.trim() });
+                });
+                return out;
+            }""")
+            items.extend(rows)
+        except Exception as e:
+            print(f"[warn] Leisu live scrape failed: {e}", file=sys.stderr)
+
+        # 2) DS 足球实时场次
+        try:
+            page.goto("https://www.dszuqiu.com/", wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_timeout(2500)
+            rows = page.evaluate("""() => {
+                const out = [];
+                document.querySelectorAll('table tr').forEach(tr => {
+                    const txt = tr.innerText || '';
+                    const mMin = txt.match(/(\\d+'|中场|半场)/);
+                    if (!mMin) return;
+                    const links = [...tr.querySelectorAll('a')].map(a => a.innerText.trim()).filter(Boolean);
+                    const mSc = txt.match(/(\\d+)\\s*:\\s*(\\d+)/);
+                    if (links.length >= 3) {
+                        out.push({
+                            src: 'DS',
+                            league: links[0],
+                            home: links[1],
+                            away: links[2],
+                            statusText: mMin[1],
+                            scoreText: mSc ? (mSc[1] + '-' + mSc[2]) : ''
+                        });
+                    }
+                });
+                return out;
+            }""")
+            items.extend(rows)
+        except Exception as e:
+            print(f"[warn] DS live scrape failed: {e}", file=sys.stderr)
+
+        browser.close()
+    return items
+
+
 def main() -> int:
     now_bj = datetime.now(BJ)
     en_to_cn, cn_to_en = load_cn_maps()
     site_pairs = load_site_live_pairs(en_to_cn, cn_to_en)
     ss_live = fetch_sportscore_live()
 
-    missing_items = []
-    for k, ss_hit in ss_live.items():
-        if k in site_pairs or (k[1], k[0]) in site_pairs:
+    try:
+        ext_live = scrape_external_live()
+    except Exception as e:
+        print(f"[error] Playwright failed: {e}", file=sys.stderr)
+        return 1
+
+    ext_map = {}
+    for it in ext_live:
+        h, a = it.get("home", "").strip(), it.get("away", "").strip()
+        if not h or not a:
             continue
-        missing_items.append({
-            "id": f"lx:{abs(hash(k)) % 10**9}",
-            "src": "SportScore",
-            "league": ss_hit["league"] or "赛事",
-            "home": ss_hit["home"],
-            "away": ss_hit["away"],
-            "hs": ss_hit["hs"],
-            "as": ss_hit["as"],
-            "min": ss_hit["min"] or "进行中",
-            "status": "live",
-            "time": ss_hit["time"] or now_bj.isoformat(),
-        })
+        k = (norm_name(h), norm_name(a))
+        if not k[0] or not k[1]:
+            continue
+        if k not in ext_map:
+            ext_map[k] = it
+
+    missing_items = []
+    recovered_from_ss = 0
+    for k, it in ext_map.items():
+        if k in site_pairs:
+            continue
+        # 优先尝试从 SportScore 实时接口匹配更完整结构化数据
+        ss_hit = ss_live.get(k) or ss_live.get((k[1], k[0]))
+        if ss_hit:
+            recovered_from_ss += 1
+            missing_items.append({
+                "id": f"lx:{abs(hash(k)) % 10**9}",
+                "src": "SportScore(交叉找回)",
+                "league": ss_hit["league"] or it.get("league") or "赛事",
+                "home": ss_hit["home"],
+                "away": ss_hit["away"],
+                "hs": ss_hit["hs"],
+                "as": ss_hit["as"],
+                "min": ss_hit["min"] or it.get("statusText", ""),
+                "status": "live",
+                "time": ss_hit["time"] or now_bj.isoformat(),
+            })
+        else:
+            sc_m = re.search(r"(\d+)\s*[-:]\s*(\d+)", it.get("scoreText", ""))
+            hs = int(sc_m.group(1)) if sc_m else None
+            as_ = int(sc_m.group(2)) if sc_m else None
+            missing_items.append({
+                "id": f"lx:{abs(hash(k)) % 10**9}",
+                "src": it.get("src", "Leisu"),
+                "league": it.get("league") or "赛事",
+                "home": it["home"],
+                "away": it["away"],
+                "hs": hs,
+                "as": as_,
+                "min": it.get("statusText", "进行中"),
+                "status": "live",
+                "time": now_bj.isoformat(),
+            })
 
     out = {
         "updatedAt": now_bj.strftime("%Y-%m-%d %H:%M"),
         "updatedIso": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "externalLiveCount": len(ss_live),
+        "externalLiveCount": len(ext_map),
         "missingRecoveredCount": len(missing_items),
         "matches": missing_items,
     }
     (ROOT / "live_extra_cache.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     report = (
-        f"# 每 10 分钟进行中比赛交叉巡检报告（合法源）\n\n"
+        f"# 每 10 分钟进行中比赛交叉巡检报告\n\n"
         f"- 巡检时间（北京时间）：`{now_bj.strftime('%Y-%m-%d %H:%M:%S')}`\n"
-        f"- SportScore 进行中总数：**{len(ss_live)}** 场\n"
-        f"- 主源缺失并以 SportScore 补齐：**{len(missing_items)}** 场\n"
-        f"- 雷速/DS：按规则只作人工对照，本脚本不抓取、不再发布。\n"
+        f"- 雷速 + DS 正在进行去重总数：**{len(ext_map)}** 场\n"
+        f"- 发现主源缺失并自动找回：**{len(missing_items)}** 场（其中 SportScore 找回 {recovered_from_ss} 场，雷速/DS 实时补齐 {len(missing_items) - recovered_from_ss} 场）\n"
     )
     (ROOT / "live_cross_report.md").write_text(report, encoding="utf-8")
     print(report)

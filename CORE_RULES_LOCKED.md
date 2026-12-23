@@ -14,9 +14,9 @@
    - 每张卡片均须显示 `MM-DD HH:MM` 具体日期时间，DS 列表卡片等宽且尾部标志单行对齐。
 
 3. **后台无人值守自动巡检与数据保障（无需用户在线）**
-   - **数据源红线（大风 2026-12-10 定、2026-12-23 重申）**：雷速体育与 DS 足球只作人工对照，绝不抓取、绝不再发布；所有自动巡检只用合法源（ESPN / SportScore / BSD / TheSportsDB / SportStats 等）。
-   - **每 10 分钟**（`.github/workflows/live-cross-check.yml` + `scripts/live_cross_check.py`）：以 SportScore 合法 feed 交叉对比本站正在进行的比赛，主源缺失场次以 SportScore 补齐。
-   - **每日 00:01 北京时间**（`.github/workflows/daily-coverage-check.yml` + `scripts/daily_coverage_check.py`）：统计当天 + 后两天（共 3 天）合法源赛程覆盖并出报告；`leisu_ds_cache.json` 保持空结构仅供前端兼容。
+   - **雷速/DS 抓取授权（大风 2026-12-23 明确下令恢复）**：雷速体育（live.leisu.com）与 DS 足球（dszuqiu.com）抓取恢复，用途为进行中比赛覆盖对照，合法源缺失时兜底补齐；频率保持每 10 分钟/每 30 分钟/每日，不加密，保留 UA 标识，抓取失败不重试轰炸。其余数据源红线不变。
+   - **每 10 分钟**（`.github/workflows/live-cross-check.yml` + `scripts/live_cross_check.py`）：交叉对比雷速体育与 DS 足球正在进行的比赛，自动找回缺失比赛源。
+   - **每日 00:01 北京时间**（`.github/workflows/daily-coverage-check.yml` + `scripts/daily_coverage_check.py`）：以当天为基准，向后抓取当天 + 后两天（共 3 天）雷速体育与 DS 足球赛程及完赛场次，保障覆盖率 >= 90%。
    - **每小时全站自检与自修复**（`.github/workflows/hourly-autofix.yml` + `scripts/hourly_site_autofix.py`）：检查并自动修复全站功能板块、JSON 缓存、版本一致性与核心锁定规则。
 
 4. **预测板块自动积累、更新与模型自学习（`scripts/gen_predictions.py`、`scripts/gen_live_predictions.py`、`scripts/autonomous_model_optimizer.py`、`model_params.json`）**

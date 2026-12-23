@@ -1,6 +1,6 @@
-name: Post-Match Score Cross-Verify (30m, Lawful Sources)
+name: Post-Match Score Cross-Verify (30m)
 
-# 每 30 分钟用合法源（ESPN/SportScore/BSD/TheSportsDB/SportStats）双源交叉比对已完赛比分并更新复盘。雷速/DS 不抓取。
+# 每 30 分钟后台自动检索雷速体育、DS足球与站内源数据，交叉比对已完赛实际比分并更新复盘
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -27,6 +27,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install Playwright Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
 
       - name: Run 30-min score cross-verification
         run: python3 scripts/cross_verify_scores.py
@@ -43,7 +47,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add matches.json jc_odds_30m.json predictions_log.json predictions_live_log.json
-            git commit -m "chore: 30-min lawful-source score cross-verify"
+            git commit -m "chore: 30-min Leisu/DS post-match score cross-verify"
             git pull --rebase --autostash origin main
             git push
           fi
