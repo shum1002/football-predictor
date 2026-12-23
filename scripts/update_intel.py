@@ -33,12 +33,13 @@ EVENT_RULES = {
     ],
     "停赛": [
         "suspended", "suspension", "red card", "banned", "ban",
-        "停赛", "红牌", "禁赛", "累计黄牌"
+        "停赛", "红牌", "禁赛", "累计黄牌", "suspenso", "castigado"
     ],
     "伤病": [
         "injury", "injured", "ruled out", "hamstring", "acl", "knee", "ankle",
         "doubtful", "sidelined", "surgery", "absent", "miss", "knock",
-        "受伤", "伤缺", "伤停", "拉伤", "缺阵", "手术", "报销", "出战成疑"
+        "受伤", "伤缺", "伤停", "拉伤", "缺阵", "手术", "报销", "出战成疑",
+        "lesionado", "lesao", "baixas", "desfalque"
     ],
 }
 
@@ -377,11 +378,16 @@ def fetch_api_football_league_injuries(season: int, reverse_index: dict, en_to_z
 
 # Sportmonks v3 伤停无独立端点（官方文档 2026 核实）：经 teams/{id}?include=sidelined.sideline;
 # sidelined.player;sidelined.type 取当前缺阵，Starter 套餐包含。鉴权同 sync_sportmonks.py：
-# api_token 查询参数。五大联赛 SM ID：英超8/西甲564/德甲82/意甲384/法甲301。
+# api_token 查询参数。五大联赛 SM ID：英超8/西甲564/德甲82/意甲384/法甲301；
+# 葡超 Primeira Liga=462（Sportmonks 官方页 league_id 核实 2026-12-23）探针加入：
+# 套餐选定联赛只有五大，462 可能 403，逐联赛容错跳过不影响五大。
+# 葡甲 Liga Portugal 2 的 ID 未确证，运行时经 /leagues/search 动态解析，不猜 ID。
 # 流程：每联赛 leagues/{id}?include=currentSeason -> teams/seasons/{season_id} 列队匹配目标队
 # -> 仅对命中的目标队逐队拉 sidelined。单轮硬顶 45 次（Starter 2000/小时，绰绰有余）。
 # 无权限/404/空数据时打印日志跳过，绝不报错、绝不清空已有 intel 数据。
-SM_LEAGUES = (8, 564, 82, 384, 301)
+SM_LEAGUES = (8, 564, 82, 384, 301, 462)  # 五大 + 葡超462(探针)
+SM_SEARCH_LEAGUES = ("Liga Portugal 2",)  # 葡甲: 动态解析ID探针(维塞乌)
+SM_PT_LEAGUE_IDS = {462}  # 葡超; 葡甲解析出的ID运行时并入
 SM_API_BASE = "https://api.sportmonks.com/v3/football"
 SM_MAX_CALLS = 80  # 探针+逐队，Starter 2000/小时绰绰有余
 
@@ -567,7 +573,24 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
     counter = [0]
     out: dict[str, list[dict]] = {}
     matched_all: list[tuple] = []  # (league_id, team_id, tname, leisu)
-    for league_id in SM_LEAGUES:
+    league_ids = list(SM_LEAGUES)
+    pt_league_ids = set(SM_PT_LEAGUE_IDS)
+    for q in SM_SEARCH_LEAGUES:
+        try:
+            found = _sm_get(f"/leagues/search/{urllib.parse.quote(q)}", token, counter)
+            rows = found.get("data") or []
+            hit = next((r for r in rows if isinstance(r, dict) and r.get("id")
+                        and q.lower() in str(r.get("name") or "").lower()), None)
+            if hit:
+                league_ids.append(hit["id"]); pt_league_ids.add(hit["id"])
+                print(f"[intel] SM search league {q!r} -> id={hit['id']} name={hit.get('name')!r} (探针)")
+            else:
+                print(f"[intel] SM search league {q!r} no exact hit rows={len(rows)} (skip)")
+        except SMHttpError as e:
+            print(f"[intel] SM search league {q!r} unavailable: HTTP {e.status} msg={e.message!r} (skip)")
+        except Exception as e:
+            print(f"[intel] SM search league {q!r} unavailable: {type(e).__name__} (skip)")
+    for league_id in league_ids:
         try:
             lg = _sm_get(f"/leagues/{league_id}?include=currentSeason", token, counter)
             d = lg.get("data") or {}
@@ -595,8 +618,8 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
     sm_covered = {m[3] for m in matched_all}
     jc_in = [n for n in jingcai if n in sm_covered]
     jc_out = [n for n in jingcai if n not in sm_covered]
-    print(f"[intel] SM 竞彩覆盖: 五大联赛内 {len(jc_in)}/{len(jingcai)} {jc_in}; "
-          f"范围外(靠API-Football葡超/RSS/FPL佐证) {jc_out}")
+    print(f"[intel] SM 竞彩覆盖: SM联赛内(含葡超/葡甲探针) {len(jc_in)}/{len(jingcai)} {jc_in}; "
+          f"范围外(靠RSS/FPL佐证) {jc_out}")
     if not matched_all:
         print(f"[intel] SM structured injuries: calls={counter[0]} teams=0 entries=0 (no matched teams)")
         return out
@@ -618,40 +641,59 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
                                   f"?include=sidelined;participants"),
          _sm_fixture_rows),
     ]
-    probe = matched_all[0]
+    # 探针跨联赛容错: 葡超/葡甲探针队若被套餐拒绝, 换下一联赛首队再探,
+    # 绝不因探针联赛无权限而整源跳过(五大已验证可用)。
+    probe_candidates = []
+    _seen_lg = set()
+    for m in matched_all:
+        if m[0] not in _seen_lg:
+            _seen_lg.add(m[0]); probe_candidates.append(m)
     mode = None
+    probe = probe_candidates[0]
     probe_entries: list[dict] = []
     last_err = None
-    for name, path_fn, rows_fn in variants:
-        try:
-            payload = _sm_get(path_fn(probe[1]), token, counter)
-            rows = rows_fn(payload, probe[1])
-            _sm_sample_log(rows)
-            probe_entries = parse_sportmonks_sidelined(rows)
-            mode = (name, path_fn, rows_fn)
-            print(f"[intel] SM probe variant={name} team={probe[2]} OK raw={len(rows)} "
-                  f"kept={len(probe_entries)} msg={payload.get('message') or ''!r}")
+    denied_leagues = set()
+    for cand in probe_candidates:
+        for name_v, path_fn_v, rows_fn_v in variants:
+            try:
+                payload = _sm_get(path_fn_v(cand[1]), token, counter)
+                rows = rows_fn_v(payload, cand[1])
+                _sm_sample_log(rows)
+                probe_entries = parse_sportmonks_sidelined(rows)
+                mode = (name_v, path_fn_v, rows_fn_v)
+                probe = cand
+                print(f"[intel] SM probe variant={name_v} team={cand[2]} league={cand[0]} OK raw={len(rows)} "
+                      f"kept={len(probe_entries)} msg={payload.get('message') or ''!r}")
+                break
+            except SMHttpError as e:
+                last_err = e
+                print(f"[intel] SM probe variant={name_v} team={cand[2]} league={cand[0]} failed: "
+                      f"HTTP {e.status} msg={e.message!r}")
+                if e.is_plan_denied:
+                    denied_leagues.add(cand[0])
+                    print(f"[intel] SM league={cand[0]} sidelined 套餐无权限(探针定性), 该联赛跳过")
+                    break
+            except Exception as e:
+                print(f"[intel] SM probe variant={name_v} team={cand[2]} failed: {type(e).__name__}")
+        if mode:
             break
-        except SMHttpError as e:
-            last_err = e
-            print(f"[intel] SM probe variant={name} team={probe[2]} failed: "
-                  f"HTTP {e.status} msg={e.message!r}")
-        except Exception as e:
-            print(f"[intel] SM probe variant={name} team={probe[2]} failed: {type(e).__name__}")
     if mode is None:
         if last_err is not None and last_err.is_plan_denied:
             print("[intel] SM 定性: 套餐无 sidelined 权限 (403 plan/access)。"
                   "建议: 后台核查 token 所属套餐/功能范围或升级套餐；本源整轮跳过，不再重试耗额度。")
         elif last_err is not None:
-            print(f"[intel] SM 定性: 三种 include 路径全失败，最后 HTTP {last_err.status} "
+            print(f"[intel] SM 定性: include 路径全失败，最后 HTTP {last_err.status} "
                   f"msg={last_err.message!r}（403=套餐权限/400=include参数/404=端点）；整源跳过。")
         print(f"[intel] SM structured injuries: calls={counter[0]} teams=0 entries=0 (probe failed)")
         return out
-
+    if denied_leagues:
+        print(f"[intel] SM 套餐无权限联赛(跳过): {sorted(denied_leagues)}")
     name, path_fn, rows_fn = mode
     if probe_entries:
         out.setdefault(probe[3], []).extend(probe_entries)
-    for league_id, team_id, tname, leisu in matched_all[1:]:
+    for league_id, team_id, tname, leisu in matched_all:
+        if (league_id, team_id) == (probe[0], probe[1]) or league_id in denied_leagues:
+            continue
         try:
             payload = _sm_get(path_fn(team_id), token, counter)
             rows = rows_fn(payload, team_id)
@@ -662,8 +704,8 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
         except SMHttpError as e:
             print(f"[intel] SM sidelined team={tname} failed: HTTP {e.status} msg={e.message!r} (skip)")
             if e.is_plan_denied:
-                print("[intel] SM 定性: 套餐无 sidelined 权限，停止逐队请求。")
-                break
+                denied_leagues.add(league_id)
+                print(f"[intel] SM league={league_id} 套餐无 sidelined 权限，该联赛余队跳过(不影响其他联赛)。")
         except Exception as e:
             print(f"[intel] SM sidelined team={tname} failed: {type(e).__name__} (skip)")
     _sm_resolve_player_names(out, token, counter)
@@ -709,6 +751,9 @@ def merge_structured_injuries(*sources: list[dict]) -> list[dict]:
     return [merged[k] for k in order]
 
 
+PT_TEAMS = {"布拉加", "维塞乌", "里斯本竞技", "埃斯托里尔"}
+
+
 def fetch_team_news(leisu_name: str, en_name: str) -> tuple[list[dict], list[dict]]:
     zh_q = urllib.parse.quote(f'"{leisu_name}" (伤停 OR 伤缺 OR 停赛 OR 换帅 OR 突发 OR 雷速)')
     zh_url = f"https://news.google.com/rss/search?q={zh_q}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
@@ -719,6 +764,15 @@ def fetch_team_news(leisu_name: str, en_name: str) -> tuple[list[dict], list[dic
         en_q = urllib.parse.quote(f'"{en_name}" (injury OR injured OR suspended OR "ruled out" OR sacked)')
         en_url = f"https://news.google.com/rss/search?q={en_q}&hl=en-GB&gl=GB&ceid=GB:en"
         en_items = fetch_rss(en_url, "国际权威索引", limit=10)
+    if leisu_name in PT_TEAMS and en_name:
+        # 葡超/葡甲竞彩队结构化源可能无权限: 葡语定向检索强化佐证(lesionado=受伤/suspenso=停赛/baixas=缺阵名单)
+        pt_q = urllib.parse.quote(f'"{en_name}" (lesionado OR suspenso OR baixas OR desfalque OR "fora do jogo")')
+        pt_url = f"https://news.google.com/rss/search?q={pt_q}&hl=pt-PT&gl=PT&ceid=PT:pt-150"
+        pt_items = fetch_rss(pt_url, "葡语资讯索引", limit=10)
+        for it in pt_items:
+            it["title"] = it["title"] + " [lesionado/suspenso]"  # 助 classify_event 命中伤病/停赛
+        en_items = pt_items + en_items
+        print(f"[intel] PT RSS {leisu_name}({en_name}) 葡语条目={len(pt_items)}")
     return zh_items, en_items
 
 

@@ -9,7 +9,8 @@
       "布拉加",
       "布拉加竞技",
       "SC Braga",
-      "Braga"
+      "Braga",
+      "Sporting Braga"
     ]
   },
   "维塞乌": {
@@ -233,5 +234,24 @@
       "Paris SG"
     ],
     "api_id": 85
+  },
+  "里斯本竞技": {
+    "en": "Sporting CP",
+    "aliases": [
+      "里斯本竞技",
+      "葡萄牙体育",
+      "Sporting CP",
+      "Sporting Lisbon",
+      "Sporting Clube de Portugal"
+    ]
+  },
+  "埃斯托里尔": {
+    "en": "Estoril Praia",
+    "aliases": [
+      "埃斯托里尔",
+      "Estoril Praia",
+      "GD Estoril Praia",
+      "Estoril"
+    ]
   }
 }
