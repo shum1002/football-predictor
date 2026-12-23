@@ -113,7 +113,7 @@ def build_league(events):
 
 
 def main():
-    key = (os.environ.get("SDP_API_KEY") or "").strip()
+    key = (os.environ.get("SDP_API_KEY") or "").strip().strip("\"'")
     if not key:
         print("[SKIP] SDP_API_KEY not set; skipping SDP sync.")
         return
@@ -124,6 +124,10 @@ def main():
     }
     try:
         directory = api_get("/v1/directory/competitions", key)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "ignore")[:300] if e.fp else ""
+        print(f"[WARN] SDP directory -> HTTP {e.code} {body}", file=sys.stderr)
+        return
     except Exception as e:
         print(f"[WARN] SDP directory -> {e}", file=sys.stderr)
         return

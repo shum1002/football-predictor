@@ -61,12 +61,16 @@ def api_get(path, key, timeout=30):
 def jc_en_names():
     """竞彩球队中文名 -> 英文名（与 sync_soccerdataapi 同法：扫 index.html 词典 + 复合名兜底）。"""
     mj = json.loads((ROOT / "matches.json").read_text(encoding="utf-8"))
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
-    cn2en = {}
-    for cn, en in re.findall(r'"([\u4e00-\u9fa5][^"]*)":\s*"([A-Za-z][^"]*)"', html):
-        cn2en.setdefault(cn, en)
-    for en, cn in re.findall(r'"([A-Za-z][^"]*)":\s*"([\u4e00-\u9fa5][^"]*)"', html):
-        cn2en.setdefault(cn, en)
+    # 词典已迁到 js/*.js（index.html 内无队名映射），须一并扫描，否则中文名解析不出英文名
+    cn2en = {"维塞乌": "Academico Viseu", "维塞乌学院": "Academico Viseu"}
+    for path in [ROOT / "index.html", *sorted((ROOT / "js").glob("*.js"))]:
+        if not path.exists():
+            continue
+        html = path.read_text(encoding="utf-8", errors="ignore")
+        for cn, en in re.findall(r'"([\u4e00-\u9fa5][^"]*)":\s*"([A-Za-z][^"]*)"', html):
+            cn2en.setdefault(cn, en)
+        for en, cn in re.findall(r'"([A-Za-z][^"]*)":\s*"([\u4e00-\u9fa5][^"]*)"', html):
+            cn2en.setdefault(cn, en)
 
     def resolve(cn):
         if cn in cn2en:
