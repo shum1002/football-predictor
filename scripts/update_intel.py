@@ -48,13 +48,17 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; FootballIntelBot/3.0)"}
 def norm_en(name: str) -> str:
     if not name:
         return ""
-    s = name.lower().strip()
+    s = unicodedata.normalize("NFKD", name.lower().strip())
+    s = "".join(c for c in s if not unicodedata.combining(c))
     s = re.sub(r"[._'\"/()-]", " ", s)
     s = re.sub(
         r"\b(fc|sc|cf|cd|ac|as|fk|sk|bk|if|ik|sv|ud|sd|rc|ca|cs|ss|us|uc|afc|sad|club|deportivo|futebol|futbol|sport|calcio)\b",
         " ",
         s,
     )
+    s = re.sub(r"\butd\b", "united", s)
+    s = re.sub(r"\bst\b", "saint", s)
+    s = re.sub(r"\bmunchen\b", "munich", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -385,15 +389,32 @@ def _resolve_leisu(tname: str, reverse_index: dict, en_to_zh: dict):
     return leisu
 
 
+def _sm_rows(payload: dict) -> list:
+    """提取 sidelined 行：兼容 list / {data:[...]} 两种嵌套。"""
+    data = payload.get("data") or {}
+    rows = data.get("sidelined") if isinstance(data, dict) else None
+    if isinstance(rows, dict):
+        rows = rows.get("data") or []
+    return rows if isinstance(rows, list) else []
+
+
 def parse_sportmonks_sidelined(rows: list) -> list[dict]:
     """解析 sidelined 记录为统一伤停条目；只保留未完成（仍缺阵）的。"""
     out = []
     for row in rows or []:
-        if not isinstance(row, dict) or row.get("completed"):
+        if not isinstance(row, dict):
+            continue
+        completed = row.get("completed")
+        if completed is True or str(completed).lower() in ("true", "1"):
             continue
         player = row.get("player") or {}
-        pname = (player.get("display_name") or player.get("name")
-                 or row.get("player_name") or "").strip()
+        if isinstance(player, list):
+            player = player[0] if player else {}
+        if isinstance(player, str):
+            pname = player.strip()
+        else:
+            pname = (player.get("display_name") or player.get("name")
+                     or player.get("common_name") or row.get("player_name") or "").strip()
         if not pname:
             continue
         typ = row.get("type") or {}
@@ -436,20 +457,40 @@ def fetch_sportmonks_sidelined(target_names: set, reverse_index: dict,
                 print(f"[intel] SM league={league_id} no current season, skip")
                 continue
             teams_payload = _sm_get(f"/teams/seasons/{season_id}", token, counter)
+            listed = teams_payload.get("data") or []
             matched = []
-            for t in teams_payload.get("data") or []:
+            for t in listed:
                 tname = t.get("name") or ""
                 leisu = _resolve_leisu(tname, reverse_index, en_to_zh)
                 if leisu and leisu in target_names and t.get("id"):
                     matched.append((t["id"], tname, leisu))
+            print(f"[intel] SM league={league_id} season={season_id} listed={len(listed)} "
+                  f"matched={[m[1] for m in matched]} "
+                  f"msg={teams_payload.get('message') or ''}")
             kept = 0
+            probed = False
             for team_id, tname, leisu in matched:
                 try:
                     payload = _sm_get(
                         f"/teams/{team_id}?include=sidelined.sideline;sidelined.player;sidelined.type",
                         token, counter)
-                    rows = (payload.get("data") or {}).get("sidelined") or []
+                    rows = _sm_rows(payload)
                     entries = parse_sportmonks_sidelined(rows)
+                    n_completed = sum(1 for r in rows if isinstance(r, dict)
+                                      and str(r.get("completed")).lower() in ("true", "1"))
+                    print(f"[intel] SM team={tname} raw={len(rows)} completed={n_completed} "
+                          f"kept={len(entries)} keys={sorted((payload.get('data') or {}).keys())} "
+                          f"msg={payload.get('message') or ''}")
+                    if not rows and not probed:
+                        # 探针：嵌套 include 可能被套餐静默丢弃，纯 sidelined 再试一次定性
+                        probed = True
+                        probe = _sm_get(f"/teams/{team_id}?include=sidelined", token, counter)
+                        prows = _sm_rows(probe)
+                        print(f"[intel] SM probe plain-include team={tname} raw={len(prows)} "
+                              f"msg={probe.get('message') or ''}")
+                        if prows:
+                            rows = prows
+                            entries = parse_sportmonks_sidelined(rows)
                     if entries:
                         out.setdefault(leisu, []).extend(entries)
                         kept += len(entries)
