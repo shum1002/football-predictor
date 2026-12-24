@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24 18:01",
+  "updatedAt": "2026-12-25 01:10",
   "repositories": [
     {
       "repo": "Hicruben/world-cup-2026-prediction-model",
@@ -29,7 +29,7 @@
       "repo": "qnicondavid/world-cup-predictor",
       "stars": 3,
       "language": "Java",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "url": "https://github.com/qnicondavid/world-cup-predictor",
       "summary": "Held-out FIFA World Cup prediction model: Dixon-Coles goals, market-value prior, Elo baseline, daily-locked picks, Monte Carlo title odds."
     },
