@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 01:10",
+  "updatedAt": "2026-12-25 06:42",
   "repositories": [
     {
       "repo": "Hicruben/world-cup-2026-prediction-model",
@@ -24,14 +24,6 @@
       "updated": "2026-08-25",
       "url": "https://github.com/berndAllmendinger/quantitative-sports-betting",
       "summary": "Mathematical football prediction models in Python. Poisson, Skellam, Dixon–Coles, Monte Carlo, Expected Goals and Machine Learning. Companio"
-    },
-    {
-      "repo": "qnicondavid/world-cup-predictor",
-      "stars": 3,
-      "language": "Java",
-      "updated": "2026-12-24",
-      "url": "https://github.com/qnicondavid/world-cup-predictor",
-      "summary": "Held-out FIFA World Cup prediction model: Dixon-Coles goals, market-value prior, Elo baseline, daily-locked picks, Monte Carlo title odds."
     },
     {
       "repo": "Genofldn/football-prediction",
@@ -64,6 +56,14 @@
       "updated": "2026-10-28",
       "url": "https://github.com/dennis20413/football-prediction-engine",
       "summary": "Backtested football match & tournament predictor — weighted Poisson + Dixon-Coles model with Monte Carlo title odds, plus StatsBomb event-da"
+    },
+    {
+      "repo": "kexyz254/AI-Football-Analytics",
+      "stars": 1,
+      "language": "Python",
+      "updated": "2026-11-20",
+      "url": "https://github.com/kexyz254/AI-Football-Analytics",
+      "summary": "AI-powered football match prediction system with 4 ML models (Poisson, Dixon-Coles, Elo, Ensemble), FastAPI backend, React frontend, and rea"
     },
     {
       "repo": "samy-maker213/worldcup-2026-predictor",

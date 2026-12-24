@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-25 01:10",
+  "updatedAt": "2026-12-25 06:42",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -4632,9 +4632,9 @@
     "Hicruben/world-cup-2026-prediction-model",
     "Reymes/football-match-prediction",
     "berndAllmendinger/quantitative-sports-betting",
-    "qnicondavid/world-cup-predictor",
     "Genofldn/football-prediction",
-    "ohugonnot/golazo"
+    "ohugonnot/golazo",
+    "Xindaan/poisson-dor"
   ],
   "postCal": {
     "t": 0.4,
