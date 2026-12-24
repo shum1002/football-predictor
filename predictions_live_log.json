@@ -19764,8 +19764,50 @@
    "rqHit": true,
    "brier": 0.7815,
    "scoredAt": 1798062753193
+  },
+  {
+   "kickoffISO": "2026-12-26T16:40:00+08:00",
+   "date": "2026-12-26",
+   "league": "澳超",
+   "leagueSlug": "aus.1",
+   "home": "Western Sydney Wanderers FC",
+   "away": "纽卡斯尔喷气机",
+   "homeEn": "Western Sydney Wanderers FC",
+   "awayEn": "Newcastle Jets",
+   "espnHomeId": 13696,
+   "espnAwayId": 5323,
+   "espnEventId": 401892116,
+   "pH": 52.7,
+   "pD": 21.3,
+   "pA": 26.1,
+   "pick": "H",
+   "tier": "高置信",
+   "rawProbs": [
+    72.0,
+    11.8,
+    16.2
+   ],
+   "rq": -2,
+   "rqModel": true,
+   "rqPH": 43.2,
+   "rqPD": 14.8,
+   "rqPA": 42.0,
+   "rqPick": "H",
+   "ou25": 87.5,
+   "btts": 72.9,
+   "topScores": [
+    "3:1",
+    "4:1",
+    "2:1"
+   ],
+   "lamH": 3.79,
+   "lamA": 1.36,
+   "modelVer": "20261223-205",
+   "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
+   "ts": 1798106453290,
+   "scored": false
   }
  ],
- "generatedAt": "2026-12-24 05:52",
+ "generatedAt": "2026-12-24 18:00",
  "modelVer": "20261223-205"
 }

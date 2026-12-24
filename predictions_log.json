@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24 05:52",
+ "generatedAt": "2026-12-24 18:00",
  "source": "系统预测日志：2026-12-09 十场为 v54·VM整合模型（ESPN 近10场复刻网站核心 + v52 归一化 + v54 温度校准），见 goals/github-500/files/校准层_v54重预测_20261209.md；后续销售日由 scripts/gen_predictions.py 每日生成（同口径，伤停调整 0）",
  "modelVer": "20261223-205",
  "entries": [
@@ -35939,6 +35939,282 @@
    "modelVer": "20261223-205",
    "note": "系统预测（beidan · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
    "ts": 1798043227309,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六002",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "利兹联",
+   "kickoff": "12-26 20:30",
+   "probs": [
+    44.2,
+    27.0,
+    28.9
+   ],
+   "rawProbs": [
+    52.4,
+    24.1,
+    23.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     31.2,
+     21.2,
+     47.6
+    ]
+   },
+   "blendProbs": [
+    43.5,
+    27.4,
+    29.2
+   ],
+   "topScores": [
+    "1:0",
+    "0:0",
+    "1:1"
+   ],
+   "ou25": 49.7,
+   "btts": 45.7,
+   "lamH": 1.36,
+   "lamA": 0.67,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106451541,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六005",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "桑德兰",
+   "kickoff": "12-26 23:00",
+   "probs": [
+    47.8,
+    25.0,
+    27.1
+   ],
+   "rawProbs": [
+    61.4,
+    19.2,
+    19.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     41.9,
+     19.5,
+     38.6
+    ]
+   },
+   "blendProbs": [
+    53.2,
+    26.3,
+    20.5
+   ],
+   "topScores": [
+    "1:0",
+    "2:0",
+    "1:1"
+   ],
+   "ou25": 62.8,
+   "btts": 53.1,
+   "lamH": 1.96,
+   "lamA": 0.76,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106451816,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六006",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "托特纳姆热刺",
+   "away": "伯恩茅斯",
+   "kickoff": "12-26 23:00",
+   "probs": [
+    51.9,
+    23.0,
+    25.1
+   ],
+   "rawProbs": [
+    70.5,
+    14.5,
+    15.0
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     53.8,
+     16.7,
+     29.5
+    ]
+   },
+   "blendProbs": [
+    44.7,
+    26.2,
+    29.1
+   ],
+   "topScores": [
+    "2:0",
+    "3:0",
+    "2:1"
+   ],
+   "ou25": 75.3,
+   "btts": 59.8,
+   "lamH": 2.79,
+   "lamA": 0.86,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106452110,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六007",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "布伦特福德",
+   "kickoff": "12-26 23:00",
+   "probs": [
+    22.8,
+    22.4,
+    54.9
+   ],
+   "rawProbs": [
+    7.0,
+    10.6,
+    82.4
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "A",
+    "probs": [
+     17.6,
+     14.5,
+     67.9
+    ]
+   },
+   "blendProbs": [
+    20.9,
+    22.7,
+    56.4
+   ],
+   "topScores": [
+    "0:3",
+    "0:2",
+    "0:4"
+   ],
+   "ou25": 76.2,
+   "btts": 48.8,
+   "lamH": 0.5,
+   "lamA": 3.37,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106452338,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六016",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "利物浦",
+   "kickoff": "12-27 01:30",
+   "probs": [
+    50.0,
+    24.0,
+    26.0
+   ],
+   "rawProbs": [
+    66.4,
+    16.8,
+    16.9
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     83.1,
+     9.4,
+     7.5
+    ]
+   },
+   "blendProbs": [
+    21.9,
+    20.4,
+    57.7
+   ],
+   "topScores": [
+    "2:0",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 69.0,
+   "btts": 56.2,
+   "lamH": 2.35,
+   "lamA": 0.8,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106452746,
+   "scored": false
+  },
+  {
+   "salesDate": "2026-12-26",
+   "code": "周六017",
+   "type": "jingcai",
+   "league": "英超",
+   "home": "纽卡斯尔联",
+   "away": "曼彻斯特城",
+   "kickoff": "12-27 04:00",
+   "probs": [
+    42.6,
+    25.5,
+    31.9
+   ],
+   "rawProbs": [
+    48.3,
+    21.2,
+    30.6
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     69.4,
+     14.6,
+     15.9
+    ]
+   },
+   "blendProbs": [
+    27.5,
+    23.6,
+    48.9
+   ],
+   "topScores": [
+    "1:1",
+    "1:0",
+    "2:1"
+   ],
+   "ou25": 62.8,
+   "btts": 57.8,
+   "lamH": 1.59,
+   "lamA": 1.1,
+   "modelVer": "20261223-205",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798106453183,
    "scored": false
   }
  ],
