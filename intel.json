@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T11:38:19Z",
+  "updatedAt": "2026-12-24T18:51:30Z",
   "namingStandard": "雷速体育中文队名基准",
   "teamCount": 101,
   "aliasIndex": {
@@ -549,43 +549,54 @@
     "阿德莱德联": "阿德莱德联",
     "纽卡斯尔喷气机": "纽卡斯尔喷气机",
     "维戈塞尔塔": "维戈塞尔塔",
-    "arbroath": "Arbroath",
-    "inverness caledonian thistle": "Inverness Caledonian Thistle",
-    "ayr united": "Ayr United",
-    "greenock morton": "Greenock Morton",
-    "olympiacos": "Olympiacos FC",
-    "aek athens": "AEK Athens",
-    "uberlândia": "Uberlândia",
-    "uberlandia": "Uberlândia",
-    "urt": "URT",
-    "retró": "Retró",
-    "retro": "Retrô",
-    "abc": "ABC",
-    "maringá": "Maringá",
-    "maringa": "Maringá",
-    "gremio prudente": "Gremio Prudente",
-    "botafogo pb": "Botafogo-PB",
-    "quinho fc": "Quinho FC",
-    "quinho": "Quinho FC",
-    "santos": "Santos",
-    "cruz azul hidalgo": "Cruz Azul Hidalgo",
-    "caxias do sul": "Caxias do Sul",
-    "monsoon": "Monsoon",
-    "goiatuba ec": "Goiatuba EC",
-    "anapolina": "Anapolina",
-    "atlético de san luis": "Atlético de San Luis",
-    "atletico de san luis": "Atlético de San Luis",
-    "club jaiba brava": "Club Jaiba Brava",
-    "jaiba brava": "Club Jaiba Brava",
-    "querétaro": "Querétaro",
-    "queretaro": "Querétaro",
-    "atlante": "Atlante",
-    "puebla": "Puebla",
-    "necaxa": "Necaxa",
-    "venados fc": "Venados FC",
-    "venados": "Venados",
-    "américa": "América",
-    "america": "Club América",
+    "barnet": "Barnet",
+    "colchester united": "Colchester United",
+    "bristol rovers": "Bristol Rovers",
+    "walsall": "Walsall",
+    "cheltenham town": "Cheltenham Town",
+    "port vale": "Port Vale",
+    "chesterfield": "Chesterfield",
+    "northampton town": "Northampton Town",
+    "crawley town": "Crawley Town",
+    "gillingham": "Gillingham",
+    "exeter city": "Exeter City",
+    "newport county": "Newport County",
+    "fleetwood town": "Fleetwood Town",
+    "crewe alexandra": "Crewe Alexandra",
+    "oldham athletic": "Oldham Athletic",
+    "york city": "York City",
+    "rotherham united": "Rotherham United",
+    "rochdale": "Rochdale",
+    "salford city": "Salford City",
+    "grimsby town": "Grimsby Town",
+    "shrewsbury town": "Shrewsbury Town",
+    "swindon town": "Swindon Town",
+    "tranmere rovers": "Tranmere Rovers",
+    "accrington stanley": "Accrington Stanley",
+    "bolton wanderers": "Bolton Wanderers",
+    "burnley": "Burnley",
+    "sheffield united": "Sheffield United",
+    "middlesbrough": "Middlesbrough",
+    "blackburn rovers": "Blackburn Rovers",
+    "birmingham city": "Birmingham City",
+    "cardiff city": "Cardiff City",
+    "millwall": "Millwall",
+    "charlton athletic": "Charlton Athletic",
+    "southampton": "Southampton",
+    "lincoln city": "Lincoln City",
+    "west bromwich albion": "West Bromwich Albion",
+    "portsmouth": "Portsmouth",
+    "watford": "Watford",
+    "preston north end": "Preston North End",
+    "derby county": "Derby County",
+    "queens park rangers": "Queens Park Rangers",
+    "bristol city": "Bristol City",
+    "stoke city": "Stoke City",
+    "wrexham": "Wrexham",
+    "west ham united": "West Ham United",
+    "norwich city": "Norwich City",
+    "wolverhampton wanderers": "Wolverhampton Wanderers",
+    "swansea city": "Swansea City",
     "leeds united": "Leeds United",
     "everton": "Everton",
     "sunderland": "Sunderland",
@@ -621,6 +632,16 @@
     "wycombe wanderers": "Wycombe Wanderers",
     "stevenage": "Stevenage",
     "reading": "Reading",
+    "dunfermline athletic": "Dunfermline Athletic",
+    "raith rovers": "Raith Rovers",
+    "livingston": "Livingston",
+    "stenhousemuir": "Stenhousemuir",
+    "partick thistle": "Partick Thistle",
+    "queen's park": "Queen's Park",
+    "queen s park": "Queen's Park",
+    "us avellino": "US Avellino",
+    "avellino": "US Avellino",
+    "juve stabia": "Juve Stabia",
     "celtic": "Celtic",
     "motherwell": "Motherwell",
     "dundee": "Dundee FC",
@@ -633,46 +654,70 @@
     "aberdeen": "Aberdeen",
     "kilmarnock": "Kilmarnock",
     "rangers": "Rangers",
-    "dunfermline athletic": "Dunfermline Athletic",
-    "raith rovers": "Raith Rovers",
-    "livingston": "Livingston",
-    "stenhousemuir": "Stenhousemuir",
-    "partick thistle": "Partick Thistle",
-    "queen's park": "Queen's Park",
-    "queen s park": "Queen's Park",
+    "club brugge": "Club Brugge",
+    "brugge": "Club Brugge",
+    "royal charleroi sc": "Royal Charleroi SC",
+    "royal charleroi": "Royal Charleroi SC",
+    "kv kortrijk": "KV Kortrijk",
+    "cercle brugge ksv": "Cercle Brugge KSV",
+    "oh leuven": "OH Leuven",
+    "kvc westerlo": "KVC Westerlo",
+    "raal la louvière": "RAAL La Louvière",
+    "raal la louviere": "RAAL La Louvière",
+    "waasland-beveren": "Waasland-Beveren",
+    "waasland beveren": "Waasland-Beveren",
+    "standard liege": "Standard Liège",
+    "union st.-gilloise": "Union St.-Gilloise",
+    "union saint gilloise": "Union St.-Gilloise",
     "melbourne city": "Melbourne City",
     "sydney fc": "Sydney FC",
     "sydney": "Sydney FC",
     "western sydney wanderers fc": "Western Sydney Wanderers FC",
     "western sydney wanderers": "Western Sydney Wanderers",
     "newcastle jets": "Newcastle Jets",
-    "bolton wanderers": "Bolton Wanderers",
-    "burnley": "Burnley",
-    "sheffield united": "Sheffield United",
-    "middlesbrough": "Middlesbrough",
-    "blackburn rovers": "Blackburn Rovers",
-    "birmingham city": "Birmingham City",
-    "cardiff city": "Cardiff City",
-    "millwall": "Millwall",
-    "charlton athletic": "Charlton Athletic",
-    "southampton": "Southampton",
-    "lincoln city": "Lincoln City",
-    "west bromwich albion": "West Bromwich Albion",
-    "portsmouth": "Portsmouth",
-    "watford": "Watford",
-    "preston north end": "Preston North End",
-    "derby county": "Derby County",
-    "queens park rangers": "Queens Park Rangers",
-    "bristol city": "Bristol City",
-    "stoke city": "Stoke City",
-    "wrexham": "Wrexham",
-    "west ham united": "West Ham United",
-    "norwich city": "Norwich City",
-    "wolverhampton wanderers": "Wolverhampton Wanderers",
-    "swansea city": "Swansea City",
-    "us avellino": "US Avellino",
-    "avellino": "US Avellino",
-    "juve stabia": "Juve Stabia",
+    "coventry city": "Coventry City",
+    "nottingham forest": "Nottingham Forest",
+    "crystal palace": "Crystal Palace",
+    "modena": "Modena",
+    "palermo": "Palermo",
+    "arezzo": "Arezzo",
+    "vicenza": "维琴察",
+    "catanzaro": "Catanzaro",
+    "empoli": "Empoli",
+    "cremonese": "Cremonese",
+    "ascoli": "阿斯科利",
+    "mantova": "曼托瓦",
+    "padova": "帕多瓦",
+    "sudtirol": "Südtirol",
+    "carrarese": "卡拉雷塞",
+    "virtus entella": "Virtus Entella",
+    "benevento": "贝内文托",
+    "cesena": "Cesena",
+    "pisa": "比萨",
+    "sampdoria": "桑普多利亚",
+    "hellas verona": "Hellas Verona",
+    "santa clara": "Santa Clara",
+    "estrela": "Estrela",
+    "anderlecht": "Anderlecht",
+    "sint-truidense": "Sint-Truidense",
+    "sint truidense": "Sint-Truidense",
+    "racing genk": "Racing Genk",
+    "lommel sk": "Lommel SK",
+    "lommel": "Lommel SK",
+    "kaa gent": "KAA Gent",
+    "antwerp": "Antwerp",
+    "kv mechelen": "KV Mechelen",
+    "zulte-waregem": "Zulte-Waregem",
+    "zulte waregem": "SV Zulte Waregem",
+    "heart of midlothian": "Heart of Midlothian",
+    "hibernian": "Hibernian",
+    "melbourne city fc": "Melbourne City FC",
+    "auckland fc": "Auckland FC",
+    "auckland": "Auckland FC",
+    "adelaide united fc": "Adelaide United FC",
+    "adelaide united": "Adelaide United",
+    "central coast mariners fc": "Central Coast Mariners FC",
+    "central coast mariners": "Central Coast Mariners",
     "waterhouse fc": "Waterhouse FC",
     "waterhouse": "Waterhouse FC",
     "humble lions": "Humble Lions",
@@ -683,6 +728,7 @@
     "venados fc yucatán": "Venados FC Yucatán",
     "venados yucatan": "Venados FC Yucatán",
     "club america": "Club America",
+    "america": "Club América",
     "ld alajuelense": "LD Alajuelense",
     "cs cartagines": "CS Cartagines",
     "cartagines": "CS Cartagines",
@@ -727,15 +773,15 @@
     "karvan evlakh": "Karvan Evlakh",
     "sabail fc": "Sabail FC",
     "sabail": "Sabail FC",
-    "kasetsart fc u21": "Kasetsart FC U21",
-    "kasetsart u21": "Kasetsart FC U21",
-    "prachuap u21": "Prachuap U21",
     "baku sporting fk": "Baku Sporting FK",
     "baku sporting": "Baku Sporting FK",
     "cebrayil": "Cebrayil",
     "gaziantep futbol kulübü": "Gaziantep Futbol Kulübü",
     "gaziantep kulubu": "Gaziantep Futbol Kulübü",
     "balikesirspor": "Balikesirspor",
+    "kasetsart fc u21": "Kasetsart FC U21",
+    "kasetsart u21": "Kasetsart FC U21",
+    "prachuap u21": "Prachuap U21",
     "pattani": "Pattani",
     "chonburi fc": "Chonburi FC",
     "chonburi": "Chonburi FC",
@@ -766,8 +812,6 @@
     "kheybar khorramabad": "Kheybar Khorramabad",
     "fajr sepasi": "Fajr Sepasi",
     "shams azar qazvin": "Shams Azar Qazvin",
-    "shenavar sazi qeshm": "Shenavar Sazi Qeshm",
-    "ario eslamshahr": "Ario Eslamshahr",
     "al taraji": "Al Taraji",
     "al-rayyan": "Al-Rayyan",
     "al rayyan": "Al-Rayyan",
@@ -800,25 +844,76 @@
     "sak football w": "SAK Football W",
     "zed fc women": "ZED FC Women",
     "zed women": "ZED FC Women",
+    "muscat": "Muscat",
+    "al tali'aa sc": "Al Tali'aa SC",
+    "al tali aa": "Al Tali'aa SC",
+    "shenavar sazi qeshm": "Shenavar Sazi Qeshm",
+    "ario eslamshahr": "Ario Eslamshahr",
     "al-suwaiq": "Al-Suwaiq",
     "al suwaiq": "Al-Suwaiq",
     "mudhaibi club": "Mudhaibi Club",
     "mudhaibi": "Mudhaibi Club",
-    "al-ahli saudi fc youth": "Al-Ahli Saudi FC Youth",
-    "al ahli saudi youth": "Al-Ahli Saudi FC Youth",
-    "muhayil youth": "Muhayil Youth",
-    "gaziantep fk": "Gaziantep FK",
-    "gaziantep": "Gaziantep FK",
-    "balıkesirspor": "Balıkesirspor",
+    "trabzonspor": "Trabzonspor",
+    "sebat spor kulübü": "Sebat Spor Kulübü",
+    "sebat spor kulubu": "Sebat Spor Kulübü",
+    "sc farense": "SC Farense",
+    "farense": "SC Farense",
+    "portimonense sad": "Portimonense SAD",
+    "portimonense": "Portimonense SAD",
+    "difaâ hassani el-jadidi": "Difaâ Hassani El-Jadidi",
+    "difaa hassani el jadidi": "Difaâ Hassani El-Jadidi",
+    "rs berkane": "RS Berkane",
+    "sport recife u20": "Sport Recife U20",
+    "recife u20": "Sport Recife U20",
+    "maguary": "Maguary",
+    "sv zulte waregem": "SV Zulte Waregem",
+    "wydad sportive témara": "Wydad Sportive Témara",
+    "wydad sportive temara": "Wydad Sportive Témara",
+    "ittihad tanger": "Ittihad Tanger",
+    "wydad casablanca": "Wydad Casablanca",
+    "hassania d'agadir": "Hassania d'Agadir",
+    "hassania d agadir": "Hassania d'Agadir",
+    "felgueiras": "Felgueiras",
+    "académica coimbra": "Académica Coimbra",
+    "academica coimbra": "Académica Coimbra",
+    "royal antwerp fc": "Royal Antwerp FC",
+    "royal antwerp": "Royal Antwerp FC",
+    "union sportive amal tiznit": "Union Sportive Amal Tiznit",
+    "raja club athletic": "Raja Club Athletic",
+    "raja athletic": "Raja Club Athletic",
+    "cf estrela amadora": "CF Estrela Amadora",
+    "estrela amadora": "CF Estrela Amadora",
+    "krc genk": "KRC Genk",
+    "südtirol": "Südtirol",
+    "l.r. vicenza": "L.R. Vicenza",
+    "l r vicenza": "L.R. Vicenza",
+    "avs - futebol sad": "阿维什镇",
+    "avs": "阿维什镇",
+    "fc porto b": "FC Porto B",
+    "porto b": "FC Porto B",
+    "us monastir": "US Monastir",
+    "monastir": "US Monastir",
+    "olympique béja": "Olympique Béja",
+    "olympique beja": "Olympique Béja",
+    "cs sfaxien": "CS Sfaxien",
+    "sfaxien": "CS Sfaxien",
+    "es métlaoui": "ES Métlaoui",
+    "es metlaoui": "ES Métlaoui",
+    "club africain": "Club Africain",
+    "africain": "Club Africain",
+    "cs hammam-lif": "CS Hammam-Lif",
+    "hammam lif": "CS Hammam-Lif",
+    "rsc anderlecht": "RSC Anderlecht",
+    "sint-truidense vv": "Sint-Truidense VV",
+    "sint truidense vv": "Sint-Truidense VV",
+    "chaves": "Chaves",
+    "torreense": "Torreense",
     "codm meknès": "CODM Meknès",
     "codm meknes": "CODM Meknès",
     "maghreb fes": "Maghreb Fes",
     "standard liège": "Standard Liège",
-    "standard liege": "Standard Liege",
     "royale union saint-gilloise": "Royale Union Saint-Gilloise",
     "royale union saint gilloise": "Royale Union Saint-Gilloise",
-    "raal la louvière": "RAAL La Louvière",
-    "raal la louviere": "RAAL La Louvière",
     "sk beveren": "SK Beveren",
     "beveren": "SK Beveren",
     "moghreb atlético tetuán": "Moghreb Atlético Tetuán",
@@ -827,7 +922,6 @@
     "far rabat": "AS FAR Rabat",
     "oud-heverlee leuven": "Oud-Heverlee Leuven",
     "oud heverlee leuven": "Oud-Heverlee Leuven",
-    "kvc westerlo": "KVC Westerlo",
     "us avellino 1912": "US Avellino 1912",
     "avellino 1912": "US Avellino 1912",
     "union touarga sport": "Union Touarga Sport",
@@ -857,32 +951,7 @@
     "barrow": "Barrow AFC",
     "afc fylde": "AFC Fylde",
     "fylde": "AFC Fylde",
-    "tranmere rovers": "Tranmere Rovers",
-    "accrington stanley": "Accrington Stanley",
-    "shrewsbury town": "Shrewsbury Town",
-    "swindon town": "Swindon Town",
-    "salford city": "Salford City",
-    "grimsby town": "Grimsby Town",
-    "rotherham united": "Rotherham United",
-    "rochdale": "Rochdale",
-    "oldham athletic": "Oldham Athletic",
-    "york city": "York City",
-    "fleetwood town": "Fleetwood Town",
-    "crewe alexandra": "Crewe Alexandra",
-    "exeter city": "Exeter City",
-    "newport county": "Newport County",
-    "crawley town": "Crawley Town",
-    "gillingham": "Gillingham",
-    "chesterfield": "Chesterfield",
-    "northampton town": "Northampton Town",
-    "cheltenham town": "Cheltenham Town",
-    "port vale": "Port Vale",
-    "bristol rovers": "Bristol Rovers",
-    "walsall": "Walsall",
-    "barnet": "Barnet",
-    "colchester united": "Colchester United",
     "wolverhampton": "Wolverhampton",
-    "kv kortrijk": "KV Kortrijk",
     "cercle brugge": "Cercle Brugge",
     "st. johnstone": "St. Johnstone",
     "falkirk fc": "Falkirk FC",
@@ -916,94 +985,21 @@
     "ps sakiet eddaier": "PS Sakiet Eddaïer",
     "stade tunisien": "Stade Tunisien",
     "js omrane": "JS Omrane",
-    "raja club athletic": "Raja Club Athletic",
-    "raja athletic": "Raja Club Athletic",
-    "wydad casablanca": "Wydad Casablanca",
     "beşiktaş jk": "Beşiktaş JK",
     "besiktas jk": "Beşiktaş JK",
     "eskişehirspor": "Eskişehirspor",
     "eskisehirspor": "Eskişehirspor",
-    "trabzonspor": "Trabzonspor",
-    "sebat spor kulübü": "Sebat Spor Kulübü",
-    "sebat spor kulubu": "Sebat Spor Kulübü",
     "göztepe": "Göztepe",
     "goztepe": "Göztepe",
     "çorum fk": "Çorum FK",
     "corum": "Çorum FK",
-    "olympique béja": "Olympique Béja",
-    "olympique beja": "Olympique Béja",
-    "cs sfaxien": "CS Sfaxien",
-    "sfaxien": "CS Sfaxien",
     "keçiörengücü": "Keçiörengücü",
     "keciorengucu": "Keçiörengücü",
-    "club américa": "Club América",
-    "são luiz": "São Luiz",
-    "sao luiz": "São Luiz",
-    "ypiranga fc": "Ypiranga FC",
-    "ypiranga": "Ypiranga FC",
-    "tondela": "Tondela",
-    "sl benfica b": "SL Benfica B",
-    "serra branca ec": "Serra Branca EC",
-    "maguary": "Maguary",
-    "union sportive amal tiznit": "Union Sportive Amal Tiznit",
-    "botafogo-pb": "Botafogo-PB",
-    "olympiacos fc": "Olympiacos FC",
-    "portimonense sad": "Portimonense SAD",
-    "portimonense": "Portimonense SAD",
-    "lusitânia lourosa": "Lusitânia Lourosa",
-    "lusitania lourosa": "Lusitânia Lourosa",
-    "galatasaray": "Galatasaray",
-    "muş spor kulübü": "Muş Spor Kulübü",
-    "mus spor kulubu": "Muş Spor Kulübü",
-    "rs berkane": "RS Berkane",
-    "wydad sportive témara": "Wydad Sportive Témara",
-    "wydad sportive temara": "Wydad Sportive Témara",
-    "alanyaspor": "Alanyaspor",
-    "1461 trabzon": "1461 Trabzon",
-    "wiliete sc": "Wiliete SC",
-    "wiliete": "Wiliete SC",
-    "atlético petróleos de luanda": "Atlético Petróleos de Luanda",
-    "atletico petroleos de luanda": "Atlético Petróleos de Luanda",
-    "fatih karagümrük": "法蒂赫卡拉古鲁克",
-    "fatih karagumruk": "法蒂赫卡拉古鲁克",
-    "çaykur rizespor": "Çaykur Rizespor",
-    "caykur rizespor": "Çaykur Rizespor",
-    "atlético mineiro": "Atlético Mineiro",
-    "atletico mineiro": "Atlético Mineiro",
-    "north ec": "North EC",
-    "club africain": "Club Africain",
-    "africain": "Club Africain",
-    "erzurumspor fk": "Erzurumspor FK",
-    "erzurumspor": "Erzurumspor FK",
-    "antalyaspor": "Antalyaspor",
-    "retrô": "Retrô",
-    "sivasspor": "Sivasspor",
-    "samsunspor": "Samsunspor",
-    "yokohama fc": "Yokohama FC",
-    "yokohama": "Yokohama FC",
-    "yokohama f. marinos": "Yokohama F. Marinos",
-    "yokohama f marinos": "Yokohama F. Marinos",
-    "shimizu s-pulse": "Shimizu S-Pulse",
-    "shimizu s pulse": "Shimizu S-Pulse",
-    "kashima antlers": "Kashima Antlers",
-    "bandırmaspor": "Bandırmaspor",
-    "gençlerbirliği": "Gençlerbirliği",
-    "genclerbirligi": "Gençlerbirliği",
-    "sanfrecce hiroshima": "Sanfrecce Hiroshima",
-    "gamba osaka": "大阪钢巴",
-    "machida zelvia": "町田泽维亚",
-    "kashiwa reysol": "Kashiwa Reysol",
-    "monterrey": "Monterrey",
-    "club brugge": "Club Brugge",
-    "brugge": "Club Brugge",
-    "royal charleroi sc": "Royal Charleroi SC",
-    "royal charleroi": "Royal Charleroi SC",
-    "cercle brugge ksv": "Cercle Brugge KSV",
-    "oh leuven": "OH Leuven",
-    "waasland-beveren": "Waasland-Beveren",
-    "waasland beveren": "Waasland-Beveren",
-    "union st.-gilloise": "Union St.-Gilloise",
-    "union saint gilloise": "Union St.-Gilloise"
+    "gaziantep fk": "Gaziantep FK",
+    "gaziantep": "Gaziantep FK",
+    "balıkesirspor": "Balıkesirspor",
+    "venados": "Venados",
+    "club américa": "Club América"
   },
   "unmappedTeams": [
     "利兹联",
@@ -2522,22 +2518,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5MVkFHaVhMY0pwMVU4RHRuczhrencyZnVMV01ZOHZWcUNYU2JUbGxhNXFUSjRzU3JfSXpMNGxmMnJad0REc3lLbkVIYlN4Mmx5Q0N5NkxB?oc=5"
-        },
-        {
-          "title": "加拉塔萨雷客战雅典AEK，奥西姆亨莱奥伤缺_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9hX18tNDhHdnVBS2Q4QjBDS0FLcURSMWVfV29JM1BlNE1LTy1lMDM5MDNVVHpMelpyOU8weGxoR3p2TkhOcEFmQXVJLW9sZw?oc=5"
-        },
-        {
-          "title": "AEK主场迎战加拉塔萨雷，尼科利奇赛前谈伤缺_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1lalVUZ1pLMFRFMmVDalpocGtOaUd3dlVzWnMwTmFGMU0xWE54Tl9KOEU1bkRwNGdWbVg3MzJvRThYVEhEZUJjMFpCcm5hdw?oc=5"
         }
       ],
       "history365d": []
@@ -2589,7 +2569,16 @@
         "moraleAlert": false
       },
       "activeInjuries": [],
-      "breakingNews": [],
+      "breakingNews": [
+        {
+          "title": "伤停轮换牵制 曼联主场难言轻松取胜 - 捷报比分网",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE0yRDlmMUUzeVNSZGJRVkxXZ2NjUkZVdm5iYjdLa3AzUXAzaHlIT2F0RUhVSlU5YThnWXFaRW5oMTZGWmVPRmJJNVBjUFR4a18tMDlv?oc=5"
+        }
+      ],
       "history365d": []
     },
     "因弗内斯": {
@@ -2600,16 +2589,7 @@
         "moraleAlert": false
       },
       "activeInjuries": [],
-      "breakingNews": [
-        {
-          "title": "利文斯顿vs邓弗姆林竞技赛前前瞻与统计数据_首发伤停_优劣势分析_12月19日苏冠利文斯顿对邓弗姆林竞技历史交锋 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5UV1ZhOWZDbjVVZldjSWR6MF9mS0hMeTdoV0hqc2J0Z2ZQT3RJeGRGNkE1MDJQS3NRLTM5Nmhudkt1dDhRTGk4dVYwU2Fla3RzdXNNT3FSN2EwaHUtZ3c?oc=5"
-        }
-      ],
+      "breakingNews": [],
       "history365d": []
     },
     "艾尔联": {
@@ -2636,22 +2616,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1lM2d4Vngtcl95LXppQ1hjZUdyWjBpeVVkWkJQTHVXREl6MWdEZ3dKVE1LTW52enh5WmZfS2NsTUxWc1p4UXVXM0R2aG9zdw?oc=5"
-        },
-        {
-          "title": "利文斯顿vs邓弗姆林竞技赛前前瞻与统计数据_首发伤停_优劣势分析_12月19日苏冠利文斯顿对邓弗姆林竞技历史交锋 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5UV1ZhOWZDbjVVZldjSWR6MF9mS0hMeTdoV0hqc2J0Z2ZQT3RJeGRGNkE1MDJQS3NRLTM5Nmhudkt1dDhRTGk4dVYwU2Fla3RzdXNNT3FSN2EwaHUtZ3c?oc=5"
-        },
-        {
-          "title": "加斯佩里尼：罗马客战拉齐奥前确认曼奇尼伤缺_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBIcGwtNXptZ0ltemN2SGZBbExOSUhqeGNqa3VjSllQQXBOUEk3V3BSdFZ5bFM4WmVvVEVGdEotUUJ3YS1YaHZuNmNxZ2dyQQ?oc=5"
         }
       ],
       "history365d": []
@@ -3217,20 +3181,12 @@
       ],
       "breakingNews": [
         {
-          "title": "Aston Villa handed Boxing Day injury setback as Emery faces midfield dilemma - Read Aston Villa",
+          "title": "‘They are fantastic’: Emery’s Leeds verdict amid triple Villa injury update - Yorkshire Evening Post",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQQURNajVkaWxkNV9jbFUwSm9SeG5qZG9hV3NfaS1UeHJWU29UOGV0SmJreXNhVmd4c2FyRXBGNlpKc0R2TWtnX0hNOTFKUHhJSVpCNFRpUzhEMVh1NmNabEMyWTlnVVRRTktwbWp6WHh0TFFMamlhVXBIWUZFcWladjhoSkMxQQ?oc=5"
-        },
-        {
-          "title": "Daniel Farke reveals fresh injury doubts along with possible good news for Aston Villa clash - Leeds United | Official Website",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNaVN2cVhxd1doN1VzYUU4RkpyNlp6VkNWZ2JIcHAtZWRCczVCNGFvMWVkUWN5blVfalJNUGZSWmZPTzNrMDNrUUlGZnVVU0ZabV9paXpKTWlscVVublYyNWZxOGdXY0UzR29qNDJxbDhNRDFtdnN1TG5GZnQxY1JOaEthNjJkVi1zMUsyR0g2Sk1LaEpoQ2Izek15QzNoUUxZRzQ5M2JGeGpWRnZtNUxzLWEwX2c5SXZuam4tOTVnbGgtcnptMzRJ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQZnF3UHk2djByVm1hVGRSb2djeDNuY0N0Y1FFVkVSZkgxSVNuSkNaOXhVdG5uOGhMVWtfbDlQYWF0S1o5ajFpYVphemJBcmJrVm9KOVNzYWNqQkVCckp0OXJuSDRWb3FoUmU2SDNjSDg5a05DS2tNLUZTRUFDbG50VFpjS1RWRDBfTXlCRmJqdTFPSzZiLTg0a3NwTWk0SDhrb0lfTGxJYkxRWXZ4eUxSOXRHeTh5SFEwVm1fR09wSExLc05FX3c?oc=5"
         },
         {
           "title": "Aston Villa hit with double injury blow ahead of Chelsea clash - London Evening Standard",
@@ -3241,12 +3197,28 @@
           "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOVVhvck5QQXJoZFlfODFlZjFVRmVPQjh2NWNnU2pKU2R4Rm5YUmxYYWRhNDk4Qlp6RVF3T1NwdloxQWlWZWJDVjIwaDVVcGU4cGVkMjBJR2lWUEk1Yy1KVktoaEVSaG5fV25yX0lwcDNaQjhXbGppN3QxUnFCR1pFUU9iVzNxa2hwNkZnc0ZpMUloSmRt?oc=5"
         },
         {
-          "title": "Fresh Villa & Leeds injury news as double Whites blow leaves 7 out & 4 doubts - Yorkshire Evening Post",
+          "title": "Daniel Farke reveals fresh injury doubts along with possible good news for Aston Villa clash - Leeds United | Official Website",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNdmJ0d2JRVm54b1ZTU0FZWUNWc3RzbjlCMTNVOFFhLTRLYXdWWGNiMEtuNFBtU0tYRXpHbFRoRmNqNVlJV2Rha3dRaFlGZ3VYUTNEUnZTMGM1QnVrbU1ncG81VGxFTml3LTZ4NW9FalJ5eTJUVEdxWk1obmRhbThod2hKa25zS2lzRFJXdVg1OXhhV2NSVl8tc1cyNzRWZ01Ha1pLZ0N4VzZlRUNKamVmbGhjaGdlSmdNekthbTRBS0t0QTBrSTZRa3JYOVVkVTMxQzhuRlJIM0FYcXdpNXBYQm5B?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNaVN2cVhxd1doN1VzYUU4RkpyNlp6VkNWZ2JIcHAtZWRCczVCNGFvMWVkUWN5blVfalJNUGZSWmZPTzNrMDNrUUlGZnVVU0ZabV9paXpKTWlscVVublYyNWZxOGdXY0UzR29qNDJxbDhNRDFtdnN1TG5GZnQxY1JOaEthNjJkVi1zMUsyR0g2Sk1LaEpoQ2Izek15QzNoUUxZRzQ5M2JGeGpWRnZtNUxzLWEwX2c5SXZuam4tOTVnbGgtcnptMzRJ?oc=5"
+        },
+        {
+          "title": "Aston Villa Injury Update: Goretzka and Lindelöf latest as Gomes suspended for Leeds - Dave.Sport",
+          "category": "停赛",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1NazlqSEdjRVJUOVFFakdadVl5WGdneTMxMVJ3Ny11RjVkN1B2ajJ6S3ZtVTF6NzFXcmlYdFJQV18wRlluenRhd1QzRlptWDBja2FqQWpIR3VQYTQ3eHZDeEJuZGRMb1Rva25B?oc=5"
+        },
+        {
+          "title": "Aston Villa handed Boxing Day injury setback as Emery faces midfield dilemma - Read Aston Villa",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQQURNajVkaWxkNV9jbFUwSm9SeG5qZG9hV3NfaS1UeHJWU29UOGV0SmJreXNhVmd4c2FyRXBGNlpKc0R2TWtnX0hNOTFKUHhJSVpCNFRpUzhEMVh1NmNabEMyWTlnVVRRTktwbWp6WHh0TFFMamlhVXBIWUZFcWladjhoSkMxQQ?oc=5"
         },
         {
           "title": "Legia Warsaw fans given suspended prison terms over Villa clashes - BBC",
@@ -3257,28 +3229,20 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JbTBVRnBqNFNIdWVzT0pCazA4Y3dqMTUwaTBHVlFJdGhaOVZNaTBhbnA0MHJ6YWFNTktVV1BJZENoMWJOSXY3M0RnREFzYWduMHdCSlpXY2U0dnc?oc=5"
         },
         {
-          "title": "Aston Villa’s Leon Goretzka to miss up to four weeks with hamstring injury, Victor Lindelof also out - The Athletic - The New York Times",
-          "category": "伤病",
+          "title": "Aston Villa vs Leeds injury news: Farke faces double blow as Ampadu suspension complicates plans - Dave.Sport",
+          "category": "停赛",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOeTRDZ2pRWWdXNjFGWkRscUFLcjU2MWx3X2NHZUtKY1FXMDVhSFJ0SkhxdlFZYmk5Ni1wUlZxbE1KSHRiTGFrTzUzQXNVRzd1VkRTdHk1cEprR2RON041MUd5SnFlOUlnUFdibWtlWVlzXzcxMTdOOElSdHcydVBtNG9LVS1XR051MG5FSHpudTVFcUswYmxsc1Fn?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9kR0ZaLW5CbUg1akk2ek02TDlnV29PSGc3SjNjMzBXNGppVmZzazZHeGtwQ29aQ002OUdxbmVuTEZ0bFB1YUx6S2tKTkxTdmpaSTJqNThQeVhyUHpZdS1KVTdIbUlaOU9W?oc=5"
         },
         {
-          "title": "Daniel Farke has no concerns over midfielder as absentees threaten to force his hand at Aston Villa - Yorkshire Post",
+          "title": "Leeds United fans in full agreement with Aston Villa verdict amid ‘key’ absence and injury question - Yorkshire Evening Post",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNckZpa243WW1FSjBVTkowVVZBQXAybGx4MXpxdk1OeDFhNjNZVWhWSVE2MHlSMlhtRkV0TDZVMXNocnhzUzBOeUJFc3pXaHFCRWNRWEdDc19tdTVaUzRRUFhwT2NGVUhLT3RBUTJjX19kYTRha1RCamNpNnVZM0VYWGlTcWZMUGY0bWNxLThkdXI0c1Y2MjJfNGRrS3lZYnFscnNCV0tYN1BBYlJjY09kWXVWcDhPQncxWE5RTjhTN19hZFBkYmU0cEYwYzFqUjBmLV9SSjdPM0t1bmlwc3EyMlRnXzl3N0tNa3k4ZUJFWFRxUTMweXk2VDliYw?oc=5"
-        },
-        {
-          "title": "Aston Villa Injury News: Goretzka, Lindelöf Out at Chelsea - My Old Man Said",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOWGVocEhzTTZDb0k1MFIyRW5XdTBUUXh1dE9QNzFxeVp2enJ1cFNWRm1lYVozSEFoN0J4UEZZVU9PTWpNYUF3R0xaRUxWUmVCdGVpMVowUVFrbEtNQ0s1dmpOdFA2MWVrQkhrYXpaYTg4YVJ0dmdKZEw3M3JmWHFwR1ZJWndDWUU?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPb2FEYjIwc1Z5dVMzUTZEZUFZZFptU0RLcExyMkJpcDZtbkdNQ0xiREJLdWw4ZTM2czVtX1ZrblJ5UHI0MXQ5ejVYbjB4MW1YUHJyMVZkdjlQUmFsbnVQUlRHR3F0WFllMWs1NlU1dV9XZVpTSnU1NUxBR3ZoVGgyeTRWQVppa3pLbjNtS3hWOE5NZ3E2ZjJKejZodGVJZFBXZFJsSDNQNTQxRFFHR3B6b1pFS0UyN1JzQTF4SGJVdkRHM18wcDhYY05DVQ?oc=5"
         },
         {
           "title": "16轮后第十！电讯报：蓝军无意换帅 但阿隆索得带队重回争五行列 - 直播吧手机版",
@@ -3286,7 +3250,7 @@
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9WcmdWeUtlUjM4eWdyak0xUXVERzFaVGZoQUNfVUV1eDNXd3otekNocjJ0STlmNWNWTUpsck1DZzZiMkxyQTd5RXpleTBvdDV6TnFvZkotUEZJTndMWTNWMGhUR25IZ09wRGFVZlRJRkxhMDBXN2RPQQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1jb3B2UW1nNkEzVVZRT1NUbFpHbDVpcGpKel9LVkItcVMtek93Qk9NSzRLd0JCQnljcHk3ODRJNWpERlp1VUFQTnlWRHRRVWh3cTZWVWl3SDJ3Uy1vMEtzTUJGSWYyUmZCd0ExZjNjcWd3cVBidjJRbXpB?oc=5"
         },
         {
           "title": "维拉红牌改判黄牌，英超官方：动作属于绊人，并非严重犯规 - QQ News",
@@ -3379,6 +3343,34 @@
           "date": "2026-12-24",
           "category": "伤病",
           "summary": "Aston Villa Injury News: Goretzka, Lindelöf Out at Chelsea - My Old Man Said",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "‘They are fantastic’: Emery’s Leeds verdict amid triple Villa injury update - Yorkshire Evening Post",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "停赛",
+          "summary": "Aston Villa Injury Update: Goretzka and Lindelöf latest as Gomes suspended for Leeds - Dave.Sport",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "停赛",
+          "summary": "Aston Villa vs Leeds injury news: Farke faces double blow as Ampadu suspension complicates plans - Dave.Sport",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Leeds United fans in full agreement with Aston Villa verdict amid ‘key’ absence and injury question - Yorkshire Evening Post",
           "confidence": "高可信（已交叉佐证）",
           "source": "国际权威索引"
         },
@@ -3992,6 +3984,14 @@
           "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9QY1BUTEFYUnN4dFB1djN4VHVQSlpvUDRXYWdNWXQ0TENvQU1HeG0wM2xzdHZnRGRQRmd0YlIwMjVaM0VfV2lpWHhZa1BkRFdCQW5r?oc=5"
         },
         {
+          "title": "主场强势却伤缺门将，亚特兰大能否在主场带走三分？|亚特兰大|拉齐奥|扎卡尼|意甲_新浪新闻 - 手机新浪网",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE14cDZYeExqYlVTdUtXc29TOTRGakYxQzRwamhnRjlDWTVUSXVrSEdnbHlrZG5uMGdIaUd0S0xTOE5LenE2QThSamJabHl4TnA5RGtwSnlEd1VGM2xSa295VHlvSQ?oc=5"
+        },
+        {
           "title": "亚特兰大门将教练内恩奇停赛一轮 无缘对阵热那亚_足球新闻 - 懂球帝",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
@@ -4030,14 +4030,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBNZHJEeWpudlhFLTlUcUZzQmd4SW9tN0RWVGh1LTJRM3A4Wl9JbGtzYW9qVzQ1MDByX3pUNWZIcGZvWXRneHFDYnlnSTBNdw?oc=5"
-        },
-        {
-          "title": "亚特兰大客战里加FC，双方伤停首发均未公布_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5FMU55QnFxeHMxS04wWGZfd0VnV2R5UWxTT0Q0cVpTeGJmaGsxYi1Xc2FXTG95TlAtRmlKOVZ6bFF2dlg3TjBsYl9WNlp1Zw?oc=5"
         }
       ],
       "history365d": []
@@ -4058,14 +4050,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1IOWlfNzVlODVNTkVndHZLVnRKelM0U3NfSGRNWFBzejF6aFRPZ2RBeFJodjdMVjh1bWhzc2ktX1pyTm1EOXhQN0dDcklDLWg5UzJVNkNaQQ?oc=5"
-        },
-        {
-          "title": "亚特兰大迎战米亚尔比前，三人回归罗威出战成疑_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5SaFcxZlE3Q1E1M2c3cXhsTmpMaWw2V0ZjZ3M4YW5zT2kzSmVpVV9hbEktZXdOTS1paG5DeVVUR2hXQW1CMVBYaFZ0el9hQQ?oc=5"
         }
       ],
       "history365d": []
@@ -4152,6 +4136,14 @@
           "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5QLWNQQml0akYtYzg4VHdSODlLeUx1MVhRMldUUjZEYWtQTHBoN2V3RVIwdXhEVlhhanE1WTd5YnZZb3I2VlV1SXkwN2VRbjhwRlFCYQ?oc=5"
         },
         {
+          "title": "叫价50亿！格雷泽宁可负债也不贱卖曼联，贝拉达飞往摩纳哥谈换帅 - 搜狐网",
+          "category": "换帅/更衣室突发",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE56RnY3UUNJR1BacndhakstSk9qMnF2SndRc1phcGNIaTdLS1VJZ19EQ3h1QTNoeUtTbzRFQVBTSkQ1N2x4c1pkUlZ4QjBxTk1mMkNz?oc=5"
+        },
+        {
           "title": "摩纳哥客战布莱顿 欧协联榜首之争伤停出炉_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
@@ -4160,20 +4152,20 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9FT1NaWFBpdlQ2U2RzOGphR3BJLWhEOVlmOXEtYTdzZzNtbVdnUmR5c1BoT0hJOW83WWpILUhQZGF2MVl2Z28tdWJFbFA0QQ?oc=5"
         },
         {
-          "title": "法甲情报：摩纳哥锋线状态火热！朗斯军心动荡临场换帅！ - 搜狐网",
-          "category": "换帅/更衣室突发",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1NTm90MTJhN0gzSDJXNGYxX1VGTG9lOGV5WUNYTWpORjJhUXBsYm5UUUUwa0NDSHVnOHdBbkVTcGdjQThOZzFMMURDNzVBOXpCZEpJ?oc=5"
-        },
-        {
           "title": "法甲彩经：朗斯换帅 摩纳哥主场擒敌 - Zhibo8",
           "category": "换帅/更衣室突发",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBMdVlKZGw4bjhoMXAtUDBIUkRQRENCMGptdjAyeEQzUW1nX0oxenNaQlRDWlhMM09vNkd3WXRITFZsczVOajRSWVNlQTRiem0ydjR3cFo4ZXF4SjNrbklwSzFUZ3d2YXJrTHltNzVJSXN0Zw?oc=5"
+        },
+        {
+          "title": "法甲情报：摩纳哥锋线状态火热！朗斯军心动荡临场换帅！ - 搜狐网",
+          "category": "换帅/更衣室突发",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1NTm90MTJhN0gzSDJXNGYxX1VGTG9lOGV5WUNYTWpORjJhUXBsYm5UUUUwa0NDSHVnOHdBbkVTcGdjQThOZzFMMURDNzVBOXpCZEpJ?oc=5"
         }
       ],
       "history365d": []
@@ -4199,14 +4191,6 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "哈伊杜克客战中日德兰前，队长利瓦亚伤缺末练仍随队_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9DUVhJdi1hRnJLVEdfaHktYVphQTF5VEpaU2pNcmZxTUVDbFVfNUZVSDhkMmpNU2VRczh2WkRHeHYzY0dEdjQ1c3ZzbzFWUQ?oc=5"
-        },
-        {
           "title": "中日德兰欧会杯主场迎战哈伊杜克，两队均有伤停_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
@@ -4215,12 +4199,28 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE0yVjdKeWI1czNFd0JLaWhQLU9nS3JEdnhwaHl4bWpXWENGdlZmREtCWnhjdi1MSEdmaXJVQWZmTU1nNGxrb21zbE9rbmNmQQ?oc=5"
         },
         {
+          "title": "冬训名单中的暗流涌动：留洋传闻、换帅博弈，去留真相待一月揭晓 - 搜狐网",
+          "category": "换帅/更衣室突发",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPcDlLMGtWeWdSX3RPZUlsN3BpTzc5bWE5UHBfTUpld0dqcDBhRFhVUWxjd2VpVWU3blpwU21sUEJ3RkdqZDVuRm1UTURsVkNucHZKWk4yNlJvY29Ud2MyTVBGRHU1VUc0UXl6XzFFM3Z3b09BSWtFRW5XRVBxWjB1am9fUVBlODNZUmhhZQ?oc=5"
+        },
+        {
           "title": "中日德兰迎战哈伊杜克前公布名单，马丁内斯伤缺 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9JNU1mRHozUDJ5TGlHUGZXMnF6Y25abnRNa05QbEd0UjBrUktfS1hjdmQtbXJEWjFKVTBDLVp6bVlyd01JZjFWZFVXZGRYQQ?oc=5"
+        },
+        {
+          "title": "哈伊杜克客战中日德兰前，队长利瓦亚伤缺末练仍随队_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9DUVhJdi1hRnJLVEdfaHktYVphQTF5VEpaU2pNcmZxTUVDbFVfNUZVSDhkMmpNU2VRczh2WkRHeHYzY0dEdjQ1c3ZzbzFWUQ?oc=5"
         }
       ],
       "history365d": []
@@ -4291,12 +4291,12 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "科贾埃利主帅伊南停赛 无缘客战特拉布宗_足球新闻 - 懂球帝",
-          "category": "停赛",
+          "title": "特拉布宗：萨拉赫因左大腿受伤缺席战红星，法比尼奥左髋拉伤 - QQ News",
+          "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9ib2ZNUGotdDdEMnAwSERuTF83ZXByUDFGakx1bG1uOVh4QlE4b095YXljM3VheFh0SFJhZUE2NEdTNVd5b2dTX2RlQUJ3UQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9yVUZnRHJDN044UldRWHRiMjAzS2RQNndHTUs0WmJkeTdmbTlmZDBqTTVuT2NMbTNvbmZVZVYxcldxd2tUYVk3QXJiNjBKOEhCSW9PUTVB?oc=5"
         }
       ],
       "history365d": []
@@ -4363,14 +4363,6 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5Tai1jLUpyNEtfVlVTUllkZUR4SEpRYmg4VXR2NXBOQTRjMFhQY3VlQjZrejJyNnlVeW9GNDQ3bnVWVC1aRE5MclZ5bElfQQ?oc=5"
         },
         {
-          "title": "本菲卡上诉失败，杜兰停赛缺席主场迎战布拉加_足球新闻 - 懂球帝",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9ncVRVOERIN1V3R1hVMGlKMy1aaldVT1A4ZGEzVXp1S2Y1bGMtdG5paDVmaEVWcmt4ZVpTN2QwN0NQZjl0UFhVRWFPbjRLUQ?oc=5"
-        },
-        {
           "title": "本菲卡迎战布拉加：阿劳霍、杜兰停赛，巴雷罗伤缺_足球新闻 - 懂球帝",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
@@ -4379,12 +4371,12 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBBLVNXbzFLVEx6bXlvZFlqQktBak1zYi1zSGkwb1hYVzR3NEVUMmYzdG9QaElwbzE3cVZuWmlKMHlqSUttR0piYXJjLVdKUQ?oc=5"
         },
         {
-          "title": "任选九场伤停速览：多特后防告急 - Sina Sports",
-          "category": "伤病",
+          "title": "本菲卡上诉失败，杜兰停赛缺席主场迎战布拉加_足球新闻 - 懂球帝",
+          "category": "停赛",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBVTHJrMjhPNUc4aUFwbWpkY1IwUXhQOFp6UlRDMlV4SW1fc3lpc0p4T2xNZFBQQ3Jod2dfUmQ1al9DajdBMWlDNVd2aC1FczRLUkRLZlVmb05GUUZhR2lKZjJQa1I0U1hYTWtoSlJoR1AtbjZ6dmMw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9ncVRVOERIN1V3R1hVMGlKMy1aaldVT1A4ZGEzVXp1S2Y1bGMtdG5paDVmaEVWcmt4ZVpTN2QwN0NQZjl0UFhVRWFPbjRLUQ?oc=5"
         },
         {
           "title": "本菲卡放弃上诉，杜兰停赛一场无缘战布拉加_足球新闻 - 懂球帝",
@@ -4393,6 +4385,14 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9OOHJLRHhtWFQ4TmVCUFF0WnB4cjZDaUpYMDlmVkVqcWlfTExqcXdEekFfMUo0cDFHYndjdVQ2NnR4YzBmaVJ1bHlraks5QQ?oc=5"
+        },
+        {
+          "title": "杜兰停赛缺席，本菲卡迎战布拉加前指责纪律委员会不公_足球新闻 - 懂球帝",
+          "category": "停赛",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1SQkJaZU5ORUloZVhVMVZnZGFSdHQzSkNYTXJRRWJqR2llalA1MWtWNnpFUFMxUUNjVDc1TW5VVmQ1QmtYS3NWRXhHSlN3dw?oc=5"
         }
       ],
       "history365d": []
@@ -4425,16 +4425,7 @@
         "moraleAlert": false
       },
       "activeInjuries": [],
-      "breakingNews": [
-        {
-          "title": "欧协联：哈茨vs摩纳哥预测分析 伤停成变量 - 球迷屋",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1yVWN2ZHFiN3A2UlF0VUE4MTdWOWw5b0x1LS1vTmdaM0FrWXdzTHJsQzdRY3lSa2IwR3o1R0xoRHFxU2FvMkNZbXVvRTNkQ1hUUVE?oc=5"
-        }
-      ],
+      "breakingNews": [],
       "history365d": []
     },
     "卢加诺": {
@@ -4475,14 +4466,6 @@
           "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBXbUd0VC1NWGdjMERhanRsU1pCaW5Pd0d4bTZjRDhDTHRiV19qWExXZHhxZVIzeUhITnFLS3NoTnF5ZFZET0F1S1JkRDFHZ2dGdkVsMF9QMGJncGlDZGc?oc=5"
         },
         {
-          "title": "阿贾克斯八人伤缺，欧协联客战圣图尔登_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBPR2hlZDdLb2EzcmM5Um1QbzdzZUg5VndGVzNSNUJxMEpaTDJRcG9VQ3ExOHFOX1V2TW1MaXF5clMyUWF2SlpGZFhOSlowUQ?oc=5"
-        },
-        {
           "title": "阿贾克斯客战圣图尔登，贝尔豪斯缺阵_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
@@ -4503,12 +4486,12 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "特温特三将伤停至冬歇期，客战奥胡斯前减员_足球新闻 - 懂球帝",
+          "title": "特温特客战奥胡斯前，范登布罗姆谈四将伤缺_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9kZ2pMVlYyZUI3REs5NDBmeWtZcmlZYUxKM2tEcl81NnlDcURobHRpMGVSZ1oxdV93OWQtenhTcnpzUDhJU3BGdUhpWXJwZw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE4tcVRyYnpVaEdWVkIyRnZIZDItYVp4MDNwMGZWZUhBMmFXTkw0WmpkakdtdXE4UHBvU01SQk9XMDFFZVBTYU5Cb1hlZFJhdw?oc=5"
         },
         {
           "title": "荷甲：费耶诺德vs特温特预测分析 韦霍斯特停赛添变数 - 球迷屋",
@@ -4517,6 +4500,22 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1Pejd4U0RUUF9RTEtRLV9CZXVETmxJM3JWWVhjc3prZnhIaHZhX2lOZlFxY2JHRkFRVGlnMUE5aklldWdNbFRxM0YtM1FBWGFzRmU1SA?oc=5"
+        },
+        {
+          "title": "特温特迎战阿拉木图凯拉特，罗斯伤缺皮亚察首发 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9jcktfRzlXeGFpV2JKNUVxeHdOcy1mYXBoQUIzUUdCQlJNTDlIOU5yZUl5UklWdTZ1djFvX2lZbGE4Z1JscVU4LWo3RFNRZw?oc=5"
+        },
+        {
+          "title": "特温特三将伤停至冬歇期，客战奥胡斯前减员_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9kZ2pMVlYyZUI3REs5NDBmeWtZcmlZYUxKM2tEcl81NnlDcURobHRpMGVSZ1oxdV93OWQtenhTcnpzUDhJU3BGdUhpWXJwZw?oc=5"
         },
         {
           "title": "周四002 特温特vs阿拉木图凯拉特伤停与预计首发：两队6人伤停名单汇总 - 懂球帝",
@@ -4546,6 +4545,14 @@
       },
       "activeInjuries": [],
       "breakingNews": [
+        {
+          "title": "特温特迎战阿拉木图凯拉特，罗斯伤缺皮亚察首发 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9jcktfRzlXeGFpV2JKNUVxeHdOcy1mYXBoQUIzUUdCQlJNTDlIOU5yZUl5UklWdTZ1djFvX2lZbGE4Z1JscVU4LWo3RFNRZw?oc=5"
+        },
         {
           "title": "周四002 特温特vs阿拉木图凯拉特伤停与预计首发：两队6人伤停名单汇总 - 懂球帝",
           "category": "伤病",
@@ -4742,14 +4749,6 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "埃辛目前担任北西兰助教，因代言非法投资平台被丹麦足协禁赛 - 企鹅体育",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9BdE9DRktCb3hkb3hWT2o5ZzFzQ2NJckFIck1DUWUyNURrRHI1dXFpWGxTUGM4QkVKblljT0xDQjRqWTg0VEZxTW9oaXdsR1QwSjFwSVFOVnc?oc=5"
-        },
-        {
           "title": "帕纳辛奈科斯多人缺阵 客战北西兰_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
@@ -4877,20 +4876,20 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "莫耶斯停赛，埃弗顿客战弗利特伍德冲半决赛_足球新闻 - 懂球帝",
-          "category": "停赛",
+          "title": "埃弗顿助教：迪布林越来越自信，诺高缺阵弗利特伍德_足球新闻 - 懂球帝",
+          "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1DYmdvYllaUHpJLW5qVHBjRXdxZDVIbU8wM2d2TVFaV3cwWldXLVJIcGplZVpCeGlfV1IxRVYwRlp5ODdTUXE4RDVqRUxqUQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8xbWJjVDh2TzJhY19RWHJxYWtETzVZcnBuVG81S3ZEUVlZeUdrcE15NmZENlNZbkota1hFOHVCUUM4cUs1a2xmTzZweFRUdw?oc=5"
         },
         {
-          "title": "莫耶斯停赛，欧文代埃弗顿出席发布会_足球新闻 - 懂球帝",
-          "category": "停赛",
+          "title": "埃弗顿中场失衡，诺尔高伤缺，1比2负布莱顿_足球新闻 - 懂球帝",
+          "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE05TzlkVFF6Z0g5SDFNYnlFVlh2c0poSjVUSkdrZ19TR3NteUZuRk1wQkQxOXc4U0NKY25HSmZKWWp0SzRYeWZGSGpkM2JlUQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE4wVGx5ZjVWTG4xQXRmMTFMSnBocFhZQ1lrMWNSYVpwWFpBN0ljRjd2a1E3QXRyUWw0V2xFc1gwS2VSZF9YMllkRWI0Y1hNZw?oc=5"
         }
       ],
       "history365d": []
@@ -4929,20 +4928,12 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE4wVGx5ZjVWTG4xQXRmMTFMSnBocFhZQ1lrMWNSYVpwWFpBN0ljRjd2a1E3QXRyUWw0V2xFc1gwS2VSZF9YMllkRWI0Y1hNZw?oc=5"
         },
         {
-          "title": "莫耶斯停赛，欧文代埃弗顿出席发布会_足球新闻 - 懂球帝",
-          "category": "停赛",
+          "title": "布莱顿主场迎战埃弗顿，三笘薰等多人伤缺_足球新闻 - 懂球帝",
+          "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE05TzlkVFF6Z0g5SDFNYnlFVlh2c0poSjVUSkdrZ19TR3NteUZuRk1wQkQxOXc4U0NKY25HSmZKWWp0SzRYeWZGSGpkM2JlUQ?oc=5"
-        },
-        {
-          "title": "穆里略染黄停赛埃弗顿，可出战曼联_足球新闻 - 懂球帝",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1wQ0R0MXpGdmRzQXhTdWlNQlN4UHNnTnlkNGo2eE5CTTE1QmJEczZrNFhZQk5OX3pFQkt5bTgxZmhYZXU0OGY1ZEV6azhaUQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBVcmdBbjBkMUx5Z0tRc0dxQlVIdkoxal9PQVZlaTA4TWVrMExvNjJOMDlUNEhnQ0c5M3RuSXpTaGNtanl3NkFhQWROdHMtUQ?oc=5"
         }
       ],
       "history365d": []
@@ -4957,14 +4948,6 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "克鲁塞罗月底集结备战，8名停赛球员首秀要等到第5轮 - 腾讯新闻",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE14d0l2T2dzcDhNbk1PYU1XSGZSRXRkRGY1WHhVdkNnNnlTU2R0SmtrSlZxWWw5eXRaRVcweGhtVlJnel82bzB2MU5KNm1kOFBmdk93N3Z3?oc=5"
-        },
-        {
           "title": "肯尼迪伤缺仍以14球夺弗鲁米嫩塞队内金靴，球队锋线占比巴甲最高 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
@@ -4973,20 +4956,20 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1WYVFnb0pGT2ZoclhrdEFabGM1Uld3V0hxY3NmcmMzcVVZMGtXdnNnQnhtOTdpTmxEaV9HTW9GVHNOT0Y0RDVPajFjNDZfZWk1dDBFVDZMV09nWG8?oc=5"
         },
         {
+          "title": "克鲁塞罗月底集结备战，8名停赛球员首秀要等到第5轮 - 腾讯新闻",
+          "category": "停赛",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE14d0l2T2dzcDhNbk1PYU1XSGZSRXRkRGY1WHhVdkNnNnlTU2R0SmtrSlZxWWw5eXRaRVcweGhtVlJnel82bzB2MU5KNm1kOFBmdk93N3Z3?oc=5"
+        },
+        {
           "title": "9月12日：突发！斯诺克少见一幕，40岁名将连退6站赛事，世界台联官方回应 - 搜狐网",
           "category": "换帅/更衣室突发",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5Kck0xWFE0T0UzU3kyZ3Q2M3hJRDBKRF8zY3BkLWd4YTZRVkVZZW1MdHI4cFFUeFktQktqb3h6Q3dYU0s0ZW9zYTl5ZGlidk85aWF3?oc=5"
-        },
-        {
-          "title": "突发插曲！2026斯诺克世锦赛决赛遭抗议者闯入中断，BBC公开致歉 - Sina Sports",
-          "category": "换帅/更衣室突发",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5wUEhkUGlqcGVFejJoeGh0aldJWXlnb2JRSWNiLWZGN1R4VDdWOUdJOXZyRVNSMWdDNXZGZ2hieU8xdmFkLUZTZzRGXzFza3FFeHdCdFY0dFNNRlhwTHFtbTJ2U1FoTWdubDIyeHNndzFDVHhSRUlJ?oc=5"
         },
         {
           "title": "希克与菲尔克鲁格争夺德甲金靴 凯恩伤缺_足球新闻 - 懂球帝",
@@ -5066,14 +5049,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5UV1ZhOWZDbjVVZldjSWR6MF9mS0hMeTdoV0hqc2J0Z2ZQT3RJeGRGNkE1MDJQS3NRLTM5Nmhudkt1dDhRTGk4dVYwU2Fla3RzdXNNT3FSN2EwaHUtZ3c?oc=5"
-        },
-        {
-          "title": "古德温：泰特停赛，邓迪联仅一处调整_足球新闻 - 懂球帝",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8tNk9DQ0ZsT2huNkJKUWcxWGJQbWtXYmIzWlIycnpKNGZTaUJEZnJZV3BzamIzWmUxQzNTQnV4WWl4YmVqMlRlTXlTNjlRQQ?oc=5"
         },
         {
           "title": "贝蒂斯主场迎战桑坦德竞技，洛塞尔索伤缺_足球新闻 - 懂球帝",
@@ -5202,20 +5177,20 @@
       "activeInjuries": [],
       "breakingNews": [
         {
+          "title": "葡媒：班巴伤缺十个月后复出，在吉尔维森特U23找状态 - 手机网易网",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1UYlYtU0hOcjgtenJyUHg0M2dSaHMtM29LeTdXcFJuY1FwWnphTXJzVnNZNEd5QTFFZUo2WTdiZTNHR0lNSlJXU3RVWEhKQ0NyaXF2RklfWXhFSnVZNWVvUktn?oc=5"
+        },
+        {
           "title": "平托停赛次战仍缺席 助教蒙特罗再掌指挥席_足球新闻 - 懂球帝",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8tZDBMU1I5WkJzNG4wNmlRQW9KMllrbnpEd1dBdTJsdURsc2NOV2ZrWGZDbkNMZ3hiZWxJZ21rR25ZVkNRV2pHWnBvXzVSQQ?oc=5"
-        },
-        {
-          "title": "阿马多拉之星迎战吉尔维森特前，贝尼平托双双停赛_足球新闻 - 懂球帝",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1mRVROOGNfT1pGMUgwUFlPRlNmS0ZIWHhQMWpIV2FJM3ZHZjNYeGlkSlg4clkwODVCSXIxVGNIWHVfd1ZlS0ZiOG1BeUtkZw?oc=5"
         }
       ],
       "history365d": []
@@ -5326,14 +5301,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQOFFqOXpmZ09KTE1uLWpURTJIUVVLdmRCUkNJMUFUNzBGdzFKQ3pnUzFtWjl4cHQ1Wi01WDV5N00xTU5BbEFvRFJ5NHI2azZld2JKdjhTNlNUeDJCdVBrVWo0cjVpMjVTV0FNazJBcVZFUGVKeXBIWHZ2ZWhQS3VVXzhYN0l2UXBTTXlwSWpQTjFkU0RFZXFYc1hNUHdrWWR6VVRQZ0ppbFp3N3pBR0F3TVpTRHpJcVFhQUZLTTJtS2daMVp1eVVyTWg2OUZxZ0NM?oc=5"
-        },
-        {
-          "title": "赫罗纳客战格拉纳达，希尔有望复出多人缺阵_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5Vb1VyNEtDQWtlUkgwcU9teHByVXIyMUdYczRsMHZaVnNrbUtnUUJDX2xNd0lKMUl6eGpYNWlhWS1Ga1hkc21XS25xOEp1Zw?oc=5"
         }
       ],
       "history365d": []
@@ -5354,14 +5321,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5GdS1DWFJiQWVLYkswTG5LOEJDMU5zLXJ6TkxvN2dWdDM1OUlKaXJXRTdxbUJEVEtEa3pMNHg1NGVadTNLdDFCQVpBb19wUQ?oc=5"
-        },
-        {
-          "title": "塔朱联队球员瓦尔迪吉伤缺两周_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1CcVc5aGN4NHpCbWt0WndNVS1hN0F3cmhEZWVOX1FabWM3R1p4MklGZ1J0RWplYVAxMHVydXRJZ0FLX3l5SXN4TVJkN0xBQQ?oc=5"
         }
       ],
       "history365d": []
@@ -5375,14 +5334,6 @@
       },
       "activeInjuries": [],
       "breakingNews": [
-        {
-          "title": "意丙B组拉文纳主场迎格罗塞托 双方伤停出炉_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9tTEFNUnBSZGQxeHBhYXRDREdBX1dnTUVoYjUtMzRCTkgzYlloV1B3WTdkTWZ0TVpPUk11VGJrcENfZHMzUWI0X2x4OFM0Zw?oc=5"
-        },
         {
           "title": "前重庆外援“贾老练”服禁药被禁赛四年，因爱泡吧被多支球队放弃 - Sohu",
           "category": "停赛",
@@ -5418,6 +5369,14 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1tN1dlNDA3eXlBYWstVm1hZjI3c2xLTVlIS1dVLTZWMDJkUGd0WnViLTdsNWFDam5NbVJGaG9mMHJyWFhPSmVKZDVRc0ltb0pRemZVOTJNekY?oc=5"
+        },
+        {
+          "title": "奥林匹亚科斯客战帕纳辛奈科斯，贝兹恩科夫伤缺德比_篮球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFB5LVpYaUVIOFJJSWR0cUNSSXJzaTlYN3ROUjg5RGR1RXAxa0dmR1BGQjV3Y3QwY3lCcndsZ05xRGExckxHZEVqNThrNjliZw?oc=5"
         }
       ],
       "history365d": []
@@ -5438,6 +5397,22 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1HQjZleE42cnZNSkhGS0hFa1lnbjJhMXN5NkNuUHpaSVpUd3dKNWdyWk1iZ1VSRWM1QWlrOGtKUHdMU2FRaUxYOWJmS2U3dw?oc=5"
+        },
+        {
+          "title": "理查兹小腿拉伤，加雷和坎德韦雷回归阿里斯训练_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBZX1lLVndMekpHaUdsN0FHQWJhRHVEUVUxUTZnd25wTzA2ME9MbmlZeGQzVlgxTzJuSkZCdzhRUnF4ODBoYVliNTQ3RHo5UQ?oc=5"
+        },
+        {
+          "title": "阿里斯客战德托纳，莫科卡复出三人伤缺_篮球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBtWldqT1lhbGVQX2hVdFQ1WnR1ZFh4bURzUnRSM3BGdVA2QnN2bGxEcTBsempLLUhxWEsyY052RjN4UFA1bmhTMXhhWTZOZw?oc=5"
         }
       ],
       "history365d": []
@@ -5451,22 +5426,6 @@
       },
       "activeInjuries": [],
       "breakingNews": [
-        {
-          "title": "切尔西双伤号缺阵考文垂，阿隆索：节后才复出 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iME5heGRLRzR3Z3IyNnBJNFRUZlJDVklpV1FWRmF0YW5wVlB0M2NXQzNhdk5IZmVCR2pNczZfR0wzVjloVmZvT3NKTW9NUQ?oc=5"
-        },
-        {
-          "title": "西班牙U17 vs 意大利U17 几点开始？在哪看直播？近况与伤停速答 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1pcjVwaXkyWHJwVENveEVfa2xkRWxIUHI1VXYwY1dKTzhMSjdCUlcxR1JvSlFUc2FzR0ZnNDRlNXVUTTRySmc5RUgxb0FpbVdla01SRWdxaw?oc=5"
-        },
         {
           "title": "维尼修斯失宠时间线：从停赛四场到替补席 - 懂球帝",
           "category": "停赛",
@@ -5484,20 +5443,28 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE15OG1KRDE5WUtWNHNVQjQ3NHk5NE5LS2wwRG1lRGtScnlBaE1KQUpJOG9mUlZ5a2ZBNXEwRGxEZTFDZXk3M3ZWYl92VEhkQ1llankyZko4VmlrUGM?oc=5"
         },
         {
-          "title": "巴埃纳伤停至2027年，李刚仁迎来机会 - 懂球帝",
+          "title": "西班牙U17 vs 意大利U17 几点开始？在哪看直播？近况与伤停速答 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5yNTc0NVp4ZlZEa0lwUEVTWHhTc01qSFNxNEtnSGJrNHExVkdXY1otRkcwWXZHSjd1R1NxYVpHdzFORzZEanVNSTQ2dExFUQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1pcjVwaXkyWHJwVENveEVfa2xkRWxIUHI1VXYwY1dKTzhMSjdCUlcxR1JvSlFUc2FzR0ZnNDRlNXVUTTRySmc5RUgxb0FpbVdla01SRWdxaw?oc=5"
         },
         {
-          "title": "恰卡尔忧奥西姆亨伤缺时间超预期_足球新闻 - 懂球帝",
+          "title": "周一004 赫尔城vs托特纳姆热刺伤停与预计首发：两队9人伤停名单汇总 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA0QXF3cGwzOGhud2NTOG01TkZOcWVuNkR6TGx0cHNpQVc3aS1mdGFyVDBaSWpwYkFMbWFXRWR4SzBTMlBFM1hxS1dtVWt2dw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1DNUVPNmhvaFZIOHJyYTc2Q3lDcl84Mm5FU3lqLWU4WXhEbWh3Q2ptdTdVME1DWU10N3p0YU5DOTJ1Q19fYTgyUkhTejZ4MFBkSU9VX3BKZw?oc=5"
+        },
+        {
+          "title": "Goal：尤文若赛季末换帅，西蒙尼-因扎吉是候选人之一 - 懂球帝",
+          "category": "换帅/更衣室突发",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBDRE5UdS1mZFZ4UXo1QVdTRGFYdHlPUUFZRURXNVdyQmU3a196eFVrd2ZucEZrM3k4c2tpS2V3R1BCS1NIRkNnNUpHMDZTNUlsNHBkZUp6cw?oc=5"
         }
       ],
       "history365d": []
@@ -5564,14 +5531,6 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "莱万特主场迎战阿拉维斯，双方伤停一览_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBJT1FFVW9vYkdRbGZPaTgyMmVDZy1ZMXdpQWIwTGdiSklkdXRuWHEwSzdLTnNxSUUwbUVBMnBPV2RDM0lBSVpnTENZNDlQZw?oc=5"
-        },
-        {
           "title": "阿拉维斯不敌莱万特，西韦拉染红将停赛_足球新闻 - 懂球帝",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
@@ -5580,20 +5539,28 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA0c0dxYzI0a2dqaWRlNUtWT0dUWklvbzlRS1JaNGtyUVNGZWZyM21lOENUOGpTV2xjUE02OTFOQzBoVURjZ3huSVM0UVJsQQ?oc=5"
         },
         {
+          "title": "玛莎拉蒂换帅：前法拉利高管接掌，Levante指导价86.68万起 - 汽车之家",
+          "category": "换帅/更衣室突发",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE56UHlxNVVYR21vVXRKWlA1aFpFcC1hR1h1TVlYamdKbWFmcVI5c09oWHFQRU1CM3VWNlRBTnRSNG5laWlRcUJ5SDN3R2kyQ1pGWmpZV2V5QkV3X2lQT3c?oc=5"
+        },
+        {
+          "title": "莱万特主场迎战阿拉维斯，双方伤停一览_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBJT1FFVW9vYkdRbGZPaTgyMmVDZy1ZMXdpQWIwTGdiSklkdXRuWHEwSzdLTnNxSUUwbUVBMnBPV2RDM0lBSVpnTENZNDlQZw?oc=5"
+        },
+        {
           "title": "周六006 莱万特vs阿拉维斯伤停与预计首发：两队5人伤停名单汇总 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9OU3FQX1B6QTJtQmI1SDF0b0lucnRWR2tPQmxSZ2l5N0Nqc0FuOEpVcUxydGRwX1huWlAzUFhoMmpJR2Z6M1V3YS1USU50MHZqeWRUbC1ZSQ?oc=5"
-        },
-        {
-          "title": "莱万特助教伊博拉辱骂裁判被红牌罚下_足球新闻 - 懂球帝",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA2OUFHcURRWktDWWtEeFIxenRlVWpYTmp5OHNzNnpldF9WZm5lc3BVOWpDZFh6SU9xajhheEhNdXpiZm4yenlnUm5tLUpvdw?oc=5"
         }
       ],
       "history365d": []
@@ -5708,12 +5675,12 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "法尔克：阿姆帕杜停赛，利兹联英超客战维拉恐缺五将 - 网易新闻客户端",
+          "title": "利兹联队长阿姆帕杜染黄停赛，将无缘节礼日客战维拉 - 腾讯新闻",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFA3dWlUWjBhaXV5YmpZWGlyZjF4b2pFTnBnaTNuQndKRGhfN0Y2dTNHUGRTVFlJVnBnOTA0eHdCRmc3bnluUnhaVlpLakx0d0xJWnEtWDJXRFluZTk1?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE4zaU9wMlU5dUNGQlNqdnZHSFlXSGM1QndKRVk5WFlVNmx0R0ZTN29ReU54UENpOS1ndHBzMTVvaWtNOWp5S3FBa21rckVwWjhkUE5ZNlVR?oc=5"
         },
         {
           "title": "利兹联第七迎战富勒姆，阿伦森骨折手术缺席约三个月 - 懂球帝",
@@ -5724,28 +5691,12 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFB6WnlsbGJmSFpBX3lURTFaYjZoSWVaVENhb25VTWtNWVhSUWpCRmVVaFA4YnpTZ1dncjZQV3hDVzVBaWdVM1NLdzBJSXJxZw?oc=5"
         },
         {
-          "title": "利兹联队长阿姆帕杜染黄停赛，将无缘节礼日客战维拉 - 腾讯新闻",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE4zaU9wMlU5dUNGQlNqdnZHSFlXSGM1QndKRVk5WFlVNmx0R0ZTN29ReU54UENpOS1ndHBzMTVvaWtNOWp5S3FBa21rckVwWjhkUE5ZNlVR?oc=5"
-        },
-        {
           "title": "法尔克：阿姆帕杜停赛，利兹联英超客战维拉恐缺五将 - 手机网易网",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9Fc2JteHR6bkpTWlZ6VVZURjdyMFR2eTJxV3Bmb1JndmJsXzlPdS1wNklTYV9MQlJsMnViVjRUU05BaVBlb2kxbU5YbUZoRXVsRk8yelhleUhXdlZQZERXM3Z3?oc=5"
-        },
-        {
-          "title": "利兹联客战利物浦前，奥卡福伤停三周阿伦森骨折缺阵_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBuWUl4c2VpVFBFNHJVZkVyV2M2THVhUTBlSkxFVGM0Zm1TWUtaZUJtMFZGNWtzV0FscXdFVUJCMV94VmdFZzNNUlJBYXZhZw?oc=5"
         },
         {
           "title": "周六012 利物浦vs利兹联伤停与预计首发：两队9人伤停名单汇总 - 懂球帝",
@@ -5756,12 +5707,12 @@
           "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE96Z1I3TXFCVmo0Z19BemVrMGhGbWp2aE56bnFzdWsxZlRpZXlseUZrMDBLUGRyT00taGZ4UG4yaV9CWVpVazBDRFBxS1pjYkRhc25oMG43Yw?oc=5"
         },
         {
-          "title": "法尔克确认利兹联两将伤缺，客战利物浦奥卡福阿伦森无缘_足球新闻 - 懂球帝",
+          "title": "利兹联客战利物浦前，奥卡福伤停三周阿伦森骨折缺阵_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1xTTVmNjlYNXJEeDFrZXdYdm1PNHN5ck90TkJock42QnZFSkxlTzN6R1VKX184UWJzTXRSUnFELUhfUWQ5TzBYY2RXSFV6Zw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBuWUl4c2VpVFBFNHJVZkVyV2M2THVhUTBlSkxFVGM0Zm1TWUtaZUJtMFZGNWtzV0FscXdFVUJCMV94VmdFZzNNUlJBYXZhZw?oc=5"
         },
         {
           "title": "利兹联客战利物浦前多人伤缺，巴霍亚随队出征_足球新闻 - 懂球帝",
@@ -5772,20 +5723,36 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1lTUFEdDE1cWxDVW9HNUU1VHB0NFJnakwycFo4SjBXVjBvTU5idXpnc0FTYWN1QzQ5QXh3OWF4eG9CckNTWnFYeGJIamZmUQ?oc=5"
         },
         {
-          "title": "利物浦迎战利兹联前，范戴克伤缺训练格拉文贝赫继续缺席_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5PVGRDeWZyUUJ1ZE9COVJuMW1QazFza1hrODZDSkViUDBWMnlzUnl5UnJZV2lDZ3dSb3o4T21sNVZIRWVCT0NQYm1OS1N3UQ?oc=5"
-        },
-        {
           "title": "利物浦主场迎战利兹联，主队多人伤停盼止颓_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5DQkV3bUg4bGthYU1vdjhmYkI4d01JM252elJ6RUFidjJkcENaU243RFB4Nm5NRnFNTGk1U1ZXQ1Btc1Rud0hOYzVIRC1mdw?oc=5"
+        },
+        {
+          "title": "法尔克确认利兹联两将伤缺，客战利物浦奥卡福阿伦森无缘_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1xTTVmNjlYNXJEeDFrZXdYdm1PNHN5ck90TkJock42QnZFSkxlTzN6R1VKX184UWJzTXRSUnFELUhfUWQ5TzBYY2RXSFV6Zw?oc=5"
+        },
+        {
+          "title": "利兹联两将伤缺，客场挑战利物浦_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA4TDhqOUlTdFR6amhPQUstd2kzc1liRWd6ZmdheHA5dUJOS3VWWjFkZlBIbkd4WG1rTW94cXBaakFIcnNZSjRpdi1tUXZ1dw?oc=5"
+        },
+        {
+          "title": "范戴克膝伤缺训 利物浦对利兹联存疑_足球新闻 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFB5QlFSdE13REI4OEs5Yi13Q3lZeXE1WFpWWGRZOHpYc09nNmlodEEwNkNnT2xvbWlVREc5Q2U4SlRtTUpVZlYxSzhEcEJQZw?oc=5"
         }
       ],
       "history365d": []
@@ -5800,20 +5767,28 @@
       "activeInjuries": [],
       "breakingNews": [
         {
+          "title": "[流言板]曼晚：曼联获重大利好，下轮踢桑德兰扎卡、布罗贝伊将伤缺 - 虎扑",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBDeGFhUkNaemJ0S3JIOFFtTURrYmFnekhCNG9rd0RFeUZsbm1mM0NhV1dMcjlsc2dJYVROaVNmcGZTWWg3YWRuRkdVbw?oc=5"
+        },
+        {
+          "title": "十人伤缺加赛程连轴 桑德兰下半场硬扛反扑 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1lRkZKd1k3NkN3dm8xTk1QT0FPeUdFdjBoSmtPRDZXRGFUcFBDa05XcFBLQmRsRnYzbkkxT0l4aUZpQUlHbVJqeF9SS1drQQ?oc=5"
+        },
+        {
           "title": "英超前瞻：桑德兰核心射手伤缺，布莱顿多位主力球员集体复出 - 企鹅体育",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YdlQtWHA1Vk1pOUhoTW5HeWNFdnlXOFEwOVYzSXVIbVRvSHhCaFlMbmtjbkZMVkJBMXNEM1VZb1o0Tk5DMHhQSU1zRmRsZGM2Zy1pbXVkUjk2QWU3Q2hCLQ?oc=5"
-        },
-        {
-          "title": "英超前瞻：桑德兰七人伤缺 森林仅两将缺席_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9LOXhCLXp5UUI3cEtzZnZfZVZKQzFkZGhZVFJva0pwTzNXS0RSOVZRclA4Nzd2NXdJTzFNSmJmN3M3NmZFX1RWYUJUUlBKZw?oc=5"
         },
         {
           "title": "179期足彩伤停:尤文穆阿尼停赛 桑德兰失多名主力 - Sina Sports",
@@ -5832,12 +5807,12 @@
           "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5yNExfM0hJTEZDZ20xalFLY1VyMEpBb1BtcW9tX3g1QTU3eE00TlhuVk9KejZlTW9ONzhzOFZVUE1wbGdVNFRid2lWeU81M3lMZnpaOU1OOEp6V0doa0pKV3E3NVk4N01ZTzBDdlFtckZZUU5ma1E?oc=5"
         },
         {
-          "title": "桑德兰客战水晶宫前，萨迪基有望复出塔尔比伊西多尔伤缺_足球新闻 - 懂球帝",
+          "title": "英超前瞻：桑德兰七人伤缺 森林仅两将缺席_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE15Y1d5Y0NkVlZKQUdVa1BYZDJnWFRKcU00dkZEN0NvOERVQV9oV1NBS3FVSlhvU0F1cVdOOXh6WGI3enZiMkM4anlVYmJBZw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9LOXhCLXp5UUI3cEtzZnZfZVZKQzFkZGhZVFJva0pwTzNXS0RSOVZRclA4Nzd2NXdJTzFNSmJmN3M3NmZFX1RWYUJUUlBKZw?oc=5"
         },
         {
           "title": "埃弗顿遭遇停赛打击，詹姆斯-加纳累积黄牌将缺战桑德兰 - QQ News",
@@ -5848,20 +5823,12 @@
           "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE8tbXpZQl9yZElFMC1OMy1KbnE3MEgtNzJRNVZQeE02U1h2UnF6WnhXdDA0U0FxQVJSWC1Td2lpQ3g1d3ZXM2VoRkFacWtCRzBWV3BfbENn?oc=5"
         },
         {
-          "title": "米兰欧联杯主场迎战桑德兰，多名主力伤缺_足球新闻 - 懂球帝",
+          "title": "桑德兰客战水晶宫前，萨迪基有望复出塔尔比伊西多尔伤缺_足球新闻 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBPaFJIbW5aTWsxQm5Na1oyMWlTVEdsSnZjNW8wVHJhWXhGYTE4X3d5a1R2LWIzS3pBSzV4M19scHl6RjNnaGJiMmlPOXdldw?oc=5"
-        },
-        {
-          "title": "米兰迎战桑德兰前，七人伤停阿莫林靠轮换应对_足球新闻 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFAwZk5sNmxYeUMzSHdVbHFwcVRPVkFZREZzVU1Sc0E2QTVKdHZkM2tPRWlrZGR2ZjJPZ0pSZnd1LW1NTm9YU1diZVY2d2ZQZw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE15Y1d5Y0NkVlZKQUdVa1BYZDJnWFRKcU00dkZEN0NvOERVQV9oV1NBS3FVSlhvU0F1cVdOOXh6WGI3enZiMkM4anlVYmJBZw?oc=5"
         }
       ],
       "history365d": []
@@ -5875,17 +5842,17 @@
       },
       "activeInjuries": [
         {
-          "player": "Xavi Simons",
-          "type": "伤病",
-          "detail": "Cruciate Ligament Tear（已缺阵30场），预计2027-02-20复出",
-          "date": "2026-04-25",
-          "source": "Sportmonks"
-        },
-        {
           "player": "Savinho",
           "type": "伤病",
           "detail": "Calf Injury（已缺阵5场），预计2027-01-31复出",
           "date": "2026-11-27",
+          "source": "Sportmonks"
+        },
+        {
+          "player": "Xavi Simons",
+          "type": "伤病",
+          "detail": "Cruciate Ligament Tear（已缺阵30场），预计2027-02-20复出",
+          "date": "2026-04-25",
           "source": "Sportmonks"
         },
         {
@@ -5920,14 +5887,6 @@
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
           "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPbnZ0ZmdXUTNZY3Bqcm9aQTdQdjhoYV94SkF6OUdKOWNhSk9lYkw5M1gxazlIR1g4U0p2dDZhNjF5azQxMW1VTXphUHdCc0VjX2E4b1kzYXVNT2NSY3l3Z0dhRVF3SmNuRzRYbTJRbkN2Vi1vWGlRcktUWnBDd3B6WDVXNml4RzdCdkFsaTduNlNMMzdp0gGaAUFVX3lxTE1jTEhDeWhSTWgzb3hyLXFVNW50Z0FsUlBGeEViN1dYWGRheW5SWGlVLWRhRWpSU3ZYVmthWi1ITmQxRldEZXQ0SC1kOGJ1N0pVbk9kUnRzLXBoLTcyeVBObnFmZlRUbmxIek9NR2NhTHdOWXc1X1JSb1pDUlZTUEk5b1c4RzE4SklRQmVmTV9IOFZUTkN5d2ZRU1E?oc=5"
-        },
-        {
-          "title": "Andoni Iraola gives Virgil van Dijk injury update ahead of Tottenham Hotspur visit - Yahoo Sports",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPaW15OXlyWUxKVmxzTl94cG8yOXJiT0pjbTUzVDBjMjZhaEctN0FVc19RWWtmalhkTFVDcm55dzRlSkFvSG02MGlBNWd5eFVwaWNveVZxMnFTcUpCNHRTa3ptOHJaWlBMNWFadndNaDE0dkFZdmpSS3ZmVkFOY2FrVnpYWkhldl9Eb21ka0pYRQ?oc=5"
         },
         {
           "title": "Double Tottenham Hotspur injury boost ahead of Leeds United clash as pair set for Elland Road return - Yorkshire Evening Post",
@@ -5970,12 +5929,20 @@
           "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQMmZURElHRF9qbFBHTzNqQkt4c0Z0UXNzaDJlbndSbDJJT094Qmh0UDA3ZEV2QzA0R1VHbjkyUThLVTQ3Q1M1Smp1OXpiS1hTNGFuWDlzSEZFb2xTLWVZcWN2V3VRS2pDQzV3N3NhbVhSSGtGS3pQRTRUX0hDb1VjZXNGLU93X0ZELWlEcWtHanNyUHczZHBCUks4RVFrOHdBTXhRY3BIaUtvdGVINkllajlJTjh0YnVaLTM4eTRLZjRXU2hmR2tkU0Z1aDFOal9zcGtUMG9DNEh3Sjdid2h0ZWVNNTVERENSM2hfZEVoUmc?oc=5"
         },
         {
-          "title": "Roberto's update on Tosin's injury at Hull - Tottenham Hotspur",
+          "title": "伤缺243天，热刺中场哈维-西蒙斯已恢复有球训练 - 懂球帝",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQbDV3OVJ3cE8wOGNTcHZLRkp4R3d2eGlxWWdOWF9sY01XaExreEp5clRZTkVpWnZVRHhlZHpOMGFiOHl0N044RDRVRDlNRXZneGwyNXRuMHFRMHVIMkh2bFdCSTVieE5JeUljTUhSWWE3aG9vTDdGeHhkTzBZakdPdV9oMEsxYml1Q1cyTlRybw?oc=5"
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5mZ2NtMFc0bWhKRGctTERPcWhyRU9sZ1RZR0htclNGcUc5Vm1PaHZsNmQ2S2RZT2RLd2VTRzBfeFY5SW9UenNrOVlKN1NNYTY5NGl2Nm1qMVBGMG8?oc=5"
+        },
+        {
+          "title": "热刺5将伤缺战伯恩茅斯，穆德里克归期未定 - 腾讯新闻",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE8xekMwTTMzbWdqU084OUtYaHdYV2ZGYWhFZDdMYUFVZlhibmdZcW4zX3RMRE5sVWFXYUNNYzhSdEY3UnlrU3AzTkJDVElLSE13b0s0R1JR?oc=5"
         }
       ],
       "history365d": [
@@ -6050,6 +6017,20 @@
           "source": "国际权威索引"
         },
         {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "伤缺243天，热刺中场哈维-西蒙斯已恢复有球训练 - 懂球帝",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "中文资讯索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "热刺5将伤缺战伯恩茅斯，穆德里克归期未定 - 腾讯新闻",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "中文资讯索引"
+        },
+        {
           "date": "2026-11-27",
           "category": "伤病",
           "summary": "Savinho：Calf Injury（已缺阵5场），预计2027-01-31复出",
@@ -6082,20 +6063,20 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "伯恩茅斯客战热刺前，罗泽确认仅两人缺阵 - 懂球帝",
+          "title": "热刺5将伤缺战伯恩茅斯，穆德里克归期未定 - 腾讯新闻",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5DSDZkMDhiMFBXMWh3a0h4SFNEaFZudW94bFhOQlhuaHVIbEctN0ZmY0xqeHBsNWI1ZGJHMVUxcHVTMUxrVHdFMDNPUWxCZw?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE8xekMwTTMzbWdqU084OUtYaHdYV2ZGYWhFZDdMYUFVZlhibmdZcW4zX3RMRE5sVWFXYUNNYzhSdEY3UnlrU3AzTkJDVElLSE13b0s0R1JR?oc=5"
         },
         {
-          "title": "凯恩伤缺让英格兰锋线出现机会，热刺欲借势签下沃特金斯 - 懂球帝",
+          "title": "热刺5将伤缺战伯恩茅斯，穆德里克归期未定 - 懂球帝",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5icnQwUy15NWNWM0t4RVZ6T2h5ZEF1WkdheGdkWnZHY3UwcnYxRzBOVzRkYl9OVmtnWUpWWFdjcW42NXJYeG5WcGZEYVBvQQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE4zOENQU1l4U1g5NEc0a2VPaXNjSldNRFl4QlVYaEJxaldsSzhGZUV0aFlnQ1hyN0ZPMC1GcHA1VG4xeURITUNISGFQUzFobDE5Rkg1RGtJaw?oc=5"
         }
       ],
       "history365d": []
@@ -6140,14 +6121,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5MZUNSQjRadjM4V2ZMT28wRHFwU1ItaWZMdGtZWTZFb2Qtc2tVdHNMdXRIUU5xdGJvRTViTmdhMmdHbTFDSVE2ajFSamw4WlpmRGdPa0JB?oc=5"
-        },
-        {
-          "title": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - QQ News",
-          "category": "停赛",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5Td0dTT09aWEVZNDVISmkwZGFaNEZvNl9wRlRqYzVla0VCSmJMLUpDWUxmTVV3ZTdqOW5tbFhuRW5jVVFGRHFMQUxKMjRLdHp5aTF2am5R?oc=5"
         }
       ],
       "history365d": []
@@ -6170,7 +6143,7 @@
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5FeU5SaTNQVFpGOHB6SXdzeEt1M1ZfWXNkYzB4dkhFdWFYdGRSX1pHMVEzMjFWNEI3aVhhRHJXQTVxVHlHMElLVnlpbHdZQQ?oc=5"
         },
         {
-          "title": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - QQ News",
+          "title": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - news.qq.com",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
@@ -6190,20 +6163,20 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "ACL伤停一年后，莱奥尼随一线队训练有望节礼日复出 - 懂球帝",
-          "category": "伤病",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5HVFdNV295OU9kWjBuY1VYWXZuMEZFRkNNLWthTVdJMC1tU2hCQUx2eV9PVHpGUXRZLUo1N2ttSUFiM091Q1VkQ3pqUjZ2QQ?oc=5"
-        },
-        {
           "title": "英超黑马遭重创！7场7球神锋大腿受伤 预计伤停 5 周 - 腾讯新闻",
           "category": "伤病",
           "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBQUWhUa3RYUmlzSlM5R2JuNUp4R1Nxd1pXSVF0Rk1Cb1Ribm1JaF9YSTI3ZVZfWUZYdHpNb3Fvb01lT3VXemluRkJKMmJXbFlsRHljQWhR?oc=5"
+        },
+        {
+          "title": "ACL伤停一年后，莱奥尼随一线队训练有望节礼日复出 - 懂球帝",
+          "category": "伤病",
+          "confidence": "待核实（突发快讯）",
+          "publishedAt": "2026-12-24",
+          "source": "中文资讯索引",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5HVFdNV295OU9kWjBuY1VYWXZuMEZFRkNNLWthTVdJMC1tU2hCQUx2eV9PVHpGUXRZLUo1N2ttSUFiM091Q1VkQ3pqUjZ2QQ?oc=5"
         },
         {
           "title": "赫尔城主场迎战热刺，双方伤停名单公布_足球新闻 - 懂球帝",
@@ -6263,12 +6236,12 @@
           "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQWFpPUnZ4dk5lOU8xQng0amRva2VIWXRrTy1URzVSNndsRGtEc05oSFI2Nk5zak5rYmNOU0p5OEdndVc1NXUzOUtJT3N4dm1tMTRxZ0NjTHdlZVg0c0lrOHp2Mk4yS25CQW1ONUZGYWdtSm56OU9YZXE0dzdfVDZyc3pfdGs1YmR4ZWFpV0hBT3pxdGsycC1WYndDV1Y4QQ?oc=5"
         },
         {
-          "title": "Liverpool injury update: Virgil van Dijk, Ryan Gravenberch, Giovanni Leoni latest news and return dates - London Evening Standard",
+          "title": "Liverpool injury concern grows as Iraola issues Van Dijk update - London Evening Standard",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNZlAwSDhWMEpvdnVVLUxwVjkzNGxJdWtVUnVSWXJvYVJYcnhTd3UxYjBUcC1ia1lmdElyYjZsY01ibjRaUDJtY3RObWtKRzE2SlA3OWhqZ01PT3Q4ak0xM1NHV2lGM1VzMVhmUmVtX3NhSVFqVU5tSVBaa2FESHhtdEd2cndRSnBxdXJWQ3dhTG5QVmlEc2w2Z2g1Z2lyM1VhVEZhbDBZSUltOXVwZXl0QTlBb2hqejdldUtybUdOc3JvUFNfZ28yRTZkUVZtZ2s?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOX25BTkJtSk1pVkI4UmJHYkpaaTBIcXZkY0FaNzk1RFB2eERTNFJkRi1SXzRWcVYwZUdvS0l0dnFSVHFVVUlJWXBHcDlCc1gyYzlvQXFtSTZvYThaa3lBZHhfYnUwYnN6QkRXaDJsSE00cnVnTXFLLXFKbjg3SFkxZk5Ud0pYVHFTN1pKX3E3ekdfUl9FekUwNm9pR2NRR1VYTXRsc3pJQkxBWEto?oc=5"
         },
         {
           "title": "Virgil van Dijk injury update as Andoni Iraola admits Liverpool illness issues - Liverpool Echo",
@@ -6287,6 +6260,22 @@
           "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPVlAweXhvYWxvNVZiNzFRaUYzVDZkdUFmRTdKbWcxVFhtMExNbm1ueXhEYUJEbkJ6Y0dnaVFORWV3aXFFVFJMQ0gzS01jdG9rQ3djUF85NU5QQmdqQ2p1WGVGSHh4czZtalpqMkhjTndFTU1TWVQ1ZWhpWER5anBxMWJ0LVVWR00yQ2RtSNIBkgFBVV95cUxON0U4bkVtQmYtTWJUYmlwSWhjcmVPb21lT1N5UFc2VWc5OUNMT01teW1JRHktVjBONmx0U2FacG5JVHVJcFRVblduamktMEFsUFhXV2dZT2tNeGVPUnRZUkxfSm15bWUyek5RZlNHMWhudUtDMW5KRlJiNDZNazJVQkJkUWJzRi05cFZ4WjRFUHhNUQ?oc=5"
         },
         {
+          "title": "Hull have 7 players out vs. Liverpool: Top scorer injured & 2 more doubts - This Is Anfield",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPYzlRbWw1RDRFeWdicnVxeUFSeFoyLUR1R0FoZUZfYkJ2R29kS3lyZXhoZDkwQ2ZLS25vQTNuRFZDQkpkMFBSOUtmaXhfNy1FX2c5UDd3SFdCRWRYVmRqZkFELTh0eWM4MjYyZXM0TzI4SHpYQVdWX05PNS1GVkdwYQ?oc=5"
+        },
+        {
+          "title": "Araujo suspended for Liverpool's match at Hull - Premier League",
+          "category": "停赛",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPbHNjTThGZkdNVmsyOUkyTVZIc3FZNjRXZjZvTFJnRFkydzhWRnBQQlUtaDhaZW96ZlI0RjBjdW85TjViNWxMNEEteE9LSDRYOWxJZm9zdlEzOGMwelowZXllOTRrakRYd1hXZmx6ckdFb3ZBWEp5TTFQaXNfemdJbU1Zd2RTUDc5aFN4T2ROdzJjYlNMSUE?oc=5"
+        },
+        {
           "title": "Liverpool injury news: Giovanni Leoni return update provided by Andoni Iraola after Under-21s appearances - Sports Mole",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
@@ -6303,28 +6292,12 @@
           "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOQWEyOUZGMXY0eDh2RGVSRlh6SzhnT3dvQ3pjdkg5UEt5akFPdG4wZlZraHFENmdiNWI2ZFVlWmFjamlHOTlUZ1Zvb3V0Nnp1Mmd0b29QbVU4Z191aWlYQnN3ZC1pV3ZoZmo2Z3dkdzhydXpsWGlDQ2RqUlpnWTJSUzZRZjEwSlJURm5RX3pGN1pxTlB60gGaAUFVX3lxTE5OVVJuTGcxYTdEQ3psT0ZtYk84YmNRLTlGRHhMZloyUlZMbUZ3U3pQei1lNkFtVE5xQ2tQMmdQUXV4VS11UUM4MXl1djJ4TU54YXpTaHAydVFKS1pha0dsRXpuRUVpUW54bG4zVzFnUldhWlRWeWVENW1HdEhNY0VHY0xlNHdQZng5UTNIaWIwR0ZONTFNczhfNmc?oc=5"
         },
         {
-          "title": "Hull have 7 players out vs. Liverpool: Top scorer injured & 2 more doubts - This Is Anfield",
+          "title": "Liverpool injury update: Virgil van Dijk, Ryan Gravenberch, Giovanni Leoni latest news and return dates - London Evening Standard",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPYzlRbWw1RDRFeWdicnVxeUFSeFoyLUR1R0FoZUZfYkJ2R29kS3lyZXhoZDkwQ2ZLS25vQTNuRFZDQkpkMFBSOUtmaXhfNy1FX2c5UDd3SFdCRWRYVmRqZkFELTh0eWM4MjYyZXM0TzI4SHpYQVdWX05PNS1GVkdwYQ?oc=5"
-        },
-        {
-          "title": "Virgil van Dijk and Ryan Gravenberch injury update - Liverpool FC",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOT2VVV0xvNjk5YXRvVEJTNExZQmFOdU5HbV9lRFA0NHgyZTRyY2p6RW84T1p0TmJ2U1ZlRjF3Q2VnN3ZiZmhqNVVZMlNPdlpCVzM3NHZuU191dE5mX0RUeGNpd0Q3RVRhQ24tenFfWkhFb0pIRFgtYUt6YldrRUtJd0ctR0pweG9uNExz?oc=5"
-        },
-        {
-          "title": "Alan Shearer sends Hugo Ekitike Liverpool injury warning and explains Alexander Isak struggles - Liverpool Echo",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNdWpDdjEwUGsyM0owLXlCSzQtcTllSkktX1lzMFI5cjdzZ3kxeEluLTNOeGl2WFJNemRGNnBYY3YwamRLODBBUjlseGZ4Ull1TUZaNUFZbklQaGtTTk56UlZCMGJ6Qkx4NEo4N0JDRXEwZmxQbk1tMjBsN0IzLVpkOEt3VU1BTTZuRE10QkdjN0pmOHd2eW5CLTRveFJ0X0I1QmZz?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNZlAwSDhWMEpvdnVVLUxwVjkzNGxJdWtVUnVSWXJvYVJYcnhTd3UxYjBUcC1ia1lmdElyYjZsY01ibjRaUDJtY3RObWtKRzE2SlA3OWhqZ01PT3Q4ak0xM1NHV2lGM1VzMVhmUmVtX3NhSVFqVU5tSVBaa2FESHhtdEd2cndRSnBxdXJWQ3dhTG5QVmlEc2w2Z2g1Z2lyM1VhVEZhbDBZSUltOXVwZXl0QTlBb2hqejdldUtybUdOc3JvUFNfZ28yRTZkUVZtZ2s?oc=5"
         },
         {
           "title": "英媒：范戴克伤缺暴露利物浦防线隐患，米兰等队有意接手 - 懂球帝",
@@ -6407,6 +6380,20 @@
           "source": "中文资讯索引"
         },
         {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Liverpool injury concern grows as Iraola issues Van Dijk update - London Evening Standard",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "停赛",
+          "summary": "Araujo suspended for Liverpool's match at Hull - Premier League",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
           "date": "2026-12-06",
           "category": "伤病",
           "summary": "Virgil van Dijk：Inflammation In The Knee（已缺阵4场）",
@@ -6454,20 +6441,36 @@
           "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMFRKNXRkZE9UMzFLWFVaSkxiOEpYRmhQOG1QcVdJWG1uMkNVb2hVcjFUdFNoT3JobTdjc1FwVTlOSWtuWDU3VHV6Mm5KSkNJaHpRMUpXa283TXlqMWljbUdFOVJSTnNhNWhLTEF4TTVGOER5b0Z4RXMwQUNJZlNhT0x3RWFERHZuMnlHUEN5dkxnVHpMY1AzMXN2VS1aT21ET0dlb1pUUng4OHpENE9McnB5TVhldnJ5RGJ1ZWdB?oc=5"
         },
         {
-          "title": "Matthias Jaissle fears major Newcastle United injury blow in four-player update for Man City - Chronicle Live",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOeVZNNzcwUkhFTEV6V09aNU5TdkwwUmtVQ0FCT1BEdy1xTkxDVTdXd2NSWm1CUFVzZTZnU1otTkZfSWM3TmlGcEpmTWdhTFB6SFREanU3N3VjblZvOVV6b2xPcTRDekY1Y3hsM1AwMGN3UXFGS09PNDFrd1hBdVY2ZzNqUHhMSXp1WUlyNVhyVXZXR1ZhbktXaVZXUEtXWlhYYi1KY2h4Y1E3c1ZM0gGyAUFVX3lxTFBHLXg4M3l1RDB1Q0NBdVpONlE1THhDZy1LMnNRZGRfWEQzMDc3ZzBxcmQ2MGp4bmItTERaeW0wOFJYS3dPUUc3U19kSWxlZHFSaF9ZQ2VsT01DNGVNZEo2ZjRUcWNTWEthdUhVbjg1WVpFN2hxX2FsNVpZTTdtY2Z4OG0wTUtYcVczSTRsbzlWY2VUSlF1ZHU3WC1ZbXZRRFkwMmc4NFlNZjhHbXZZNHNnWHc?oc=5"
-        },
-        {
           "title": "Man City injury, suspension list and return dates vs. Newcastle United: Mateo Kovacic latest - Sports Mole",
           "category": "停赛",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
           "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOd0Yta01wUFRPWlNzQzJOVFl4dENJWkVGWFU0a2hiNjRSZWd4Qm80aXFPSGM5cWlvVGtzU2RqZnkzb3J6T1FROG8tbXZFaDEweUY2d01nNVZFMjQ1c2xVOG5hYUNQYTM4QU9ZUGVHQWxwR0xpNmRwelp2R2ZfYklFTGhrYTBUQVVHS2s4NUMzZ3lpdWNPcFNSZmZWczhBZTJpSjBjZ0xpdTFCVkhiX0pwX2VHMmhaZFBvWUhDOUZqSFlWcGpaNTZaUzdvVEhEb2FsNS15VlM4U2RRb21LQ3Y3bkhNX3V4Uk1LYWp3?oc=5"
+        },
+        {
+          "title": "Sean Steur omission explained as Newcastle United make 2027 decision Aladji Bamba - Chronicle Live",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNUXZFR2hZd2ZHVU0ycDM3UU5PTU4zcm9KVlAyWUQwdG5xQXdTUWUxYnlrbE5aajk2TDhOYmFsSlN1NlRkOUp6clhubmdNMkdDNkFrTkRqUDlhalJFLWNENE1NaXZvMHZTWF9HYmlaYUJvNjF0VDhmcm9ubDZXTEZPRlJjNFE4Z3lxVE54bm1fVjR2b1ZjWmd2eVNwSTRLRlBJRGZQazk0dzFiSm5CTlHSAbMBQVVfeXFMUHBDdjRTcGlWSVlOdnpoUlJJVWxBYzNPU1RSTlgzWW93QUN0UmRab09Zc0J2dkxJeUMteUU4TUlNeW0zcmxfcTJjNU9PSEd6TC1UNVN1bjc2UnQxaDM1WGROdmVvT3V3X2hGbnYwRmFTY1dDd0x6OGZ3ZVlCV0QtcDg5UUxKU0UyTWR5ci1ReUZ0dmludkxobHhJZHFQVkdvM212THc5ZmViUTRTR1EyRjF2czQ?oc=5"
+        },
+        {
+          "title": "Newcastle United vs Manchester City team news, injury updates - ESPN India",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOLTE5MWNnMDVuUnFWVjhQSGM2UHRVNzlhN2lLWVZtRXZsVktHTVM4bGNwQWFsRUNrZ1ZhZzBoQzFaQ2Z5WE1PRHRfbjZtNEhoSUk3WU9ET0VfSGpWdWRZRVVzQzA1Y25CMmFzUU9TT2hiLXJ3SzRjOEpZZ2duQXhwR0RTRVpqVnZNd0w1TEJMamJQUjctU2lBWXdSdVk2VVFNNHdlU2xtd2Uxb2trZ0E?oc=5"
+        },
+        {
+          "title": "Man City XI vs Newcastle: Confirmed team news, predicted lineup and injury latest for Premier League - London Evening Standard",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOQzBuSllwcTh5dUxsTkZfdHlOMlpKT3J5YV9hbklCc0dZZHVNOXA0MzBDY3d5Z3BzYWV5UF9xYnMwYXhJSWpxazQ0anlLellrY21Wb1BlX3ZEcXJyTVdzOEllQXlwTnNuMV9uUUMteEQzZGtFaW9qQjg2VVR1dXhmUndSc0ZyWkhIMzBUUFdLOGdTNlM4dnVhSmJZY0ZWQ3B3aWNDejJnaVJoRU9ZTGVoXzVKMFh6V3FSVVdPejFTN0Y0dDVXVjFCV3pwWG0xbEYtbjRHejhnMnFXRHI0ckEw?oc=5"
         },
         {
           "title": "Newcastle injury news: Dan Burn faces Manchester City race as Livramento ruled out - Dave.Sport",
@@ -6486,22 +6489,6 @@
           "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPdll4cWNlaHJHTXFvNmpqWFdMRnY1LTZldldPQmF6NzNsSW90RXc3bFZQQ2RDRjc3NFhTT184VHNIeXhYUkpzWVlQcXlJa1BvQzY4eU12ZmhvQ25palNhTWI3VTcxb2ZvRUwydEtMTVp2OEdrVjRWZzhDYmFRaE5YWUVMVzJOVmZ3ZFBXZHhkSUVBaDJQSTFCb3NB?oc=5"
         },
         {
-          "title": "Man City XI vs Newcastle: Confirmed team news, predicted lineup and injury latest for Premier League - London Evening Standard",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOQzBuSllwcTh5dUxsTkZfdHlOMlpKT3J5YV9hbklCc0dZZHVNOXA0MzBDY3d5Z3BzYWV5UF9xYnMwYXhJSWpxazQ0anlLellrY21Wb1BlX3ZEcXJyTVdzOEllQXlwTnNuMV9uUUMteEQzZGtFaW9qQjg2VVR1dXhmUndSc0ZyWkhIMzBUUFdLOGdTNlM4dnVhSmJZY0ZWQ3B3aWNDejJnaVJoRU9ZTGVoXzVKMFh6V3FSVVdPejFTN0Y0dDVXVjFCV3pwWG0xbEYtbjRHejhnMnFXRHI0ckEw?oc=5"
-        },
-        {
-          "title": "Newcastle United issue official Tino Livramento injury update - double blow for Matthias Jaissle - Shields Gazette",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQYl92dDFxQ0ZTV3UxUFgyOWhubnJGcUpNZ0RndjdwaWIwT3I4OHNqdGJGSUZRczIwdUNGQ2wzcU5LOHd5Y2NRXzhEZUZPUXI0ajQ2VW9qX1hjNU9wMEZJZ1BKckVsZE1KVlFfOEJLN0ZKazA3U0VJTF9zV2FfMC1CWklzUl9odlg1WkZyTnRoekV6R3lRYlV1UTdmQTBwQXE2bThka2t6UWNzWDBCV3J6eWk5eGNvUGxCRDY5M1JoTngwNkJPOVA0UFJabE4?oc=5"
-        },
-        {
           "title": "纽卡本季第三名停赛确认，雅各布-拉姆齐等3人临近停赛 - 凤凰网",
           "category": "停赛",
           "confidence": "高可信（已交叉佐证）",
@@ -6518,7 +6505,7 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9LTnNrUHhhR3QtTGJYejFXM1RjeEhDaEttOE84OXpjN1Z4cHFYWEd5MXpUWHQ0dUxMZnVnOEhBeEFKcWNVampmQ1RnMlpyMTZ3N1g4QXVUZnMwRWs?oc=5"
         },
         {
-          "title": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - QQ News",
+          "title": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - news.qq.com",
           "category": "停赛",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
@@ -6596,6 +6583,27 @@
           "summary": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - QQ News",
           "confidence": "高可信（已交叉佐证）",
           "source": "中文资讯索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Sean Steur omission explained as Newcastle United make 2027 decision Aladji Bamba - Chronicle Live",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Newcastle United vs Manchester City team news, injury updates - ESPN India",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "停赛",
+          "summary": "凯莱赫染红将停赛1场，缺席布伦特福德节礼日战伊普斯维奇 - news.qq.com",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "中文资讯索引"
         }
       ]
     },
@@ -6609,12 +6617,12 @@
       "activeInjuries": [],
       "breakingNews": [
         {
-          "title": "Official Newcastle United injury update made public ahead of this Manchester City match - The Mag",
+          "title": "Official Manchester City injury update made public ahead of this Newcastle United match - The Mag",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMFRKNXRkZE9UMzFLWFVaSkxiOEpYRmhQOG1QcVdJWG1uMkNVb2hVcjFUdFNoT3JobTdjc1FwVTlOSWtuWDU3VHV6Mm5KSkNJaHpRMUpXa283TXlqMWljbUdFOVJSTnNhNWhLTEF4TTVGOER5b0Z4RXMwQUNJZlNhT0x3RWFERHZuMnlHUEN5dkxnVHpMY1AzMXN2VS1aT21ET0dlb1pUUng4OHpENE9McnB5TVhldnJ5RGJ1ZWdB?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQSWJBWDNPNEVvR290bEItTElDQUJKNm53eXowbUY2RUQ1YkNGVy0wc3I1ckh4NjlSTzNNSkhobm05S0QtNnpaSi1XM3duVExpc0hUSnFBeHJHZU45UWVCTDdBeGxseXBJNjJVVE1QOElSQUhDUFJ6dThmdmRMU2JGZjFCV2o3dU5IX2xTdkJCazR3NTluYl9FRExyOA?oc=5"
         },
         {
           "title": "Newcastle injury news: Dan Burn faces Manchester City race as Livramento ruled out - Dave.Sport",
@@ -6625,20 +6633,12 @@
           "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBQLTQxbl9rbG53MllFaTg5VDdGLUxUaUZrSmRvbXpLUDE2OEVldGRGSkFHVVBGdm8zZHpOUXdEdUliSlhQeV9aN0dXQVB4b01KdXB4RjJ6QXhSN0NFMW1YV1R3YzZfbG5nNS0yUXozQ1ZLQQ?oc=5"
         },
         {
-          "title": "Man City vs. Newcastle tracker: Injury updates, prediction, storylines, and more - Man City Square",
+          "title": "Newcastle United vs Manchester City team news, injury updates - ESPN India",
           "category": "伤病",
           "confidence": "高可信（已交叉佐证）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPdll4cWNlaHJHTXFvNmpqWFdMRnY1LTZldldPQmF6NzNsSW90RXc3bFZQQ2RDRjc3NFhTT184VHNIeXhYUkpzWVlQcXlJa1BvQzY4eU12ZmhvQ25palNhTWI3VTcxb2ZvRUwydEtMTVp2OEdrVjRWZzhDYmFRaE5YWUVMVzJOVmZ3ZFBXZHhkSUVBaDJQSTFCb3NB?oc=5"
-        },
-        {
-          "title": "Two arrested following pursuit in city centre which saw cyclist injured - Greater Manchester Police",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
-          "publishedAt": "2026-12-24",
-          "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOVlFfblNxRDB3YzRKQWZ5RzFCRVFaa2JPNVJsRXprdU50VThXb3NRa2I3dXVuVVRNUC1kdXBpWnV5OWJnVkZNSzN4dXE2bjdlSExheEJ1UE50WENLdDEtQ0lUaGtIVFk3ZWRHZ2xYMV9pOE1mbUJETGpmWmlIeUpSVTktWHh4WVNhZS1aTThNeWlmd1A5LUNlY3V2UXltaXdueDRJS1d2QVNHYnkxQi10eU5nWEc4QVNoS2Nyd3RQbDVvcmpnMndGQW9Ub0UzY1JNSzJYaFllaWJGbkRkbkM4?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOLTE5MWNnMDVuUnFWVjhQSGM2UHRVNzlhN2lLWVZtRXZsVktHTVM4bGNwQWFsRUNrZ1ZhZzBoQzFaQ2Z5WE1PRHRfbjZtNEhoSUk3WU9ET0VfSGpWdWRZRVVzQzA1Y25CMmFzUU9TT2hiLXJ3SzRjOEpZZ2duQXhwR0RTRVpqVnZNd0w1TEJMamJQUjctU2lBWXdSdVk2VVFNNHdlU2xtd2Uxb2trZ0E?oc=5"
         },
         {
           "title": "Everton’s Hikaru Kitagawa out of hospital after neck injury scare in WSL - The Guardian",
@@ -6649,6 +6649,14 @@
           "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxONlBjYVlhVFFVSXBYNlNISnZJN1R4Q1hHNlZzYnhZM1FLckpjdFhQcWY2TmZhYm8zRjZqNEp2TW1uMWptZG1pZzlxN0dQcUh3bnNwNFBvWnlDRjFLeTB2NE1MdGVocHZ6SzY3M1BZUllFSlhLRE1XR2lnaFY3LWk3THNkT1dEZU5yWFNPVnY4SzQ4R1AyNUk3YjNPaEQ3U1Bzclo0?oc=5"
         },
         {
+          "title": "Man City vs. Newcastle tracker: Injury updates, prediction, storylines, and more - Man City Square",
+          "category": "伤病",
+          "confidence": "高可信（已交叉佐证）",
+          "publishedAt": "2026-12-24",
+          "source": "国际权威索引",
+          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPdll4cWNlaHJHTXFvNmpqWFdMRnY1LTZldldPQmF6NzNsSW90RXc3bFZQQ2RDRjc3NFhTT184VHNIeXhYUkpzWVlQcXlJa1BvQzY4eU12ZmhvQ25palNhTWI3VTcxb2ZvRUwydEtMTVp2OEdrVjRWZzhDYmFRaE5YWUVMVzJOVmZ3ZFBXZHhkSUVBaDJQSTFCb3NB?oc=5"
+        },
+        {
           "title": "Man City injury, suspension list and return dates vs. Newcastle United: Mateo Kovacic latest - Sports Mole",
           "category": "停赛",
           "confidence": "待核实（突发快讯）",
@@ -6657,12 +6665,12 @@
           "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOd0Yta01wUFRPWlNzQzJOVFl4dENJWkVGWFU0a2hiNjRSZWd4Qm80aXFPSGM5cWlvVGtzU2RqZnkzb3J6T1FROG8tbXZFaDEweUY2d01nNVZFMjQ1c2xVOG5hYUNQYTM4QU9ZUGVHQWxwR0xpNmRwelp2R2ZfYklFTGhrYTBUQVVHS2s4NUMzZ3lpdWNPcFNSZmZWczhBZTJpSjBjZ0xpdTFCVkhiX0pwX2VHMmhaZFBvWUhDOUZqSFlWcGpaNTZaUzdvVEhEb2FsNS15VlM4U2RRb21LQ3Y3bkhNX3V4Uk1LYWp3?oc=5"
         },
         {
-          "title": "Enzo Maresca on Erling Haaland selection headache and double injury update ahead of Newcastle - Yahoo Sports",
-          "category": "伤病",
-          "confidence": "高可信（已交叉佐证）",
+          "title": "No fresh concerns says Farke as squad prepares for Manchester City without suspended man - Leeds United | Official Website",
+          "category": "停赛",
+          "confidence": "待核实（突发快讯）",
           "publishedAt": "2026-12-24",
           "source": "国际权威索引",
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOMXlGaWtuUW9IWXRrUk1XSkhhTXNqWWU4aWtEZDRmQ0ptNWxSeUlvaHNuZkRJZmo3LVd3Y1B4QkdBcFN1OUs2MDhRM0FoWmNBZ3k0QTVMX0VsODNiRVNCVGFOUDJvLVhLTTRYaXBYcHNkNGh1R1k5Zl9mZEpfNkt6REhfUlc2ay16TlpzbjYweDBXYlBFdzdMSQ?oc=5"
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNMWJUUGFKSGNwNGJLVWhBa19fTU5Oai1uakk1ellldHd6RkxVNExkMVBad1JGa0g1c1N4dFVUdXI3T1N0SF9iWWp2MEJfMUlHdVU0OTB6eWxVN2p0M1hFc3V6aDVqellvOXNxc3FicGJYbFJ6c0ZacURJVnI0bzV4UGhjb1YyZ3dqVHQ1XzhKVDkzZjg4TzU4aWpfTnYzUlVsTC10Z3hCUEFPNFZ1bkM1MkVpNjY1bDZmdVdKN0R3SUNWdw?oc=5"
         },
         {
           "title": "前CEO：埃弗顿赛季中换帅是糟糕决定 完全有可能险胜曼城 - 搜狐网",
@@ -6745,6 +6753,20 @@
           "summary": "巴萨双核伤缺，曼城要靠边路起速跟老友们打招呼｜绿茵观察 - QQ News",
           "confidence": "高可信（已交叉佐证）",
           "source": "中文资讯索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Official Manchester City injury update made public ahead of this Newcastle United match - The Mag",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
+        },
+        {
+          "date": "2026-12-24",
+          "category": "伤病",
+          "summary": "Newcastle United vs Manchester City team news, injury updates - ESPN India",
+          "confidence": "高可信（已交叉佐证）",
+          "source": "国际权威索引"
         }
       ]
     },
@@ -6836,14 +6858,6 @@
           "publishedAt": "2026-12-24",
           "source": "中文资讯索引",
           "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE54YWxfSl9pa0hTTUxjNzNnTUlObWxqUmhwT3J2OFdpQXhyZVpnMnpwLW5sTlZSTFlLbC11R3NwOVZMc3NGMFNXLWpLcWUxUQ?oc=5"
-        },
-        {
-          "title": "德劳伦蒂斯暂缓换帅 图多尔愿接那不勒斯半年_足球新闻 - 懂球帝",
-          "category": "换帅/更衣室突发",
-          "confidence": "待核实（突发快讯）",
-          "publishedAt": "2026-12-24",
-          "source": "中文资讯索引",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBkRnpZTDRhZXpFaXZRYTJzVmx0T0NaUEJFTEVtZXh4cVlXandVZjltd2VnSGFWUzRERWp0T0V1bmJCcmw1cWtPSFNpWGdpZw?oc=5"
         }
       ],
       "history365d": []
