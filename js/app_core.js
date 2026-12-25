@@ -159,15 +159,15 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-207";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-208";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-207";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-208";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 function ensureNewsModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-207";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-208";
   return ensureScript("./js/views_news.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";

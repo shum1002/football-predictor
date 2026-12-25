@@ -792,6 +792,20 @@ async function loadJingcai() {
       if (!(day.matches || []).length) return;
       html += `<div class="sec">📅 ${esc(day.dateLabel || day.salesDate || "")} · 提前在售 ${day.matches.length} 场</div>` + day.matches.map(jcRow).join("");
     });
+    /* v208：竞猜页北单板块——在售北单列表 + 同结构预测入口（平均赔率非SP，如实标注） */
+    const bdOn = (d.beidan || []).filter(b => b && !b.score && b.home && b.away);
+    if (bdOn.length) {
+      html += `<div class="sec">🎯 北京单场 · 在售 ${bdOn.length} 场</div>` + bdOn.map(b => {
+        const rqTxt = (typeof rqDirTxt === "function" && b.rq != null) ? rqDirTxt(b.rq) : "";
+        const avg = Array.isArray(b.rqspfAvg) && b.rqspfAvg.length >= 3
+          ? `让球平均赔率（非官方SP） 让胜 ${b.rqspfAvg[0]} / 让平 ${b.rqspfAvg[1]} / 让负 ${b.rqspfAvg[2]}`
+          : "赔率暂未同步";
+        return `<div class="jcrow"><div class="top"><span class="code">BD${esc(b.code)}</span><span>${esc(b.league || "北单")}</span><span style="margin-left:auto">${esc(b.kickoff || "")}</span></div>
+          <div class="teams">${jcLogo(b.home)}${esc(cnDisp(b.home))} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(b.away)}${esc(cnDisp(b.away))}</div>
+          <div style="font-size:12.5px;color:var(--mut);margin-top:3px">让球胜平负${rqTxt ? " · " + esc(rqTxt) : ""} · ${avg}</div>
+          <div style="margin-top:6px"><button class="btn ghost sm" onclick="predictJCByCode('BD${esc(b.code)}')">🔮 模型预测</button></div></div>`;
+      }).join("");
+    }
     if ((d.results || []).length) html += `<div class="sec">🏁 赛果复盘（近3个销售日）</div>` + jcTrackRecordHtml(d.results) + d.results.map(jcResultRow).join("");
     html += `<p class="note">本页只展示赔率与计算，不提供购买渠道；实际出票以体彩实体店 SP 为准。</p><p class="note" id="jcXchk62" style="display:none"></p>`;
     box.innerHTML = html;
@@ -1173,11 +1187,12 @@ function renderJcPredictList(all) {
   const wkEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   let lastSd = null, hubHtml = "";
   all.forEach((m, i) => {
-    if (m._sd !== lastSd) {
-      lastSd = m._sd;
-      const n = all.filter(x => x._sd === lastSd).length;
+    const gk = (m._bd ? "BD|" : "JC|") + m._sd; /* v208：北单单独分组 */
+    if (gk !== lastSd) {
+      lastSd = gk;
+      const n = all.filter(x => ((x._bd ? "BD|" : "JC|") + x._sd) === gk).length;
       hubHtml += lang === "en"
-        ? `<div class="sec">📅 ${esc(lastSd)} ${wkEN[new Date(lastSd + "T12:00:00").getDay()] || ""} · ${n} matches</div>`
+        ? `<div class="sec">📅 ${esc(m._sd)} ${wkEN[new Date(m._sd + "T12:00:00").getDay()] || ""} · ${n} matches</div>`
         : `<div class="sec">📅 ${esc(m._dl)} · ${n} 场</div>`;
     }
     hubHtml += `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
@@ -1199,6 +1214,15 @@ async function ensureJcList() {
     const all = [];
     (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate, _dl: d.dateLabel || d.salesDate })));
     (d.upcomingDays || []).forEach(day => (day.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: day.salesDate, _dl: day.dateLabel || day.salesDate }))));
+    /* v208：北单在售场次并入预测列表（与竞足同结构预测卡：胜平负/让球分行、方向符号、概率口径一致；
+       北单只有让球平均赔率、无官方SP，spf 置空如实标注） */
+    (d.beidan || []).filter(b => b && !b.score && b.home && b.away).forEach(b => all.push({
+      code: "BD" + b.code, league: b.league || "北单", home: b.home, away: b.away,
+      kickoff: b.kickoff || "", rq: (b.rq != null ? b.rq : 0),
+      spf: [null, null, null], rqspf: b.rqspfAvg || [null, null, null],
+      score: {}, tg: {}, htft: {}, _bd: true,
+      _sd: b.salesDate || d.salesDate, _dl: "北单 " + (b.salesDate || d.salesDate || "")
+    }));
     jcData._all = all;
     jcAll = all;
     jcpOpen = -1; jcpGen++;

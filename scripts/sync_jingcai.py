@@ -249,6 +249,10 @@ def parse_beidan(html):
                 row["rq"] = int(kv.get("rangqiuNum"))
             except (TypeError, ValueError):
                 pass
+            # v208：北单让球平均赔率（pjoz，非官方SP，如实标注）；SP 未开售时 sp_value=0
+            avg = re.findall(r'class="sp_w35 eng pjoz">([\d.]+)</span>', body)
+            if len(avg) >= 3:
+                row["rqspfAvg"] = [float(x) for x in avg[:3]]
             rows.append(row)
     rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
     return rows
