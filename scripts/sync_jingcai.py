@@ -57,6 +57,9 @@ URL_SCORE = "https://trade.500.com/jczq/?playid=271&g=2"
 URL_GOALS = "https://trade.500.com/jczq/?playid=270&g=2"
 URL_HTFT = "https://trade.500.com/jczq/?playid=272&g=2"
 URL_BEIDAN = "https://trade.500.com/bjdc/"
+URL_BEIDAN_SCORE = "https://trade.500.com/bjdc/project_fq_bf.php"   # 北单比分参考SP
+URL_BEIDAN_HTFT = "https://trade.500.com/bjdc/project_fq_bq.php"    # 北单半全场参考SP
+URL_BEIDAN_GOALS = "https://trade.500.com/bjdc/project_fq_jq.php"   # 北单总进球参考SP
 
 ZG_BASE = "https://cp.zgzcw.com/lottery/jcplayvsForJsp.action?lotteryId=%d"
 ZG_URL_MAIN = ZG_BASE % 22    # 302 重定向到混投页（胜平负 playid 49 / 让球 22）
@@ -253,9 +256,36 @@ def parse_beidan(html):
             avg = re.findall(r'class="sp_w35 eng pjoz">([\d.]+)</span>', body)
             if len(avg) >= 3:
                 row["rqspfAvg"] = [float(x) for x in avg[:3]]
+            # v209：北单让球参考SP（浮动奖金，体彩中心实时投注数据计算；未开售为0，不编造）
+            spv = [float(x) for x in re.findall(r'class="sp_value[^"]*"[^>]*>\s*([\d.]+)\s*<', body)[:3]]
+            if len(spv) == 3 and any(v > 0 for v in spv):
+                row["rqspfSp"] = [v if v > 0 else None for v in spv]
+            row["oddsSrc"] = "500北单：让球平均赔率+四玩法参考SP(浮动)"
             rows.append(row)
     rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
     return rows
+
+
+def parse_beidan_play(html):
+    """北单比分/半全场/总进球子页 → {code: {选项: 参考SP}}（仅 >0，浮动奖金参考值）。
+    选项取 checkbox value（比分 1:0/胜其他、半全场 胜-胜、总进球 0..7+），与 sp_value 顺序配对。"""
+    out = {}
+    for m in re.finditer(r'<tr class="vs_lines(?: even)?"[^>]*value="\{([^}]*)\}"[^>]*>(.*?)(?=<tr class="vs_lines(?: even)?"|\Z)',
+                         html, re.S):
+        kv = dict(re.findall(r"(\w+):'([^']*)'", m.group(1)))
+        if kv.get("disabled") != "no" or not kv.get("index"):
+            continue
+        body = m.group(2)
+        labels = [v for v in re.findall(r'<input[^>]*value="([^"]*)"', body)
+                  if v and not v.startswith("{")]
+        sps = [float(x) for x in re.findall(r'class="sp_value[^"]*"[^>]*>\s*([\d.]+)\s*<', body)]
+        d = {}
+        for lab, sp in zip(labels, sps):
+            if sp > 0:
+                d[lab.replace("-", "")] = sp
+        if d:
+            out[kv["index"]] = d
+    return out
 
 
 def _kickoff_dt(kickoff, sales_date):
@@ -399,7 +429,24 @@ def parse_zg_beidan(html, old_beidan):
                 home = ZG_TEAM_MAP.get(teams[0], teams[0])
                 away = ZG_TEAM_MAP.get(teams[1], teams[1])
             if code and home and away:
-                rows.append({"code": code, "home": home, "away": away})
+                row = {"code": code, "home": home, "away": away,
+                       "league": _attr(tag, "m") or "北单", "salesDate": _sales}
+                t = _attr(tag, "t")
+                if t and len(t) >= 16:
+                    row["kickoff"] = t[5:16]
+                try:
+                    row["rq"] = int(_attr(tag, "rq"))
+                except (TypeError, ValueError):
+                    pass
+                # v209：足彩网北单让球参考SP（td_<code>_200_<序号>）+ 欧赔均值胜平负（esp，非官方SP）
+                sp = _zg_odds(chunk, 200)
+                if any(sp.get(i, 0) > 0 for i in range(3)):
+                    row["rqspfSp"] = [sp.get(i) if sp.get(i, 0) > 0 else None for i in range(3)]
+                esp = re.search(r'class="odds_d" value="([\d.]+) ([\d.]+) ([\d.]+)"', chunk)
+                if esp:
+                    row["spfAvg"] = [float(esp.group(i)) for i in (1, 2, 3)]
+                row["oddsSrc"] = "足彩网北单：让球参考SP(浮动)+欧赔均值"
+                rows.append(row)
     rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
     return rows
 
@@ -752,6 +799,16 @@ def main():
                                  new["beidan"])
         else:
             bd = parse_beidan(fetch(URL_BEIDAN))
+            # v209：北单比分/总进球/半全场参考SP子页（单页失败只缺该玩法，不影响在售同步）
+            for key, url in (("score", URL_BEIDAN_SCORE), ("tg", URL_BEIDAN_GOALS),
+                             ("htft", URL_BEIDAN_HTFT)):
+                try:
+                    play_map = parse_beidan_play(fetch(url))
+                    for b in bd:
+                        if play_map.get(b.get("code")):
+                            b[key] = play_map[b["code"]]
+                except Exception as e:  # noqa: BLE001
+                    print(f"[warn] 北单{key}参考SP抓取失败: {e}", file=sys.stderr)
         if bd:
             # 保留旧 beidan 中今日已开赛但从在售页下线的场次（供「北」标显示）
             old_bd = old.get("beidan", []) if old else []
@@ -777,7 +834,10 @@ def main():
                 if b and b.get("score") and (b.get("home"), b.get("away")) not in keep:
                     new["beidan"].append(b)
                     keep.add((b.get("home"), b.get("away")))
-            new["beidan"] = new["beidan"][-120:]
+            # v209：在售北单优先保留，完赛行只留最近 40 条，避免 cap 挤掉在售场次
+            _on = [b for b in new["beidan"] if not b.get("score")]
+            _done = [b for b in new["beidan"] if b.get("score")][-40:]
+            new["beidan"] = _on + _done
         else:
             print("[warn] 北京单场未解析到在售场次，保留旧 beidan", file=sys.stderr)
     except Exception as e:  # noqa: BLE001

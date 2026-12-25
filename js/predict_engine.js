@@ -753,9 +753,9 @@ function jcRow(m) {
     <div class="top"><span class="code">${esc(m.code)}</span><span>${esc(lgCnCanon(m.league))}</span><span>${esc(m.kickoff)} 开赛</span><span class="xchk77" data-xh="${esc(m.home)}" data-xa="${esc(m.away)}" style="color:var(--grn);font-weight:600"></span><span style="margin-left:auto">${cmpBase.at ? `对比${esc(cmpLabel)}赔率 · ` : ""}${esc(String(m.deadline || "").replace(/\s*截止$/, ""))} 截止</span></div>
     <div class="teams" onclick="const d=this.closest('.jcrow').querySelector('details.jcall');if(d)d.open=!d.open;" title="点此展开/收起全部玩法赔率" style="cursor:pointer"><span>${jcLogo(m.home)}${jcName(m.home)}${hIntel}${m.hr ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.hr}]</span>` : ""}</span><span style="color:var(--mut);font-weight:400;font-size:13px">vs</span><span>${jcLogo(m.away)}${jcName(m.away)}${aIntel}${m.ar ? `<span style="color:var(--mut);font-size:11.5px;font-weight:400"> [${m.ar}]</span>` : ""}</span><span class="rq">让球 ${m.rq > 0 ? "+" + m.rq : m.rq}</span><button type="button" class="predgo" style="border:none;cursor:pointer;position:relative;z-index:2" onclick="event.stopPropagation();predictJCByCode('${esc(m.code)}')">预测 ›</button></div>
     <div class="odrow">${od("胜", m.spf[0], pSpf[0], "spf", 0)}${od("平", m.spf[1], pSpf[1], "spf", 1)}${od("负", m.spf[2], pSpf[2], "spf", 2)}</div>
-    ${(() => { const mv = devigOdds(m.spf); return mv ? `<div class="impbar"><span>去水隐含</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
+    ${(() => { const mv = devigOdds(m.spf) || (m._bd ? devigOdds(m.rqspf) : null); return mv ? `<div class="impbar"><span>${devigOdds(m.spf) ? "去水隐含" : "让球去水隐含"}</span><span>胜 <b>${(mv.probs[0]*100).toFixed(1)}%</b></span><span>平 <b>${(mv.probs[1]*100).toFixed(1)}%</b></span><span>负 <b>${(mv.probs[2]*100).toFixed(1)}%</b></span><span style="margin-left:auto">返还率 ${mv.payout.toFixed(1)}%</span></div>` : ""; })()}
     <div class="odrow">${od("让胜", m.rqspf[0], pRq[0], "rqspf", 0)}${od("让平", m.rqspf[1], pRq[1], "rqspf", 1)}${od("让负", m.rqspf[2], pRq[2], "rqspf", 2)}</div>
-    <details class="jcall"><summary>展开全部玩法：胜平负 / 让球 / 比分 / 总进球 / 半全场（含较初盘升降，点赔率看初盘）</summary>
+    <details class="jcall"><summary>${m._bd ? "展开全部玩法：让球 / 比分 / 总进球 / 半全场（北单参考SP为浮动奖金，胜平负无官方SP）" : "展开全部玩法：胜平负 / 让球 / 比分 / 总进球 / 半全场（含较初盘升降，点赔率看初盘）"}</summary>
       <div class="jcall-sec"><div class="jcall-hd"><span>胜平负</span>${secMeta(m.spf, pSpf)}</div><div class="odrow">${od("胜", m.spf[0], pSpf[0], "spf", 0)}${od("平", m.spf[1], pSpf[1], "spf", 1)}${od("负", m.spf[2], pSpf[2], "spf", 2)}</div></div>
       <div class="jcall-sec"><div class="jcall-hd"><span>让球胜平负 (${m.rq > 0 ? "+" + m.rq : m.rq})</span>${secMeta(m.rqspf, pRq)}</div><div class="odrow">${od("让胜", m.rqspf[0], pRq[0], "rqspf", 0)}${od("让平", m.rqspf[1], pRq[1], "rqspf", 1)}${od("让负", m.rqspf[2], pRq[2], "rqspf", 2)}</div></div>
       <div class="jcall-sec"><div class="jcall-hd"><span>比分</span>${secMeta(m.score, cmpBase.score)}</div>${scoreGroups(m.score, cmpBase.score)}</div>
@@ -792,18 +792,19 @@ async function loadJingcai() {
       if (!(day.matches || []).length) return;
       html += `<div class="sec">📅 ${esc(day.dateLabel || day.salesDate || "")} · 提前在售 ${day.matches.length} 场</div>` + day.matches.map(jcRow).join("");
     });
-    /* v208：竞猜页北单板块——在售北单列表 + 同结构预测入口（平均赔率非SP，如实标注） */
+    /* v209：竞猜页北单板块与竞足同规格卡片（让球/比分/总进球/半全场参考SP浮动奖金；
+       让球无参考SP时用平均赔率并标注，胜平负无官方SP显示 --） */
     const bdOn = (d.beidan || []).filter(b => b && !b.score && b.home && b.away);
     if (bdOn.length) {
-      html += `<div class="sec">🎯 北京单场 · 在售 ${bdOn.length} 场</div>` + bdOn.map(b => {
-        const rqTxt = (typeof rqDirTxt === "function" && b.rq != null) ? rqDirTxt(b.rq) : "";
-        const avg = Array.isArray(b.rqspfAvg) && b.rqspfAvg.length >= 3
-          ? `让球平均赔率（非官方SP） 让胜 ${b.rqspfAvg[0]} / 让平 ${b.rqspfAvg[1]} / 让负 ${b.rqspfAvg[2]}`
-          : "赔率暂未同步";
-        return `<div class="jcrow"><div class="top"><span class="code">BD${esc(b.code)}</span><span>${esc(b.league || "北单")}</span><span style="margin-left:auto">${esc(b.kickoff || "")}</span></div>
-          <div class="teams">${jcLogo(b.home)}${esc(cnDisp(b.home))} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(b.away)}${esc(cnDisp(b.away))}</div>
-          <div style="font-size:12.5px;color:var(--mut);margin-top:3px">让球胜平负${rqTxt ? " · " + esc(rqTxt) : ""} · ${avg}</div>
-          <div style="margin-top:6px"><button class="btn ghost sm" onclick="predictJCByCode('BD${esc(b.code)}')">🔮 模型预测</button></div></div>`;
+      html += `<div class="sec">🎯 北京单场 · 在售 ${bdOn.length} 场（参考SP为浮动奖金，以开奖SP为准）</div>` + bdOn.map(b => {
+        const hasSp = Array.isArray(b.rqspfSp) && b.rqspfSp.some(v => v > 0);
+        const m = { code: "BD" + b.code, league: b.league || "北单", home: b.home, away: b.away,
+          kickoff: b.kickoff || "", deadline: "", rq: (b.rq != null ? b.rq : 0),
+          spf: b.spfAvg || [null, null, null],
+          rqspf: hasSp ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
+          score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
+        const note = hasSp ? "让球为参考SP（浮动）" : "让球为平均赔率（非官方SP，参考SP未开售）";
+        return jcRow(m).replace("</details>", `</details><div style="font-size:12px;color:var(--mut);margin-top:4px">北单口径：${note} · 比分/总进球/半全场为参考SP（浮动，未显示=暂无）${b.spfAvg ? " · 胜平负行为欧赔均值（非官方SP）" : ""}</div>`);
       }).join("");
     }
     if ((d.results || []).length) html += `<div class="sec">🏁 赛果复盘（近3个销售日）</div>` + jcTrackRecordHtml(d.results) + d.results.map(jcResultRow).join("");
@@ -1219,8 +1220,9 @@ async function ensureJcList() {
     (d.beidan || []).filter(b => b && !b.score && b.home && b.away).forEach(b => all.push({
       code: "BD" + b.code, league: b.league || "北单", home: b.home, away: b.away,
       kickoff: b.kickoff || "", rq: (b.rq != null ? b.rq : 0),
-      spf: [null, null, null], rqspf: b.rqspfAvg || [null, null, null],
-      score: {}, tg: {}, htft: {}, _bd: true,
+      spf: b.spfAvg || [null, null, null],
+      rqspf: (Array.isArray(b.rqspfSp) && b.rqspfSp.some(v => v > 0)) ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
+      score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true, _bdOddsSrc: b.oddsSrc || "",
       _sd: b.salesDate || d.salesDate, _dl: "北单 " + (b.salesDate || d.salesDate || "")
     }));
     jcData._all = all;

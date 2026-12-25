@@ -237,11 +237,11 @@
     </div>
     <div id="breakdown"></div>
     <div id="intelPanel"></div>
-    <script src="./js/intel_module.js?v=20261225-208"></script>
+    <script src="./js/intel_module.js?v=20261225-209"></script>
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
-  <p class="note">场次与 SP 由系统每 5 分钟从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率右侧的 ▲▼ 为相对初始开盘赔率的涨跌（绿涨红跌），右侧黄色横线代表较初盘赔率保持不变；点击任意选项后，赔率左侧将显示该选项的初始开盘赔率（初）。页面打开时每分钟自动监测并推送最新赔率。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
+  <p class="note">场次与 SP 由系统每 5 分钟从竞彩官方及镜像源同步，页面顶部标注更新时间与来源；同步间隙可用「编辑赔率」手动修正。赔率右侧的 ▲▼ 为相对初始开盘赔率的涨跌（绿涨红跌），右侧黄色横线代表较初盘赔率保持不变；点击任意选项后，赔率左侧将显示该选项的初始开盘赔率（初）。页面打开时每分钟自动监测并推送最新赔率。北单场次（BD编号）与竞足同规则测算：让球/比分/总进球/半全场为参考SP（浮动奖金，以开奖SP为准），让球参考SP未开售时用平均赔率，胜平负无官方SP；北单与竞足不可跨彩种串关，此处混合测算仅作赔率演算。胜平负与让球胜平负是否可单关以各销售日官方规则为准。赔率会变，出票前请以官方最新 SP 为准。</p>
 
   </div>
 
@@ -355,8 +355,19 @@
       const manual = matches.filter(m => (m.code || '').indexOf('手动') === 0);
       let all = buildMatches(data.matches || [], data.dateLabel || '');
       (data.upcomingDays || []).forEach(d => { all = all.concat(buildMatches(d.matches || [], d.dateLabel || '')); });
+      /* v209：北单与竞足同规则入计算器（让球/比分/总进球/半全场参考SP浮动；
+         让球无参考SP用平均赔率，胜平负无官方SP留空；可与竞足混合串关测算） */
+      const bdRaw = (data.beidan || []).filter(b => b && !b.score && b.home && b.away).map(b => {
+        const hasSp = Array.isArray(b.rqspfSp) && b.rqspfSp.some(v => v > 0);
+        return { code: 'BD' + b.code, league: b.league || '北单', home: b.home, away: b.away,
+          hr: null, ar: null, deadline: (b.kickoff || '') + ' 北单' + (hasSp ? '·参考SP浮动' : '·让球平均赔率'),
+          spf: b.spfAvg || [null, null, null], rq: (b.rq != null ? b.rq : 0),
+          rqspf: hasSp ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
+          score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
+      });
+      if (bdRaw.length) all = all.concat(buildMatches(bdRaw, '🎯 北京单场（参考SP浮动奖金）'));
       matches = all.concat(manual);
-      DAYS = 1 + (data.upcomingDays || []).length;
+      DAYS = 1 + (data.upcomingDays || []).length + ((data.beidan || []).some(b => b && !b.score) ? 1 : 0);
       applySaved();
     }
     let _lastPollAt = 0;
