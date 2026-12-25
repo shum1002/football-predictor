@@ -800,7 +800,7 @@ def main():
         else:
             bd = parse_beidan(fetch(URL_BEIDAN))
             # v209：北单比分/总进球/半全场参考SP子页（单页失败只缺该玩法，不影响在售同步）
-            for key, url in (("score", URL_BEIDAN_SCORE), ("tg", URL_BEIDAN_GOALS),
+            for key, url in (("scoreSp", URL_BEIDAN_SCORE), ("tg", URL_BEIDAN_GOALS),
                              ("htft", URL_BEIDAN_HTFT)):
                 try:
                     play_map = parse_beidan_play(fetch(url))

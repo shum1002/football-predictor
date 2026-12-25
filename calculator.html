@@ -363,7 +363,7 @@
           hr: null, ar: null, deadline: (b.kickoff || '') + ' 北单' + (hasSp ? '·参考SP浮动' : '·让球平均赔率'),
           spf: b.spfAvg || [null, null, null], rq: (b.rq != null ? b.rq : 0),
           rqspf: hasSp ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
-          score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
+          score: b.scoreSp || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
       });
       if (bdRaw.length) all = all.concat(buildMatches(bdRaw, '🎯 北京单场（参考SP浮动奖金）'));
       matches = all.concat(manual);

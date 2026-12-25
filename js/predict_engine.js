@@ -802,7 +802,7 @@ async function loadJingcai() {
           kickoff: b.kickoff || "", deadline: "", rq: (b.rq != null ? b.rq : 0),
           spf: b.spfAvg || [null, null, null],
           rqspf: hasSp ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
-          score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
+          score: b.scoreSp || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
         const note = hasSp ? "让球为参考SP（浮动）" : "让球为平均赔率（非官方SP，参考SP未开售）";
         return jcRow(m).replace("</details>", `</details><div style="font-size:12px;color:var(--mut);margin-top:4px">北单口径：${note} · 比分/总进球/半全场为参考SP（浮动，未显示=暂无）${b.spfAvg ? " · 胜平负行为欧赔均值（非官方SP）" : ""}</div>`);
       }).join("");
@@ -1222,7 +1222,7 @@ async function ensureJcList() {
       kickoff: b.kickoff || "", rq: (b.rq != null ? b.rq : 0),
       spf: b.spfAvg || [null, null, null],
       rqspf: (Array.isArray(b.rqspfSp) && b.rqspfSp.some(v => v > 0)) ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
-      score: b.score || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true, _bdOddsSrc: b.oddsSrc || "",
+      score: b.scoreSp || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true, _bdOddsSrc: b.oddsSrc || "",
       _sd: b.salesDate || d.salesDate, _dl: "北单 " + (b.salesDate || d.salesDate || "")
     }));
     jcData._all = all;
