@@ -2143,7 +2143,9 @@ function scorePending(results) {
 }
 function mergeLogEntries(entries) {
   const arch = archLoad(); let changed = false;
-  (entries || []).forEach(e => { if (!e || !e.salesDate || !e.code) return; const k = snapKeyOf(e); if (!arch[k]) { arch[k] = Object.assign({}, e, { src: "syslog" }); changed = true; } });
+  (entries || []).forEach(e => { if (!e || !e.salesDate || !e.code) return; const k = snapKeyOf(e);
+    /* v207：服务器已评分/已作废覆盖本地未评分（旧逻辑本地先存未评分版会永久挡住服务器评分） */
+    if (!arch[k] || ((e.scored || e.void) && !arch[k].scored)) { arch[k] = Object.assign({}, e, { src: "syslog" }); changed = true; } });
   if (changed) archStore(arch);
   return changed;
 }
@@ -2346,7 +2348,8 @@ function savePredSnapshot(m, p) {
   archStore(arch);
 }
 /* ---------- 复盘视图 ---------- */
-let reviewOpen = false, reviewDate = null;
+let reviewOpen = false, reviewDate = null, reviewGroup = "jc";
+function setReviewGroup(g) { reviewGroup = g; reviewDate = null; renderReview(); }
 /* v59：预测板块分段页签「今日预测 / 往期复盘」——往期复盘即原近30天复盘视图，统一以页签为正式入口（toggleReview 保留为兼容别名） */
 function setPredTab(t) {
   const past = t === "past";
@@ -2412,7 +2415,8 @@ function reviewRowHtml(s) {
   let body;
   if (s.scored) {
     body = `<div style="font-size:12.5px;margin-top:4px">实际比分 <b style="font-size:15px">${esc(s.actualScore || "-")}</b>${badge("大小球", h.ou)}${badge("双进", h.btts)}${badge("比分", h.score)}</div>${learnDeltaHtml(s)}`;
-  } else body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">待赛果（${esc(s.kickoff || "")} 开赛）</div>`;
+  } else { const overdue = s.salesDate && (Date.now() - new Date(s.salesDate + "T23:59:59+08:00").getTime() > 48 * 3600 * 1000);
+    body = `<div style="font-size:12.5px;margin-top:4px;color:var(--mut)">${overdue ? "赛果未回填（超48小时，等待回填通道）" : `待赛果（${esc(s.kickoff || "")} 开赛）`}</div>`; }
   const detId = `revDet-${s.salesDate}-${s.code}`;
   return `<div class="jcrow" style="cursor:pointer" onclick="toggleReviewDetail('${esc(s.salesDate)}','${esc(s.code)}')"><div class="top"><span class="code">${esc(s.code)}</span><span>${esc(s.league || "")}</span><span style="margin-left:auto">${esc(s.salesDate)} · <span style="color:var(--acc)">详情 ›</span></span></div>
     <div class="teams">${jcLogo(s.home)}${esc(s.home)} <span style="color:var(--mut);font-size:12px">vs</span> ${jcLogo(s.away)}${esc(s.away)}</div>
@@ -2457,7 +2461,8 @@ function toggleReviewDetail(salesDate, code) {
     }
     if (s.learnDelta) sumLines.push(`自学习反馈：已根据本场偏差自动更新两队攻防权重。`);
   } else {
-    sumLines.push(`本场尚未完赛（${esc(s.kickoff || "")} 开赛），当前保留赛前预测快照等待赛果结算。`);
+    const overdue = s.salesDate && (Date.now() - new Date(s.salesDate + "T23:59:59+08:00").getTime() > 48 * 3600 * 1000);
+    sumLines.push(overdue ? `本场赛果未回填（已超48小时），预测快照保留，待回填通道补评。` : `本场尚未完赛（${esc(s.kickoff || "")} 开赛），当前保留赛前预测快照等待赛果结算。`);
   }
   if (dual && dual.t1) {
     const t1Ok = dual.t1Hit ? (dual.t1Hit.wdl ? "✓命中" : "✗未中") : "待核";
@@ -2486,14 +2491,24 @@ function toggleReviewDetail(salesDate, code) {
 function renderReview() {
   const box = $("reviewBox"); if (!box) return;
   const arch = archLoad(), learn = learnLoad();
-  const dates = [...new Set(Object.values(arch).map(s => s.salesDate))].sort().reverse();
-  if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3><p class="note">还没有预测存档。在「今日预测」页签点开任意一场比赛的预测后，它会自动存档到这里；比赛结束后自动对照比分评分，并把结果学习进模型。</p>${learnSummaryHtml(learn)}</div>`; return; }
+  /* v207：竞彩/北单分组（竞彩为主视图），作废条目移出复盘只计数 */
+  const all = Object.values(arch).filter(s => s && !s.void);
+  const voidN = Object.values(arch).filter(s => s && s.void).length;
+  const isBD = s => String(s.code || "").startsWith("BD");
+  const jcN = all.filter(s => !isBD(s)).length, bdN = all.filter(isBD).length;
+  const grouped = all.filter(s => reviewGroup === "bd" ? isBD(s) : !isBD(s));
+  const dates = [...new Set(grouped.map(s => s.salesDate))].sort().reverse();
+  const groupBtns = `<div style="display:flex;gap:6px;padding:10px 0 0">
+    <button class="btn ${reviewGroup === "jc" ? "" : "ghost"} sm" onclick="setReviewGroup('jc')">竞彩 (${jcN})</button>
+    <button class="btn ${reviewGroup === "bd" ? "" : "ghost"} sm" onclick="setReviewGroup('bd')">北单 (${bdN})</button>
+    ${voidN ? `<span class="note" style="align-self:center">已作废 ${voidN} 条（重复/无赛果，不计入复盘）</span>` : ""}</div>`;
+  if (!dates.length) { box.innerHTML = `<div class="card"><h3>📚 近30天复盘</h3>${learnSummaryHtml(learn)}${groupBtns}<p class="note">该分组暂无预测存档。</p></div>`; return; }
   if (!reviewDate || !dates.includes(reviewDate)) {
-    reviewDate = dates.find(d => Object.values(arch).some(s => s.salesDate === d && s.scored)) || dates[0];
+    reviewDate = dates.find(d => grouped.some(s => s.salesDate === d && s.scored)) || dates[0];
   }
   const chips = dates.map(d => `<button class="btn ${d === reviewDate ? "" : "ghost"} sm" style="flex:0 0 auto" onclick="setReviewDate('${d}')">${esc(d)}</button>`).join("");
-  const dayMatches = Object.values(arch).filter(s => s.salesDate === reviewDate).sort((a, b) => String(a.code).localeCompare(String(b.code), "zh"));
-  box.innerHTML = `<div class="card"><h3>📚 近30天竞彩复盘</h3>${learnSummaryHtml(learn)}
+  const dayMatches = grouped.filter(s => s.salesDate === reviewDate).sort((a, b) => String(a.code).localeCompare(String(b.code), "zh"));
+  box.innerHTML = `<div class="card"><h3>📚 近30天复盘</h3>${learnSummaryHtml(learn)}${groupBtns}
     <div style="display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px">${chips}</div>
     ${dayMatches.map(reviewRowHtml).join("")}
     <p class="note" style="margin-top:8px">学习机制：预测对的场次小步巩固（lr=0.10），预测错的大步修正（lr=0.30）两队攻防偏置（钳制 0.85–1.18）；下次该队比赛时 λ 按偏置修正（总幅度封顶 ±12%），并同步进入蒙特卡洛模拟。系统日志条目来自 VM 整合模型重预测（ESPN 近10场数据），与页面样本估算口径不同，仅供对照。</p></div>`;

@@ -242,7 +242,8 @@
       "葡萄牙体育",
       "Sporting CP",
       "Sporting Lisbon",
-      "Sporting Clube de Portugal"
+      "Sporting Clube de Portugal",
+      "里斯本"
     ]
   },
   "埃斯托里尔": {
@@ -315,6 +316,23 @@
       "侯城",
       "Hull City",
       "Hull"
+    ]
+  },
+  "里奥阿维": {
+    "en": "Rio Ave",
+    "aliases": [
+      "里奥阿维",
+      "阿维河",
+      "Rio Ave"
+    ]
+  },
+  "毕尔巴鄂竞技": {
+    "en": "Athletic Club",
+    "aliases": [
+      "毕尔巴鄂竞技",
+      "毕尔巴鄂",
+      "Athletic Club",
+      "Athletic Bilbao"
     ]
   }
 }

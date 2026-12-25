@@ -237,7 +237,19 @@ def parse_beidan(html):
         away = names[1].strip() if len(names) > 1 else kv.get("guestTeam", "")
         code = kv.get("index", "")
         if code and home and away:
-            rows.append({"code": code, "home": home, "away": away})
+            row = {"code": code, "home": home, "away": away}
+            # v207：带上联赛/销售日/开赛时间/让球，供竞猜页北单板块与预测使用
+            if kv.get("leagueName"):
+                row["league"] = kv["leagueName"]
+            if kv.get("scheduleDate"):
+                row["salesDate"] = kv["scheduleDate"]
+            if kv.get("endTime"):
+                row["kickoff"] = kv["endTime"][5:16]
+            try:
+                row["rq"] = int(kv.get("rangqiuNum"))
+            except (TypeError, ValueError):
+                pass
+            rows.append(row)
     rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
     return rows
 
@@ -385,6 +397,32 @@ def parse_zg_beidan(html, old_beidan):
             if code and home and away:
                 rows.append({"code": code, "home": home, "away": away})
     rows.sort(key=lambda r: int(r["code"]) if r["code"].isdigit() else 0)
+    return rows
+
+
+def parse_zg_beidan_results(html):
+    """足彩网北单过期行（expire=0）→ 已完赛北单 [{code,home,away,score,salesDate,source}]。
+    v207 北单赛果回填通道：比分取对阵文本「主队 X:Y 客队」，拿不到不编造。"""
+    rows = []
+    for sales, body in _zg_sections(html):
+        for chunk in re.split(r'(?=<tr show="1")', body):
+            tag = chunk[:chunk.find(">")]
+            if _attr(tag, "expire") != "0":
+                continue
+            mid = re.search(r'id="tr_(\d+)"', tag)
+            teams = re.findall(r'\btn="([^"]+)"', chunk)
+            if not mid or len(teams) < 2:
+                continue
+            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", chunk))
+            m = re.search(re.escape(teams[0]) + r"\s+(\d+):(\d+)\s+" + re.escape(teams[1]), txt)
+            if not m:
+                continue
+            rows.append({"code": mid.group(1),
+                         "home": ZG_TEAM_MAP.get(teams[0], teams[0]),
+                         "away": ZG_TEAM_MAP.get(teams[1], teams[1]),
+                         "league": _attr(tag, "m") or "北单",
+                         "score": f"{m.group(1)}:{m.group(2)}",
+                         "salesDate": sales, "source": "足彩网北单开奖"})
     return rows
 
 
@@ -723,6 +761,19 @@ def main():
                     recent_bd_map[(b["home"], b["away"])] = b
             new["beidan"] = bd
             new["recentBd"] = list(recent_bd_map.values())[-300:]
+            # v207：北单赛果回填——足彩网过期行比分并入 beidan（带 score），供复盘结算；
+            # 保留旧已评分行，容错：抓不到不影响在售同步
+            try:
+                scored_bd = parse_zg_beidan_results(fetch(ZG_URL_BEIDAN, encoding="utf-8"))
+            except Exception as e:  # noqa: BLE001
+                scored_bd = []
+                print(f"[warn] 北单赛果回填失败: {e}", file=sys.stderr)
+            keep = {(b.get("home"), b.get("away")) for b in new["beidan"]}
+            for b in (old_bd + scored_bd):
+                if b and b.get("score") and (b.get("home"), b.get("away")) not in keep:
+                    new["beidan"].append(b)
+                    keep.add((b.get("home"), b.get("away")))
+            new["beidan"] = new["beidan"][-120:]
         else:
             print("[warn] 北京单场未解析到在售场次，保留旧 beidan", file=sys.stderr)
     except Exception as e:  # noqa: BLE001

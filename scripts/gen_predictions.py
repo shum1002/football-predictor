@@ -652,8 +652,16 @@ def score_calc(snap, score_str):
     return {"hg": hg, "ag": ag, "hits": hits}
 
 
+CN_ALIAS = {"阿维河": "里奥阿维", "毕尔巴鄂": "毕尔巴鄂竞技", "葡萄牙体育": "里斯本竞技",
+            "里斯本": "里斯本竞技", "国米": "国际米兰", "曼彻斯特城": "曼城",
+            "托特纳姆热刺": "热刺", "托特纳姆": "热刺", "纽卡斯尔": "纽卡斯尔联",
+            "纽卡": "纽卡斯尔联", "埃斯托里": "埃斯托里尔", "本菲卡B": "本菲卡B队",
+            "波尔蒂芒": "波尔蒂芒人"}
+
+
 def norm_pair_key(h, a):
-    clean = lambda s: re.sub(r"[^a-z0-9\u4e00-\u9fa5]+", "", deacc(s or "").lower())
+    clean = lambda s: CN_ALIAS.get(re.sub(r"\s+", "", str(s or "")),
+                                   re.sub(r"[^a-z0-9\u4e00-\u9fa5]+", "", deacc(s or "").lower()))
     return clean(h) + "|" + clean(a)
 
 
@@ -783,8 +791,14 @@ def main():
             todo += [(day["salesDate"], m, "jingcai") for m in day.get("matches") or []]
     # 合并北单（matches.json beidan）
     jc_pairs = {norm_pair_key(m.get("home"), m.get("away")): m for _, m, _ in todo}
+    # v207 去重：同对阵已有未评分条目（近7天）不再重复生成北单预测
+    bd_seen_pairs = {norm_pair_key(e.get("home"), e.get("away")) for e in entries
+                     if not e.get("scored") and not e.get("void")
+                     and str(e.get("code") or "").startswith("BD")}
     for b in mj.get("beidan") or []:
-        if not b or not b.get("home") or not b.get("away") or not b.get("code"):
+        if not b or not b.get("home") or not b.get("away") or not b.get("code") or b.get("score"):
+            continue
+        if norm_pair_key(b["home"], b["away"]) in bd_seen_pairs:
             continue
         pk = norm_pair_key(b["home"], b["away"])
         aux = aux_by_pair.get(pk) or {}
@@ -803,7 +817,9 @@ def main():
         b_copy = dict(b)
         b_copy["code"] = f"BD{b['code']}"
         b_copy["league"] = b.get("league") or jc_ref.get("league") or aux.get("league") or "北单"
-        b_copy["kickoff"] = ko_str or f"{sd[5:]} 20:00"
+        if not ko_str:
+            continue  # v207：无真实开赛时间不填假时间、不生成（等同步通道补 kickoff）
+        b_copy["kickoff"] = ko_str
         if b_copy.get("rq") is None and jc_ref.get("rq") is not None:
             b_copy["rq"] = jc_ref["rq"]
         if aux.get("slug"):
