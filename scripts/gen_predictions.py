@@ -862,6 +862,7 @@ def main():
         entry = {
             "salesDate": sales_date, "code": m["code"], "type": m_type, "league": m.get("league"),
             "home": m["home"], "away": m["away"], "kickoff": m.get("kickoff"),
+            "hr": m.get("hr"), "ar": m.get("ar"), "hrLg": m.get("hrLg"), "arLg": m.get("arLg"),
             "probs": [r1(x * 100) for x in post_calibrate([res["hw"], res["dr"], res["aw"]], mp.get("postCal"))],
             "rawProbs": [r1(res["hw"] * 100), r1(res["dr"] * 100), r1(res["aw"] * 100)],
             "rqPick": rq_pick,

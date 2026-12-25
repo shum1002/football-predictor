@@ -159,15 +159,15 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-209";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-209";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 function ensureNewsModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-209";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
   return ensureScript("./js/views_news.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
@@ -1564,7 +1564,10 @@ function jcTagsHtml(homeEn, awayEn){
   if (bdK) s += `<span class="sq bd" title="北京单场">北</span>`;
   return s;
 }
-function jcName(cn){ cn = cnDisp(cn); const en = TEAM_EN[cn] || ""; return esc(cn) + (lang !== "en" && en && en !== cn ? `<span class="tn-en">${esc(en)}</span>` : ""); }
+/* v210：球队名前排名前缀（大风 2026-12-25）——「英超第3」徽标式，排名所属联赛与本场联赛不同时标实际联赛；
+   无排名数据如实不显示、不编造。rankTxt 供纯文本标题（预测卡 h3）复用 */
+function rankTxt(rank, rankLg, league){ if (!rank) return ""; const lg = rankLg || league || ""; return (lg ? lgCnCanon(lg) : "") + "第" + rank; }
+function jcName(cn, rank, rankLg, league){ cn = cnDisp(cn); const en = TEAM_EN[cn] || ""; const rt = rankTxt(rank, rankLg, league); return (rt ? `<span class="rankpfx">${esc(rt)}</span>` : "") + esc(cn) + (lang !== "en" && en && en !== cn ? `<span class="tn-en">${esc(en)}</span>` : ""); }
 /* 点击涟漪反馈（v32）：点页面任何位置都有触感扩散 */
 (function(){ let lastRip = 0; document.addEventListener("pointerdown", function(e){ try{ if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const now = Date.now(); if (now - lastRip < 60) return; lastRip = now; const s = document.createElement("span"); s.className = "tap-rip"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; document.body.appendChild(s); setTimeout(function(){ s.remove(); }, 540); }catch(err){} }, { passive: true }); })();
 const leagueLogo = id => `https://media.api-sports.io/football/leagues/${id}.png`;
@@ -3120,9 +3123,9 @@ function jcLiveRow(m) {
     </div>
     <div class="ls-mid">
       <button class="ls-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${esc(fk)}',this,'${esc(pkJ)}')" title="关注">${isFav ? "★" : "☆"}</button>
-      <div class="ls-tm h">${jcLogo(m.home)}<span class="tname">${jcName(m.home)}</span></div>
+      <div class="ls-tm h">${jcLogo(m.home)}<span class="tname">${jcName(m.home, m.hr, m.hrLg, m.league)}</span></div>
       <div class="ls-sc vs">VS</div>
-      <div class="ls-tm a">${jcLogo(m.away)}<span class="tname">${jcName(m.away)}</span></div>
+      <div class="ls-tm a">${jcLogo(m.away)}<span class="tname">${jcName(m.away, m.ar, m.arLg, m.league)}</span></div>
       <div></div>
     </div>
     ${cdS || tags ? `<div class="ls-bot">${cdS ? `<span>${esc(cdS)}</span>` : ""}${tags}</div>` : ""}

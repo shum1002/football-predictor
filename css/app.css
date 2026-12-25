@@ -425,6 +425,7 @@ nav.tabbar button.on .ic{animation:tabPop .28s ease}
 .fxrow .tlogo{vertical-align:-6px;margin-right:4px}
 .jcrow .teams .tlogo{vertical-align:-5px;margin-right:5px}
 .teamlink .tlogo{vertical-align:-5px;margin-right:6px}
+.rankpfx{display:inline-block;font-size:10.5px;font-weight:600;color:var(--acc);background:rgba(59,130,246,.12);border-radius:4px;padding:0 4px;margin-right:4px;vertical-align:1px;line-height:1.5}
 .tn-en{display:block;font-size:10.5px;color:var(--mut);font-weight:400;line-height:1.3}
 .tn-en-i{display:block;font-size:10.5px;color:var(--mut);font-weight:400;line-height:1.3} /* v109：N124 英文副标改块级（此前行内，文本抽取拼成“马拉加 Málaga CF”）；与 jcName 的 .tn-en 同口径，中文主名独占一行 */
 .tap-rip{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:9990;background:radial-gradient(circle,rgba(41,151,255,.32) 0%,rgba(41,151,255,.10) 55%,transparent 70%);transform:translate(-50%,-50%) scale(0);opacity:.9;animation:tapRip .5s ease-out forwards}

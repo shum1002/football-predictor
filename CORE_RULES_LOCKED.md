@@ -22,3 +22,8 @@
 4. **预测板块自动积累、更新与模型自学习（`scripts/gen_predictions.py`、`scripts/gen_live_predictions.py`、`scripts/autonomous_model_optimizer.py`、`model_params.json`）**
    - 每小时自动刷新并同步赛果评分，覆盖当天及后两天所有**竞足 + 北单**比赛。
    - 全天自动检索公开库预测模型与本地 Brier 交叉验证；参数优化须过门槛（已评分样本 >= 100、Brier 改善 >= 0.002）才可入库，每次变更写入 `model_params_changelog.json` 可回滚，不满足门槛只出报告不改参数（大风 2026-12-23 定）。
+
+5. **竞足+北单赛程完整性半小时自动检索（大风 2026-12-25 写死底层逻辑）**
+   - **每 30 分钟**（`.github/workflows/schedule-completeness.yml` + `scripts/schedule_completeness.py`）：自动检索竞足在售与北单在售赛程完整性，对照 500彩票网（主）与足彩网（备）赛程清单；遇缺失场次自动补齐入库 `matches.json`（保留 `prev30`/`recentBd`/`recentJc`），无缺失静默不提交。
+   - 同轮回填球队联赛排名 `hr`/`ar`（+`hrLg`/`arLg` 标明排名所属联赛）：竞足与北单球队名前显示「联赛第N」排名前缀（竞猜/预测/复盘/详情一致）；排名只用现有积分榜缓存，缺失联赛如实不显示、绝不编造。
+   - 本地兜底：VM 侧竞彩同步轮次（8 分钟）之外，可手动 `python3 scripts/schedule_completeness.py` 立即检索补齐；`--offline` 只做排名回填与队名统一。

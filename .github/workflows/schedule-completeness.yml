@@ -1,0 +1,43 @@
+name: Schedule Completeness Check (30m)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: schedule-completeness
+  cancel-in-progress: false
+
+jobs:
+  schedule-completeness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 底层逻辑（大风 2026-12-25）：每半小时自动检索竞足+北单赛程完整性，
+      # 缺失场次自动从 500彩票网/足彩网补齐入库，并回填球队联赛排名；无缺失静默。
+      - name: Check Jingcai + Beidan schedule completeness and backfill ranks
+        run: python3 scripts/schedule_completeness.py
+
+      - name: Commit matches.json if changed
+        run: |
+          if git diff --quiet -- matches.json; then
+            echo "No schedule changes"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add matches.json
+            git commit -m "chore: 30m schedule completeness check (Jingcai+Beidan)"
+            git pull --rebase --autostash origin main
+            git push
+          fi
