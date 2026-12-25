@@ -237,7 +237,7 @@
     </div>
     <div id="breakdown"></div>
     <div id="intelPanel"></div>
-    <script src="./js/intel_module.js?v=20261223-205"></script>
+    <script src="./js/intel_module.js?v=20261225-206"></script>
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
@@ -713,7 +713,7 @@ function calc() {
   
     /* 队徽（v32）：查 crests.json（按竞彩中文名） */
     let CRESTS = {};
-    fetch("crests.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.map) { CRESTS = j.map; render(); } }).catch(() => {});
+    fetchMirror("crests.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.map) { CRESTS = j.map; render(); } }).catch(() => {});
     function clogo(cn) { const u = CRESTS[cn]; return u ? `<img class="tlogo" src="${u}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
     /* 点击涟漪反馈（v32） */
     (function(){ let lastRip = 0; document.addEventListener("pointerdown", function(e){ try{ if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const now = Date.now(); if (now - lastRip < 60) return; lastRip = now; const s = document.createElement("span"); s.className = "tap-rip"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; document.body.appendChild(s); setTimeout(function(){ s.remove(); }, 540); }catch(err){} }, { passive: true }); })();

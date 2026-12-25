@@ -386,7 +386,7 @@ def fetch_api_football_league_injuries(season: int, reverse_index: dict, en_to_z
 # -> 仅对命中的目标队逐队拉 sidelined。单轮硬顶 45 次（Starter 2000/小时，绰绰有余）。
 # 无权限/404/空数据时打印日志跳过，绝不报错、绝不清空已有 intel 数据。
 SM_LEAGUES = (8, 564, 82, 384, 301, 462)  # 五大 + 葡超462(探针)
-SM_SEARCH_LEAGUES = ("Liga Portugal 2",)  # 葡甲: 动态解析ID探针(维塞乌)
+SM_SEARCH_LEAGUES = ("Liga Portugal 2", "Championship")  # 葡甲/英冠: 动态解析ID探针(维塞乌/赫尔城/伊普斯维奇)
 SM_PT_LEAGUE_IDS = {462}  # 葡超; 葡甲解析出的ID运行时并入
 SM_API_BASE = "https://api.sportmonks.com/v3/football"
 SM_MAX_CALLS = 80  # 探针+逐队，Starter 2000/小时绰绰有余

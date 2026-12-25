@@ -31,6 +31,19 @@ async function loadModelParams() {
   } catch (e) {}
   return MODEL_PARAMS;
 }
+/* v206 统一口径：解析概率与蒙特卡洛胜平负共用同一事后校准，卡内不再差约4pp */
+function postCalibrate3(arr) {
+  const pc = MODEL_PARAMS && MODEL_PARAMS.postCal;
+  const tot = (arr[0] + arr[1] + arr[2]) || 1;
+  let out = [arr[0] / tot, arr[1] / tot, arr[2] / tot];
+  if (pc) {
+    const q = out.map(v => Math.pow(Math.max(v, 1e-6), pc.t));
+    q[1] *= Math.exp(pc.d); q[2] *= Math.exp(pc.a);
+    const qs = q[0] + q[1] + q[2];
+    out = [q[0] / qs, q[1] / qs, q[2] / qs];
+  }
+  return out;
+}
 function predict(lh, la, rq) {
   const N = 8, rho = -0.13, rDisp = 12, M = [];
   const cs = (MODEL_PARAMS && typeof MODEL_PARAMS.calS === "number") ? MODEL_PARAMS.calS : CAL_S;
@@ -86,13 +99,8 @@ function predict(lh, la, rq) {
   const sumWda = (hw + dr + aw) || 1;
   hw /= sumWda; dr /= sumWda; aw /= sumWda;
   /* 胜平负事后校准（与 scripts/gen_predictions.py post_calibrate 同口径；让球/比分/大小球不变） */
-  const pc = MODEL_PARAMS && MODEL_PARAMS.postCal;
-  if (pc) {
-    const q = [hw, dr, aw].map(v => Math.pow(Math.max(v, 1e-6), pc.t));
-    q[1] *= Math.exp(pc.d); q[2] *= Math.exp(pc.a);
-    const qs = q[0] + q[1] + q[2];
-    hw = q[0] / qs; dr = q[1] / qs; aw = q[2] / qs;
-  }
+  const cal3 = postCalibrate3([hw, dr, aw]);
+  hw = cal3[0]; dr = cal3[1]; aw = cal3[2];
   return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, mat, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
 }
 /* 贝叶斯对数池融合（Logarithmic Opinion Pool）：结合统计模型与去水市场隐含概率 */
@@ -1793,7 +1801,8 @@ function mcHtml(mc, mm, hn, an) {
   if (!mc) return "";
   const pc = v => (v * 100).toFixed(1) + "%";
   let h = `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🎲 蒙特卡洛模拟 <span style="font-size:11px;color:var(--mut);font-weight:400">按融合比分矩阵抽样 ${mc.n} 次，胜平负 95% 抽样误差约 ±${(1.96 * Math.sqrt(0.25 / mc.n) * 100).toFixed(1)}%</span></h3>`;
-  h += `<div class="kv"><span>模拟胜/平/负（与上方解析概率对照）</span><b>${esc(hn)}胜 ${pc(mc.hw)} · 平 ${pc(mc.dr)} · ${esc(an)}胜 ${pc(mc.aw)}</b></div>`;
+  const mcCal = postCalibrate3([mc.hw, mc.dr, mc.aw]);
+  h += `<div class="kv"><span>模拟胜/平/负（已过同一事后校准，与上方解析概率同口径）</span><b>${esc(hn)}胜 ${pc(mcCal[0])} · 平 ${pc(mcCal[1])} · ${esc(an)}胜 ${pc(mcCal[2])}</b></div>`;
   h += `<div class="kv"><span>模拟大 2.5 球 / 双方都进球</span><b>${pc(mc.o25)} / ${pc(mc.btts)}</b></div>`;
   h += `<h3 style="margin:10px 0 8px;font-size:14px">模拟比分分布 Top8</h3><div class="scores">${mc.top.map(([s, p]) => `<span>${s} <b>${pc(p)}</b></span>`).join("")}</div>`;
   if (mm) h += `<div class="kv" style="margin-top:8px"><span>首个进球（逐分钟模拟 ${mm.n} 次）</span><b>${esc(hn)} ${pc(mm.first.h)} · ${esc(an)} ${pc(mm.first.a)} · 无进球 ${pc(mm.first.none)}</b></div><div class="kv"><span>75 分钟后绝杀/绝平概率（同一场可同时出现）</span><b>${pc(mm.late)}（绝杀 ${pc(mm.lateWin)} · 绝平 ${pc(mm.lateEq)}）</b></div>`;
@@ -2287,7 +2296,7 @@ function dualStageCardHtml(m, idx, rec) {
     </div>
     <div class="tblwrap"><table class="edgetbl">
       <tr><th style="text-align:left">阶段</th><th>时间</th><th>胜 / 平 / 负</th><th>首选</th><th>大2.5</th><th>Top比分</th></tr>
-      <tr><td style="text-align:left"><b>T1 盘前基准</b></td><td>${fmtT(t1.ts)}</td><td>${t1.probs.join("% / ")}%</td><td><b>${esc(t1.pick)}</b></td><td>${t1.o25}%</td><td>${(t1.top || []).join("、")}</td></tr>
+      <tr><td style="text-align:left"><b>T1 盘前基准（锁定时刻快照）</b></td><td>${fmtT(t1.ts)}</td><td>${t1.probs.join("% / ")}%</td><td><b>${esc(t1.pick)}</b></td><td>${t1.o25}%</td><td>${(t1.top || []).join("、")}</td></tr>
       ${t2 ? `<tr><td style="text-align:left"><b>T2 赛前1h${t2.hasLineup ? "+阵容" : ""}</b></td><td>${fmtT(t2.ts)}</td><td>${t2.probs.join("% / ")}%</td><td><b>${esc(t2.pick)}</b></td><td>${t2.o25}%</td><td>${(t2.top || []).join("、")}</td></tr>` : `<tr><td style="text-align:left;color:var(--mut)">T2 赛前1h</td><td colspan="5" style="color:var(--mut)">待开赛前 1 小时触发或点击上方「执行T2」</td></tr>`}
     </table></div>${summary}
   </div>`;

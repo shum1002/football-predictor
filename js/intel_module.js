@@ -49,9 +49,14 @@
     if (state.loaded && !force) return state;
     if (state.loading && !force) return state.loading;
     const qs = "intel.json?t=" + Math.floor(Date.now() / 60000);
+    /* v206 镜像回源：calculator 页无 app_core 的 fetchDyn，模块内自算 DATA_BASE，
+       *.pages.dev 镜像先取主站 intel.json，失败回退同源；主站行为不变 */
+    const dataBase = /\.pages\.dev$/i.test(location.hostname) ? "https://shum1002.github.io/football-predictor/" : "";
     const req = typeof fetchDyn === "function"
       ? fetchDyn(qs, { cache: "no-store" })
-      : fetch("./" + qs, { cache: "no-store" });
+      : (dataBase
+          ? fetch(dataBase + qs, { cache: "no-store" }).then((r) => (r && r.ok ? r : fetch("./" + qs, { cache: "no-store" }))).catch(() => fetch("./" + qs, { cache: "no-store" }))
+          : fetch("./" + qs, { cache: "no-store" }));
     state.loading = req
       .then((r) => {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -170,10 +175,9 @@
     if (intel.impactModifier && intel.impactModifier.moraleAlert) {
       out.push('<span class="intel-badge alert">突发预警</span>');
     }
-    if (highCnt > 0 || apiCnt > 0) {
-      const cnt = Math.max(highCnt, apiCnt);
-      out.push('<span class="intel-badge inj">伤停·已佐证(' + cnt + ")</span>");
-    }
+    /* v206 徽标分开计数：结构化伤停条数与高可信新闻佐证数不混算 */
+    if (apiCnt > 0) out.push('<span class="intel-badge inj">伤停(' + apiCnt + ")</span>");
+    if (highCnt > 0) out.push('<span class="intel-badge inj">资讯佐证(' + highCnt + ")</span>");
     return out.join("");
   }
 

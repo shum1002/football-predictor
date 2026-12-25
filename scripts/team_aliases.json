@@ -253,5 +253,68 @@
       "GD Estoril Praia",
       "Estoril"
     ]
+  },
+  "利兹联": {
+    "en": "Leeds United",
+    "aliases": [
+      "利兹联",
+      "利兹",
+      "Leeds United",
+      "Leeds",
+      "Leeds United FC"
+    ]
+  },
+  "埃弗顿": {
+    "en": "Everton",
+    "aliases": [
+      "埃弗顿",
+      "爱华顿",
+      "Everton",
+      "Everton FC"
+    ]
+  },
+  "桑德兰": {
+    "en": "Sunderland",
+    "aliases": [
+      "桑德兰",
+      "新特兰",
+      "Sunderland",
+      "Sunderland AFC"
+    ]
+  },
+  "伯恩茅斯": {
+    "en": "AFC Bournemouth",
+    "aliases": [
+      "伯恩茅斯",
+      "Bournemouth",
+      "AFC Bournemouth"
+    ]
+  },
+  "伊普斯维奇": {
+    "en": "Ipswich Town",
+    "aliases": [
+      "伊普斯维奇",
+      "叶士域治",
+      "Ipswich Town",
+      "Ipswich"
+    ]
+  },
+  "布伦特福德": {
+    "en": "Brentford",
+    "aliases": [
+      "布伦特福德",
+      "宾福特",
+      "Brentford",
+      "Brentford FC"
+    ]
+  },
+  "赫尔城": {
+    "en": "Hull City",
+    "aliases": [
+      "赫尔城",
+      "侯城",
+      "Hull City",
+      "Hull"
+    ]
   }
 }
