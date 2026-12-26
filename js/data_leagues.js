@@ -124,8 +124,9 @@ function ofMatchRow(m, hot) {
   let dt = m.date ? m.date.slice(5).replace("-", "/") : "", tm = m.time ? esc(m.time) : "";
   if (m.date && m.time) { const d = new Date(m.date + "T" + m.time + ":00Z"); if (!isNaN(d)) { dt = d.toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).slice(5).replace("-", "/"); tm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }); } }
   const pinO = (!done && typeof jcPinFor === "function") ? jcPinFor(m.home, m.away, (m.date && m.time) ? new Date(m.date + "T" + m.time + ":00Z").getTime() : 0) : null; /* v106：N69/N71 竞彩钉 */
-  const when = done ? dt : (pinO ? pinO.kickoff.slice(0, 5).replace("-", "/") + "<br>" + pinO.kickoff.slice(6) : (dt + (tm ? "<br>" + tm : "")));
-  return `<div class="match" style="cursor:default" data-st="${done ? "done" : "sched"}" data-fkey="" data-hot="${pinO ? (jcLeagueHot(pinO.league) === "1" ? "1" : "0") : (hot ? "1" : "0")}" data-th="${esc(tcn(m.home))}" data-ta="${esc(tcn(m.away))}"><div class="mtime">${when}</div><div class="mteams">
+  const ko = pinO ? jcKickoffMs(pinO) : (m.date && m.time ? Date.parse(m.date + "T" + m.time + ":00Z") : 0);
+  const when = pinO ? esc(pinO.kickoff.slice(0, 5)) + "<br>" + esc(pinO.kickoff.slice(6)) : (dt.replace("/", "-") + (tm ? "<br>" + tm : ""));
+  return `<div class="match" style="cursor:default" data-ko="${ko || 0}" data-st="${done ? "done" : "sched"}" data-fkey="" data-hot="${pinO ? (jcLeagueHot(pinO.league) === "1" ? "1" : "0") : (hot ? "1" : "0")}" data-th="${esc(tcn(m.home))}" data-ta="${esc(tcn(m.away))}"><div class="mtime">${when}</div><div class="mteams">
     <div class="mrow ${hw ? "win" : (aw ? "lose" : "")}">${crestImg(m.home)}<span class="nm">${tnm(m.home)}</span><span class="sc">${done ? m.hg : ""}</span></div>
     <div class="mrow ${aw ? "win" : (hw ? "lose" : "")}">${crestImg(m.away)}<span class="nm">${tnm(m.away)}</span><span class="sc">${done ? m.ag : ""}</span></div>
     ${m.ht ? `<div class="msub"><span><span class="htico">HT</span> ${esc(m.ht)}</span></div>` : ""}
@@ -795,7 +796,9 @@ async function openLeague(id) {
 }
 
 /* ---------- ② 数据：球队搜索与详情 ---------- */
+let teamSearchSeq = 0;
 async function searchTeams() {
+  const seq = ++teamSearchSeq;
   const q0 = ($("teamSearch").value || "").trim();
   const q = TEAM_EN[q0] || q0;
   const box = $("teamResults");
@@ -803,6 +806,7 @@ async function searchTeams() {
   if (!hasKey()) {
     box.innerHTML = '<div class="spin">正在从本地缓存库搜索…</div>';
     const [fdAll, ofAll] = await Promise.all([loadFootballDataCache(), loadOpenFootballCache()]);
+    if (seq !== teamSearchSeq) return;
     const hits = [];
     const seen = new Set();
     const ql = q0.toLowerCase(), qe = q.toLowerCase();
@@ -813,7 +817,9 @@ async function searchTeams() {
           const en = r.team_name || "";
           const cn = tcn(en);
           if (en.toLowerCase().includes(ql) || en.toLowerCase().includes(qe) || cn.toLowerCase().includes(ql)) {
-            const k = lid + "|" + (typeof normTN === "function" ? normTN(en) : en.toLowerCase());
+            // 合并同一联赛中 Arsenal / Arsenal FC 等双源别名，不合并不同赛事或梯队。
+            const name = normTN(en) || en.trim().toLowerCase();
+            const k = lid + "|" + name.replace(/^(?:fc |afc )| (?:fc|afc)$/g, "");
             if (!seen.has(k)) { seen.add(k); hits.push({ lid: Number(lid), en, cn, lgCn: (LG[lid] && LG[lid].cn) || "" }); }
           }
         });
@@ -831,10 +837,12 @@ async function searchTeams() {
   box.innerHTML = '<div class="spin">搜索中…</div>';
   try {
     const res = await api(`/teams?search=${encodeURIComponent(q)}`, 24*3600*1000);
+    if (seq !== teamSearchSeq) return;
     const teams = res.filter(r => r.team && !r.team.national).slice(0, 12);
     teams.forEach(r => noteTeam(r.team.id, r.team.name));
     box.innerHTML = teams.length ? teams.map(r => `<div class="teamrow" onclick="openTeam(${r.team.id})"><img src="${teamLogo(r.team.id)}" alt="" onerror="this.style.display='none'">${esc(tcn(r.team.name))}${lang==="en" && TEAM_CN[r.team.name] ? `<span style="color:var(--mut);font-size:12px">${esc(TEAM_CN[r.team.name])}</span>` : ""}<span class="c">${esc(countryCN(r.team.country || ""))}</span></div>`).join("") : '<div class="empty">没搜到这支球队，换个名字试试。</div>';
   } catch (e) {
+    if (seq !== teamSearchSeq) return;
     if (e.message === "NO_KEY") { box.innerHTML = '<div class="empty">球队搜索需要 API-Football Key：点击顶部导航栏的「⚙️」填一次 Key，之后即可搜索。</div>' + keySetupHtml(); return; }
     box.innerHTML = `<div class="empty">搜索失败：${esc(e.message)}</div>`;
   }

@@ -618,13 +618,26 @@ async function manualRealPrediction(hn, an) {
   try { return await detailComputePrediction(hn, an, lgCn, koMs); } catch (e) { return null; }
 }
 async function runCustomPredict() {
-  await Promise.all([
+  const revision = ++customRevision;
+  const out = $("customOut");
+  for (const id of ["pHomeGF", "pHomeGA", "pAwayGF", "pAwayGA"]) {
+    const field = $(id);
+    if (!Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0) {
+      const label = $("lb" + id.slice(1)).textContent;
+      out.textContent = label + (lang === "en" ? ": enter a number of 0 or more." : "：请输入大于或等于 0 的数字。");
+      field.focus();
+      return;
+    }
+  }
+  out.textContent = lang === "en" ? "Calculating…" : "正在计算…";
+  await Promise.allSettled([
     loadEloCache(),
     loadOpenFootballCache(),
     window.FootballIntel ? window.FootballIntel.load() : Promise.resolve()
   ]);
-  const v = id => parseFloat($(id).value) || 0;
-  const hn = $("pHomeName").value || "主队", an = $("pAwayName").value || "客队";
+  if (revision !== customRevision) return;
+  const v = id => $(id).valueAsNumber;
+  const hn = $("pHomeName").value.trim() || "主队", an = $("pAwayName").value.trim() || "客队";
   let lh = Math.max(0.15, (v("pHomeGF") + v("pAwayGA"))/2 * 1.08);
   let la = Math.max(0.15, (v("pAwayGF") + v("pHomeGA"))/2 * 0.95);
   let elo = null, pi = null;
@@ -662,10 +675,10 @@ async function runCustomPredict() {
   /* v53：自定义预测补蒙特卡洛模块（与 v52 无密钥估算卡同款调用，仅需 λ+矩阵） */
   const trialHtml = intelCardHtml + probRows(res, hn, an) + mcHtml(mcFromMatrix(res.mat, 10000, mcRng(mcSeedStr(mcSeedMat(res.mat)))), mcMinuteSim(lh, la, null, null, 6000, mcRng(mcSeedStr(mcSeedMin(lh, la, null, null)))), hn, an) + eloLineHtml(elo, hn, an) + piLineHtml(pi, hn, an) + modelBreakdownHtml(res, hn, an) +
     `<p class="note" style="margin-top:8px">手动试算：期望进球 ${esc(hn)} ${lh.toFixed(2)} · ${esc(an)} ${la.toFixed(2)}（按表单输入的场均进失球计算，未使用真实赛果样本；Dixon-Coles + 双变量泊松 + 负二项融合${elo ? " + Club Elo" : ""}${pi ? " + Pi-Rating" : ""}${intelNote}）</p>`;
-  const out = $("customOut");
   out.innerHTML = '<div class="spin">正在取两队真实赛果并计算…</div>';
   let rp = null;
   try { rp = await manualRealPrediction(hn, an); } catch (e) { rp = null; }
+  if (revision !== customRevision) return;
   if (rp) {
     out.innerHTML = detailPredCardHtml(rp, hn, an) + `<div class="card"><h3>手动试算（表单输入对照）</h3>${trialHtml}</div>`;
   } else {

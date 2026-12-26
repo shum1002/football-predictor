@@ -237,7 +237,7 @@
     </div>
     <div id="breakdown"></div>
     <div id="intelPanel"></div>
-    <script src="./js/intel_module.js?v=20261225-210"></script>
+    <script src="./js/intel_module.js?v=20261226-211"></script>
     <p class="note" style="padding:10px 0 0;">* 最高（低）奖金按每场已选选项中的最高（低）赔率、且全部命中计算；实际奖金取决于命中的具体选项与出票时官方 SP。竞彩奖金有封顶规则（比分、半全场等玩法单注封顶更低），以官方为准。本页只做测算，不下单、不构成投注建议。</p>
   </div>
 
@@ -249,7 +249,7 @@
     <div class="bottombar-inner">
       <button class="clear-btn" title="清空已选" onclick="clearPicks()">🗑</button>
       <div class="info">已选 <b id="selCount">0</b> 场<br><span id="selHint">至少选 1 场单关或任意 2 场比赛</span></div>
-      <button class="next-btn" id="nextBtn" onclick="openPanel()">下一步</button>
+      <button class="next-btn" id="nextBtn" disabled onclick="openPanel()">下一步</button>
     </div>
   </div>
 
@@ -261,13 +261,6 @@
     ];
     const TG_OPTS = ['0','1','2','3','4','5','6','7+'];
     const HTFT_OPTS = ['胜胜','胜平','胜负','平胜','平平','平负','负胜','负平','负负'];
-    const TODAY = [
-      { code:'周一001', league:'意甲', home:'威尼斯', away:'萨索洛', hr:20, ar:17, deadline:'21:58截止', spf:[2.18,2.90,2.98], rq:-1, rqspf:[4.95,3.82,1.48] },
-      { code:'周一002', league:'意甲', home:'佛罗伦萨', away:'卡利亚里', hr:16, ar:12, deadline:'21:58截止', spf:[1.53,3.65,4.72], rq:-1, rqspf:[2.82,3.15,2.14] },
-      { code:'周一003', league:'法乙', home:'罗德兹', away:'兰斯', hr:14, ar:5, deadline:'21:58截止', spf:[2.82,3.25,2.10], rq:1, rqspf:[1.55,3.68,4.50] },
-      { code:'周一004', league:'西甲', home:'塞维利亚', away:'马拉加', hr:5, ar:20, deadline:'21:58截止', spf:[1.25,4.70,7.90], rq:-1, rqspf:[2.01,3.24,3.00] },
-      { code:'周一005', league:'葡超', home:'阿尔维卡', away:'摩雷伦斯', hr:null, ar:null, deadline:'21:58截止', spf:[1.78,2.92,4.26], rq:-1, rqspf:[4.00,3.05,1.78] }
-    ];
     const PASSMAP = { 2:[[2]], 3:[[3],[2],[3,2]], 4:[[4],[2],[4,3,2]], 5:[[5],[2],[5,4,3],[5,4,3,2]], 6:[[6]] };
     /* v159：Cloudflare Pages 镜像域名下竞彩数据走 GitHub Pages 主站（镜像只随代码构建，数据快照会旧） */
     const DATA_BASE = /\.pages\.dev$/i.test(location.hostname) ? 'https://shum1002.github.io/football-predictor/' : '';
@@ -279,15 +272,32 @@
       if (sizes.length === 1 && sizes[0] === n) return n + '串1';
       return n + '串' + sizes.map(s => combCount(n, s)).reduce((a, b) => a + b, 0);
     }
-    function combosIdx(arr, k) { const r = []; (function rec(s, cur){ if (cur.length === k) { r.push(cur.slice()); return; } for (let i = s; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); } })(0, []); return r; }
+    // 逐场累积各串数的注数及最高、最低赔率乘积之和，不枚举全部子集。
+    function parlayTotals(act, maxSize) {
+      const totals = Array.from({ length: maxSize + 1 }, () => ({ lines: 0, high: 0, low: 0 }));
+      totals[0] = { lines: 1, high: 1, low: 1 };
+      act.forEach((m, i) => {
+        const odds = optList(m).map(o => Number(o.odd));
+        const high = Math.max(...odds), low = Math.min(...odds);
+        for (let k = Math.min(i + 1, maxSize); k >= 1; k--) {
+          const prev = totals[k - 1], next = totals[k];
+          next.lines += prev.lines * odds.length;
+          next.high += prev.high * high;
+          next.low += prev.low * low;
+        }
+      });
+      return totals;
+    }
 
     function blankExtra() { return { score: {}, tg: {}, htft: {} }; }
-    let META = { dateLabel: '2026-12-07 周一', updatedAt: '2026-12-07 18:34', source: '中国竞彩网官网' };
+    let META = null, dataError = false;
+    const fixtureKey = m => JSON.stringify([m.code, m.home, m.away, m.salesDate || m._day, m.kickoff]);
     function buildMatches(list, dayLabel) {
       return list.map(m => ({ ...m, _day: dayLabel || '', picks: [], sel: blankExtra(),
+        spf: [...(m.spf || [null, null, null])], rqspf: [...(m.rqspf || [null, null, null])],
         oddsX: { score: { ...(m.score || {}) }, tg: { ...(m.tg || {}) }, htft: { ...(m.htft || {}) } } }));
     }
-    let matches = buildMatches(TODAY, META.dateLabel);
+    let matches = [];
     let DAYS = 1;
     let BASE_ODDS = {}, ARROWS = {}, LAST_UPD = '';
     try { BASE_ODDS = JSON.parse(localStorage.getItem('jc-odds-base-v1') || '{}'); } catch (e) {}
@@ -324,6 +334,9 @@
       return `<span class="init-odd" title="初始开盘赔率(${rec.at || '开盘'})">初${Number(iv).toFixed(2)}</span>`;
     }
     function applyData(data) {
+      const previous = new Map(matches.map(m => [fixtureKey(m), m]));
+      dataError = false;
+      ARROWS = {};
       const rawAll = [...(data.matches || [])];
       (data.upcomingDays || []).forEach(d => rawAll.push(...(d.matches || [])));
       const snap = oddsSnap(rawAll);
@@ -360,7 +373,7 @@
       const bdRaw = (data.beidan || []).filter(b => b && !b.score && b.home && b.away).map(b => {
         const hasSp = Array.isArray(b.rqspfSp) && b.rqspfSp.some(v => v > 0);
         return { code: 'BD' + b.code, league: b.league || '北单', home: b.home, away: b.away,
-          hr: null, ar: null, deadline: (b.kickoff || '') + ' 北单' + (hasSp ? '·参考SP浮动' : '·让球平均赔率'),
+          hr: b.hr, ar: b.ar, kickoff: b.kickoff, salesDate: b.salesDate, deadline: (b.kickoff || '') + ' 北单' + (hasSp ? '·参考SP浮动' : '·让球平均赔率'),
           spf: b.spfAvg || [null, null, null], rq: (b.rq != null ? b.rq : 0),
           rqspf: hasSp ? b.rqspfSp : (b.rqspfAvg || [null, null, null]),
           score: b.scoreSp || {}, tg: b.tg || {}, htft: b.htft || {}, _bd: true };
@@ -368,7 +381,19 @@
       if (bdRaw.length) all = all.concat(buildMatches(bdRaw, '🎯 北京单场（参考SP浮动奖金）'));
       matches = all.concat(manual);
       DAYS = 1 + (data.upcomingDays || []).length + ((data.beidan || []).some(b => b && !b.score) ? 1 : 0);
-      applySaved();
+      // 只延续同一场次的选择。只有源数据未变化时，才保留当次编辑的值。
+      for (const m of all) {
+        const old = previous.get(fixtureKey(m));
+        if (!old) continue;
+        m.picks = old.picks;
+        m.sel = old.sel;
+        for (const [field, edits] of Object.entries(old.manualOdds || {})) {
+          for (const [key, edit] of Object.entries(edits)) {
+            const odds = m.oddsX[field] || m[field];
+            if (odds && (odds[key] ?? null) === edit.base) setEditedOdds(m, field, key, edit.value);
+          }
+        }
+      }
     }
     let _lastPollAt = 0;
     Promise.all([
@@ -396,8 +421,8 @@
         if (res && res.ok) {
           const data = await res.json();
           window._LAST_JC_RAW = data;
-          if ((data.updatedAt && data.updatedAt !== LAST_UPD) || needRender) {
-            if (data.matches && data.matches.length) { applyData(data); render(); }
+          if (!META || data.updatedAt !== LAST_UPD || needRender || dataError) {
+            if (Array.isArray(data.matches)) { applyData(data); render(); }
           }
         } else if (needRender && window._LAST_JC_RAW) {
           applyData(window._LAST_JC_RAW); render();
@@ -410,43 +435,30 @@
 
     function save() {
       try {
-        const byCode = {};
-        matches.forEach(m => { byCode[m.code] = { picks: m.picks, sel: m.sel, oddsX: m.oddsX, spf: m.spf, rqspf: m.rqspf }; });
-        localStorage.setItem('jc-calc-v5', JSON.stringify({ byCode, play, passSel, freeN, mult }));
+        localStorage.setItem('jc-calc-v5', JSON.stringify({ play, freeN }));
       } catch (e) {}
     }
     /* v55：点“分析”跳回主页预测板块并展开该场（index.html?pred=场次编号） */
     function analyzeMatch(idx) { const m = matches[idx]; if (m && m.code) location.href = "./?pred=" + encodeURIComponent(m.code); }
-    function applySaved() {
-      try {
-        const raw = localStorage.getItem('jc-calc-v5');
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        play = d.play || 'mix'; passSel = d.passSel; freeN = d.freeN || 2; /* v109：N121 默认倍数改回 1——此前恢复本地保存的 mult，云端残留的 5 倍会在新开页时直接生效；玩法/过关偏好仍沿用保存值，倍数每次打开均为 1 */
-        matches.forEach(m => {
-          const s = (d.byCode || {})[m.code];
-          if (!s) return;
-          m.picks = s.picks || [];
-          if (s.sel) m.sel = s.sel;
-          if (s.oddsX) ['score','tg','htft'].forEach(k => { m.oddsX[k] = { ...m.oddsX[k], ...(s.oddsX[k] || {}) }; });
-          // 赔率以同步数据为准，仅当用户改过且同步值缺失时才用本地值
-          if (s.spf) m.spf = m.spf.map((v, i) => v || s.spf[i]);
-          if (s.rqspf) m.rqspf = m.rqspf.map((v, i) => v || s.rqspf[i]);
-        });
-      } catch (e) {}
-    }
+    document.addEventListener('keydown', e => {
+      if (e.repeat || !['Enter', ' '].includes(e.key) || !e.target.matches('[role="button"][tabindex="0"]')) return;
+      e.preventDefault();
+      e.target.click();
+    });
     async function initData() {
+      // 场次编号会复用。初次加载只恢复玩法偏好，不载入上次的选择、倍数和旧赔率。
+      try {
+        const d = JSON.parse(localStorage.getItem('jc-calc-v5') || '{}');
+        if (['mix', 'score', 'tg', 'htft'].includes(d.play)) play = d.play;
+        if (Number.isInteger(d.freeN) && d.freeN >= 2) freeN = d.freeN;
+      } catch (e) {}
       try {
         const res = await fetchMirror('matches.json?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.matches && data.matches.length) applyData(data);
-        }
-      } catch (e) {}
-      applySaved();
-      /* v106：N72 初载清零选择状态——上次会话残留的已选场次（jc-calc-v5）不再带入新会话，初载底部栏恒为「已选 0 场」；玩法/倍数/过关等偏好仍沿用本地保存 */
-      matches.forEach(m => { m.picks = []; m.sel = blankExtra(); });
-      passSel = null; passSelManual = false; prevSelN = -1; save();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data.matches)) throw new Error('Invalid match list');
+        applyData(data);
+      } catch (e) { dataError = true; }
       document.querySelectorAll('.tabs div').forEach(t => t.classList.toggle('on', t.dataset.play === play));
       render();
     }
@@ -494,8 +506,13 @@
       return `<div class="opt${sel}${empty}" role="button" tabindex="0" onclick="toggleX(${idx},'${label}',this)"><div class="opt-lbl">${label}</div><div class="opt-val">${isSel ? initHtml(m.code, play, label) : ''}<span class="o">${parseFloat(odd) > 1 ? Number(odd).toFixed(2) : '填赔率'}</span>${arrowHtml(m.code, play, label)}</div></div>`;
     }
     function render() {
-      document.getElementById('datebar').innerHTML = DAYS > 1
-        ? `共 <b>${DAYS}</b> 个销售日 <b>${matches.length}</b> 场比赛（可跨日串关） · 数据 ${META.updatedAt} 更新（来源：${META.source}）`
+      const datebar = document.getElementById('datebar');
+      if (!META) {
+        datebar.innerHTML = dataError ? '暂时无法加载赛事，可手动添加比赛。 <button onclick="pollOdds(true)">重新加载</button>' : '正在加载赛事…';
+      } else if (!matches.length) {
+        datebar.textContent = '暂无可用赛事，可手动添加比赛。';
+      } else datebar.innerHTML = DAYS > 1
+        ? `共 <b>${DAYS}</b> 组赛事 <b>${matches.length}</b> 场比赛（可跨日串关） · 数据 ${META.updatedAt} 更新（来源：${META.source}）`
         : `${META.dateLabel} 共 <b>${matches.length}</b> 场比赛 · 数据 ${META.updatedAt} 更新（来源：${META.source}）`;
       const wrap = document.getElementById('matchList');
       wrap.innerHTML = '';
@@ -564,15 +581,23 @@
         updateSummaryBar();
       } else render();
     }
+    function setEditedOdds(m, field, key, value) {
+      const odds = m.oddsX[field] || m[field];
+      m.manualOdds ||= {};
+      const edits = m.manualOdds[field] ||= {};
+      if (!edits[key]) edits[key] = { base: odds[key] ?? null };
+      edits[key].value = value;
+      odds[key] = value;
+    }
     function setMixOdd(idx, kind, pos, val) {
       const v = parseFloat(val); if (!(v > 1)) return;
-      if (kind === 'rq') matches[idx].rqspf[pos] = v; else matches[idx].spf[pos] = v;
+      setEditedOdds(matches[idx], kind === 'rq' ? 'rqspf' : 'spf', pos, v);
       save(); render();
     }
     function setXOdd(idx, label, val) {
       const v = parseFloat(val);
-      matches[idx].oddsX[play][label] = v > 1 ? v : '';
-      if (v > 1) matches[idx].sel[play][label] = true;
+      setEditedOdds(matches[idx], play, label, v > 1 ? v : '');
+      matches[idx].sel[play][label] = v > 1;
       save(); render();
     }
     function addMatch() {
@@ -604,6 +629,7 @@
       const wrap = document.getElementById('passChips');
       const opts = passOptions();
       const _n = selectedMatches().length;
+      if (_n >= 2 && passSel === 'free') freeN = Math.min(_n, Math.max(2, freeN));
       /* v97：N27 计算器默认单关易误算——选满 2 场瞬间自动切到 N串1（最常用串关，如 2 串 1 最高 190.68 元 vs 单关 176 元）；
          用户在本页手动点过过关片后不再自动切，尊重其选择；刷新后沿用本地保存的选择，不强制改 */
       if (!passSelManual && prevSelN >= 0 && prevSelN < 2 && _n >= 2 && passSel === 'single') { passSel = 'main'; save(); }
@@ -664,17 +690,19 @@ function calc() {
       }
       const sizes = cur.key === 'free' ? [freeN] : cur.sizes;
       let lines = 0, best = 0, worst = 0; const rows = [];
+      const totals = parlayTotals(act, Math.max(...sizes));
       sizes.forEach(s => {
-        let gL = 0, gB = 0, gW = 0, gC = 0;
-        combosIdx(act.map((_, i) => i), s).forEach(sub => {
-          gC++; let cnt = 1, mx = 1, mn = 1;
-          sub.forEach(i => { const os = optList(act[i]).map(o => parseFloat(o.odd)); cnt *= os.length; mx *= Math.max(...os); mn *= Math.min(...os); });
-          gL += cnt; gB += mx * 2 * mult; gW += mn * 2 * mult;
-        });
+        const gC = combCount(act.length, s), gL = totals[s].lines;
+        const gB = totals[s].high * 2 * mult, gW = totals[s].low * 2 * mult;
         lines += gL; best += gB; worst += gW;
         rows.push(`<tr><td>${s} 串 1</td><td>${gC}</td><td>${gL}</td><td>${gB.toFixed(2)}</td></tr>`);
       });
       const cost = lines * 2 * mult, profit = best - cost;
+      if (!Number.isSafeInteger(cost) || !Number.isFinite(best)) {
+        ['mLines','mCost','mBest','mProfit','mWorst','mRoi'].forEach(id => document.getElementById(id).textContent = '--');
+        document.getElementById('breakdown').textContent = '组合超出可精确计算范围，请减少场次或倍数。';
+        return;
+      }
       document.getElementById('mLines').textContent = lines;
       document.getElementById('mCost').textContent = cost.toFixed(2);
       document.getElementById('mBest').textContent = best.toFixed(2);

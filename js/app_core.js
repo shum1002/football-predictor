@@ -28,7 +28,11 @@ function toggleLang() {
   location.reload();
 }
 /* v96：N10 手动预测表单持久化（fp3_custom_form）——语言切换 reload、版本自检 reload、任意刷新都不清空已填内容；恢复在 applyI18n 之后跑，覆盖掉的默认值不顶掉用户输入 */
+let customRevision = 0;
 function saveCustomForm() {
+  customRevision++;
+  const out = $("customOut");
+  if (out) out.textContent = "";
   try {
     const v = id => { const el = $(id); return el ? el.value : ""; };
     localStorage.setItem("fp3_custom_form", JSON.stringify({ hn: v("pHomeName"), hgf: v("pHomeGF"), hga: v("pHomeGA"), an: v("pAwayName"), agf: v("pAwayGF"), aga: v("pAwayGA") }));
@@ -100,6 +104,7 @@ const I18N = {
   "heroCtaPred": "🔮 Smart Predictions",
   "heroCtaCalc": "🧮 Parlay Calculator ›",
   "qlb39": "Premier League", "qlb140": "La Liga", "qlb135": "Serie A", "qlb78": "Bundesliga", "qlb61": "Ligue 1", "qlb2": "Champions League", "qlb169": "Chinese Super League",
+  "lfIntel": "🏥 Injuries",
   "ltAll": "All", "ltLive": "Live", "ltSched": "Fixtures", "ltDone": "Results", "ltFav": "★ Following",
   "lfAll": "All matches", "lfHot": "Top Hot", "lfJc": "Jingcai matches",
   "apiTtl": "API Settings",
@@ -159,15 +164,15 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-211";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-211";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 function ensureNewsModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261225-210";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-211";
   return ensureScript("./js/views_news.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
@@ -564,6 +569,10 @@ function fmtCountdown(iso) {
 let LIVE_TAB = "all", LIVE_FILTER = "all";
 let LIVE_TOTAL_N = 0, LIVE_SRC_TXT = ""; /* 正在进行总数与来源后缀（v43：供 applyLiveFilters 在筛选后同步计数） */
 function setLiveTab(t) {
+  if (t === "sched" && TODAY_SUB !== "sched") {
+    TODAY_SUB = "sched";
+    sortTodayChronologically($("todayList"), false);
+  }
   LIVE_TAB = t;
   document.querySelectorAll("#liveSubTabs button").forEach(b => b.classList.toggle("on", b.dataset.lt === t));
   applyLiveFilters();
@@ -590,13 +599,23 @@ async function renderDoneResults() {
   results.forEach(r => { if (!r || !r.salesDate) return; (byDate[r.salesDate] = byDate[r.salesDate] || []).push(r); });
   const dates = Object.keys(byDate).sort().reverse();
   const todayDone = [];
-  document.querySelectorAll("#liveList .ls-card[data-st='done'], #todayList .ls-card[data-st='done']").forEach(c => todayDone.push(c));
+  const now = Date.now();
+  document.querySelectorAll("#liveList [data-st='done'], #todayList [data-st='done']").forEach(c => {
+    if (inTodayWindow(c, now) && matchesLiveFilter(c)) todayDone.push(c);
+  });
+  todayDone.sort((a, b) => Number(b.dataset.ko || 0) - Number(a.dataset.ko || 0));
+  // 往日赛果没有历史伤停快照，不用今天的伤停倒推过去。
+  if (LIVE_FILTER === "hot") {
+    for (const date of dates) byDate[date] = byDate[date].filter(r => String(jcLeagueHot(r.league)) === "1");
+  }
   const todayCount = todayDone.length;
   if (DONE_DATE == null) DONE_DATE = todayCount > 0 ? "today" : (dates[0] || "today");
   if (DONE_DATE !== "today" && !byDate[DONE_DATE]) DONE_DATE = dates[0] || "today";
   const chip = (d, label, n) => `<button class="chip${DONE_DATE === d ? " on" : ""}" onclick="setDoneDate('${d}')">${esc(label)}${n != null ? ` · ${n}场` : ""}</button>`;
   bar.innerHTML = chip("today", "今日", todayCount) + dates.map(d => chip(d, d, byDate[d].length)).join("");
-  if (DONE_DATE === "today") {
+  if (LIVE_FILTER === "intel" && DONE_DATE !== "today") {
+    list.innerHTML = '<div class="empty">往日赛果未记录当时的伤停，点「全部赛事」查看赛果。</div>';
+  } else if (DONE_DATE === "today") {
     list.innerHTML = todayCount ? todayDone.map(c => { const cl = c.cloneNode(true); cl.style.display = ""; return cl.outerHTML; }).join("") : `<div class="empty">今日暂无已完赛的比赛，可切换上方日期查看往日赛果。</div>`;
   } else {
     const rows = byDate[DONE_DATE] || [];
@@ -619,6 +638,8 @@ function enrichIntelCards(root) {
     const aBadge = intel.renderMatchBadge(aZh);
     const hasIntel = Boolean(hBadge || aBadge);
     card.dataset.hasIntel = hasIntel ? "1" : "0";
+    // 资讯佐证和换帅预警不能算作已确认伤停。
+    card.dataset.hasInjury = [hZh, aZh].some(name => intel.getTeamIntel(name)?.activeInjuries?.length) ? "1" : "0";
 
     let wrap = card.querySelector(".intel-inline");
     if (!hasIntel) {
@@ -648,11 +669,29 @@ function enrichIntelCards(root) {
 
 if (window.FootballIntel) {
   window.FootballIntel.load().then(() => {
+    if (LIVE_FILTER === "intel") { applyLiveFilters(); return; }
     enrichIntelCards($("liveList"));
     enrichIntelCards($("todayList"));
   });
 }
 
+// 按北京时间划定同一天；时间未知的场次不凭空推算开球时间。
+function inTodayWindow(card, now) {
+  const ko = Number(card.dataset.ko);
+  if (!Number.isFinite(ko) || ko <= 0) return true;
+  const offset = 8 * 3600000;
+  if (Math.floor((ko + offset) / 86400000) !== Math.floor((now + offset) / 86400000)) return false;
+  return card.dataset.st === "done" ? ko <= now : ko >= now;
+}
+function matchesLiveFilter(card) {
+  if (LIVE_FILTER === "hot") return card.dataset.hot === "1";
+  if (LIVE_FILTER === "intel") return card.dataset.hasInjury === "1";
+  if (LIVE_FILTER === "jc") {
+    const k = (card.dataset.th || "") + "|" + (card.dataset.ta || "");
+    return Boolean(JC_TAGS[k] || card.querySelector(".sq:not(.bd)")); // 纯北单不算竞彩
+  }
+  return true;
+}
 function applyLiveFilters() {
   enrichDsRows($("liveList"));
   enrichDsRows($("todayList"));
@@ -692,12 +731,12 @@ function applyLiveFilters() {
   }
   if ($("todayList")) $("todayList").style.display = showTodaySec ? "" : "none";
   /* v96：N1 筛选覆盖缓存兜底行——loadToday 缓存分支渲染 .match 行（此前只有 .ls-card 被筛选，今日赛程区点筛选无反应） */
+  const filterNow = Date.now();
   document.querySelectorAll("#liveList .ls-card, #todayList .ls-card, #liveList .match, #todayList .match").forEach(card => {
     const st = card.dataset.st || "sched";
     const fav = (card.dataset.fkey && FAV_MATCHES.has(card.dataset.fkey)) || (card.dataset.pk ? FAV_MATCHES.has(card.dataset.pk) : false); /* v107：N93 空 fkey 不得认作已关注（此前 FAV_MATCHES.has("") 在空串入集时恒真，致无关场次混入关注页） */
-    const hot = card.dataset.hot === "1";
-    const inToday = !!(card.parentElement && card.parentElement.id === "todayList");
-    let ok = true;
+    const inToday = !!card.closest("#todayList");
+    let ok = !inToday || LIVE_TAB === "fav" || inTodayWindow(card, filterNow);
     if (LIVE_TAB === "live" && st !== "live") ok = false;
     if (LIVE_TAB === "sched" && st !== "sched") ok = false;
     if (LIVE_TAB === "done" && st !== "done") ok = false;
@@ -706,8 +745,7 @@ function applyLiveFilters() {
     if (inToday && LIVE_TAB === "all" && TODAY_SUB === "done" && st !== "done") ok = false;
     /* v109：N1/N61 热门/竞彩筛选同样作用于进行中区（此前只滤赛程区，进行中区 3 场非竞彩比赛纹丝不动，筛选形同虚设）。
        v107 N108 的豁免改为由下方筛选感知空态承接：全被滤掉时显示「当前筛选下暂无比赛」，分区不静默消失 */
-    if (LIVE_FILTER === "hot" && !hot) ok = false;
-    if (LIVE_FILTER === "jc") { const k = (card.dataset.th || "") + "|" + (card.dataset.ta || ""); if (!JC_TAGS[k] && !card.querySelector(".sq:not(.bd)")) ok = false; } /* v43：竞彩场次只认竞彩标，纯北单（仅“北”标）不再混入 */
+    if (!matchesLiveFilter(card)) ok = false;
     card.style.display = ok ? "" : "none";
   });
   /* v153：分组头（.lghead）同步更新过滤后的可见场次数，无可见场次则隐藏 */
@@ -741,6 +779,7 @@ function applyLiveFilters() {
       let txtEn = { done: "No finished matches today — see results in Odds.", fav: "No followed matches yet. Tap ☆ on any match to follow it.", live: "No live matches right now.", sched: "No fixtures scheduled today.", all: "No matches." }[LIVE_TAB] || "No matches.";
       if (LIVE_FILTER === "hot") { txt = "当前「一级热门」筛选下暂无比赛，点「全部」查看全部场次。"; txtEn = "No matches under the Top Hot filter. Tap All to see everything."; }
       if (LIVE_FILTER === "jc") { txt = "当前「竞彩场次」筛选下暂无比赛，点「全部」查看全部场次。"; txtEn = "No matches under the Jingcai filter. Tap All to see everything."; }
+      if (LIVE_FILTER === "intel") { txt = "当前没有已记录伤停的比赛，点「全部赛事」查看其他场次。"; txtEn = "No matches with reported injuries. Select All matches to reset."; }
       emptyEl.textContent = lang === "en" ? txtEn : txt;
       emptyEl.style.display = "";
     } else emptyEl.style.display = "none";
@@ -3647,10 +3686,9 @@ async function loadLiveInner(box, bsd, bsdFailed) {
 let TODAY_SUB = "sched";
 function setTodaySub(sub) {
   TODAY_SUB = sub === "done" ? "done" : "sched";
-  if (TODAY_SUB === "done" && LIVE_TAB === "sched") LIVE_TAB = "all";
-  if (TODAY_SUB === "sched" && LIVE_TAB === "done") LIVE_TAB = "all";
   sortTodayChronologically($("todayList"), TODAY_SUB === "done");
-  applyLiveFilters();
+  if ((TODAY_SUB === "done" && LIVE_TAB === "sched") || (TODAY_SUB === "sched" && LIVE_TAB === "done")) setLiveTab("all");
+  else applyLiveFilters();
 }
 function sortTodayChronologically(box, desc) {
   if (!box) return;
@@ -3739,7 +3777,7 @@ async function loadToday() {
           const lg = LG[Number(lid)] || { cn: d.name || ("联赛 " + lid), ct: "" };
           cHtml += `<div class="lghead"><img src="${leagueLogo(Number(lid))}" alt="" onerror="this.style.display='none'">${esc(lg.cn)} <span class="n">共 ${ms.length} 场 · ${label}</span></div>` + ms.map(m => ofMatchRow(m, HOT.includes(Number(lid)))).join("");
         });
-        if (cHtml) { box.innerHTML = cHtml; applyLiveFilters(); /* v96：N1 缓存分支渲染后同样重跑筛选，否则 60 秒定时刷新会把已选过滤顶掉 */ return; }
+        if (cHtml) { box.innerHTML = cHtml; sortTodayChronologically(box); applyLiveFilters(); /* v96：N1 缓存分支渲染后同样重跑筛选，否则 60 秒定时刷新会把已选过滤顶掉 */ return; }
       }
     }
     if (!getBsdKey() && (!hasKey() || (afErr && afErr.message === "NO_KEY"))) {

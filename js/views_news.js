@@ -1,17 +1,19 @@
 "use strict";
 /* ---------- 资讯模块：ESPN 免费新闻流 + 全球伤停突发交叉佐证（免密钥） ---------- */
 const NEWS_LEAGUES = [
-  { code: "ENG.1", cn: "英超" },
-  { code: "ESP.1", cn: "西甲" },
-  { code: "ITA.1", cn: "意甲" },
-  { code: "GER.1", cn: "德甲" },
-  { code: "FRA.1", cn: "法甲" },
-  { code: "UEFA.CHAMPIONS", cn: "欧冠" }
+  { code: "eng.1", cn: "英超" },
+  { code: "esp.1", cn: "西甲" },
+  { code: "ita.1", cn: "意甲" },
+  { code: "ger.1", cn: "德甲" },
+  { code: "fra.1", cn: "法甲" },
+  { code: "uefa.champions", cn: "欧冠" }
 ];
 let NEWS_ALL = [];
 let NEWS_READY = false;
 let NEWS_LOADED_AT = 0;
 let NEWS_FILTER = "all";
+let NEWS_FAILED = new Set();
+let newsRequest = null;
 
 function newsTime(iso) {
   const d = new Date(iso);
@@ -25,7 +27,8 @@ function newsTime(iso) {
 
 function newsCardHtml(a) {
   const img = a.images && a.images[0] && a.images[0].url;
-  const url = (a.links && a.links.web && a.links.web.href) || ("https://www.espn.com/soccer/story/_/id/" + a.id);
+  const href = a.links && a.links.web && a.links.web.href;
+  const url = /^https?:\/\//i.test(href || "") ? href : "https://www.espn.com/soccer/story/_/id/" + encodeURIComponent(a.id);
   const t = newsTime(a.lastModified || a.published);
   const lg = a._lg || "";
   const by = a.byline ? esc(a.byline) + " · " : "";
@@ -61,7 +64,7 @@ function intelNewsCardHtml(n) {
 }
 
 function renderNews() {
-  const box = $("#newsList");
+  const box = $("newsList");
   if (!box) return;
   if (NEWS_FILTER === "伤停突发") {
     const items = window.FootballIntel ? window.FootballIntel.getAllBreakingNews() : [];
@@ -72,7 +75,12 @@ function renderNews() {
     box.innerHTML = '<div class="news-src">来源：BBC / Sky Sports / ESPN / The Guardian / 中文资讯索引 · 雷速中文名基准交叉佐证</div>' + items.map(intelNewsCardHtml).join("");
     return;
   }
-  const list = NEWS_FILTER === "all" ? NEWS_ALL : NEWS_ALL.filter(a => a._lg === NEWS_FILTER);
+  const list = NEWS_FILTER === "all" ? NEWS_ALL : NEWS_ALL.filter(a => a._lg === NEWS_FILTER || a._leagues?.includes(NEWS_FILTER));
+  const failed = NEWS_FILTER === "all" ? NEWS_FAILED.size === NEWS_LEAGUES.length : NEWS_FAILED.has(NEWS_FILTER);
+  if (failed && !list.length) {
+    box.innerHTML = '<div class="empty">暂时无法连接该资讯源，请检查网络后重试。<br><button class="btn ghost" style="margin-top:8px" onclick="loadNews(true)">重新加载</button></div>';
+    return;
+  }
   if (!list.length) {
     box.innerHTML = `<div class="empty">${NEWS_READY ? "暂无相关资讯" : "加载足球资讯…"}</div>`;
     return;
@@ -84,7 +92,7 @@ function renderNews() {
 function setNewsFilter(f, btn) {
   NEWS_FILTER = f;
   if (btn) {
-    const wrap = $("#newsFilter");
+    const wrap = $("newsFilter");
     if (wrap) wrap.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn));
   }
   if (f === "伤停突发" && window.FootballIntel) {
@@ -94,14 +102,20 @@ function setNewsFilter(f, btn) {
   renderNews();
 }
 
-async function loadNews() {
+function loadNews(force = false) {
+  if (!newsRequest) newsRequest = refreshNews(force).finally(() => { newsRequest = null; });
+  return newsRequest;
+}
+
+async function refreshNews(force) {
   if (window.FootballIntel) {
     window.FootballIntel.load().then(() => { if (NEWS_FILTER === "伤停突发") renderNews(); });
   }
-  const box = $("#newsList");
-  if (NEWS_READY && Date.now() - NEWS_LOADED_AT < 10 * 60 * 1000) { renderNews(); return; }
-  if (box) box.innerHTML = '<div class="spin">加载足球资讯…</div>';
-  const cached = cacheGet("espn_news", 10 * 60 * 1000);
+  if (!force && NEWS_READY && Date.now() - NEWS_LOADED_AT < 10 * 60 * 1000) { renderNews(); return; }
+  NEWS_FAILED.clear();
+  if (!NEWS_ALL.length) NEWS_READY = false;
+  renderNews();
+  const cached = !force && cacheGet("espn_news_by_league", 10 * 60 * 1000);
   if (cached && cached.length) {
     NEWS_ALL = cached; NEWS_READY = true; NEWS_LOADED_AT = Date.now(); renderNews();
   }
@@ -112,23 +126,25 @@ async function loadNews() {
       const j = await r.json();
       return (j.articles || []).map(a => Object.assign({}, a, { _lg: lg.cn }));
     }));
-    const merged = [], seen = new Set();
-    settled.forEach(res => {
-      if (res.status === "fulfilled" && Array.isArray(res.value)) res.value.forEach(a => {
-        if (a && a.id && !seen.has(a.id)) { seen.add(a.id); merged.push(a); }
+    const seen = new Map();
+    settled.forEach((res, i) => {
+      if (res.status !== "fulfilled") { NEWS_FAILED.add(NEWS_LEAGUES[i].cn); return; }
+      res.value.forEach(a => {
+        if (!a || !a.id) return;
+        if (!seen.has(a.id)) seen.set(a.id, { ...a, _leagues: [] });
+        seen.get(a.id)._leagues.push(a._lg);
       });
     });
+    const merged = [...seen.values()];
     merged.sort((a, b) => (new Date(b.lastModified || b.published || 0)) - (new Date(a.lastModified || a.published || 0)));
-    if (merged.length) {
-      NEWS_ALL = merged; NEWS_READY = true; NEWS_LOADED_AT = Date.now(); cacheSet("espn_news", merged);
-      renderNews();
-    } else if (!NEWS_READY) {
-      NEWS_READY = true;
-      if (box) box.innerHTML = `<div class="empty">暂时无法连接 ESPN 资讯源，请检查网络后重试。<br><button class="btn ghost" style="margin-top:8px" onclick="NEWS_READY=false;NEWS_LOADED_AT=0;loadNews()">重新加载</button></div>`;
-    } else {
-      renderNews();
+    if (merged.length || !NEWS_FAILED.size) {
+      NEWS_ALL = merged;
+      NEWS_LOADED_AT = Date.now();
+      if (!NEWS_FAILED.size) cacheSet("espn_news_by_league", merged);
     }
   } catch (e) {
-    if (box && !NEWS_READY) box.innerHTML = `<div class="empty">资讯加载失败：${esc(e && e.message || e)}</div>`;
+    NEWS_FAILED = new Set(NEWS_LEAGUES.map(lg => lg.cn));
   }
+  NEWS_READY = true;
+  renderNews();
 }

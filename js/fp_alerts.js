@@ -247,6 +247,7 @@ async function fpEnableAlerts() {
     let perm = Notification.permission;
     if (perm === 'default') perm = await Notification.requestPermission();
     if (perm === 'denied') { paToast('通知权限被拒绝，请在浏览器站点设置中开启'); fpRenderPanel(); return; }
+    if (perm !== 'granted') { paToast('尚未授权通知，提醒未开启'); fpRenderPanel(); return; }
     FPAlert.cfg.enabled = true;
     fpAlertSaveCfg();
     fpAlertStart();

@@ -65,6 +65,15 @@ blocks.forEach((b, i) => {
   catch (e) { report(false, 'syntax block ' + i, e.message); }
 });
 
+const calcHtml = fs.readFileSync(path.join(REPO, 'calculator.html'), 'utf8');
+for (const [name, src] of [
+  ['calculator.html', [...calcHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n')],
+  ['sw.js', fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8')]
+]) {
+  try { new vm.Script(src, { filename: name }); report(true, 'syntax ' + name); }
+  catch (e) { report(false, 'syntax ' + name, e.message); }
+}
+
 /* ---------------- 2. 合并解析（跨块词法冲突） ---------------- */
 try {
   new vm.Script(blocks.join('\n;\n'), { filename: 'combined.js' });
@@ -323,6 +332,75 @@ async function smoke() {
       report(!!(det && det.innerHTML.length > 100), 'smoke: 数据 openLeague detail renders', det ? 'len=' + det.innerHTML.length : 'missing');
     }
   }
+  // 新闻接口按联赛返回一条独有文章和一条跨联赛文章；不需要外网或真实授权。
+  const baseFetch = window.fetch;
+  window.fetch = async url => {
+    const match = String(url).match(/soccer\/([a-z.0-9]+)\/news\?/);
+    if (!match) return baseFetch(url);
+    return { ok: true, json: async () => ({ articles: [
+      { id: match[1], headline: match[1] }, { id: 'shared', headline: 'Shared story' }
+    ] }) };
+  };
+  await window.ensureNewsModule();
+  await window.loadNews(true);
+  const cards = () => $('newsList').querySelectorAll('.newscard');
+  report(cards().length === 7, 'smoke: all news renders and deduplicates');
+  const laLiga = $('newsFilter').querySelector('[data-nlg="西甲"]');
+  laLiga.click();
+  report(laLiga.classList.contains('on') && cards().length === 2 && $('newsList').textContent.includes('esp.1'),
+    'smoke: league-specific and shared news remain visible');
+  window.fetch = baseFetch;
+
+  const now = Date.parse('2026-12-26T12:00:00+08:00');
+  const inWindow = (ko, st) => window.inTodayWindow({ dataset: { ko: Date.parse(ko + '+08:00'), st } }, now);
+  report(inWindow('2026-12-26T23:59', 'sched') && !inWindow('2026-12-27T00:00', 'sched') &&
+    !inWindow('2026-12-26T11:59', 'sched') && inWindow('2026-12-26T00:00', 'done') &&
+    !inWindow('2026-12-25T23:59', 'done') && !inWindow('2026-12-26T13:00', 'done'),
+    'smoke: Beijing fixture and result boundaries');
+  const intel = window.FootballIntel;
+  const originalTeamIntel = intel.getTeamIntel;
+  intel.getTeamIntel = name => ({ activeInjuries: name === 'Injured' ? [{}] : [] });
+  lv.innerHTML = ['Injured', 'Other'].map(team => `<div class="ls-card" data-st="live" data-th="${team}" data-ta="Away"></div>`).join('');
+  $('lfIntel').click();
+  report(lv.children[0].style.display !== 'none' && lv.children[1].style.display === 'none', 'smoke: injury filter hides unrelated cards');
+  intel.getTeamIntel = originalTeamIntel;
+  $('lfAll').click();
+  for (const invalid of ['', '-1']) {
+    $('pHomeGF').value = invalid;
+    await window.runCustomPredict();
+    report($('customOut').textContent.includes('请输入') && !$('customOut').textContent.includes('%'),
+      'smoke: invalid prediction rate rejected ' + JSON.stringify(invalid));
+  }
+  $('pHomeGF').value = '0';
+  await window.runCustomPredict();
+  report($('customOut').textContent.includes('%'), 'smoke: zero is a valid rate');
+
+  const calculator = new JSDOM(calcHtml, {
+    url: 'https://example.org/calculator.html', runScripts: 'dangerously', virtualConsole: vc,
+    beforeParse(win) { win.fetch = async () => ({ ok: false, status: 503 }); }
+  });
+  const w = calculator.window, field = id => w.document.getElementById(id).textContent;
+  try {
+    await sleep(10);
+    report(!w.document.querySelector('#matchList .match') && field('datebar').includes('无法加载'), 'smoke: no sample fixtures after network error');
+    const source = { dateLabel: 'Day 1', matches: [2, 3, 4].map((odd, i) => ({
+      code: 'M' + i, home: 'Home' + i, away: 'Away', spf: [odd, 5, 6], rqspf: [2, 3, 4], tg: { '1': 4 }
+    })) };
+    w.applyData(source); w.render();
+    for (let i = 0; i < 3; i++) w.togglePick(i, 'h');
+    w.togglePick(0, 'd');
+    w.document.querySelector('[data-pass="free"]').click();
+    report(field('mLines') === '5' && field('mCost') === '10.00' && field('mBest') === '94.00' && field('mWorst') === '52.00',
+      'smoke: multi-choice 3 choose 2 totals');
+    w.stepFree(1); w.togglePick(2, 'h');
+    report(field('freeNVal') === '2' && field('mLines') === '2', 'smoke: free pass clamps on deselection');
+    w.setPlay('tg'); w.setXOdd(0, '1', '7'); w.applyData(source); w.render();
+    report(field('mBest') === '14.00', 'smoke: manual correction survives unchanged odds');
+    source.matches[0].tg['1'] = 6; w.applyData(source); w.render();
+    report(field('mBest') === '12.00', 'smoke: fresh odds replace stale manual value');
+    source.matches[0].home = 'New team'; w.applyData(source); w.render();
+    report(field('selCount') === '0', 'smoke: reused match code does not inherit previous selections');
+  } finally { w.close(); }
   await sleep(1000); // 让初始化期迟到的 rejection 落地
   report(unhandled.length === 0, 'smoke: no unhandled promise rejections', unhandled.slice(0, 2).join(' ;; '));
   report(errors.length === 0, 'smoke: zero runtime errors', errors.slice(0, 3).join(' ;; '));
