@@ -22410,8 +22410,50 @@
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798253481075,
    "scored": false
+  },
+  {
+   "kickoffISO": "2026-12-28T16:00:00+08:00",
+   "date": "2026-12-28",
+   "league": "澳超",
+   "leagueSlug": "aus.1",
+   "home": "Sydney FC",
+   "away": "麦克阿瑟FC",
+   "homeEn": "Sydney FC",
+   "awayEn": "Macarthur FC",
+   "espnHomeId": 5327,
+   "espnAwayId": 19340,
+   "espnEventId": 401892113,
+   "pH": 40.4,
+   "pD": 27.0,
+   "pA": 32.6,
+   "pick": "H",
+   "tier": "胶着/谨慎",
+   "rawProbs": [
+    42.6,
+    24.8,
+    32.6
+   ],
+   "rq": 0,
+   "rqModel": true,
+   "rqPH": 42.6,
+   "rqPD": 24.8,
+   "rqPA": 32.6,
+   "rqPick": "H",
+   "ou25": 51.1,
+   "btts": 49.3,
+   "topScores": [
+    "0:0",
+    "1:1",
+    "1:0"
+   ],
+   "lamH": 1.16,
+   "lamA": 0.92,
+   "modelVer": "20261225-210",
+   "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
+   "ts": 1798277950210,
+   "scored": false
   }
  ],
- "generatedAt": "2026-12-26 10:51",
+ "generatedAt": "2026-12-26 17:39",
  "modelVer": "20261225-210"
 }
