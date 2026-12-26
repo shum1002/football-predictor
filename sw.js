@@ -1,23 +1,23 @@
-/* 足球预测 PWA service worker v212：
+/* 足球预测 PWA service worker v213：
    - HTML 外壳与拆分后的 CSS/JS（含 intel_module.js）、crests.json、zh_dict.json 走 stale-while-revalidate：缓存秒开、后台静默更新
    - matches.json / live_now.json / intel.json / version.json 网络优先保新鲜并回写缓存兜底离线
    - 其余同源静态资源网络优先、失败回退缓存 */
-const CACHE = 'football-predictor-v212';
+const CACHE = 'football-predictor-v213';
 const CORE = [
   './',
   './index.html',
-  './css/app.css?v=20261226-212',
-  './js/zh_translator.js?v=20261226-212',
-  './js/cn_dict.js?v=20261226-212',
-  './js/intel_module.js?v=20261226-212',
-  './js/aether_adapter.js?v=20261226-212',
-  './js/app_core.js?v=20261226-212',
-  './js/data_leagues.js?v=20261226-212',
-  './js/predict_engine.js?v=20261226-212',
-  './js/views_detail.js?v=20261226-212',
-  './js/views_news.js?v=20261226-212',
-  './js/views_xg.js?v=20261226-212',
-  './js/fp_alerts.js?v=20261226-212',
+  './css/app.css?v=20261226-213',
+  './js/zh_translator.js?v=20261226-213',
+  './js/cn_dict.js?v=20261226-213',
+  './js/intel_module.js?v=20261226-213',
+  './js/aether_adapter.js?v=20261226-213',
+  './js/app_core.js?v=20261226-213',
+  './js/data_leagues.js?v=20261226-213',
+  './js/predict_engine.js?v=20261226-213',
+  './js/views_detail.js?v=20261226-213',
+  './js/views_news.js?v=20261226-213',
+  './js/views_xg.js?v=20261226-213',
+  './js/fp_alerts.js?v=20261226-213',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

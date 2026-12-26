@@ -9,3 +9,8 @@ __pycache__/
 node_modules/
 .venv/
 venv/
+
+# Altare worker 本地盘口库（绝不入库）
+aether_local.db
+aether_local.db-wal
+aether_local.db-shm
