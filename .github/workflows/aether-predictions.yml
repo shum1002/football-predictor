@@ -1,0 +1,61 @@
+name: AETHER-Foot Predictions & Arena (30m)
+
+# 零成本 GitHub Actions 定时运行 AETHER-Foot v1.1 预测引擎：
+#   - 每 30 分钟基于最新 matches.json + 盘口缓存 + 历史赛果生成 aether_predictions.json
+#   - 同步跑一次严格 Walk-Forward 影子赛马场回测，输出 aether_arena_report.json
+#   - 完全不修改 matches.json 结构，与现有工作流零冲突
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aether-predictions
+  cancel-in-progress: false
+
+jobs:
+  aether-predict:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy lightgbm
+
+      - name: Run AETHER-Foot v1.1 (Backtest + Today Predictions)
+        run: |
+          python3 scripts/aether_foot_model.py \
+            --repo-dir . \
+            --backtest \
+            --predict-today \
+            --out aether_predictions.json \
+            --report-out aether_arena_report.json
+
+      - name: Commit & push updated predictions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aether_predictions.json aether_arena_report.json && [ -f aether_meta_weights.json ] && git add aether_meta_weights.json || true
+          if git diff --cached --quiet; then
+            echo "No prediction changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(aether): update AETHER-Foot predictions & arena report"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && break
+            sleep 3
+          done

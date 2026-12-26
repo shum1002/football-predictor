@@ -1209,10 +1209,12 @@ function renderJcPredictList(all) {
         ? `<div class="sec">📅 ${esc(m._sd)} ${wkEN[new Date(m._sd + "T12:00:00").getDay()] || ""} · ${n} matches</div>`
         : `<div class="sec">📅 ${esc(m._dl)} · ${n} 场</div>`;
     }
+    const _ap = window.AetherFoot ? window.AetherFoot.lookup(m.home, m.away, m.code, m._sd, m._bd ? "beidan" : "jingcai") : null;
+    const _aetherBadge = _ap ? window.AetherFoot.renderBadgeHtml(_ap) : "";
     hubHtml += `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
     <div class="mtime">${esc(m.code)}<br>${esc(m.kickoff)}</div>
     <div class="mteams"><div class="mrow">${jcLogo(m.home)}<span class="nm">${jcName(m.home, m.hr, m.hrLg, m.league)}</span></div><div class="mrow">${jcLogo(m.away)}<span class="nm">${jcName(m.away, m.ar, m.arLg, m.league)}</span></div></div>
-    <div><span class="badge lgbadge">${esc(lgCnCanon(m.league))}</span></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`;
+    <div><span class="badge lgbadge">${esc(lgCnCanon(m.league))}</span></div>${_aetherBadge}</div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`;
   });
   $("jcPredictList").innerHTML = hubHtml;
 }
@@ -1242,6 +1244,7 @@ async function ensureJcList() {
     jcAll = all;
     jcpOpen = -1; jcpGen++;
     renderJcPredictList(all);
+    if (window.AetherFoot) window.AetherFoot.load().then(j => { if (j && jcAll === all && jcpOpen < 0) renderJcPredictList(all); }).catch(() => {});
     return all;
   })();
   try { return await _jcListProm; } finally { _jcListProm = null; }
@@ -2659,7 +2662,10 @@ async function predictJC(i, forceOpen) {
       setSlot("jcpFoot", footHtml());
     };
     const waitBox = t => `<p class="note" style="margin-top:10px">${t}</p>`;
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(rankTxt(m.hr, m.hrLg, m.league))}${m.hr ? " " : ""}${esc(m.home)} vs ${esc(rankTxt(m.ar, m.arLg, m.league))}${m.ar ? " " : ""}${esc(m.away)}（${esc(m.code)} · ${esc(lgCnCanon(m.league))}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpSixCore">${sixCorePredictionsHtml(p.r, p.lh, p.la, m.home, m.away, m.rq)}</div><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpDual"></div><div id="jcpFoot">${footHtml()}</div></div>`;
+    if (window.AetherFoot) { try { await Promise.race([window.AetherFoot.load(), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
+    const _apd = window.AetherFoot ? window.AetherFoot.lookup(m.home, m.away, m.code, m._sd || (jcData && jcData.salesDate), m._bd ? "beidan" : "jingcai") : null;
+    const _aetherCard = _apd ? window.AetherFoot.renderDetailCardHtml(_apd) : "";
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(rankTxt(m.hr, m.hrLg, m.league))}${m.hr ? " " : ""}${esc(m.home)} vs ${esc(rankTxt(m.ar, m.arLg, m.league))}${m.ar ? " " : ""}${esc(m.away)}（${esc(m.code)} · ${esc(lgCnCanon(m.league))}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpSixCore">${sixCorePredictionsHtml(p.r, p.lh, p.la, m.home, m.away, m.rq)}</div><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpDual"></div><div id="jcpFoot">${footHtml()}</div></div>${_aetherCard}`;
     avP.then(v => {
       if (gen !== jcpGen) return;
       av = v;
