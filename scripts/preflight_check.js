@@ -342,6 +342,18 @@ async function smoke() {
     ] }) };
   };
   await window.ensureNewsModule();
+  const newsFetch = window.fetch;
+  const originalBreaking = window.FootballIntel.getAllBreakingNews;
+  window.FootballIntel.getAllBreakingNews = () => [{ teamZh: 'Home', title: 'Local update', source: 'Test' }];
+  window.fetch = async url => {
+    if (String(url).includes('/news?')) throw new TypeError('Offline');
+    return baseFetch(url);
+  };
+  await window.loadNews(true);
+  report($('newsList').textContent.includes('Local update') && !!$('newsList').querySelector('button'),
+    'smoke: news falls back to local intel with retry');
+  window.FootballIntel.getAllBreakingNews = originalBreaking;
+  window.fetch = newsFetch;
   await window.loadNews(true);
   const cards = () => $('newsList').querySelectorAll('.newscard');
   report(cards().length === 7, 'smoke: all news renders and deduplicates');

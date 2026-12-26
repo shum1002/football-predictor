@@ -1,13 +1,15 @@
 "use strict";
 /* ---------- 资讯模块：ESPN 免费新闻流 + 全球伤停突发交叉佐证（免密钥） ---------- */
+// ESPN 使用小写联赛路径；id 与站内积分榜球队表对应。
 const NEWS_LEAGUES = [
-  { code: "eng.1", cn: "英超" },
-  { code: "esp.1", cn: "西甲" },
-  { code: "ita.1", cn: "意甲" },
-  { code: "ger.1", cn: "德甲" },
-  { code: "fra.1", cn: "法甲" },
-  { code: "uefa.champions", cn: "欧冠" }
+  { id: 39, code: "eng.1", cn: "英超" },
+  { id: 140, code: "esp.1", cn: "西甲" },
+  { id: 135, code: "ita.1", cn: "意甲" },
+  { id: 78, code: "ger.1", cn: "德甲" },
+  { id: 61, code: "fra.1", cn: "法甲" },
+  { id: 2, code: "uefa.champions", cn: "欧冠" }
 ];
+let newsStandings = null;
 let NEWS_ALL = [];
 let NEWS_READY = false;
 let NEWS_LOADED_AT = 0;
@@ -30,7 +32,7 @@ function newsCardHtml(a) {
   const href = a.links && a.links.web && a.links.web.href;
   const url = /^https?:\/\//i.test(href || "") ? href : "https://www.espn.com/soccer/story/_/id/" + encodeURIComponent(a.id);
   const t = newsTime(a.lastModified || a.published);
-  const lg = a._lg || "";
+  const lg = NEWS_FILTER === "all" ? (a._leagues || [a._lg]).join(" · ") : NEWS_FILTER;
   const by = a.byline ? esc(a.byline) + " · " : "";
   const imgHtml = img ? '<span class="news-img"><img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></span>' : "";
   const lgHtml = lg ? '<span class="news-lg">' + esc(lg) + "</span>" : "";
@@ -77,8 +79,17 @@ function renderNews() {
   }
   const list = NEWS_FILTER === "all" ? NEWS_ALL : NEWS_ALL.filter(a => a._lg === NEWS_FILTER || a._leagues?.includes(NEWS_FILTER));
   const failed = NEWS_FILTER === "all" ? NEWS_FAILED.size === NEWS_LEAGUES.length : NEWS_FAILED.has(NEWS_FILTER);
-  if (failed && !list.length) {
-    box.innerHTML = '<div class="empty">暂时无法连接该资讯源，请检查网络后重试。<br><button class="btn ghost" style="margin-top:8px" onclick="loadNews(true)">重新加载</button></div>';
+  if (failed) {
+    const intel = window.FootballIntel;
+    const lg = NEWS_LEAGUES.find(x => x.cn === NEWS_FILTER);
+    const rows = lg ? newsStandings?.leagues?.[lg.id]?.standings || [] : [];
+    const teams = new Set(rows.map(r => intel?.resolveLeisuName(r.team_name)));
+    const fallback = (intel?.getAllBreakingNews() || []).filter(n => !lg || teams.has(n.teamZh));
+    const stamp = intel?.state.updatedAt;
+    const source = list.length ? "上次获取的 ESPN 新闻" : fallback.length
+      ? "站内球队伤停与突发资讯" + (stamp ? " · 同步于 " + esc(newsTime(stamp)) : "") : "暂无可用的站内资讯";
+    box.innerHTML = `<div class="news-src">暂时无法连接 ESPN · ${source} <button class="btn ghost" onclick="loadNews(true)">重新加载</button></div>` +
+      (list.length ? list.map(newsCardHtml).join("") : fallback.slice(0, 40).map(intelNewsCardHtml).join(""));
     return;
   }
   if (!list.length) {
@@ -144,6 +155,14 @@ async function refreshNews(force) {
     }
   } catch (e) {
     NEWS_FAILED = new Set(NEWS_LEAGUES.map(lg => lg.cn));
+  }
+  if (NEWS_FAILED.size) {
+    // 直连受限时，沿用站内定时同步的情报与积分榜，保留分类和手动重试。
+    await Promise.allSettled([
+      window.FootballIntel?.load(),
+      loadFootballDataCache().then(data => { newsStandings = data; })
+    ]);
+    NEWS_LOADED_AT = Date.now();
   }
   NEWS_READY = true;
   renderNews();

@@ -57,7 +57,8 @@ self.addEventListener('fetch', event => {
   if (isDoc) url.search = '';
   const key = isCalc ? new URL('./calculator.html', self.registration.scope).href : url.href;
   const store = caches.open(CACHE);
-  const net = fetch(req).catch(() => null);
+  const reload = req.cache === 'reload' || req.cache === 'no-cache';
+  const net = fetch(req, isDoc || isShell ? { cache: 'no-cache' } : {}).catch(() => null);
   // 单独保活写缓存的任务，不让客户端读取等待磁盘写入。
   event.waitUntil(net.then(async res => {
     if (!res || !res.ok || res.status === 206 || (res.redirected && !isCalc)) return;
@@ -68,7 +69,7 @@ self.addEventListener('fetch', event => {
     const cache = await store;
     const fromCache = () => cache.match(key);
     let res;
-    if (!isCalc && (isDoc || isShell)) res = await fromCache();
+    if (!reload && !isCalc && (isDoc || isShell)) res = await fromCache();
     if (!res) {
       res = await net;
       if (!res || res.status >= 500) res = await fromCache() || res;
