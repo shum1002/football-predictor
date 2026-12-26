@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26 17:39",
+  "updatedAt": "2026-12-27 00:11",
   "repositories": [
     {
       "repo": "Hicruben/world-cup-2026-prediction-model",
@@ -93,7 +93,7 @@
       "repo": "jabolos10/European_Football_Match_and_BTTS_Predictions",
       "stars": 0,
       "language": "Jupyter Notebook",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "url": "https://github.com/jabolos10/European_Football_Match_and_BTTS_Predictions",
       "summary": "Predicting Champions League, Premier League and La Liga matches: win/draw/loss and both-teams-to-score probabilities. Elo + form features, c"
     }

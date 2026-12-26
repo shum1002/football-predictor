@@ -19805,7 +19805,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798106453290,
-   "scored": false
+   "scored": true,
+   "actualScore": "4:2",
+   "actualResult": "H",
+   "hit": true,
+   "rqHit": false,
+   "brier": 0.3372,
+   "scoredAt": 1798301437948
   },
   {
    "kickoffISO": "2026-12-26T20:30:00+08:00",
@@ -19847,7 +19853,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798132195133,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:0",
+   "actualResult": "H",
+   "hit": true,
+   "rqHit": false,
+   "brier": 0.4688,
+   "scoredAt": 1798301437948
   },
   {
    "kickoffISO": "2026-12-26T20:30:00+08:00",
@@ -19889,7 +19901,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798132195133,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:1",
+   "actualResult": "H",
+   "hit": true,
+   "rqHit": false,
+   "brier": 0.4057,
+   "scoredAt": 1798301437948
   },
   {
    "kickoffISO": "2026-12-26T20:30:00+08:00",
@@ -19931,7 +19949,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798132195133,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:0",
+   "actualResult": "H",
+   "hit": true,
+   "rqHit": false,
+   "brier": 0.4123,
+   "scoredAt": 1798301437948
   },
   {
    "kickoffISO": "2026-12-26T20:30:00+08:00",
@@ -19973,7 +19997,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798132195133,
-   "scored": false
+   "scored": true,
+   "actualScore": "2:2",
+   "actualResult": "D",
+   "hit": false,
+   "rqHit": false,
+   "brier": 0.9791,
+   "scoredAt": 1798301437948
   },
   {
    "kickoffISO": "2026-12-26T23:00:00+08:00",
@@ -22454,6 +22484,6 @@
    "scored": false
   }
  ],
- "generatedAt": "2026-12-26 17:39",
- "modelVer": "20261225-210"
+ "generatedAt": "2026-12-27 00:10",
+ "modelVer": "20261226-213"
 }
