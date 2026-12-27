@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-28 03:33",
+  "updatedAt": "2026-12-28 07:39",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -27,10 +27,10 @@
       "lastUpdate": "2026-12-12"
     },
     "水晶宫": {
-      "attBias": 1.0741,
+      "attBias": 1.0127,
       "defBias": 0.85,
-      "n": 12,
-      "lastUpdate": "2026-12-25"
+      "n": 15,
+      "lastUpdate": "2026-12-28"
     },
     "安德莱赫特": {
       "attBias": 0.9946,
@@ -249,10 +249,10 @@
       "lastUpdate": "2026-12-12"
     },
     "维罗纳": {
-      "attBias": 1.1593,
+      "attBias": 1.18,
       "defBias": 1.18,
-      "n": 4,
-      "lastUpdate": "2026-12-25"
+      "n": 5,
+      "lastUpdate": "2026-12-28"
     },
     "US Avellino": {
       "attBias": 1.18,
@@ -357,10 +357,10 @@
       "lastUpdate": "2026-12-27"
     },
     "阿森纳": {
-      "attBias": 1.1463,
-      "defBias": 1.18,
-      "n": 8,
-      "lastUpdate": "2026-12-21"
+      "attBias": 0.85,
+      "defBias": 1.1125,
+      "n": 11,
+      "lastUpdate": "2026-12-28"
     },
     "皇家马德里": {
       "attBias": 1.1788,
@@ -2097,10 +2097,10 @@
       "lastUpdate": "2026-12-27"
     },
     "安特卫普": {
-      "attBias": 1.1568,
+      "attBias": 0.937,
       "defBias": 0.85,
-      "n": 3,
-      "lastUpdate": "2026-12-19"
+      "n": 5,
+      "lastUpdate": "2026-12-28"
     },
     "曼城": {
       "attBias": 1.18,
@@ -2151,10 +2151,10 @@
       "lastUpdate": "2026-12-22"
     },
     "Sampdoria": {
-      "attBias": 0.85,
+      "attBias": 0.9198,
       "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "n": 3,
+      "lastUpdate": "2026-12-28"
     },
     "Vicenza": {
       "attBias": 1.18,
@@ -2247,10 +2247,10 @@
       "lastUpdate": "2026-12-27"
     },
     "Zulte-Waregem": {
-      "attBias": 1.18,
-      "defBias": 1.0473,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "attBias": 1.1187,
+      "defBias": 1.0254,
+      "n": 3,
+      "lastUpdate": "2026-12-28"
     },
     "标准列日": {
       "attBias": 0.85,
@@ -2433,10 +2433,10 @@
       "lastUpdate": "2026-12-21"
     },
     "诺丁汉森林": {
-      "attBias": 1.1052,
+      "attBias": 0.9947,
       "defBias": 1.18,
-      "n": 8,
-      "lastUpdate": "2026-12-21"
+      "n": 9,
+      "lastUpdate": "2026-12-28"
     },
     "洛里昂": {
       "attBias": 1.18,
@@ -2907,10 +2907,10 @@
       "lastUpdate": "2026-12-25"
     },
     "根特": {
-      "attBias": 1.18,
-      "defBias": 1.18,
-      "n": 9,
-      "lastUpdate": "2026-12-25"
+      "attBias": 1.1463,
+      "defBias": 1.062,
+      "n": 10,
+      "lastUpdate": "2026-12-28"
     },
     "圣图尔登": {
       "attBias": 1.18,
@@ -2967,10 +2967,10 @@
       "lastUpdate": "2026-12-19"
     },
     "曼彻斯特联": {
-      "attBias": 1.0086,
-      "defBias": 1.0925,
-      "n": 2,
-      "lastUpdate": "2026-12-21"
+      "attBias": 1.0198,
+      "defBias": 0.9833,
+      "n": 3,
+      "lastUpdate": "2026-12-28"
     },
     "摩纳哥": {
       "attBias": 1.18,
@@ -3147,10 +3147,10 @@
       "lastUpdate": "2026-12-20"
     },
     "KV Mechelen": {
-      "attBias": 1.18,
+      "attBias": 1.1553,
       "defBias": 0.85,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "n": 3,
+      "lastUpdate": "2026-12-28"
     },
     "Vitória de Guimaraes": {
       "attBias": 1.18,
@@ -3165,10 +3165,10 @@
       "lastUpdate": "2026-12-20"
     },
     "KAA Gent": {
-      "attBias": 0.8712,
-      "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-21"
+      "attBias": 0.85,
+      "defBias": 1.062,
+      "n": 3,
+      "lastUpdate": "2026-12-28"
     },
     "Sint-Truidense": {
       "attBias": 1.18,
@@ -4177,6 +4177,18 @@
       "defBias": 1.18,
       "n": 1,
       "lastUpdate": "2026-12-28"
+    },
+    "曼托瓦": {
+      "attBias": 0.9714,
+      "defBias": 0.9,
+      "n": 1,
+      "lastUpdate": "2026-12-28"
+    },
+    "帕多瓦": {
+      "attBias": 0.9,
+      "defBias": 0.9714,
+      "n": 1,
+      "lastUpdate": "2026-12-28"
     }
   },
   "scoredKeys": [
@@ -4673,12 +4685,15 @@
     "pl:2026-12-25|BD64",
     "pl:2026-12-25|BD65",
     "pl:2026-12-25|BD66",
+    "pl:2026-12-25|BD67",
     "pl:2026-12-25|BD68",
     "pl:2026-12-25|BD69",
     "pl:2026-12-25|BD7",
     "pl:2026-12-25|BD71",
     "pl:2026-12-25|BD72",
     "pl:2026-12-25|BD73",
+    "pl:2026-12-25|BD75",
+    "pl:2026-12-25|BD78",
     "pl:2026-12-25|BD8",
     "pl:2026-12-25|BD9",
     "pl:2026-12-26|BD12",
@@ -4703,6 +4718,8 @@
     "pl:2026-12-27|周日002",
     "pl:2026-12-27|周日003",
     "pl:2026-12-27|周日004",
+    "pl:2026-12-27|周日005",
+    "pl:2026-12-27|周日006",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5238,14 +5255,18 @@
     "pll:2026-12-27T23:00:00+08:00|亨克|Lommel SK",
     "pll:2026-12-27T23:30:00+08:00|圣克拉拉|阿马多拉之星",
     "pll:2026-12-28T00:15:00+08:00|Cesena|Pisa",
-    "pll:2026-12-28T00:30:00+08:00|曼联|Nottingham Forest"
+    "pll:2026-12-28T00:30:00+08:00|曼联|Nottingham Forest",
+    "pll:2026-12-28T01:30:00+08:00|KAA Gent|安特卫普",
+    "pll:2026-12-28T02:15:00+08:00|KV Mechelen|Zulte-Waregem",
+    "pll:2026-12-28T02:30:00+08:00|Sampdoria|维罗纳",
+    "pll:2026-12-28T03:00:00+08:00|水晶宫|阿森纳"
   ],
   "stats": {
-    "totalScored": 1033,
-    "wdlHits": 494,
-    "wdlHitRate": 47.82,
-    "avgBrier": 0.6568,
-    "teamsLearned": 695
+    "totalScored": 1042,
+    "wdlHits": 499,
+    "wdlHitRate": 47.89,
+    "avgBrier": 0.6564,
+    "teamsLearned": 697
   },
   "publicModelsRef": [
     "Hicruben/world-cup-2026-prediction-model",
