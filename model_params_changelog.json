@@ -138,5 +138,33 @@
     },
     "newBiasUpdates": 5,
     "optImproved": false
+  },
+  {
+    "time": "2026-12-28 03:33",
+    "totalScored": 1033,
+    "lamSamples": 200,
+    "brierBefore": 0.695,
+    "brierAfter": null,
+    "avgBrier": 0.6568,
+    "before": {
+      "calS": 0.6,
+      "weights": {
+        "dc": 0.45,
+        "bp": 0.3,
+        "nb": 0.25
+      },
+      "teamsLearned": 682
+    },
+    "after": {
+      "calS": 0.6,
+      "weights": {
+        "dc": 0.45,
+        "bp": 0.3,
+        "nb": 0.25
+      },
+      "teamsLearned": 695
+    },
+    "newBiasUpdates": 35,
+    "optImproved": false
   }
 ]
