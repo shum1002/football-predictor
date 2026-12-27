@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-27 04:43",
+  "updatedAt": "2026-12-27 08:30",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -723,10 +723,10 @@
       "lastUpdate": "2026-12-14"
     },
     "Union St.-Gilloise": {
-      "attBias": 1.0205,
-      "defBias": 1.1572,
-      "n": 3,
-      "lastUpdate": "2026-12-21"
+      "attBias": 1.0779,
+      "defBias": 1.0415,
+      "n": 4,
+      "lastUpdate": "2026-12-27"
     },
     "RB Salzburg": {
       "attBias": 0.91,
@@ -1419,10 +1419,10 @@
       "lastUpdate": "2026-12-27"
     },
     "纽卡斯尔联": {
-      "attBias": 1.18,
-      "defBias": 0.85,
-      "n": 7,
-      "lastUpdate": "2026-12-20"
+      "attBias": 0.85,
+      "defBias": 1.18,
+      "n": 10,
+      "lastUpdate": "2026-12-27"
     },
     "利兹联": {
       "attBias": 0.85,
@@ -1510,9 +1510,9 @@
     },
     "曼彻斯特城": {
       "attBias": 1.18,
-      "defBias": 1.0393,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "defBias": 0.9236,
+      "n": 3,
+      "lastUpdate": "2026-12-27"
     },
     "切尔西": {
       "attBias": 1.18,
@@ -2091,10 +2091,10 @@
       "lastUpdate": "2026-12-20"
     },
     "RAAL La Louvière": {
-      "attBias": 1.18,
+      "attBias": 0.85,
       "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "n": 3,
+      "lastUpdate": "2026-12-27"
     },
     "安特卫普": {
       "attBias": 1.1568,
@@ -2104,9 +2104,9 @@
     },
     "曼城": {
       "attBias": 1.18,
-      "defBias": 1.0333,
-      "n": 5,
-      "lastUpdate": "2026-12-25"
+      "defBias": 0.85,
+      "n": 7,
+      "lastUpdate": "2026-12-27"
     },
     "Málaga": {
       "attBias": 1.035,
@@ -2235,10 +2235,10 @@
       "lastUpdate": "2026-12-13"
     },
     "Waasland-Beveren": {
-      "attBias": 0.85,
-      "defBias": 1.18,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "attBias": 0.8815,
+      "defBias": 0.85,
+      "n": 3,
+      "lastUpdate": "2026-12-27"
     },
     "Cercle Brugge KSV": {
       "attBias": 1.05,
@@ -2255,8 +2255,8 @@
     "标准列日": {
       "attBias": 0.85,
       "defBias": 1.18,
-      "n": 5,
-      "lastUpdate": "2026-12-21"
+      "n": 6,
+      "lastUpdate": "2026-12-27"
     },
     "Racing Santander": {
       "attBias": 0.85,
@@ -4583,6 +4583,7 @@
     "pl:2026-12-25|BD50",
     "pl:2026-12-25|BD53",
     "pl:2026-12-25|BD54",
+    "pl:2026-12-25|BD56",
     "pl:2026-12-25|BD6",
     "pl:2026-12-25|BD7",
     "pl:2026-12-25|BD8",
@@ -4604,6 +4605,7 @@
     "pl:2026-12-26|周六014",
     "pl:2026-12-26|周六015",
     "pl:2026-12-26|周六016",
+    "pl:2026-12-26|周六017",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5120,13 +5122,16 @@
     "pll:2026-12-27T00:15:00+08:00|US Avellino|Juve Stabia",
     "pll:2026-12-27T01:15:00+08:00|旧海弗莱鲁汶|KVC Westerlo",
     "pll:2026-12-27T01:30:00+08:00|赫尔城|利物浦",
-    "pll:2026-12-27T01:45:00+08:00|基尔马诺克|Rangers"
+    "pll:2026-12-27T01:45:00+08:00|基尔马诺克|Rangers",
+    "pll:2026-12-27T03:45:00+08:00|RAAL La Louvière|Waasland-Beveren",
+    "pll:2026-12-27T03:45:00+08:00|标准列日|Union St.-Gilloise",
+    "pll:2026-12-27T04:00:00+08:00|纽卡斯尔联|曼城"
   ],
   "stats": {
-    "totalScored": 993,
-    "wdlHits": 476,
-    "wdlHitRate": 47.94,
-    "avgBrier": 0.6561,
+    "totalScored": 998,
+    "wdlHits": 477,
+    "wdlHitRate": 47.8,
+    "avgBrier": 0.6562,
     "teamsLearned": 682
   },
   "publicModelsRef": [

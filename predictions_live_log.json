@@ -21725,7 +21725,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798152075491,
-   "scored": false
+   "scored": true,
+   "actualScore": "0:1",
+   "actualResult": "A",
+   "hit": false,
+   "rqHit": true,
+   "brier": 0.8954,
+   "scoredAt": 1798331427086
   },
   {
    "kickoffISO": "2026-12-27T03:45:00+08:00",
@@ -21767,7 +21773,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798152075491,
-   "scored": false
+   "scored": true,
+   "actualScore": "0:3",
+   "actualResult": "A",
+   "hit": true,
+   "rqHit": false,
+   "brier": 0.3756,
+   "scoredAt": 1798331427086
   },
   {
    "kickoffISO": "2026-12-27T04:00:00+08:00",
@@ -21809,7 +21821,13 @@
    "modelVer": "20261223-205",
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798152075491,
-   "scored": false
+   "scored": true,
+   "actualScore": "1:2",
+   "actualResult": "A",
+   "hit": false,
+   "rqHit": false,
+   "brier": 0.7178,
+   "scoredAt": 1798331427086
   },
   {
    "kickoffISO": "2026-12-27T15:00:00+08:00",
@@ -22776,8 +22794,50 @@
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798317814662,
    "scored": false
+  },
+  {
+   "kickoffISO": "2026-12-29T04:45:00+08:00",
+   "date": "2026-12-29",
+   "league": "葡超",
+   "leagueSlug": "por.1",
+   "home": "FC Porto",
+   "away": "C.D. Nacional",
+   "homeEn": "FC Porto",
+   "awayEn": "C.D. Nacional",
+   "espnHomeId": 437,
+   "espnAwayId": 3472,
+   "espnEventId": 401885352,
+   "pH": 53.2,
+   "pD": 23.2,
+   "pA": 23.6,
+   "pick": "H",
+   "tier": "高置信",
+   "rawProbs": [
+    73.0,
+    14.5,
+    12.5
+   ],
+   "rq": -2,
+   "rqModel": true,
+   "rqPH": 38.7,
+   "rqPD": 17.1,
+   "rqPA": 44.2,
+   "rqPick": "A",
+   "ou25": 71.7,
+   "btts": 54.1,
+   "topScores": [
+    "2:0",
+    "3:0",
+    "1:0"
+   ],
+   "lamH": 2.71,
+   "lamA": 0.68,
+   "modelVer": "20261226-213",
+   "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
+   "ts": 1798331427086,
+   "scored": false
   }
  ],
- "generatedAt": "2026-12-27 04:43",
+ "generatedAt": "2026-12-27 08:30",
  "modelVer": "20261226-213"
 }
