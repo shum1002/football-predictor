@@ -33,7 +33,7 @@ jobs:
       - name: Install scientific dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy scipy lightgbm
+          pip install numpy scipy lightgbm scikit-learn
 
       - name: Run AETHER-Foot v1.1 (Backtest + Today Predictions)
         run: |
