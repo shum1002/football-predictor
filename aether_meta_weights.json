@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-28 09:55:51 CST",
+  "weights": {
+    "dc_hawkes": 0.367,
+    "glicko": 0.5226,
+    "tabular": 0.1104
+  },
+  "metrics": {
+    "updated": true,
+    "samples": 300,
+    "before_weights": {
+      "dc_hawkes": 0.45,
+      "glicko": 0.35,
+      "tabular": 0.2
+    },
+    "candidate_weights": {
+      "dc_hawkes": 0.367,
+      "glicko": 0.5226,
+      "tabular": 0.1104
+    },
+    "rps_before": 0.2182,
+    "rps_after": 0.2171,
+    "brier_before": 0.6322,
+    "brier_after": 0.6295
+  }
+}
