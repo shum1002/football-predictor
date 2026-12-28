@@ -54,8 +54,16 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add matches.json live_now.json predictions_log.json predictions_live_log.json model_params.json model_params_changelog.json model_research_log.json autofix_report.md version.json sw.js index.html js/views_detail.js
             git commit -m "chore: hourly auto-check, Jingcai+Beidan forecast & model optimization"
-            git pull --rebase --autostash origin main
-            git push
+            for i in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = "3" ]; then
+                echo "Push superseded by newer commits on main; skipping this run (next scheduled run regenerates)."
+              fi
+              sleep 5
+            done
           fi
 
       - name: Alert if self-repair failed

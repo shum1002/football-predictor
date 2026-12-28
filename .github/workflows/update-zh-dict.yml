@@ -32,5 +32,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/zh_dict.json
-          git diff --cached --quiet || git commit -m "chore: 自动补充足球中文队名与联赛词库"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 自动补充足球中文队名与联赛词库"
+            for i in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = "3" ]; then
+                echo "Push superseded by newer commits on main; skipping this run (next scheduled run rescans)."
+              fi
+              sleep 5
+            done
+          fi

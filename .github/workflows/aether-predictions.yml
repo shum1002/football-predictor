@@ -29,7 +29,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install scientific dependencies
         run: |
@@ -56,6 +55,12 @@ jobs:
           fi
           git commit -m "chore(aether): update AETHER-Foot predictions & arena report"
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && break
-            sleep 3
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = "3" ]; then
+              echo "Push superseded by newer commits on main; skipping this run (next scheduled run regenerates)."
+            fi
+            sleep 5
           done
