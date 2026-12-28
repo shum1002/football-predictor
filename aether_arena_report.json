@@ -1,7 +1,7 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2026-12-28T17:09:41.491221+08:00",
-  "elapsed_sec": 1.83,
+  "evaluated_at": "2026-12-28T19:15:48.883608+08:00",
+  "elapsed_sec": 1.74,
   "alias_pairs_loaded": 2634,
   "tabular_backend": "numpy-rps-softmax",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
@@ -33,7 +33,7 @@
           "n": 83,
           "mean_pred": 44.3,
           "actual_hit": 43.4,
-          "gap_pp": -1
+          "gap_pp": -1.0
         },
         {
           "range": "[0.50,0.60)",
@@ -46,7 +46,7 @@
           "range": "[0.60,0.70)",
           "n": 30,
           "mean_pred": 64.3,
-          "actual_hit": 40,
+          "actual_hit": 40.0,
           "gap_pp": -24.3
         },
         {
@@ -62,14 +62,14 @@
       "n": 205,
       "hit_rate_pct": 39.02,
       "rps": 0.2296,
-      "brier": 0.667,
-      "logloss": 1.0979,
+      "brier": 0.6671,
+      "logloss": 1.0981,
       "ece_pct": 7.95,
       "hi60_n": 12,
       "hi60_hit_pct": 58.3,
       "pred_dist_pct": [
         75.6,
-        1,
+        1.0,
         23.4
       ],
       "calibration_bins": [
@@ -84,13 +84,13 @@
           "range": "[0.40,0.50)",
           "n": 114,
           "mean_pred": 43.7,
-          "actual_hit": 36,
+          "actual_hit": 36.0,
           "gap_pp": -7.8
         },
         {
           "range": "[0.50,0.60)",
           "n": 28,
-          "mean_pred": 55.6,
+          "mean_pred": 55.5,
           "actual_hit": 39.3,
           "gap_pp": -16.3
         },
@@ -120,9 +120,9 @@
       "hi60_n": 0,
       "hi60_hit_pct": null,
       "pred_dist_pct": [
-        81,
-        0,
-        19
+        81.0,
+        0.0,
+        19.0
       ],
       "calibration_bins": [
         {
@@ -143,7 +143,7 @@
           "range": "[0.50,0.60)",
           "n": 16,
           "mean_pred": 53.7,
-          "actual_hit": 50,
+          "actual_hit": 50.0,
           "gap_pp": -3.7
         }
       ]
@@ -153,13 +153,13 @@
       "hit_rate_pct": 41.46,
       "rps": 0.2233,
       "brier": 0.6541,
-      "logloss": 1.0801,
+      "logloss": 1.0802,
       "ece_pct": 1.37,
       "hi60_n": 0,
       "hi60_hit_pct": null,
       "pred_dist_pct": [
         83.4,
-        0,
+        0.0,
         16.6
       ],
       "calibration_bins": [
