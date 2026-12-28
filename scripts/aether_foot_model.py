@@ -33,6 +33,7 @@ AETHER-Foot v1.1 — 自适应时空博弈与认知不确定性足球预测引�
 from __future__ import annotations
 
 import argparse
+import zlib
 import json
 import math
 import os
@@ -249,23 +250,61 @@ def evaluate_predictions(probs_list: List[np.ndarray], outcomes: List[int]) -> D
     }
 
 
-def parse_date_ts(d_str: Any) -> float:
-    if not d_str:
+def parse_date_ts(value: Any) -> float:
+    """\u9500\u552E\u65E5\u548C\u65E0\u65F6\u533A\u65F6\u95F4\u6309\u5317\u4EAC\u65F6\u95F4\u89E3\u6790\uFF0C\u517C\u5BB9 UTC ISO\u3001\u79D2\u548C\u6BEB\u79D2\u3002"""
+    if not value:
         return 0.0
-    s = str(d_str).strip()
-    for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%SZ", "%Y/%m/%d"):
-        try:
-            dt = datetime.strptime(s[:len(fmt) + 2].rstrip("Z"), fmt.rstrip("Z"))
-            return dt.timestamp()
-        except Exception:
-            continue
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", s)
-    if m:
-        try:
-            return datetime.strptime(m.group(1), "%Y-%m-%d").timestamp()
-        except Exception:
-            pass
-    return 0.0
+    try:
+        if isinstance(value, (int, float)):
+            ts = value / 1000 if value > 1e11 else value
+            datetime.fromtimestamp(ts, CST)
+            return float(ts) if ts > 0 else 0.0
+        s = str(value).strip().replace('/', '-').replace(' CST', '+08:00')
+        dt = datetime.fromisoformat(s.replace('Z', '+00:00'))
+        return (dt if dt.tzinfo else dt.replace(tzinfo=CST)).timestamp()
+    except (TypeError, ValueError, OSError, OverflowError):
+        return 0.0
+
+
+def kickoff_ts(entry, sales_date=None):
+    value = entry.get('kickoffISO') or entry.get('kickoff')
+    if not re.fullmatch(r'\d{2}-\d{2} \d{2}:\d{2}', str(value)):
+        return parse_date_ts(value)
+    anchor = parse_date_ts(entry.get('salesDate') or sales_date)
+    if not anchor:
+        return 0.0
+    year = datetime.fromtimestamp(anchor, CST).year
+    candidates = [parse_date_ts(f'{y}-{value}') for y in (year - 1, year, year + 1)]
+    return min((ts for ts in candidates if ts), key=lambda ts: abs(ts - anchor), default=0.0)
+
+
+def valid_odds(values):
+    if not isinstance(values, (list, tuple)) or len(values) < 3:
+        return None
+    try:
+        triple = [float(v) for v in values[:3]]
+    except (TypeError, ValueError):
+        return None
+    return triple if all(math.isfinite(v) and v > 1.01 for v in triple) else None
+
+
+def scheduled_fixtures(schedule, now):
+    """\u7ADE\u8DB3 score \u662F\u6BD4\u5206\u8D54\u7387\u8868\uFF1B\u5317\u5355\u7EC8\u573A\u6BD4\u5206\u662F\u5B57\u7B26\u4E32\u3002"""
+    seen = set()
+    for day in [schedule, *(schedule.get('upcomingDays') or [])]:
+        for bucket in ('matches', 'beidan'):
+            for m in day.get(bucket) or []:
+                if not m or not m.get('home') or not m.get('away') or not m.get('code'):
+                    continue
+                if m.get('score') and not isinstance(m['score'], dict):
+                    continue
+                sd = m.get('salesDate') or day.get('salesDate') or schedule.get('salesDate')
+                ts = kickoff_ts(m, sd)
+                key = (sd, bucket, str(m['code']))
+                if not sd or ts <= now or key in seen:
+                    continue
+                seen.add(key)
+                yield m, bucket == 'beidan', sd, ts
 
 
 # =============================================================================
@@ -281,6 +320,7 @@ class MatchRecord:
     hg: int
     ag: int
     weight: float = 1.0
+    known_ts: float = 0.0
 
 
 class HierarchicalDixonColesMLE:
@@ -594,7 +634,7 @@ class TabularResidualLearner:
         self.sd_x = np.where(np.std(X, axis=0) > 1e-6, np.std(X, axis=0), 1.0)
         Xs = (X - self.mu_x) / self.sd_x
 
-        if HAS_LGBM and n >= 120:
+        if HAS_LGBM and n >= 120 and len(np.unique(y)) == 3:
             clf = lgb.LGBMClassifier(
                 objective="multiclass",
                 num_class=3,
@@ -608,7 +648,7 @@ class TabularResidualLearner:
                 reg_alpha=1.0,
                 reg_lambda=5.0,
                 verbose=-1,
-                random_state=42,
+                random_state=42, n_jobs=1,
             )
             clf.fit(Xs, y)
             self.model = clf
@@ -653,7 +693,7 @@ class TabularResidualLearner:
             return None
         xs = ((np.asarray(x, dtype=np.float64) - self.mu_x) / self.sd_x).reshape(1, -1)
         if self.backend == "lightgbm" and self.model is not None:
-            return safe_prob3(self.model.predict_proba(xs)[0])
+            return safe_prob3(self.model.booster_.predict(xs, num_threads=1)[0])
         if self.W is not None:
             xb = np.hstack([xs, np.ones((1, 1), dtype=np.float64)])
             logits = (xb @ self.W)[0]
@@ -668,9 +708,10 @@ class TabularResidualLearner:
 # =============================================================================
 
 def shin_devig(odds: List[float]) -> Optional[Tuple[np.ndarray, float, float]]:
-    if not odds or len(odds) < 3:
+    triple = valid_odds(odds)
+    if not triple:
         return None
-    arr = np.array([float(x) for x in odds[:3]], dtype=np.float64)
+    arr = np.asarray(triple, dtype=np.float64)
     if np.any(arr <= 1.01) or np.any(~np.isfinite(arr)):
         return None
     inv = 1.0 / arr
@@ -725,11 +766,11 @@ def information_asymmetry_gate(
     labels = ["主胜", "平局", "客胜"]
 
     if max_steam >= 0.045 and epistemic_u >= 0.45:
-        signal = f"内幕/突发异动预警（盘口变动 {max_steam*100:.1f}pp，市场权重已升至 {w_mkt*100:.0f}%）"
+        signal = f"市场变动（盘口变动 {max_steam*100:.1f}pp，市场权重已升至 {w_mkt*100:.0f}%）"
     elif best_edge >= 0.065 and epistemic_u <= 0.45:
-        signal = f"价值机会：{labels[best_idx]}（模型高于市场 +{best_edge*100:.1f}pp，低不确定性）"
+        signal = f"模型分歧：{labels[best_idx]}（模型高于市场 +{best_edge*100:.1f}pp，低不确定性）"
     elif soft_skew >= 0.04:
-        signal = f"大众盘情绪溢价（国际盘与竞彩偏离 {soft_skew*100:.1f}pp）"
+        signal = f"市场来源分歧（国际盘与竞彩偏离 {soft_skew*100:.1f}pp）"
     else:
         signal = "模型与市场共识吻合"
 
@@ -908,7 +949,7 @@ class AETHERFootEngine:
         ij = self._load_json("intl_odds_cache.json")
         if isinstance(ij, dict):
             for m in (ij.get("matches") or []):
-                od = m.get("odds")
+                od = valid_odds(m.get("odds"))
                 if isinstance(od, list) and len(od) >= 3:
                     kh = self.aliases.canonical(m.get("home"))
                     ka = self.aliases.canonical(m.get("away"))
@@ -917,7 +958,7 @@ class AETHERFootEngine:
 
         ji = self._load_json("jc_odds_init.json")
         if isinstance(ji, dict):
-            self.jc_init = ji.get("byCode") or {}
+            self.jc_init = ji.get("matches") or {}
 
         # 5. intel.json 伤停/士气修正
         intel_j = self._load_json("intel.json")
@@ -1004,47 +1045,74 @@ class AETHERFootEngine:
         note = f"{srcs}(攻{att_d*100:+.0f}%/守{def_d*100:+.0f}%)"
         return att_mult, opp_boost, u_bump, note
 
-    def load_historical_matches(self) -> List[MatchRecord]:
-        records: List[MatchRecord] = []
-        seen = set()
-
-        fd = self._load_json("football_data_cache.json")
-        if isinstance(fd, dict):
-            for lid, lg in (fd.get("leagues") or {}).items():
-                lg_name = str(lg.get("name") or lid)
-                for m in (lg.get("recent") or []):
-                    if m.get("hg") is None or m.get("ag") is None:
-                        continue
-                    kh = self.aliases.canonical(m.get("home"))
-                    ka = self.aliases.canonical(m.get("away"))
-                    ts = parse_date_ts(m.get("date"))
-                    sig = (kh, ka, int(m["hg"]), int(m["ag"]))
-                    if kh and ka and sig not in seen:
-                        seen.add(sig)
-                        records.append(MatchRecord(ts, lg_name, kh, ka, int(m["hg"]), int(m["ag"])))
-
-        pl = self._load_json("predictions_log.json")
-        if isinstance(pl, dict):
-            for e in (pl.get("entries") or []):
-                if not e.get("scored") or not e.get("actualScore"):
+    def scored_log(self):
+        # \u6BCF\u4E2A\u5317\u4EAC\u65F6\u95F4\u6BD4\u8D5B\u65E5\u3001\u4E3B\u961F\u3001\u5BA2\u961F\u53EA\u53D6\u6700\u65E9\u7684\u771F\u5B9E\u8D5B\u524D\u8BB0\u5F55\u3002
+        # \u7ADE\u8DB3 / \u5317\u5355\u7F16\u53F7\u548C\u505C\u552E\u65F6\u95F4\u4E0D\u540C\uFF0C\u4E0D\u53EF\u5F53\u4F5C\u4E24\u573A\uFF1B\u4E0D\u540C\u65E5\u671F\u7684\u540C\u6BD4\u5206\u91CD\u8D5B\u5FC5\u987B\u4FDD\u7559\u3002
+        rows, conflicts = {}, set()
+        for e in (self._load_json('predictions_log.json') or {}).get('entries', []):
+            when, made = kickoff_ts(e), parse_date_ts(e.get('ts'))
+            known = parse_date_ts(e.get('scoredAt'))
+            if not e.get('scored') or not 0 < made < when < known <= time.time():
+                continue
+            # 旧北单同编号跨日批量记作销售日 20:00，未提供独立开球证据的样本保守排除。
+            if (e.get('type') == 'beidan' and not e.get('kickoffISO') and
+                    e.get('kickoff') == str(e.get('salesDate'))[5:] + ' 20:00'):
+                continue
+            score = re.fullmatch(r'(\d+):(\d+)', str(e.get('actualScore')))
+            home, away = (self.aliases.canonical(e.get(k)) for k in ('home', 'away'))
+            if not score or not home or not away or home == away:
+                continue
+            try:
+                p = np.asarray(e.get('probs'), dtype=np.float64)
+            except (TypeError, ValueError):
+                continue
+            if p.shape != (3,) or not np.isfinite(p).all() or np.any(p < 0):
+                continue
+            if abs(p.sum() - 100) > 0.2 and abs(p.sum() - 1) > 0.002:
+                continue
+            hg, ag = map(int, score.groups())
+            key = (datetime.fromtimestamp(when, CST).date(), home, away)
+            old = rows.get(key)
+            if old:
+                if (old[0].hg, old[0].ag) != (hg, ag):
+                    conflicts.add(key)
+                if made >= old[1]:
                     continue
-                parts = str(e["actualScore"]).split(":")
-                if len(parts) != 2:
+            m = MatchRecord(when, e.get('league') or 'GLOBAL', home, away, hg, ag, known_ts=known)
+            rows[key] = (m, made, safe_prob3(p))
+        # 两种销售渠道可能在午夜两侧标不同的截止时间；同队同序近邻只计一次。
+        result, recent = [], {}
+        for row in sorted((v for k, v in rows.items() if k not in conflicts), key=lambda v: v[0].date_ts):
+            m = row[0]
+            k = (m.home, m.away)
+            if m.date_ts - recent.get(k, -math.inf) < 6 * 3600:
+                continue
+            recent[k] = m.date_ts
+            result.append(row)
+        return result
+
+    def load_historical_matches(self) -> List[MatchRecord]:
+        # \u8865\u5145\u6E90\u6CA1\u6709\u65F6\u95F4\u6233\u5B8C\u6574\u7684\u5386\u53F2\u5FEB\u7167\uFF0C\u53EA\u53C2\u4E0E\u5F53\u4E0B\u8BAD\u7EC3\uFF0C\u4E0D\u53C2\u4E0E\u5386\u53F2\u6210\u7EE9\u6BD4\u8F83\u3002
+        records = [m for m, _, _ in self.scored_log()]
+        seen = defaultdict(list)
+        for m in records:
+            seen[m.home, m.away].append(m.date_ts)
+        fd = self._load_json('football_data_cache.json') or {}
+        for lid, lg in (fd.get('leagues') or {}).items():
+            for e in lg.get('recent') or []:
+                ts = parse_date_ts(e.get('date'))
+                home, away = (self.aliases.canonical(e.get(k)) for k in ('home', 'away'))
+                if not ts or ts + 172800 > time.time() or not home or not away or home == away:
                     continue
                 try:
-                    hg, ag = int(parts[0]), int(parts[1])
-                except ValueError:
+                    hg, ag = int(e['hg']), int(e['ag'])
+                except (KeyError, ValueError, TypeError):
                     continue
-                kh = self.aliases.canonical(e.get("home"))
-                ka = self.aliases.canonical(e.get("away"))
-                ts = parse_date_ts(e.get("salesDate") or e.get("kickoff"))
-                sig = (kh, ka, hg, ag)
-                if kh and ka and sig not in seen:
-                    seen.add(sig)
-                    records.append(MatchRecord(ts, str(e.get("league") or "GLOBAL"), kh, ka, hg, ag))
-
-        records.sort(key=lambda r: r.date_ts)
-        return records
+                if min(hg, ag) < 0 or any(abs(ts - t) < 36 * 3600 for t in seen[home, away]):
+                    continue
+                seen[home, away].append(ts)
+                records.append(MatchRecord(ts, lg.get('name') or lid, home, away, hg, ag, known_ts=ts + 172800))
+        return sorted(records, key=lambda m: m.date_ts)
 
     def _build_feature_vector(
         self, home_k: str, away_k: str, now_ts: float,
@@ -1072,26 +1140,49 @@ class AETHERFootEngine:
             steam,
         ], dtype=np.float64)
 
-    def fit_full(self, matches: List[MatchRecord]) -> None:
-        if not matches:
-            return
-        self.dc.fit(matches)
-        X_rows, y_rows = [], []
-        for idx, m in enumerate(matches):
-            lh, la, _ = self.dc.predict_lambdas(m.home, m.away, m.league)
-            _, g_diff, epi_u = self.glicko.predict_probs_and_uncertainty(m.home, m.away, m.date_ts)
-            tac_dh, tac_da, _ = self.tactics.matchup_adjustment(m.home, m.away)
-            if idx >= 40:
-                X_rows.append(self._build_feature_vector(m.home, m.away, m.date_ts, lh, la, g_diff, epi_u, tac_dh, tac_da))
-                y_rows.append(outcome_from_score(m.hg, m.ag))
-            self.glicko.update(m.home, m.away, m.hg, m.ag, m.date_ts)
-            self.tactics.add_match(m.home, m.away, m.hg, m.ag)
-            self.team_recent_residuals[m.home].append(m.hg - lh)
-            self.team_recent_residuals[m.away].append(m.ag - la)
-            self.team_last_ts[m.home] = m.date_ts
-            self.team_last_ts[m.away] = m.date_ts
-        if len(X_rows) >= 60:
-            self.tabular.fit(np.vstack(X_rows), np.array(y_rows, dtype=np.int32))
+    def fit_full(self, matches: List[MatchRecord], on_day=None) -> None:
+        """日初冻结训练数据，先生成所有赛前特征；只有已知赛果才可更新状态。"""
+        days = defaultdict(list)
+        for m in matches:
+            day = datetime.fromtimestamp(m.date_ts, CST).replace(hour=0, minute=0, second=0, microsecond=0)
+            days[day.timestamp()].append(m)
+        known, pending, X, y = [], [], [], []
+
+        def release(cutoff):
+            waiting = []
+            for m, lh, la, features in pending:
+                if max(m.known_ts, m.date_ts) >= cutoff:
+                    waiting.append((m, lh, la, features))
+                    continue
+                if features is not None:
+                    X.append(features)
+                    y.append(outcome_from_score(m.hg, m.ag))
+                self.glicko.update(m.home, m.away, m.hg, m.ag, m.date_ts)
+                self.tactics.add_match(m.home, m.away, m.hg, m.ag)
+                for team, delta in ((m.home, m.hg - lh), (m.away, m.ag - la)):
+                    self.team_recent_residuals[team].append(delta)
+                    self.team_last_ts[team] = max(m.date_ts, self.team_last_ts.get(team, 0.0))
+                known.append(m)
+            pending[:] = waiting
+            self.dc.fit(known, ref_ts=cutoff)
+            if len(X) >= 60:
+                self.tabular.fit(np.vstack(X), np.array(y, dtype=np.int32))
+
+        for day, group in sorted(days.items()):
+            release(day)
+            for m in group:
+                if on_day:
+                    on_day(m, day)
+                lh, la, conf = self.dc.predict_lambdas(m.home, m.away, m.league)
+                _, diff, unc = self.glicko.predict_probs_and_uncertainty(m.home, m.away, m.date_ts)
+                dh, da, _ = self.tactics.matchup_adjustment(m.home, m.away)
+                unc = float(np.clip(0.55 * unc + 0.45 * (1.0 - conf), 0.10, 0.95))
+                features = self._build_feature_vector(
+                    m.home, m.away, m.date_ts, np.clip(lh * dh, .30, 3.60),
+                    np.clip(la * da, .25, 3.40), diff, unc, dh, da) if len(known) >= 40 else None
+                pending.append((m, lh, la, features))
+        if on_day is None:
+            release(time.time())
 
     def predict_match(
         self, home: str, away: str, league: str = "", kickoff_ts: float = 0.0,
@@ -1123,7 +1214,7 @@ class AETHERFootEngine:
 
         mat_ana = build_com_dc_matrix(lh, la, rho=self.dc.rho, nu=1.02)
         if use_hawkes:
-            seed_off = abs(hash((hk, ak))) % 100000
+            seed_off = zlib.crc32(f"{hk}|{ak}".encode("utf-8")) % 100000
             mat_hwk = self.hawkes.simulate_matrix(lh, la, seed_offset=seed_off)
             mat_base = 0.55 * mat_ana + 0.45 * mat_hwk
         else:
@@ -1137,6 +1228,7 @@ class AETHERFootEngine:
         ])
 
         intl_res = shin_devig(intl_spf) if intl_spf else None
+        jc_spf = valid_odds(jc_spf)
         jc_res = shin_devig(jc_spf) if jc_spf else None
         jc_init_res = shin_devig(jc_init_spf) if jc_init_spf else None
         p_intl = intl_res[0] if intl_res else None
@@ -1209,194 +1301,151 @@ class AETHERFootEngine:
 # L5: 严格跨日去重 Walk-Forward 影子赛马场回测
 # =============================================================================
 
-def run_walk_forward_backtest(repo_dir: str | Path, out_report: Optional[str | Path] = None) -> Dict[str, Any]:
-    t0 = time.time()
-    repo = Path(repo_dir)
-    eng = AETHERFootEngine(repo)
-    eng.load_auxiliary_caches()
-
-    pl = json.loads((repo / "predictions_log.json").read_text(encoding="utf-8"))
-    scored = []
-    for e in (pl.get("entries") or []):
-        if not e.get("scored") or not e.get("actualScore"):
-            continue
-        parts = str(e["actualScore"]).split(":")
-        probs = e.get("probs") or []
-        if len(parts) != 2 or len(probs) != 3:
-            continue
+def assess_weights(rows, incumbent=None):
+    """早期样本只负责拟合，最近一段完整自然日只负责验收；不在回放中修改生产参数。"""
+    out = {"updated": False, "samples": len(rows), "reason": "验证集不足 100 场"}
+    if len(rows) < 100:
+        return out
+    split = rows[-100][0]
+    valid = [r for r in rows if r[0] >= split and r[3] is not None]
+    train = [r for r in rows if r[0] < split and r[1] < split and r[3] is not None]
+    out.update(train_n=len(train), validation_n=len(valid),
+               validation_start=datetime.fromtimestamp(split, CST).date().isoformat())
+    if len(valid) < 100 or len(train) < 100:
+        out['reason'] = '完整三模型的拟合或独立验收场次不足 100；保留原权重'
+        return out
+    keys = ('dc_hawkes', 'glicko', 'tabular')
+    prior = np.array([.45, .35, .20])
+    if incumbent is not None:
+        # 旧文件可能参与过验证期调参，不能把它当作验证开始前已冻结的模型。
+        since = parse_date_ts(incumbent.get('updatedAt')) if isinstance(incumbent, dict) else 0
+        if not 0 < since < split:
+            out['reason'] = '在用权重未在验证起点前冻结，等待新赛果'
+            return out
         try:
-            hg, ag = int(parts[0]), int(parts[1])
-            legacy_p = safe_prob3([float(x) for x in probs])
-        except Exception:
-            continue
-        ts = parse_date_ts(e.get("salesDate") or e.get("kickoff"))
-        scored.append((ts, e, hg, ag, legacy_p))
+            prior = np.asarray([incumbent['weights'][k] for k in keys], dtype=float)
+        except (KeyError, ValueError, TypeError):
+            out['reason'] = '在用权重不完整'
+            return out
+        if not np.isfinite(prior).all() or np.any(prior < 0) or prior.sum() <= 0:
+            out['reason'] = '在用权重无效'
+            return out
+        prior = prior / prior.sum()
+    out['before_weights'] = dict(zip(keys, prior.tolist()))
 
-    scored.sort(key=lambda x: x[0])
-    dedup_scored, seen_sig = [], set()
-    for item in scored:
-        _, e_i, hg_i, ag_i, _ = item
-        sig = (eng.aliases.canonical(e_i.get("home")), eng.aliases.canonical(e_i.get("away")), hg_i, ag_i)
-        if sig not in seen_sig:
-            seen_sig.add(sig)
-            dedup_scored.append(item)
-    scored = dedup_scored
+    def evaluate(batch, w):
+        # 同样的无盘口收缩规则，不能用训练集的裸融合去对比校准后的概率。
+        probs = np.array([uncertainty_shrink(w @ parts, u)[0] for _, _, _, parts, u in batch])
+        err = probs - np.eye(3)[[r[2] for r in batch]]
+        return float(np.mean(np.cumsum(err, axis=1)[:, :2] ** 2)), float(np.mean(np.sum(err ** 2, axis=1)))
 
-    fd_records = []
-    fd = eng._load_json("football_data_cache.json")
-    if isinstance(fd, dict):
-        for lid, lg in (fd.get("leagues") or {}).items():
-            for m in (lg.get("recent") or []):
-                if m.get("hg") is None or m.get("ag") is None:
-                    continue
-                fd_records.append(MatchRecord(
-                    parse_date_ts(m.get("date")),
-                    str(lg.get("name") or lid),
-                    eng.aliases.canonical(m.get("home")),
-                    eng.aliases.canonical(m.get("away")),
-                    int(m["hg"]), int(m["ag"]),
-                ))
-    fd_records.sort(key=lambda r: r.date_ts)
+    def loss(w):
+        rps, brier = evaluate(train, w)
+        return rps + .25 * brier + .015 * np.sum((w - prior) ** 2)
 
-    outcomes, p_legacy_all, p_dc_all, p_gl_all, p_tab_all, p_aether_all = [], [], [], [], [], []
-    seen_matches: List[MatchRecord] = []
-    fd_ptr = 0
-    X_walk, y_walk = [], []
+    fit = minimize(loss, prior, method='SLSQP', bounds=[(.1, .75), (.1, .75), (.05, .5)],
+                   constraints=[{'type': 'eq', 'fun': lambda w: float(w.sum()) - 1}])
+    if not fit.success or not np.isfinite(fit.x).all():
+        out['reason'] = '拟合未收敛'
+        return out
+    rb, bb = evaluate(valid, prior)
+    ra, ba = evaluate(valid, fit.x)
+    passed = bool(bb - ba >= .002 and rb - ra >= .0005)
+    out.update(candidate_weights=dict(zip(('dc_hawkes', 'glicko', 'tabular'), fit.x.tolist())),
+               rps_before=rb, rps_after=ra, brier_before=bb, brier_after=ba,
+               passed=passed, reason='独立验证达标，待发布' if passed else '独立验证未达标')
+    return out
 
-    by_day = defaultdict(list)
-    for item in scored:
-        by_day[item[0]].append(item)
 
-    day_count = 0
-    for day_ts in sorted(by_day.keys()):
-        while fd_ptr < len(fd_records) and fd_records[fd_ptr].date_ts < day_ts:
-            rm = fd_records[fd_ptr]
-            seen_matches.append(rm)
-            eng.glicko.update(rm.home, rm.away, rm.hg, rm.ag, rm.date_ts)
-            eng.tactics.add_match(rm.home, rm.away, rm.hg, rm.ag)
-            fd_ptr += 1
+def publish_weights(repo, result, incumbent):
+    """只由显式的定时任务入口调用。先准备可回滚的记录，再写入权重。"""
+    if not (result.get('passed') and result.get('train_n', 0) >= 100 and result.get('validation_n', 0) >= 100
+            and result['brier_before'] - result['brier_after'] >= .002
+            and result['rps_before'] - result['rps_after'] >= .0005):
+        return
+    path = repo / 'aether_meta_weights.json'
+    log = repo / 'model_params_changelog.json'
+    if path.exists() and (not incumbent or json.loads(path.read_text(encoding='utf-8')) != incumbent):
+        result['reason'] = '在用权重有变，跳过写入'
+        return
+    entries = json.loads(log.read_text(encoding='utf-8')) if log.exists() else []
+    if not isinstance(entries, list):
+        result['reason'] = '变更日志格式异常，保留原权重'
+        return
+    stamp = datetime.now(CST).isoformat()
+    change = dict(time=stamp, model='aether_meta_weights', totalScored=result['validation_n'],
+                  brierBefore=result['brier_before'], brierAfter=result['brier_after'],
+                  before=result['before_weights'], after=result['candidate_weights'])
+    state = dict(updatedAt=stamp, weights=result['candidate_weights'], metrics=dict(result, updated=True, reason='独立验证通过'))
+    log.write_text(json.dumps(entries + [change], ensure_ascii=False, indent=2), encoding='utf-8')
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
+    result.update(updated=True, reason='独立验证通过')
 
-        if len(seen_matches) >= 30 and (day_count % 2 == 0 or not eng.dc.fitted):
-            eng.dc.fit(seen_matches, ref_ts=day_ts)
-        if len(X_walk) >= 70 and day_count % 2 == 0:
-            eng.tabular.fit(np.vstack(X_walk), np.array(y_walk, dtype=np.int32))
-        day_count += 1
 
-        day_updates = []
-        for ts, e, hg, ag, legacy_p in by_day[day_ts]:
-            home, away, league = str(e.get("home") or ""), str(e.get("away") or ""), str(e.get("league") or "GLOBAL")
-            # 回测时不读取今日 intl_odds_cache（避免未来盘口干扰历史）
-            pred = eng.predict_match(home, away, league=league, kickoff_ts=ts, intl_spf=[], use_hawkes=False, use_availability=False)
-            y = outcome_from_score(hg, ag)
-            outcomes.append(y)
-            p_legacy_all.append(legacy_p)
-            p_dc_all.append(safe_prob3(pred["submodels"]["dc_hawkes"]))
-            p_gl_all.append(safe_prob3(pred["submodels"]["glicko2"]))
-            pt_raw = pred["submodels"].get("tabular")
-            p_tab_all.append(safe_prob3(pt_raw) if pt_raw is not None else safe_prob3(0.55 * safe_prob3(pred["submodels"]["dc_hawkes"]) + 0.45 * safe_prob3(pred["submodels"]["glicko2"])))
-            p_aether_all.append(safe_prob3(pred["probs"]))
+def run_walk_forward_backtest(repo_dir: str | Path, out_report: Optional[str | Path] = None,
+                              *, apply_weights: bool = False) -> Dict[str, Any]:
+    t0 = time.time()
+    # 禁止加载当前 Elo、球员、赔率、伤停以及用历史赛果调出的权重。
+    eng = AETHERFootEngine(Path(repo_dir))
+    records = eng.scored_log()
+    legacy = {id(m): old for m, _, old in records}
+    outcomes, rows = [], []
+    predictions = {k: [] for k in ('1_legacy_current', '2_aether_dc_mle', '3_aether_glicko2', '4_aether_foot_full')}
 
-            hk, ak = eng.aliases.canonical(home), eng.aliases.canonical(away)
-            lh_dc, la_dc, _ = eng.dc.predict_lambdas(hk, ak, league)
-            _, g_diff, epi_u = eng.glicko.predict_probs_and_uncertainty(hk, ak, ts)
-            tdh, tda, _ = eng.tactics.matchup_adjustment(hk, ak)
-            fv = eng._build_feature_vector(hk, ak, ts, lh_dc, la_dc, g_diff, epi_u, tdh, tda)
-            day_updates.append((ts, league, hk, ak, hg, ag, y, lh_dc, la_dc, fv))
+    def replay(m, day):
+        pred = eng.predict_match(m.home, m.away, league=m.league, kickoff_ts=m.date_ts,
+                                 intl_spf=[], use_hawkes=True, use_availability=False)
+        sub = pred['submodels']
+        dc, gl = safe_prob3(sub['dc_hawkes']), safe_prob3(sub['glicko2'])
+        parts = None if sub['tabular'] is None else np.stack([dc, gl, safe_prob3(sub['tabular'])])
+        y = outcome_from_score(m.hg, m.ag)
+        outcomes.append(y)
+        rows.append((day, m.known_ts, y, parts, pred['uncertainty']['epistemic_index']))
+        for store, probs in zip(predictions.values(), (legacy[id(m)], dc, gl, safe_prob3(pred['probs']))):
+            store.append(probs)
 
-        for ts, league, hk, ak, hg, ag, y, lh_dc, la_dc, fv in day_updates:
-            X_walk.append(fv)
-            y_walk.append(y)
-            seen_matches.append(MatchRecord(ts, league, hk, ak, hg, ag))
-            eng.glicko.update(hk, ak, hg, ag, ts)
-            eng.tactics.add_match(hk, ak, hg, ag)
-            eng.team_recent_residuals[hk].append(hg - lh_dc)
-            eng.team_recent_residuals[ak].append(ag - la_dc)
-            eng.team_last_ts[hk] = ts
-            eng.team_last_ts[ak] = ts
-
+    eng.fit_full([m for m, _, _ in records], on_day=replay)
+    # 只在回放结束后读取在用权重；禁止它污染回放时的历史特征与评分。
+    incumbent = eng._load_json('aether_meta_weights.json')
+    assessment = assess_weights(rows, incumbent)
+    if apply_weights:
+        publish_weights(Path(repo_dir), assessment, incumbent)
     report = {
-        "model": "AETHER-Foot v1.1",
-        "evaluated_at": datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S CST"),
-        "elapsed_sec": round(time.time() - t0, 2),
-        "alias_pairs_loaded": eng.alias_pairs,
-        "tabular_backend": eng.tabular.backend,
-        "arena": {
-            "1_legacy_current": evaluate_predictions(p_legacy_all, outcomes),
-            "2_aether_dc_mle": evaluate_predictions(p_dc_all, outcomes),
-            "3_aether_glicko2": evaluate_predictions(p_gl_all, outcomes),
-            "4_aether_foot_full": evaluate_predictions(p_aether_all, outcomes),
-        },
+        'model': 'AETHER-Foot · historical core',
+        'evaluated_at': datetime.now(CST).isoformat(),
+        'elapsed_sec': round(time.time() - t0, 2),
+        'alias_pairs_loaded': eng.alias_pairs, 'tabular_backend': eng.tabular.backend,
+        'protocol': '北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。',
+        'arena': {k: evaluate_predictions(v, outcomes) for k, v in predictions.items()},
+        'meta_weight_optimization': assessment,
     }
-    # Walk-Forward 元权重自动寻优（SLSQP 在单纯形上联合最小化样本外 RPS + 0.25*Brier + 先验正则）
-    opt_info = {"updated": False, "reason": "样本不足 (<100)"}
-    if len(outcomes) >= 100:
-        P1 = np.vstack(p_dc_all)
-        P2 = np.vstack(p_gl_all)
-        P3 = np.vstack(p_tab_all)
-        Y_arr = np.array(outcomes, dtype=np.int32)
-        Y_oh = np.eye(3, dtype=np.float64)[Y_arr]
-        Cy1, Cy2 = Y_oh[:, 0], Y_oh[:, 0] + Y_oh[:, 1]
-        w_prior = np.array([0.45, 0.35, 0.20], dtype=np.float64)
-
-        def eval_w(w: np.ndarray) -> Tuple[float, float]:
-            Pm = w[0] * P1 + w[1] * P2 + w[2] * P3
-            cp1, cp2 = Pm[:, 0], Pm[:, 0] + Pm[:, 1]
-            rps_v = float(0.5 * np.mean((cp1 - Cy1) ** 2 + (cp2 - Cy2) ** 2))
-            brier_v = float(np.mean(np.sum((Pm - Y_oh) ** 2, axis=1)))
-            return rps_v, brier_v
-
-        base_rps, base_brier = eval_w(w_prior)
-
-        def obj_w(w: np.ndarray) -> float:
-            r, b = eval_w(w)
-            return r + 0.25 * b + 0.015 * float(np.sum((w - w_prior) ** 2))
-
-        res_w = minimize(
-            obj_w,
-            w_prior,
-            method="SLSQP",
-            bounds=[(0.10, 0.75), (0.10, 0.75), (0.05, 0.50)],
-            constraints=[{"type": "eq", "fun": lambda w: float(np.sum(w) - 1.0)}],
-        )
-        w_opt = res_w.x / float(np.sum(res_w.x))
-        opt_rps, opt_brier = eval_w(w_opt)
-        rps_gain = base_rps - opt_rps
-        brier_gain = base_brier - opt_brier
-        improved = (rps_gain >= 0.0005) and (brier_gain >= 0.001)
-        opt_info = {
-            "updated": bool(improved),
-            "samples": len(outcomes),
-            "before_weights": {"dc_hawkes": 0.45, "glicko": 0.35, "tabular": 0.20},
-            "candidate_weights": {
-                "dc_hawkes": round(float(w_opt[0]), 4),
-                "glicko": round(float(w_opt[1]), 4),
-                "tabular": round(float(w_opt[2]), 4),
-            },
-            "rps_before": round(base_rps, 4),
-            "rps_after": round(opt_rps, 4),
-            "brier_before": round(base_brier, 4),
-            "brier_after": round(opt_brier, 4),
-        }
-        if improved:
-            mw_payload = {
-                "updatedAt": datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S CST"),
-                "weights": opt_info["candidate_weights"],
-                "metrics": opt_info,
-            }
-            (repo / "aether_meta_weights.json").write_text(json.dumps(mw_payload, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    report["meta_weight_optimization"] = opt_info
     if out_report:
-        Path(out_report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(out_report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     return report
+
+
+def paired_jingcai(fixture, fixtures, aliases):
+    """同一联赛、双方同序且仅有一个时间近邻才复用竞足。北单时间可能是停售时刻。"""
+    match, is_bd, _, start = fixture
+    if not is_bd or not match.get('league'):
+        return fixture
+
+    def identity(row):
+        # 避免将其它国家也叫 Nacional 的队伍全局合并。
+        names = {'吉尔维森特': '吉维森特', '马德拉国民': '葡萄牙国民'} if row['league'] == '葡超' else {}
+        return tuple(aliases.canonical(names.get(row[k], row[k])) for k in ('home', 'away'))
+
+    candidates = [f for f in fixtures if not f[1] and f[0].get('league') == match['league']
+                  and abs(start - f[3]) <= 15 * 60 and identity(f[0]) == identity(match)]
+    return candidates[0] if len(candidates) == 1 else fixture
 
 
 def run_today_predictions(repo_dir: str | Path, out_path: Optional[str | Path] = None) -> Dict[str, Any]:
     repo = Path(repo_dir)
     eng = AETHERFootEngine(repo)
-    eng.load_auxiliary_caches()
     hist = eng.load_historical_matches()
     eng.fit_full(hist)
+    eng.load_auxiliary_caches()  # 当期外部快照只服务未来场次，不倒灌进历史训练
 
     mj = eng._load_json("matches.json") or {}
     now_ts = time.time()
@@ -1404,35 +1453,29 @@ def run_today_predictions(repo_dir: str | Path, out_path: Optional[str | Path] =
     mkt_matched = 0
     elo_matched = 0
 
-    for bucket, is_bd in [("matches", False), ("beidan", True)]:
-        for m in (mj.get(bucket) or []):
-            if m.get("score"):
-                continue
-            home, away = str(m.get("home") or ""), str(m.get("away") or "")
-            if not home or not away:
-                continue
-            code = str(m.get("code") or "")
-            league = str(m.get("league") or "")
-            rq = m.get("rq")
-            jc_spf = m.get("spf") if isinstance(m.get("spf"), list) and len(m.get("spf")) >= 3 else None
-            init_rec = eng.jc_init.get(code) or {}
-            jc_init_spf = init_rec.get("spf") if isinstance(init_rec.get("spf"), list) else None
-
-            hk, ak = eng.aliases.canonical(home), eng.aliases.canonical(away)
-            if hk in eng.elo_map or ak in eng.elo_map:
-                elo_matched += 1
-
-            pred = eng.predict_match(
-                home=home, away=away, league=league, kickoff_ts=now_ts,
-                rq=rq, jc_spf=jc_spf, jc_init_spf=jc_init_spf, use_hawkes=True,
-            )
-            if pred["market_gate"].get("used_market"):
-                mkt_matched += 1
-            pred["code"] = code
-            pred["pool"] = "beidan" if is_bd else "jingcai"
-            pred["salesDate"] = m.get("salesDate") or mj.get("salesDate") or ""
-            pred["kickoff"] = m.get("kickoff") or m.get("deadline") or ""
-            results.append(pred)
+    fixtures = list(scheduled_fixtures(mj, now_ts))
+    for entry in fixtures:
+        m, is_bd, sd, _ = entry
+        ref, ref_bd, ref_sd, start = paired_jingcai(entry, fixtures, eng.aliases)
+        home, away = str(ref["home"]), str(ref["away"])
+        code = str(m["code"])
+        init_rec = {} if ref_bd else (eng.jc_init.get(f"{ref_sd}|{ref['code']}") or {})
+        hk, ak = eng.aliases.canonical(home), eng.aliases.canonical(away)
+        if hk in eng.elo_map or ak in eng.elo_map:
+            elo_matched += 1
+        pred = eng.predict_match(
+            home=home, away=away, league=str(m.get("league") or ""), kickoff_ts=start,
+            rq=m.get("rq"), jc_spf=valid_odds(ref.get("spf")),
+            jc_init_spf=valid_odds(init_rec.get("spf")), use_hawkes=True,
+        )
+        if pred["market_gate"].get("used_market"):
+            mkt_matched += 1
+        if is_bd and not ref_bd:
+            pred['sharedForecast'] = {'pool': 'jingcai', 'code': str(ref['code']), 'salesDate': ref_sd}
+            pred['kelly'] = None  # 不把另一渠道的盘口参考挪到北单
+        pred.update(home=m['home'], away=m['away'], code=code, pool="beidan" if is_bd else "jingcai", salesDate=sd,
+                    kickoff=m.get("kickoff") or m.get("kickoffISO") or "")
+        results.append(pred)
 
     payload = {
         "model": "AETHER-Foot v1.1",
@@ -1458,6 +1501,7 @@ def main() -> None:
     parser.add_argument("--predict-today", action="store_true", help="为 matches.json 生成今日预测")
     parser.add_argument("--out", default="aether_predictions.json", help="今日预测输出路径")
     parser.add_argument("--report-out", default="aether_arena_report.json", help="回测报告输出路径")
+    parser.add_argument('--apply-weights', action='store_true', help='通过独立验证后更新元权重及回滚日志')
     args = parser.parse_args()
 
     if not args.backtest and not args.predict_today:
@@ -1466,7 +1510,7 @@ def main() -> None:
 
     if args.backtest:
         rep_file = Path(args.repo_dir) / args.report_out if not os.path.isabs(args.report_out) else Path(args.report_out)
-        rep = run_walk_forward_backtest(args.repo_dir, rep_file)
+        rep = run_walk_forward_backtest(args.repo_dir, rep_file, apply_weights=args.apply_weights)
         print(json.dumps(rep, ensure_ascii=False, indent=2))
 
     if args.predict_today:

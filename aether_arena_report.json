@@ -1,228 +1,198 @@
 {
-  "model": "AETHER-Foot v1.1",
-  "evaluated_at": "2026-12-28 10:50:04 CST",
-  "elapsed_sec": 0.95,
-  "alias_pairs_loaded": 2624,
-  "tabular_backend": "lightgbm",
+  "model": "AETHER-Foot · historical core",
+  "evaluated_at": "2026-12-28T17:09:41.491221+08:00",
+  "elapsed_sec": 1.83,
+  "alias_pairs_loaded": 2634,
+  "tabular_backend": "numpy-rps-softmax",
+  "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
   "arena": {
     "1_legacy_current": {
-      "n": 300,
-      "hit_rate_pct": 44.67,
-      "rps": 0.241,
-      "brier": 0.6788,
-      "logloss": 1.1378,
-      "ece_pct": 8.08,
-      "hi60_n": 62,
-      "hi60_hit_pct": 41.9,
+      "n": 205,
+      "hit_rate_pct": 45.37,
+      "rps": 0.244,
+      "brier": 0.7009,
+      "logloss": 1.1803,
+      "ece_pct": 10.89,
+      "hi60_n": 66,
+      "hi60_hit_pct": 42.4,
       "pred_dist_pct": [
-        81.7,
-        1.0,
-        17.3
+        73.2,
+        1.5,
+        25.4
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 21,
-          "mean_pred": 38.5,
-          "actual_hit": 42.9,
-          "gap_pp": 4.3
+          "n": 19,
+          "mean_pred": 38.2,
+          "actual_hit": 47.4,
+          "gap_pp": 9.1
         },
         {
           "range": "[0.40,0.50)",
-          "n": 174,
-          "mean_pred": 44.2,
-          "actual_hit": 42.5,
-          "gap_pp": -1.7
+          "n": 83,
+          "mean_pred": 44.3,
+          "actual_hit": 43.4,
+          "gap_pp": -1
         },
         {
           "range": "[0.50,0.60)",
-          "n": 43,
+          "n": 37,
           "mean_pred": 54.3,
-          "actual_hit": 58.1,
-          "gap_pp": 3.8
+          "actual_hit": 54.1,
+          "gap_pp": -0.3
         },
         {
           "range": "[0.60,0.70)",
-          "n": 28,
-          "mean_pred": 64.1,
-          "actual_hit": 46.4,
-          "gap_pp": -17.6
+          "n": 30,
+          "mean_pred": 64.3,
+          "actual_hit": 40,
+          "gap_pp": -24.3
         },
         {
           "range": "[0.70,1.00)",
-          "n": 34,
-          "mean_pred": 79.0,
-          "actual_hit": 38.2,
-          "gap_pp": -40.8
+          "n": 36,
+          "mean_pred": 78.9,
+          "actual_hit": 44.4,
+          "gap_pp": -34.5
         }
       ]
     },
     "2_aether_dc_mle": {
-      "n": 300,
-      "hit_rate_pct": 39.0,
-      "rps": 0.2251,
-      "brier": 0.6453,
-      "logloss": 1.0692,
-      "ece_pct": 9.39,
-      "hi60_n": 21,
-      "hi60_hit_pct": 61.9,
+      "n": 205,
+      "hit_rate_pct": 39.02,
+      "rps": 0.2296,
+      "brier": 0.667,
+      "logloss": 1.0979,
+      "ece_pct": 7.95,
+      "hi60_n": 12,
+      "hi60_hit_pct": 58.3,
       "pred_dist_pct": [
-        72.3,
-        2.0,
-        25.7
+        75.6,
+        1,
+        23.4
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 87,
-          "mean_pred": 37.6,
-          "actual_hit": 26.4,
-          "gap_pp": -11.2
+          "n": 51,
+          "mean_pred": 37.7,
+          "actual_hit": 41.2,
+          "gap_pp": 3.4
         },
         {
           "range": "[0.40,0.50)",
-          "n": 157,
-          "mean_pred": 43.9,
-          "actual_hit": 36.3,
-          "gap_pp": -7.6
+          "n": 114,
+          "mean_pred": 43.7,
+          "actual_hit": 36,
+          "gap_pp": -7.8
         },
         {
           "range": "[0.50,0.60)",
-          "n": 35,
-          "mean_pred": 54.9,
-          "actual_hit": 68.6,
-          "gap_pp": 13.7
+          "n": 28,
+          "mean_pred": 55.6,
+          "actual_hit": 39.3,
+          "gap_pp": -16.3
         },
         {
           "range": "[0.60,0.70)",
-          "n": 11,
-          "mean_pred": 64.4,
-          "actual_hit": 54.5,
-          "gap_pp": -9.8
+          "n": 9,
+          "mean_pred": 65.7,
+          "actual_hit": 55.6,
+          "gap_pp": -10.2
         },
         {
           "range": "[0.70,1.00)",
-          "n": 10,
-          "mean_pred": 75.7,
-          "actual_hit": 70.0,
-          "gap_pp": -5.7
+          "n": 3,
+          "mean_pred": 73.5,
+          "actual_hit": 66.7,
+          "gap_pp": -6.8
         }
       ]
     },
     "3_aether_glicko2": {
-      "n": 300,
-      "hit_rate_pct": 44.33,
-      "rps": 0.2176,
-      "brier": 0.6303,
-      "logloss": 1.0457,
-      "ece_pct": 4.11,
-      "hi60_n": 29,
-      "hi60_hit_pct": 72.4,
+      "n": 205,
+      "hit_rate_pct": 41.46,
+      "rps": 0.2235,
+      "brier": 0.6544,
+      "logloss": 1.0808,
+      "ece_pct": 2.88,
+      "hi60_n": 0,
+      "hi60_hit_pct": null,
       "pred_dist_pct": [
-        71.0,
-        0.0,
-        29.0
+        81,
+        0,
+        19
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 94,
-          "mean_pred": 39.2,
-          "actual_hit": 34.0,
-          "gap_pp": -5.1
+          "n": 125,
+          "mean_pred": 39.7,
+          "actual_hit": 41.6,
+          "gap_pp": 1.9
         },
         {
           "range": "[0.40,0.50)",
-          "n": 110,
-          "mean_pred": 44.7,
-          "actual_hit": 43.6,
-          "gap_pp": -1.1
+          "n": 64,
+          "mean_pred": 43.6,
+          "actual_hit": 39.1,
+          "gap_pp": -4.5
         },
         {
           "range": "[0.50,0.60)",
-          "n": 67,
-          "mean_pred": 54.3,
-          "actual_hit": 47.8,
-          "gap_pp": -6.6
-        },
-        {
-          "range": "[0.60,0.70)",
-          "n": 22,
-          "mean_pred": 63.8,
-          "actual_hit": 63.6,
-          "gap_pp": -0.2
-        },
-        {
-          "range": "[0.70,1.00)",
-          "n": 7,
-          "mean_pred": 73.1,
-          "actual_hit": 100.0,
-          "gap_pp": 26.9
+          "n": 16,
+          "mean_pred": 53.7,
+          "actual_hit": 50,
+          "gap_pp": -3.7
         }
       ]
     },
     "4_aether_foot_full": {
-      "n": 300,
-      "hit_rate_pct": 47.33,
-      "rps": 0.218,
-      "brier": 0.6313,
-      "logloss": 1.0485,
-      "ece_pct": 3.51,
-      "hi60_n": 4,
-      "hi60_hit_pct": 75.0,
+      "n": 205,
+      "hit_rate_pct": 41.46,
+      "rps": 0.2233,
+      "brier": 0.6541,
+      "logloss": 1.0801,
+      "ece_pct": 1.37,
+      "hi60_n": 0,
+      "hi60_hit_pct": null,
       "pred_dist_pct": [
-        80.3,
-        0.0,
-        19.7
+        83.4,
+        0,
+        16.6
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 91,
-          "mean_pred": 38.4,
-          "actual_hit": 42.9,
-          "gap_pp": 4.4
+          "n": 37,
+          "mean_pred": 38.3,
+          "actual_hit": 37.8,
+          "gap_pp": -0.4
         },
         {
           "range": "[0.40,0.50)",
-          "n": 166,
-          "mean_pred": 44.0,
-          "actual_hit": 45.2,
-          "gap_pp": 1.2
+          "n": 149,
+          "mean_pred": 42.7,
+          "actual_hit": 40.9,
+          "gap_pp": -1.7
         },
         {
           "range": "[0.50,0.60)",
-          "n": 39,
-          "mean_pred": 53.4,
-          "actual_hit": 64.1,
-          "gap_pp": 10.7
-        },
-        {
-          "range": "[0.60,0.70)",
-          "n": 4,
-          "mean_pred": 64.6,
-          "actual_hit": 75.0,
-          "gap_pp": 10.4
+          "n": 19,
+          "mean_pred": 52.9,
+          "actual_hit": 52.6,
+          "gap_pp": -0.3
         }
       ]
     }
   },
   "meta_weight_optimization": {
-    "updated": true,
-    "samples": 300,
-    "before_weights": {
-      "dc_hawkes": 0.45,
-      "glicko": 0.35,
-      "tabular": 0.2
-    },
-    "candidate_weights": {
-      "dc_hawkes": 0.367,
-      "glicko": 0.5226,
-      "tabular": 0.1104
-    },
-    "rps_before": 0.2182,
-    "rps_after": 0.2171,
-    "brier_before": 0.6322,
-    "brier_after": 0.6295
+    "updated": false,
+    "samples": 205,
+    "reason": "完整三模型的拟合或独立验收场次不足 100；保留原权重",
+    "train_n": 0,
+    "validation_n": 59,
+    "validation_start": "2026-12-19"
   }
 }

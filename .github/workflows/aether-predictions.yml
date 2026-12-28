@@ -39,7 +39,7 @@ jobs:
         run: |
           python3 scripts/aether_foot_model.py \
             --repo-dir . \
-            --backtest \
+            --backtest --apply-weights \
             --predict-today \
             --out aether_predictions.json \
             --report-out aether_arena_report.json
@@ -48,7 +48,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add aether_predictions.json aether_arena_report.json && [ -f aether_meta_weights.json ] && git add aether_meta_weights.json || true
+          git add aether_predictions.json aether_arena_report.json
+          if [ -f aether_meta_weights.json ]; then git add aether_meta_weights.json; fi
+          if [ -f model_params_changelog.json ]; then git add model_params_changelog.json; fi
           if git diff --cached --quiet; then
             echo "No prediction changes to commit."
             exit 0

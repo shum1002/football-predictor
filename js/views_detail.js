@@ -30,27 +30,38 @@ showView = function (v) {
     else if (!isTab(v)) cls = "view-anim-r";
     else cls = "view-anim-l";
     target.classList.remove("view-anim-r", "view-anim-l", "view-anim-up");
-    void target.offsetWidth;
     target.classList.add(cls);
   }
   curView = v;
   if (TAB_ORDER.includes(v)) NAVS.length = 0; /* 切主标签时清空联赛/球队/详情的逐层返回栈，避免返回落到旧联赛页 */
   const tab = v === "detail" ? (TAB_OF[detailReturn] || "live") : TAB_OF[v];
-  ["live","data","jingcai","predict","news"].forEach(x => { const t = $("tab-" + x); if (t) t.classList.toggle("on", x === tab); });
+  ["live","data","jingcai","predict","news"].forEach(x => { const t = $("tab-" + x); if (t) { t.classList.toggle("on", x === tab); if (x === tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); } });
   window.scrollTo(0, 0);
+  const onModuleError = () => {
+    if (curView !== v || !target) return;
+    const box = target.querySelector("main");
+    if (!box || box.querySelector(".module-retry")) return;
+    const retry = document.createElement("button");
+    retry.className = "module-retry btn ghost";
+    retry.textContent = lang === "en" ? "Couldn't load this section · Retry" : "栏目加载失败 · 点此重试";
+    retry.onclick = () => { retry.remove(); showView(v); };
+    box.prepend(retry);
+  };
+  if (target) target.querySelector(".module-retry")?.remove();
   if (v === "data" || v === "league" || v === "team") {
     loadCrests();
-    ensureDataModule().then(() => { if (v === "data" && typeof renderRegions === "function") renderRegions(); }).catch(() => {});
+    ensureDataModule().then(() => { if (v === "data" && curView === v && typeof renderRegions === "function" && !$("leagueGrid")?.children.length) return renderRegions(); }).catch(onModuleError);
   }
   if (v === "jingcai" || v === "predict") {
     loadCrests();
     ensurePredictModule().then(() => {
+      if (curView !== v) return;
       if (v === "jingcai" && typeof loadJingcai === "function" && (!jcLoaded || Date.now() - jcLoadedAt > 4 * 60 * 1000)) { jcLoaded = true; jcLoadedAt = Date.now(); loadJingcai(); }
       if (v === "predict" && typeof loadPredictHub === "function" && (!predictLoaded || Date.now() - predictLoadedAt > 4 * 60 * 1000)) { predictLoaded = true; predictLoadedAt = Date.now(); if (typeof jcAll !== "undefined") jcAll = null; loadPredictHub(); }
-    }).catch(() => {});
+    }).catch(onModuleError);
   }
   if (v === "news") {
-    ensureNewsModule().then(() => { if (typeof loadNews === "function") loadNews(); }).catch(() => {});
+    ensureNewsModule().then(() => { if (curView === v && typeof loadNews === "function") return loadNews(); }).catch(onModuleError);
   }
 };
 if (typeof openLeague !== "function") {
@@ -246,7 +257,7 @@ async function loadStatsTab() {
 
 /* ---------- 初始化 ---------- */
 /* v84：APP_VER 提前到初始化调用之前——此前在初始化调用之后声明，任一初始化调用抛错都会让 APP_VER 停留在 TDZ，导致预测/竞猜/数据整块不可用（F17–F19） */
-const APP_VER = "20261226-213";
+const APP_VER = "20261228-214";
 $("langBtn").textContent = lang === "zh" ? "🌐 EN" : "🌐 中文";
 applyThemeMeta();
 if (typeof initLiveLayout === "function") initLiveLayout();

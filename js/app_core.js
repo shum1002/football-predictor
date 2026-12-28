@@ -84,7 +84,7 @@ const I18N = {
   "backTeam": "← Back to Data",
   "backDetail": "← Back",
   "ttlJcPredict": "🎯 Jingcai Match Predictions",
-  "noteJcPredict": "Pick a match from today's Jingcai list; it predicts from each team's last 10 matches.",
+  "noteJcPredict": "Fixtures without a pre-match snapshot can still be analysed locally.",
   "ttlHotPredict": "⭐ Today's Hot League Predictions",
   "noteHotPredict": "Tap any match to open its detail page with prediction, form, head-to-head & stats.",
   "ttlCustom": "Custom Match Prediction",
@@ -121,9 +121,9 @@ const I18N = {
   "jcDesc": "Live win/draw/loss devigged implied probabilities & payout rates, with a built-in multi-leg parlay calculator (data analysis only, no betting).",
   "jcHeroCalc": "🧮 Open Parlay Calculator",
   "jcHeroPred": "View model predictions ›",
-  "predPill": "Multi-model fusion · Bayesian calibration",
-  "predHead": "Smart Predictions. <span>Quantified win/draw/loss odds for every match.</span>",
-  "predDesc": "Fuses three goal-distribution models, home/away-split ratings and an upset radar, auto-checked against official SP and international average odds."
+  "predPill": "Pre-match · 90 minutes",
+  "predHead": "Match forecast <span>· Results and scores</span>",
+  "predDesc": "Compare home, draw and away probabilities, then open a fixture for a local projection."
 };
 const I18N_PH = { "teamSearch": "Search a team (Chinese or English, e.g. Arsenal)" };
 const I18N_VAL = { "pHomeName": "Home team", "pAwayName": "Away team" };
@@ -164,15 +164,15 @@ function ensureScript(src) {
   return p;
 }
 function ensureDataModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-213";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261228-214";
   return ensureScript("./js/data_leagues.js?v=" + v);
 }
 function ensurePredictModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-213";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261228-214";
   return ensureScript("./js/predict_engine.js?v=" + v);
 }
 function ensureNewsModule() {
-  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261226-213";
+  const v = typeof APP_VER !== "undefined" ? APP_VER : "20261228-214";
   return ensureScript("./js/views_news.js?v=" + v);
 }
 const CDN_BASE = "https://cdn.jsdelivr.net/gh/shum1002/football-predictor@main/";
@@ -188,6 +188,28 @@ async function fetchDyn(u, opts, ms) {
     if (r && r.ok) return r;
   } catch (e) {}
   return fetchT(u, opts, ms || 8000);
+}
+// 一个页面的比赛、标签、竞猜与复盘共享短时快照。原始数据永不挂载 _all 等视图字段。
+let scheduleSnapshot = null, scheduleFlight = null;
+async function loadScheduleSnapshot(force = false) {
+  const now = Date.now();
+  const day = Math.floor((now + 8 * 3600000) / 86400000);
+  const cached = scheduleSnapshot;
+  if (!scheduleFlight || scheduleFlight.day !== day) {
+    if (!force && cached && day === cached.day && now >= cached.at && now - cached.at < 30000) {
+      return cached.data;
+    }
+    const task = { day };
+    scheduleFlight = task;
+    task.promise = fetchDyn("matches.json?t=" + now, { cache: "no-store" }).then(async r => {
+      if (!r.ok) throw new Error("竞彩数据读取失败");
+      const data = await r.json();
+      if (!data || !Array.isArray(data.matches)) throw new Error("竞彩数据格式错误");
+      if (scheduleFlight === task) scheduleSnapshot = { data, day, at: now };
+      return data;
+    }).finally(() => { if (scheduleFlight === task) scheduleFlight = null; });
+  }
+  return scheduleFlight.promise;
 }
 const STATIC_MEM_CACHE = new Map();
 async function fetchStatic(path, fallbackUrl) {
@@ -1512,9 +1534,7 @@ async function loadJcTags(){
   if (_JC_TAGS_P) return _JC_TAGS_P;
   _JC_TAGS_P = (async () => {
     try{
-      const r = await fetchDyn("matches.json?t=" + Date.now(), { cache: "no-store" });
-      if(!r.ok) return;
-      const j = await r.json();
+      const j = await loadScheduleSnapshot();
       const put = (map, m) => {
         if (!m || !m.home || !m.away) return;
         const code = m.code || "";

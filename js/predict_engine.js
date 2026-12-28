@@ -26,7 +26,7 @@ async function loadModelParams() {
     const r = await fetchDyn("model_params.json?t=" + Math.floor(Date.now() / 300000));
     if (r && r.ok) {
       const j = await r.json();
-      if (j && typeof j.calS === "number") MODEL_PARAMS = j;
+      if (j && Number.isFinite(j.calS) && j.calS > 0) MODEL_PARAMS = j;
     }
   } catch (e) {}
   return MODEL_PARAMS;
@@ -36,23 +36,27 @@ function postCalibrate3(arr) {
   const pc = MODEL_PARAMS && MODEL_PARAMS.postCal;
   const tot = (arr[0] + arr[1] + arr[2]) || 1;
   let out = [arr[0] / tot, arr[1] / tot, arr[2] / tot];
-  if (pc) {
-    const q = out.map(v => Math.pow(Math.max(v, 1e-6), pc.t));
+  if (pc && [pc.t, pc.d, pc.a].every(Number.isFinite) && pc.t > 0) {
+    const q = out.map(v => v > 0 ? Math.pow(Math.max(v, 1e-6), pc.t) : 0);
     q[1] *= Math.exp(pc.d); q[2] *= Math.exp(pc.a);
     const qs = q[0] + q[1] + q[2];
-    out = [q[0] / qs, q[1] / qs, q[2] / qs];
+    if (Number.isFinite(qs) && qs > 0) out = q.map(v => v / qs);
   }
   return out;
 }
 function predict(lh, la, rq) {
   const N = 8, rho = -0.13, rDisp = 12, M = [];
   const cs = (MODEL_PARAMS && typeof MODEL_PARAMS.calS === "number") ? MODEL_PARAMS.calS : CAL_S;
-  const wts = (MODEL_PARAMS && MODEL_PARAMS.weights) || { dc: 0.45, bp: 0.30, nb: 0.25 };
-  const wDc = Number(wts.dc) || 0.45, wBp = Number(wts.bp) || 0.30, wNb = Number(wts.nb) || 0.25;
+  const wts = MODEL_PARAMS.weights || {};
+  let w = [wts.dc, wts.bp, wts.nb];
+  if (!w.every(v => Number.isFinite(v) && v >= 0) || !w.some(v => v > 0)) w = [0.45, 0.30, 0.25];
+  const totalWeight = w[0] + w[1] + w[2];
+  const [wDc, wBp, wNb] = w.map(v => v / totalWeight);
   const l3 = Math.min(0.18, 0.08 * Math.min(lh, la));
   const l1 = Math.max(0.05, lh - l3), l2 = Math.max(0.05, la - l3);
   const nbh = nbVec(N, lh, rDisp), nba = nbVec(N, la, rDisp);
-  let sum = 0, sDc = 0, sBp = 0, sNb = 0;
+  let sDc = 0, sBp = 0, sNb = 0;
+  const mass = [0, 0, 0];
   const sub = { dc: [0,0,0], bp: [0,0,0], nb: [0,0,0] };
   for (let i = 0; i <= N; i++) {
     M[i] = [];
@@ -69,7 +73,8 @@ function predict(lh, la, rq) {
       sub.bp[idx] += pbp; sBp += pbp;
       sub.nb[idx] += pnb; sNb += pnb;
       const p = wDc * pdc + wBp * pbp + wNb * pnb;
-      M[i][j] = p; sum += p;
+      M[i][j] = Math.pow(Math.max(0, p), cs);
+      mass[idx] += M[i][j];
     }
   }
   const norm3 = (arr, t) => ({ hw: arr[0]/(t||1), dr: arr[1]/(t||1), aw: arr[2]/(t||1) });
@@ -79,10 +84,11 @@ function predict(lh, la, rq) {
   const rqv = hasRq ? Number(rq) : 0;
   const scores = [];
   const mat = [];
-  let powSum = 0;
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) powSum += Math.pow(Math.max(0, M[i][j]), cs);
+  // 只改胜/平/负三块的总质量，保留各块内的条件比分分布。所有玩法和抽样共用这张表。
+  const calibrated = postCalibrate3(mass);
+  const factors = mass.map((v, k) => v > 0 ? calibrated[k] / v : 0);
   for (let i = 0; i <= N; i++) { mat[i] = []; for (let j = 0; j <= N; j++) {
-    const p = Math.pow(Math.max(0, M[i][j]), cs) / (powSum || 1);
+    const p = M[i][j] * factors[i > j ? 0 : i === j ? 1 : 2];
     mat[i][j] = p;
     if (i > j) hw += p; else if (i === j) dr += p; else aw += p;
     if (i + j > 2.5) o25 += p;
@@ -92,16 +98,13 @@ function predict(lh, la, rq) {
   } }
   scores.sort((a, b) => b[1] - a[1]);
   const pickOf = o => [o.hw, o.dr, o.aw].indexOf(Math.max(o.hw, o.dr, o.aw));
-  const agree = pickOf(models.dc) === pickOf(models.bp) && pickOf(models.bp) === pickOf(models.nb);
+  const leader = pickOf({ hw, dr, aw });
+  const agree = [models.dc, models.bp, models.nb].every(model => pickOf(model) === leader);
   const sorted3 = [hw, dr, aw].slice().sort((a, b) => b - a);
   const gap = sorted3[0] - sorted3[1];
   const conf = (agree && gap >= 0.16) ? { cls: "hi", txt: "高置信" } : (agree && gap >= 0.08) ? { cls: "md", txt: "中置信" } : { cls: "lo", txt: "胶着/谨慎" };
-  const sumWda = (hw + dr + aw) || 1;
-  hw /= sumWda; dr /= sumWda; aw /= sumWda;
-  /* 胜平负事后校准（与 scripts/gen_predictions.py post_calibrate 同口径；让球/比分/大小球不变） */
-  const cal3 = postCalibrate3([hw, dr, aw]);
-  hw = cal3[0]; dr = cal3[1]; aw = cal3[2];
-  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, conf, mat, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
+  const weights = [wDc, wBp, wNb];
+  return { hw, dr, aw, o25, btts, top: scores.slice(0, 5), models, weights, calS: cs, conf, mat, rq: hasRq ? { v: rqv, hw: rhw, dr: rdr, aw: raw } : null };
 }
 /* 贝叶斯对数池融合（Logarithmic Opinion Pool）：结合统计模型与去水市场隐含概率 */
 function bayesBlend(statProbs, mktProbs, wStat) {
@@ -112,15 +115,12 @@ function bayesBlend(statProbs, mktProbs, wStat) {
 }
 function modelBreakdownHtml(r, hn, an) {
   if (!r || !r.models) return "";
-  const ms = [
-    ["Dixon-Coles (45%)", r.models.dc],
-    ["双变量泊松 (30%)", r.models.bp],
-    ["负二项分布 (25%)", r.models.nb]
-  ];
+  const ms = [["Dixon-Coles", r.models.dc], ["双变量泊松", r.models.bp], ["负二项分布", r.models.nb]]
+    .map(([name, item], i) => [r.weights ? name + " (" + +(r.weights[i] * 100).toFixed(1) + "%)" : name, item]);
   return `<details class="jcall"><summary>🔬 3 大子模型分项对比（Dixon-Coles / 双变量泊松 / 负二项）</summary>
     <table class="edgetbl"><tr><th style="text-align:left">子模型</th><th>${esc(hn)}胜</th><th>平局</th><th>${esc(an)}胜</th></tr>` +
     ms.map(([nm, o]) => `<tr><td style="text-align:left">${nm}</td><td>${(o.hw*100).toFixed(1)}%</td><td>${(o.dr*100).toFixed(1)}%</td><td>${(o.aw*100).toFixed(1)}%</td></tr>`).join("") +
-    `</table><p class="note" style="margin-top:6px">概率校准：比分矩阵做温度缩放（s=${CAL_S}），胜平负总概率再按历史赛果做事后校准；子模型分项为未校准原值。2026-12 实测记录（校准前）Brier 约 0.66–0.67，仅供参考。</p></details>`;
+    `</table><p class="note" style="margin-top:6px">子模型为校准前的独立结果。融合后先按温度参数 s=${r.calS ?? CAL_S} 缩放，再把胜平负校准结果按比例分回各比分。</p></details>`;
 }
 /* 赔率去水（Power Method）：从竞彩 SP 还原真实市场隐含概率 */
 function devigOdds(odds) {
@@ -691,10 +691,12 @@ async function runCustomPredict() {
    但任一次 loadJC（比赛/竞猜/赛程刷新）都会替换 jcData 对象，_all 随之丢失，predictJC 回退到
    仅周三 10 场的 jcData.matches，索引 10+ 为 undefined 静默返回，周四 8 场点不开。 */
 let jcData = null, jcAll = null;
-async function loadJC() {
-  const res = await fetchDyn("matches.json?t=" + Date.now(), { cache: "no-store" });
-  if (!res.ok) throw new Error("竞彩数据读取失败");
-  jcData = await res.json();
+let jcSource = null;
+async function loadJC(force = false) {
+  const snapshot = await loadScheduleSnapshot(force);
+  if (jcSource === snapshot && jcData) return jcData;
+  jcSource = snapshot;
+  jcData = { ...snapshot }; // _all 仅属于本页，不能写到共享快照
   try { buildJcLgOv(jcData); } catch (e) {} /* v94：F28 竞彩联赛覆盖图谱（当日+未来日+赛果） */
   return jcData;
 }
@@ -1196,27 +1198,50 @@ async function loadPredictHub() {
   try { return await loadPredictHub._p; } finally { loadPredictHub._p = null; }
 }
 /* v102：预测列表渲染（销售日分组头 + 场次行 + 展开槽），loadPredictHub 与 ensureJcList 共用 */
-function renderJcPredictList(all) {
-  /* v59：按销售日插入日期分隔头（格式与竞猜板块 .sec 分组一致），组内保持原顺序与全局下标，逐场展开逻辑不变 */
-  const wkEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  let lastSd = null, hubHtml = "";
+function snapshotFor(m) {
+  return window.AetherFoot?.lookup(m.home, m.away, m.code, m._sd, m._bd ? "beidan" : "jingcai", m.kickoff);
+}
+function refreshSnapshotBadges(all) {
+  if (jcAll !== all) return;
+  let covered = 0;
   all.forEach((m, i) => {
-    const gk = (m._bd ? "BD|" : "JC|") + m._sd; /* v208：北单单独分组 */
-    if (gk !== lastSd) {
-      lastSd = gk;
-      const n = all.filter(x => ((x._bd ? "BD|" : "JC|") + x._sd) === gk).length;
-      hubHtml += lang === "en"
-        ? `<div class="sec">📅 ${esc(m._sd)} ${wkEN[new Date(m._sd + "T12:00:00").getDay()] || ""} · ${n} matches</div>`
-        : `<div class="sec">📅 ${esc(m._dl)} · ${n} 场</div>`;
+    const p = snapshotFor(m);
+    const badge = $("fpBadge" + i);
+    if (p) covered++;
+    if (badge) {
+      const label = p ? (lang === "en" ? "AETHER · Pre-match" : "AETHER · 赛前快照") : (lang === "en" ? "Local analysis" : "本机分析");
+      const html = '<span class="fp-src">' + label + '</span>' + (p ? window.AetherFoot.renderBadgeHtml(p) : '');
+      if (badge.innerHTML !== html) badge.innerHTML = html;
+      badge.classList.toggle("ready", !!p);
     }
-    const _ap = window.AetherFoot ? window.AetherFoot.lookup(m.home, m.away, m.code, m._sd, m._bd ? "beidan" : "jingcai") : null;
-    const _aetherBadge = _ap ? window.AetherFoot.renderBadgeHtml(_ap) : "";
-    hubHtml += `<div class="match" style="--i:${Math.min(i, 10)}" onclick="predictJC(${i})">
-    <div class="mtime">${esc(m.code)}<br>${esc(m.kickoff)}</div>
-    <div class="mteams"><div class="mrow">${jcLogo(m.home)}<span class="nm">${jcName(m.home, m.hr, m.hrLg, m.league)}</span></div><div class="mrow">${jcLogo(m.away)}<span class="nm">${jcName(m.away, m.ar, m.arLg, m.league)}</span></div></div>
-    <div><span class="badge lgbadge">${esc(lgCnCanon(m.league))}</span></div>${_aetherBadge}</div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`;
+    const detail = $("fpSnapshot" + i);
+    if (detail && jcpOpen === i && detail.dataset.stamp !== String(p?.snapshotTime)) {
+      detail.dataset.stamp = String(p?.snapshotTime);
+      detail.innerHTML = p ? window.AetherFoot.renderDetailCardHtml(p) : "";
+    }
   });
-  $("jcPredictList").innerHTML = hubHtml;
+  const count = $("fpCoverage");
+  if (count) count.textContent = lang === "en" ? covered + " / " + all.length + " pre-match snapshots" : "赛前快照 " + covered + " / " + all.length + " 场";
+}
+function renderJcPredictList(all) {
+  const counts = new Map();
+  const group = m => (m._bd ? "BD|" : "JC|") + m._sd;
+  for (const m of all) counts.set(group(m), (counts.get(group(m)) || 0) + 1);
+  let last = null, html = "";
+  all.forEach((m, i) => {
+    if (last !== group(m)) {
+      last = group(m);
+      const title = lang === "en" ? (m._bd ? "Beidan" : "Jingcai") + " · " + m._sd : m._dl;
+      html += '<div class="sec">' + esc(title) + ' <span>· ' + counts.get(last) + (lang === "en" ? ' matches' : ' 场') + '</span></div>';
+    }
+    html += `<div class="match fp-fixture" role="button" tabindex="0" aria-expanded="false" aria-controls="jcpSlot${i}" onclick="predictJC(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)this.click()}">
+      <div class="mtime"><b>${esc(m.code)}</b><br>${esc(m.kickoff)}</div>
+      <div class="mteams"><div class="mrow">${jcLogo(m.home)}<span class="nm">${jcName(m.home, m.hr, m.hrLg, m.league)}</span></div><div class="mrow">${jcLogo(m.away)}<span class="nm">${jcName(m.away, m.ar, m.arLg, m.league)}</span></div></div>
+      <div class="fp-league"><span class="badge lgbadge">${esc(lgCnCanon(m.league))}</span><i aria-hidden="true"></i></div>
+      <div class="fp-signal" id="fpBadge${i}"></div></div><div class="jcp-slot" id="jcpSlot${i}" style="display:none"></div>`;
+  });
+  $("jcPredictList").innerHTML = html || '<p class="empty">' + (lang === "en" ? 'No fixtures available' : '当前暂无可选场次') + '</p>';
+  refreshSnapshotBadges(all);
 }
 /* v102（问题 B）：只加载并渲染预测列表（不含热门列表第二阶段）。此前 predictJCByCode 切视图前要
    await 整个 loadPredictHub（含热门列表的 AF/ESPN 网络拉取、无超时保护），慢或挂起时点击「分析」
@@ -1226,6 +1251,7 @@ async function ensureJcList() {
   if (jcAll && jcAll.length) return jcAll;
   if (_jcListProm) return _jcListProm;
   _jcListProm = (async () => {
+    const snapshots = window.AetherFoot?.load();
     const d = await loadJC();
     const all = [];
     (d.matches || []).forEach(m => all.push(Object.assign({}, m, { _sd: d.salesDate, _dl: d.dateLabel || d.salesDate })));
@@ -1244,7 +1270,7 @@ async function ensureJcList() {
     jcAll = all;
     jcpOpen = -1; jcpGen++;
     renderJcPredictList(all);
-    if (window.AetherFoot) window.AetherFoot.load().then(j => { if (j && jcAll === all && jcpOpen < 0) renderJcPredictList(all); }).catch(() => {});
+    if (snapshots) snapshots.then(() => refreshSnapshotBadges(all)).catch(() => {});
     return all;
   })();
   try { return await _jcListProm; } finally { _jcListProm = null; }
@@ -1843,8 +1869,8 @@ function mcHtml(mc, mm, hn, an) {
   if (!mc) return "";
   const pc = v => (v * 100).toFixed(1) + "%";
   let h = `<div style="margin-top:12px"><h3 style="font-size:14px;margin-bottom:4px">🎲 蒙特卡洛模拟 <span style="font-size:11px;color:var(--mut);font-weight:400">按融合比分矩阵抽样 ${mc.n} 次，胜平负 95% 抽样误差约 ±${(1.96 * Math.sqrt(0.25 / mc.n) * 100).toFixed(1)}%</span></h3>`;
-  const mcCal = postCalibrate3([mc.hw, mc.dr, mc.aw]);
-  h += `<div class="kv"><span>模拟胜/平/负（已过同一事后校准，与上方解析概率同口径）</span><b>${esc(hn)}胜 ${pc(mcCal[0])} · 平 ${pc(mcCal[1])} · ${esc(an)}胜 ${pc(mcCal[2])}</b></div>`;
+  const mcCal = [mc.hw, mc.dr, mc.aw]; // 已从校准后的矩阵抽样，不能重复校准。
+  h += `<div class="kv"><span>模拟胜/平/负（同一张校准矩阵的抽样结果）</span><b>${esc(hn)}胜 ${pc(mcCal[0])} · 平 ${pc(mcCal[1])} · ${esc(an)}胜 ${pc(mcCal[2])}</b></div>`;
   h += `<div class="kv"><span>模拟大 2.5 球 / 双方都进球</span><b>${pc(mc.o25)} / ${pc(mc.btts)}</b></div>`;
   h += `<h3 style="margin:10px 0 8px;font-size:14px">模拟比分分布 Top8</h3><div class="scores">${mc.top.map(([s, p]) => `<span>${s} <b>${pc(p)}</b></span>`).join("")}</div>`;
   if (mm) h += `<div class="kv" style="margin-top:8px"><span>首个进球（逐分钟模拟 ${mm.n} 次）</span><b>${esc(hn)} ${pc(mm.first.h)} · ${esc(an)} ${pc(mm.first.a)} · 无进球 ${pc(mm.first.none)}</b></div><div class="kv"><span>75 分钟后绝杀/绝平概率（同一场可同时出现）</span><b>${pc(mm.late)}（绝杀 ${pc(mm.lateWin)} · 绝平 ${pc(mm.lateEq)}）</b></div>`;
@@ -2219,11 +2245,8 @@ async function reviewRefresh() {
         }
       } catch (e2) {}
     }
-    const r = await fetchDyn("matches.json?t=" + Date.now(), { cache: "no-store" });
-    if (r.ok) {
-      const j = await r.json();
-      scorePending((j.results || []).concat((j.beidan || []).filter(b => b && b.score)));
-    }
+    const j = await loadScheduleSnapshot();
+    scorePending((j.results || []).concat((j.beidan || []).filter(b => b && b.score)));
     if (extraRes.length) {
       const arch = archLoad(), learn = learnLoad();
       const byPair = {};
@@ -2402,6 +2425,8 @@ function setPredTab(t) {
   const sT = $("segToday"), sP = $("segPast");
   if (sT) sT.classList.toggle("on", !past);
   if (sP) sP.classList.toggle("on", past);
+  sT?.setAttribute("aria-pressed", String(!past));
+  sP?.setAttribute("aria-pressed", String(past));
   const box = $("reviewBox");
   if (!box) return;
   box.style.display = past ? "" : "none";
@@ -2562,12 +2587,12 @@ if (typeof document !== "undefined") {
 }
 
 async function predictJC(i, forceOpen) {
-  const out = $("jcpSlot" + i) || $("jcPredictOut");
+  let out = $("jcpSlot" + i) || $("jcPredictOut");
   if (jcpOpen === i) {
     if (forceOpen) return;
     jcpGen++;
     jcpOpen = -1;
-    document.querySelectorAll("#jcPredictList .match").forEach(el => el.classList.remove("sel"));
+    document.querySelectorAll("#jcPredictList .match").forEach(el => { el.classList.remove("sel"); el.setAttribute("aria-expanded", "false"); });
     if (out) {
       out.classList.remove("opening");
       out.classList.add("closing");
@@ -2583,8 +2608,14 @@ async function predictJC(i, forceOpen) {
   out.classList.remove("closing");
   out.classList.add("opening");
   out.style.display = "";
-  out.innerHTML = '<div class="spin">正在匹配球队并计算…</div>';
-  document.querySelectorAll("#jcPredictList .match").forEach((el, j) => el.classList.toggle("sel", j === i));
+  out.innerHTML = '<div id="fpSnapshot' + i + '"></div><div class="fp-local"><div class="spin">' + (lang === "en" ? "Running local model…" : "本机模型正在匹配球队…") + '</div></div>';
+  out = out.lastElementChild;
+  if (jcAll) {
+    const rows = jcAll;
+    refreshSnapshotBadges(rows);
+    window.AetherFoot?.load().then(() => { if (gen === jcpGen) refreshSnapshotBadges(rows); });
+  }
+  document.querySelectorAll("#jcPredictList .match").forEach((el, j) => { el.classList.toggle("sel", j === i); el.setAttribute("aria-expanded", String(j === i)); });
   try {
     /* v58：回退链 BSD→AF→ESPN 免 Key→估算。有 Key 路径与旧版完全一致（findTeamId+computePrediction）；
        仅当无 Key（NO_KEY）、AF 匹配不到或 AF 数据不足时才落到 ESPN 免 Key 通道，最后才是估算卡 */
@@ -2662,10 +2693,8 @@ async function predictJC(i, forceOpen) {
       setSlot("jcpFoot", footHtml());
     };
     const waitBox = t => `<p class="note" style="margin-top:10px">${t}</p>`;
-    if (window.AetherFoot) { try { await Promise.race([window.AetherFoot.load(), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
-    const _apd = window.AetherFoot ? window.AetherFoot.lookup(m.home, m.away, m.code, m._sd || (jcData && jcData.salesDate), m._bd ? "beidan" : "jingcai") : null;
-    const _aetherCard = _apd ? window.AetherFoot.renderDetailCardHtml(_apd) : "";
-    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(rankTxt(m.hr, m.hrLg, m.league))}${m.hr ? " " : ""}${esc(m.home)} vs ${esc(rankTxt(m.ar, m.arLg, m.league))}${m.ar ? " " : ""}${esc(m.away)}（${esc(m.code)} · ${esc(lgCnCanon(m.league))}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpSixCore">${sixCorePredictionsHtml(p.r, p.lh, p.la, m.home, m.away, m.rq)}</div><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpDual"></div><div id="jcpFoot">${footHtml()}</div></div>${_aetherCard}`;
+    if (gen !== jcpGen) return;
+    out.innerHTML = `<div class="card"><h3><span>🔮 ${esc(rankTxt(m.hr, m.hrLg, m.league))}${m.hr ? " " : ""}${esc(m.home)} vs ${esc(rankTxt(m.ar, m.arLg, m.league))}${m.ar ? " " : ""}${esc(m.away)}（${esc(m.code)} · ${esc(lgCnCanon(m.league))}）</span><span id="jcpConf" class="conf ${p.r.conf.cls}">${p.r.conf.txt}</span><span style="font-size:11px;color:var(--mut);font-weight:400">${p.srcAf ? "API-Football/BSD 真实数据预测" : p.srcXs ? "跨源数据预测" : p.srcEspn ? "ESPN 真实数据预测" : "三模型融合预测"}</span></h3><div id="jcpSixCore">${sixCorePredictionsHtml(p.r, p.lh, p.la, m.home, m.away, m.rq)}</div><div id="jcpProbs">${probRows(p.r, m.home, m.away)}</div><div id="jcpMc">${waitBox("🎲 蒙特卡洛模拟计算中…")}</div><div id="jcpUpset">${upsetRadarHtml(p.r, m.spf, p.intl)}</div><div id="jcpAdj">${adjLinesHtml()}</div><div id="jcpCt">${waitBox("🧠 教练与战术加载中…")}</div><div id="jcpAv">${waitBox("🩹 伤停与阵容加载中…")}</div><div id="jcpSc">${waitBox("🎯 射手份额加载中…")}</div><div id="jcpRq">${rqLineHtml()}</div>${eloLineHtml(p.elo, m.home, m.away)}${piLineHtml(p.pi, m.home, m.away)}${restLineHtml(p.rest, m.home, m.away)}${intlOddsLineHtml(p.intl)}${fivedollarLineHtml(p.fd5)}${fcLineHtml(p.fc)}${bbLineHtml(p.bb)}${sgoLineHtml(p.sgo)}${playereloLineHtml(p.pe, m.home, m.away)}<div id="jcpVE">${valueEdgeHtml(p.r, m.spf, m.home, m.away)}${modelBreakdownHtml(p.r, m.home, m.away)}</div><div id="jcpDual"></div><div id="jcpFoot">${footHtml()}</div></div>`;
     avP.then(v => {
       if (gen !== jcpGen) return;
       av = v;

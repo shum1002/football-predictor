@@ -463,7 +463,7 @@ def post_calibrate(probs, pc):
     """胜平负事后校准：按 t 压缩置信度，再修正平局/客胜偏置；未配置时原样返回。"""
     if not pc:
         return list(probs)
-    q = [max(p, 1e-6) ** pc["t"] for p in probs]
+    q = [max(p, 1e-6) ** pc["t"] if p > 0 else 0.0 for p in probs]
     q = [q[0], q[1] * math.exp(pc["d"]), q[2] * math.exp(pc["a"])]
     s = sum(q)
     return [x / s for x in q]
@@ -534,7 +534,7 @@ def lookup_elo(elo_idx, team_en, name, en_hint=""):
     return None
 
 
-def predict(lh, la, rq, cal_s=None, w_dc=0.45, w_bp=0.30, w_nb=0.25):
+def predict(lh, la, rq, cal_s=None, w_dc=0.45, w_bp=0.30, w_nb=0.25, post_cal=None):
     cs = float(cal_s) if cal_s else CAL_S
     n, rho, rdisp = 8, -0.13, 12
     l3 = min(0.18, 0.08 * min(lh, la))
@@ -553,14 +553,25 @@ def predict(lh, la, rq, cal_s=None, w_dc=0.45, w_bp=0.30, w_nb=0.25):
             elif i == 1 and j == 1:
                 pdc *= max(0.0, 1 - rho)
             mat_raw[i][j] = w_dc * pdc + w_bp * bivar_pois(i, j, l1, l2, l3) + w_nb * nbh[i] * nba[j]
-    pow_sum = sum((max(0.0, mat_raw[i][j]) ** cs) for i in range(n + 1) for j in range(n + 1)) or 1
+    # 与网页 predict 同口径：分区校准一次，保留分区内各比分的相对权重。
+    mass = [0.0, 0.0, 0.0]
+    for i, row in enumerate(mat_raw):
+        for j, cell in enumerate(row):
+            row[j] = max(0.0, cell) ** cs
+            mass[0 if i > j else 1 if i == j else 2] += row[j]
+    total = sum(mass)
+    if not math.isfinite(total) or total <= 0:
+        raise ValueError("Invalid score matrix")
+    raw_probs = [p / total for p in mass]
+    target = post_calibrate(raw_probs, post_cal)
+    scale = [q / p if p else 0.0 for p, q in zip(mass, target)]
     hw = dr = aw = o25 = btts = rhw = rdr = raw = 0.0
     scores = []
     has_rq = rq is not None
     rqv = float(rq) if has_rq else 0.0
     for i in range(n + 1):
         for j in range(n + 1):
-            p = (max(0.0, mat_raw[i][j]) ** cs) / pow_sum
+            p = mat_raw[i][j] * scale[0 if i > j else 1 if i == j else 2]
             if i > j:
                 hw += p
             elif i == j:
@@ -581,7 +592,7 @@ def predict(lh, la, rq, cal_s=None, w_dc=0.45, w_bp=0.30, w_nb=0.25):
                     raw += p
             scores.append((f"{i}:{j}", p))
     scores.sort(key=lambda x: -x[1])
-    return {"hw": hw, "dr": dr, "aw": aw, "o25": o25, "btts": btts,
+    return {"hw": hw, "dr": dr, "aw": aw, "o25": o25, "btts": btts, "rawProbs": raw_probs,
             "top": scores[:5], "rq": ({"v": rqv, "hw": rhw, "dr": rdr, "aw": raw} if has_rq else None)}
 
 
@@ -852,7 +863,8 @@ def main():
             src_note = "Club Elo + Pi-Rating + 联赛基准"
         lh, la = apply_server_team_bias(lam[0], lam[1], m["home"], m["away"], team_bias)
         rq = m.get("rq")
-        res = predict(lh, la, rq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)
+        res = predict(lh, la, rq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb, post_cal=mp.get("postCal"))
+        probs = [res["hw"], res["dr"], res["aw"]]
         rq_pick = None
         if res["rq"]:
             rp = [res["rq"]["hw"], res["rq"]["dr"], res["rq"]["aw"]]
@@ -863,10 +875,10 @@ def main():
             "salesDate": sales_date, "code": m["code"], "type": m_type, "league": m.get("league"),
             "home": m["home"], "away": m["away"], "kickoff": m.get("kickoff"),
             "hr": m.get("hr"), "ar": m.get("ar"), "hrLg": m.get("hrLg"), "arLg": m.get("arLg"),
-            "probs": [r1(x * 100) for x in post_calibrate([res["hw"], res["dr"], res["aw"]], mp.get("postCal"))],
-            "rawProbs": [r1(res["hw"] * 100), r1(res["dr"] * 100), r1(res["aw"] * 100)],
+            "probs": [r1(x * 100) for x in probs],
+            "rawProbs": [r1(x * 100) for x in res["rawProbs"]],
             "rqPick": rq_pick,
-            "blendProbs": market_blend(post_calibrate([res["hw"], res["dr"], res["aw"]], mp.get("postCal")), m.get("spf")),
+            "blendProbs": market_blend(probs, m.get("spf")),
             "topScores": [s for s, _ in res["top"][:3]],
             "ou25": r1(res["o25"] * 100), "btts": r1(res["btts"] * 100),
             "lamH": r2(lh), "lamA": r2(la), "modelVer": app_ver,

@@ -131,23 +131,30 @@ async function refreshNews(force) {
     NEWS_ALL = cached; NEWS_READY = true; NEWS_LOADED_AT = Date.now(); renderNews();
   }
   try {
-    const settled = await Promise.allSettled(NEWS_LEAGUES.map(async lg => {
-      const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.code}/news?limit=18`, {}, 9000);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      return (j.articles || []).map(a => Object.assign({}, a, { _lg: lg.cn }));
-    }));
+    // 冷启动首个联赛一到就显示。已有内容时保留旧列表，避免慢源导致闪空。
     const seen = new Map();
-    settled.forEach((res, i) => {
-      if (res.status !== "fulfilled") { NEWS_FAILED.add(NEWS_LEAGUES[i].cn); return; }
-      res.value.forEach(a => {
-        if (!a || !a.id) return;
-        if (!seen.has(a.id)) seen.set(a.id, { ...a, _leagues: [] });
-        seen.get(a.id)._leagues.push(a._lg);
-      });
-    });
-    const merged = [...seen.values()];
-    merged.sort((a, b) => (new Date(b.lastModified || b.published || 0)) - (new Date(a.lastModified || a.published || 0)));
+    const latest = () => [...seen.values()].sort((a, b) =>
+      Date.parse(b.lastModified || b.published || 0) - Date.parse(a.lastModified || a.published || 0));
+    let firstPaint = !NEWS_ALL.length;
+    await Promise.all(NEWS_LEAGUES.map(async lg => {
+      try {
+        const r = await fetchT(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.code}/news?limit=18`, {}, 9000);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        for (const a of (j.articles || [])) {
+          if (!a?.id) continue;
+          if (!seen.has(a.id)) seen.set(a.id, { ...a, _lg: lg.cn, _leagues: [] });
+          const leagues = seen.get(a.id)._leagues;
+          if (!leagues.includes(lg.cn)) leagues.push(lg.cn);
+        }
+        if (seen.size && (firstPaint || lg.cn === NEWS_FILTER)) {
+          firstPaint = false;
+          NEWS_ALL = latest();
+          renderNews();
+        }
+      } catch (err) { NEWS_FAILED.add(lg.cn); }
+    }));
+    const merged = latest();
     if (merged.length || !NEWS_FAILED.size) {
       NEWS_ALL = merged;
       NEWS_LOADED_AT = Date.now();

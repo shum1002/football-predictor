@@ -228,12 +228,12 @@ def main():
                 except Exception as ex:
                     summary["genSkipped"].append({"match": f"{h_en} vs {a_en}", "reason": f"异常：{ex}"})
                     continue
-                res = G.predict(lh, la, None, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)
-                raw_probs = [res["hw"], res["dr"], res["aw"]]
-                probs = G.post_calibrate(raw_probs, mp.get("postCal"))
-                pick = ["H", "D", "A"][probs.index(max(probs))]
                 frq = fair_rq(lh, la)
-                frq_r = G.predict(lh, la, frq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb)["rq"]
+                res = G.predict(lh, la, frq, cal_s=cal_s, w_dc=w_dc, w_bp=w_bp, w_nb=w_nb, post_cal=mp.get("postCal"))
+                raw_probs = res["rawProbs"]
+                probs = [res["hw"], res["dr"], res["aw"]]
+                pick = ["H", "D", "A"][probs.index(max(probs))]
+                frq_r = res["rq"]
                 frq_probs = [frq_r["hw"], frq_r["dr"], frq_r["aw"]]
                 entry = {
                     "kickoffISO": probe["kickoffISO"],

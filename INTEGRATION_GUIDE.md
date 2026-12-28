@@ -52,3 +52,11 @@ python3 scripts/aether_foot_model.py --repo-dir . --backtest --predict-today
 ## 四、v1.1 新增能力说明
 - **伤停/阵容联动**：自动读取 `intel.json`（含 1,050 条 `aliasIndex` 别名与 `impactModifier`）及 `fpl_cache.json`（按前/中/后卫位置与出战概率加权），防重复扣分并同步调高伤停不确定性。
 - **Walk-Forward 元权重自动寻优**：回测样本 ≥ 100 场时自动在单纯形上做 SLSQP 寻优（目标 `RPS + 0.25×Brier`），仅当 RPS 与 Brier 双达标才写入 `aether_meta_weights.json`，不达标自动回滚保持稳健。
+
+## v214 已接入仓库的运行说明（以本节为准）
+
+- 页面已加载适配器，勿重复执行前面的接入示例。快照按北京时间解析，在 12 小时内且销售日、渠道、编号、队名、时间匹配时显示。北单的时间有时为停售时间；同联赛、已核实队名、同方向且 15 分钟内只有一个竞足候选时共用基础预测，让球单独计算。场次数按渠道计，不是独立比赛数。
+- 本机三分布模型与 AETHER 是两条独立路径，不能把后者的回测分数当成本机结果。置信分级是启发式指标，不是统计覆盖保证。
+- 离线验证：`node scripts/test_prediction_ui.js` 和 `python -B scripts/test_forecasts.py`。用 `python -B -c "import sys;sys.path.insert(0,'scripts');import aether_foot_model as a;print(a.run_walk_forward_backtest('.'))"` 可在不写任何报告或权重的情况下检查回放；CLI 的 --backtest 会生成报告，但不默认写权重。
+- 回放仅用有赛前生成时间和评分时间的合格记录；旧北单批量记为销售日 20:00 且无独立 ISO 开球时间的场次被保守排除。按北京时间日初冻结，只用此前已评分的历史记录训练，不倒灌今日赔率、伤停或 Elo。它不是线上全特征预测的历史复现。
+- 定时任务保留自动优化。仅在显式 --apply-weights、拟合与留出各至少 100 条完整三模型样本、在用权重先于验证期、Brier 至少改善 0.002 且 RPS 至少改善 0.0005 时写入。变更进入 model_params_changelog.json 中 model 为 aether_meta_weights 的记录；恢复时使用该条 before 中的权重。

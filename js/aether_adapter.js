@@ -1,144 +1,92 @@
 "use strict";
-/* ============================================================================
- * AETHER-Foot v1.1 前端非侵入式适配器 (js/aether_adapter.js)
- * 作用：
- *   1. 拉取 GitHub Actions 自动产出的 aether_predictions.json（单一真相源）；
- *   2. 若缓存缺失或超过 12 小时自动静默降级回原 predict_engine.js，不影响站内任何板块；
- *   3. 提供统一校准后的 1X2 / 让球 / 大小球 / BTTS / 比分 + 认知不确定性区间 (±pp)
- *      + 市场分歧门控信号 + 动态凯利仓位参考的玻璃拟态卡片渲染。
- * ============================================================================ */
+// AETHER 是独立的赛前快照。失效、缺场、标识歧义或异常时不阻塞本机推演。
 (function (global) {
-  let _cache = null;
-  let _byKey = Object.create(null);
-  let _bySalesCode = Object.create(null);
-  let _loading = null;
-
-  function normK(s) {
-    return String(s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
+  const interval = 5 * 60000, lifetime = 12 * 3600000;
+  let state = null, pending = null;
+  const tr = (cn, en) => typeof lang !== "undefined" && lang === "en" ? en : cn;
+  const escape = value => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const team = x => String(x || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  const pair = (h, a) => JSON.stringify([team(h), team(a)]);
+  const ticket = (day, pool, id) => JSON.stringify([day, pool,
+    pool === "beidan" ? String(id).replace(/^BD/i, "") : String(id)]);
+  const pct = n => Number.isFinite(n) && n >= 0 && n <= 100;
+  const valid3 = v => Array.isArray(v) && v.length === 3 && v.every(pct) && Math.abs(v[0]+v[1]+v[2]-100) <= .2;
+  const labels = () => tr(["主胜", "平局", "客胜"], ["Home", "Draw", "Away"]);
+  const fresh = ts => Number.isFinite(ts) && ts <= Date.now() + 60000 && Date.now() - ts < lifetime;
+  function timestamp(s) {
+    // 此处的 CST 是北京时间。不同浏览器对不带时区的字符串解释不同。
+    const cn = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) CST$/.exec(s);
+    if (cn) return Date.parse(cn[1] + "T" + cn[2] + "+08:00");
+    return /(?:Z|[+-]\d\d:\d\d)$/.test(s) ? Date.parse(s) : NaN;
   }
-
-  function escHtml(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  async function load(force) {
-    if (_cache && !force) return _cache;
-    if (_loading && !force) return _loading;
-    _loading = (async () => {
-      try {
-        const url = "./aether_predictions.json?t=" + Math.floor(Date.now() / 300000);
-        const r = await fetch(url, { cache: "no-store" });
-        if (!r.ok) return null;
-        const j = await r.json();
-        if (!j || !Array.isArray(j.predictions)) return null;
-        _cache = j;
-        _byKey = Object.create(null);
-        _bySalesCode = Object.create(null);
-        for (const p of j.predictions) {
-          const pk = normK(p.home) + "|" + normK(p.away);
-          _byKey[pk] = p;
-          if (p.code && p.salesDate) _bySalesCode[p.salesDate + "|" + (p.pool || "jingcai") + "|" + String(p.code)] = p;
-        }
-        return _cache;
-      } catch (e) {
-        return null;
-      } finally {
-        _loading = null;
+  function unique(map, id, item) { map.set(id, map.has(id) ? null : item); }
+  function load(force = false) {
+    if (pending) return pending;
+    if (!force && state && fresh(state.ts) && Date.now() - state.checked < interval) return Promise.resolve(state.data);
+    pending = (async () => {
+      const url = "aether_predictions.json?t=" + Math.floor(Date.now() / interval);
+      const res = await (typeof fetchDyn === "function" ? fetchDyn(url, { cache: "no-store" }, 4000) : fetch(url, { cache: "no-store" }));
+      if (!res.ok) throw Error("snapshot unavailable");
+      const data = await res.json();
+      const ts = timestamp(data?.updatedAt);
+      if (!fresh(ts) || !Array.isArray(data.predictions)) throw Error("invalid snapshot");
+      if (state && state.ts > ts && fresh(state.ts)) return state.data;
+      const ids = new Map(), teams = new Map();
+      for (const row of data.predictions) {
+        if (!row || !valid3(row.probs) || !team(row.home) || !team(row.away)) continue;
+        const item = { ...row, snapshotTime: ts };
+        unique(teams, pair(row.home, row.away), item);
+        if (row.salesDate && row.code != null) unique(ids, ticket(row.salesDate, row.pool || "jingcai", row.code), item);
       }
-    })();
-    return _loading;
+      state = { data, ts, ids, teams, checked: Date.now() };
+      return data;
+    })().catch(() => state && fresh(state.ts) ? state.data : null).finally(() => { pending = null; });
+    return pending;
   }
-
-  function lookup(home, away, code, salesDate, pool) {
-    if (code && salesDate) {
-      const c = pool === "beidan" ? String(code).replace(/^BD/, "") : String(code);
-      const pools = pool ? [pool] : ["jingcai", "beidan"];
-      for (const pl of pools) {
-        const hit = _bySalesCode[salesDate + "|" + pl + "|" + c];
-        if (hit) return hit;
-      }
-      return null;
-    }
-    const k = normK(home) + "|" + normK(away);
-    return _byKey[k] || null;
+  function lookup(home, away, code, date, pool, kickoff) {
+    if (!state || !fresh(state.ts)) return null;
+    const key = pair(home, away);
+    if (code == null && !date) return state.teams.get(key) || null;
+    if (!date || code == null) return null;
+    const matches = (pool ? [pool] : ["jingcai", "beidan"]).map(p => state.ids.get(ticket(date, p, code)))
+      .filter(p => p && pair(p.home, p.away) === key && (!kickoff || !p.kickoff || p.kickoff === kickoff));
+    return matches.length === 1 ? matches[0] : null;
   }
-
-  function badgeColor(label) {
-    if (label === "高置信") return "background:rgba(34,197,94,.20);color:#86efac;border:1px solid rgba(34,197,94,.35)";
-    if (label === "中置信") return "background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)";
-    return "background:rgba(250,204,21,.16);color:#fde047;border:1px solid rgba(250,204,21,.35)";
-  }
-
-  /**
-   * 紧凑徽章：可直接插入预测列表卡片顶部，展示 AETHER-Foot 单一口径胜平负与置信区间
-   */
   function renderBadgeHtml(p) {
-    if (!p || !Array.isArray(p.probs)) return "";
-    const u = p.uncertainty || {};
-    const mg = p.market_gate || {};
-    const topIdx = p.probs.indexOf(Math.max(...p.probs));
-    const names = ["主胜", "平局", "客胜"];
-    return (
-      `<div class="aether-strip" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.2);font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">` +
-      `<span><b style="color:#38bdf8">AETHER-Foot</b> · 倾向 <b>${names[topIdx]} ${p.probs[topIdx]}%</b>` +
-      `<span style="opacity:.75"> (±${u.ci_half_pp || "--"}pp)</span></span>` +
-      `<span style="padding:1px 7px;border-radius:999px;font-size:11px;${badgeColor(u.confidence_label)}">${escHtml(u.confidence_label || "校准中")}</span>` +
-      (mg.signal ? `<span style="width:100%;font-size:11px;opacity:.82">📡 ${escHtml(mg.signal)}</span>` : "") +
-      `</div>`
-    );
+    if (!valid3(p?.probs)) return "";
+    const top = Math.max(...p.probs);
+    const values = labels().map((name, i) => '<span' + (p.probs[i] === top ? ' class="leading"' : '') + '>' + name + ' <b>' + p.probs[i].toFixed(1) + '%</b></span>').join('');
+    const segments = p.probs.map(v => '<i style="flex:' + v + '"></i>').join('');
+    return '<div class="aether-strip"><div class="fp-triplet">' + values + '</div><div class="fp-rail" aria-hidden="true">' + segments + '</div></div>';
   }
-
-  /**
-   * 完整详情卡片：可直接渲染在预测详情展开区（100% 矩阵自洽 + 认知不确定性 + 凯利提示）
-   */
   function renderDetailCardHtml(p) {
-    if (!p || !Array.isArray(p.probs)) return "";
-    const u = p.uncertainty || {};
-    const mg = p.market_gate || {};
-    const sm = p.submodels || {};
-    const tac = p.tactics || {};
-    const topScores = (p.topScores || []).slice(0, 4).map(([s, v]) => `${escHtml(s)}(${v}%)`).join(" · ");
-    const bar = (lb, pct, col) =>
-      `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px">` +
-      `<span style="width:42px;opacity:.85">${lb}</span>` +
-      `<div style="flex:1;height:7px;background:rgba(148,163,184,.18);border-radius:99px;overflow:hidden">` +
-      `<i style="display:block;height:100%;width:${Math.min(100, Math.max(0, pct))}%;background:${col};border-radius:99px"></i></div>` +
-      `<span style="width:44px;text-align:right;font-variant-numeric:tabular-nums">${pct}%</span></div>`;
-
-    const rqHtml = p.rq
-      ? `<div style="margin-top:6px;font-size:12px;opacity:.88">让球(${p.rq.line > 0 ? "+" + p.rq.line : p.rq.line})：主胜 ${p.rq.hw}% · 平 ${p.rq.dr}% · 客胜 ${p.rq.aw}%</div>`
-      : "";
-    const av = p.availability || {};
-    const avHtml = av.applied
-      ? `<div style="margin-top:4px;font-size:11px;color:#fde68a">🏥 伤停/阵容修正：${av.home ? escHtml(p.home) + " " + escHtml(av.home) : ""}${av.home && av.away ? " · " : ""}${av.away ? escHtml(p.away) + " " + escHtml(av.away) : ""}</div>`
-      : "";
-    const kellyHtml = p.kelly
-      ? `<div style="margin-top:6px;font-size:12px;color:#86efac">💰 不确定性降档凯利参考：<b>${escHtml(p.kelly.pick)}</b>（建议仓位上限 ${p.kelly.stake_pct}%）</div>`
-      : "";
-
-    return (
-      `<div class="card aether-card" style="margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(15,23,42,.78),rgba(30,41,59,.62));border:1px solid rgba(56,189,248,.32);backdrop-filter:blur(10px)">` +
-      `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">` +
-      `<b style="font-size:14px;color:#e0f2fe">⚡ AETHER-Foot 统一校准预测</b>` +
-      `<span style="padding:2px 8px;border-radius:999px;font-size:11px;${badgeColor(u.confidence_label)}">${escHtml(u.confidence_label || "")} · ±${u.ci_half_pp || "--"}pp</span>` +
-      `</div>` +
-      bar("主胜", p.probs[0], "linear-gradient(90deg,#38bdf8,#2563eb)") +
-      bar("平局", p.probs[1], "linear-gradient(90deg,#a78bfa,#7c3aed)") +
-      bar("客胜", p.probs[2], "linear-gradient(90deg,#fb7185,#e11d48)") +
-      `<div style="margin-top:8px;font-size:12px;opacity:.88">期望进球：${escHtml(p.home)} <b>${p.lamH}</b> · ${escHtml(p.away)} <b>${p.lamA}</b> | 大2.5球 <b>${p.ou25}%</b> · 双方进球 <b>${p.btts}%</b></div>` +
-      rqHtml +
-      `<div style="margin-top:4px;font-size:12px;opacity:.85">高频比分：${topScores || "--"}</div>` +
-      `<div style="margin-top:6px;font-size:12px;color:#bae6fd">📡 市场门控：${escHtml(mg.signal || "纯模型推理")}${mg.used_market ? `（市场权重 ${Math.round((mg.w_mkt || 0) * 100)}%）` : ""}</div>` +
-      `<div style="margin-top:4px;font-size:11px;opacity:.75">战术克制修正：主 ${tac.delta_h_pct >= 0 ? "+" : ""}${tac.delta_h_pct || 0}% / 客 ${tac.delta_a_pct >= 0 ? "+" : ""}${tac.delta_a_pct || 0}% · 异构底座：DC+Hawkes(${(sm.dc_hawkes || []).join("/")}) · Glicko2(${(sm.glicko2 || []).join("/")})</div>` +
-      avHtml +
-      kellyHtml +
-      `</div>`
-    );
+    if (!valid3(p?.probs)) return "";
+    const mg = p.market_gate || {}, av = p.availability || {}, u = p.uncertainty || {};
+    const score = (Array.isArray(p.topScores) ? p.topScores : []).filter(v => Array.isArray(v) && pct(v[1]))
+      .slice(0, 4).map(v => escape(v[0]) + ' <b>' + v[1] + '%</b>').join(' · ');
+    const stamp = Number.isFinite(p.snapshotTime) ? new Date(p.snapshotTime + 28800000).toISOString().slice(5, 16).replace('T', ' ') : '';
+    const stats = [[tr('进球强度 λ', 'Goal rates'), [p.lamH,p.lamA].every(Number.isFinite) ? p.lamH + ' : ' + p.lamA : null],
+      [tr('大 2.5 球','Over 2.5'), pct(p.ou25) ? p.ou25 + '%' : null], [tr('双方进球','Both score'), pct(p.btts) ? p.btts + '%' : null]];
+    const sub = p.submodels || {};
+    const models = [['DC / Hawkes', sub.dc_hawkes], ['Glicko-2', sub.glicko2], [tr('表格模型','Tabular'), sub.tabular]].filter(x => valid3(x[1]));
+    const spread = models.length > 1 ? Math.max(...[0,1,2].map(i => {
+      const values = models.map(m => m[1][i]);
+      return Math.max(...values) - Math.min(...values);
+    })) : null;
+    const row = (k,v) => '<div class="fp-line"><span>' + k + '</span><b>' + v + '</b></div>';
+    const rq = p.rq;
+    const rqLine = rq && Number.isFinite(rq.line) && valid3([rq.hw,rq.dr,rq.aw]) ? row(tr('让球','Handicap')+' ('+rq.line+')', [rq.hw,rq.dr,rq.aw].join('% / ')+'%') : '';
+    return '<article class="card aether-card"><div class="fp-snapshot"><b>AETHER-Foot · ' + tr('赛前快照','Pre-match') + '</b><time>' + stamp + ' UTC+8</time></div>' +
+      renderBadgeHtml(p) + '<div class="fp-metrics">' + stats.filter(x => x[1]).map(x => row(...x)).join('') + '</div>' +
+      (score ? row(tr('常见比分','Top scores'),score) : '') + rqLine +
+      '<p class="note">' + escape(u.confidence_label) + (spread == null ? '' : ' · ' + tr('子模型最大分歧 ','Largest model gap ') + spread.toFixed(1) + tr(' 个百分点',' pp')) + '</p>' +
+      '<details><summary>' + tr('查看模型依据','Model inputs') + '</summary>' +
+      (p.sharedForecast ? '<p class="note">' + tr('与竞足 ', 'Shared with Jingcai ') + escape(p.sharedForecast.code) + tr(' 共用胜平负预测，让球按本场计算。',' · handicap uses this fixture’s own line.') + '</p>' : '') +
+      models.map(([name, v]) => row(name,v.join('% / ')+'%')).join('') +
+      '<p class="note">' + escape(mg.signal || tr('未融合市场','No market signal')) + (mg.used_market && pct(mg.w_mkt * 100) ? ' · ' + tr('市场权重','Market weight ') + Math.round(mg.w_mkt*100) + '%' : '') + '</p>' +
+      (av.applied ? '<p class="note">' + escape([av.home,av.away].filter(Boolean).join(' · ')) + '</p>' : '') +
+      '<p class="note">' + tr('置信标签来自模型间分歧和样本信息，不代表命中率。下方本机模型独立计算，复盘沿用原记录。','Confidence is heuristic, not hit rate. Local forecasts and historical records are separate.') + '</p></details></article>';
   }
-
   global.AetherFoot = { load, lookup, renderBadgeHtml, renderDetailCardHtml };
 })(window);
