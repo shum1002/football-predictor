@@ -1,24 +1,24 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2026-12-29T05:41:49.396334+08:00",
-  "elapsed_sec": 1.66,
-  "alias_pairs_loaded": 2584,
+  "evaluated_at": "2026-12-29T12:01:55.087962+08:00",
+  "elapsed_sec": 1.26,
+  "alias_pairs_loaded": 2576,
   "tabular_backend": "lightgbm",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
   "arena": {
     "1_legacy_current": {
-      "n": 207,
-      "hit_rate_pct": 45.41,
-      "rps": 0.2434,
-      "brier": 0.7005,
-      "logloss": 1.1796,
-      "ece_pct": 10.33,
+      "n": 208,
+      "hit_rate_pct": 45.67,
+      "rps": 0.2428,
+      "brier": 0.6987,
+      "logloss": 1.1768,
+      "ece_pct": 10.4,
       "hi60_n": 66,
       "hi60_hit_pct": 42.4,
       "pred_dist_pct": [
-        72.5,
+        72.6,
         1.4,
-        26.1
+        26.0
       ],
       "calibration_bins": [
         {
@@ -37,10 +37,10 @@
         },
         {
           "range": "[0.50,0.60)",
-          "n": 37,
+          "n": 38,
           "mean_pred": 54.3,
-          "actual_hit": 54.1,
-          "gap_pp": -0.3
+          "actual_hit": 55.3,
+          "gap_pp": 0.9
         },
         {
           "range": "[0.60,0.70)",
@@ -59,18 +59,18 @@
       ]
     },
     "2_aether_dc_mle": {
-      "n": 207,
-      "hit_rate_pct": 38.65,
-      "rps": 0.2296,
-      "brier": 0.6683,
-      "logloss": 1.0994,
-      "ece_pct": 7.97,
+      "n": 208,
+      "hit_rate_pct": 38.94,
+      "rps": 0.2295,
+      "brier": 0.6673,
+      "logloss": 1.098,
+      "ece_pct": 7.66,
       "hi60_n": 12,
       "hi60_hit_pct": 58.3,
       "pred_dist_pct": [
-        75.4,
+        75.5,
         1.0,
-        23.7
+        23.6
       ],
       "calibration_bins": [
         {
@@ -82,10 +82,10 @@
         },
         {
           "range": "[0.40,0.50)",
-          "n": 114,
+          "n": 115,
           "mean_pred": 43.7,
-          "actual_hit": 36.0,
-          "gap_pp": -7.8
+          "actual_hit": 36.5,
+          "gap_pp": -7.2
         },
         {
           "range": "[0.50,0.60)",
@@ -111,18 +111,18 @@
       ]
     },
     "3_aether_glicko2": {
-      "n": 207,
-      "hit_rate_pct": 41.06,
-      "rps": 0.2235,
-      "brier": 0.6553,
-      "logloss": 1.0821,
-      "ece_pct": 3.25,
+      "n": 208,
+      "hit_rate_pct": 41.35,
+      "rps": 0.2233,
+      "brier": 0.6542,
+      "logloss": 1.0806,
+      "ece_pct": 2.97,
       "hi60_n": 0,
       "hi60_hit_pct": null,
       "pred_dist_pct": [
-        80.7,
+        80.8,
         0.0,
-        19.3
+        19.2
       ],
       "calibration_bins": [
         {
@@ -134,10 +134,10 @@
         },
         {
           "range": "[0.40,0.50)",
-          "n": 66,
+          "n": 67,
           "mean_pred": 43.5,
-          "actual_hit": 37.9,
-          "gap_pp": -5.6
+          "actual_hit": 38.8,
+          "gap_pp": -4.7
         },
         {
           "range": "[0.50,0.60)",
@@ -149,18 +149,18 @@
       ]
     },
     "4_aether_foot_full": {
-      "n": 207,
-      "hit_rate_pct": 41.06,
-      "rps": 0.2232,
-      "brier": 0.655,
-      "logloss": 1.0815,
-      "ece_pct": 1.74,
+      "n": 208,
+      "hit_rate_pct": 41.35,
+      "rps": 0.2231,
+      "brier": 0.6539,
+      "logloss": 1.08,
+      "ece_pct": 1.47,
       "hi60_n": 0,
       "hi60_hit_pct": null,
       "pred_dist_pct": [
-        83.1,
+        83.2,
         0.0,
-        16.9
+        16.8
       ],
       "calibration_bins": [
         {
@@ -172,10 +172,10 @@
         },
         {
           "range": "[0.40,0.50)",
-          "n": 150,
+          "n": 151,
           "mean_pred": 42.7,
-          "actual_hit": 40.7,
-          "gap_pp": -2.0
+          "actual_hit": 41.1,
+          "gap_pp": -1.6
         },
         {
           "range": "[0.50,0.60)",
@@ -189,10 +189,10 @@
   },
   "meta_weight_optimization": {
     "updated": false,
-    "samples": 207,
+    "samples": 208,
     "reason": "完整三模型的拟合或独立验收场次不足 100；保留原权重",
     "train_n": 0,
-    "validation_n": 61,
+    "validation_n": 62,
     "validation_start": "2026-12-19"
   }
 }

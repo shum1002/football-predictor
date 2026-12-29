@@ -1,65 +1,65 @@
 {
   "model": "AETHER-Foot v1.1",
-  "updatedAt": "2026-12-29 05:41:50 CST",
-  "historyMatchesTrained": 346,
-  "aliasPairsLoaded": 2584,
+  "updatedAt": "2026-12-29 12:01:55 CST",
+  "historyMatchesTrained": 347,
+  "aliasPairsLoaded": 2576,
   "dcRho": -0.22,
   "tabularBackend": "lightgbm",
-  "count": 1,
-  "eloMatched": 0,
-  "marketMatched": 1,
+  "count": 84,
+  "eloMatched": 27,
+  "marketMatched": 40,
   "predictions": [
     {
       "home": "墨尔本胜利",
       "away": "惠灵顿凤凰",
       "league": "澳超",
-      "lamH": 1.085,
-      "lamA": 1.996,
+      "lamH": 1.086,
+      "lamA": 1.995,
       "probs": [
-        41.3,
+        41.4,
         26.5,
-        32.2
+        32.1
       ],
-      "ou25": 58.9,
-      "btts": 62.6,
+      "ou25": 59.8,
+      "btts": 63.9,
       "topScores": [
         [
           "2:1",
-          12.12
+          12.52
         ],
         [
           "1:1",
-          11.61
+          11.99
         ],
         [
           "1:0",
-          7.94
+          7.17
+        ],
+        [
+          "0:0",
+          6.38
         ],
         [
           "2:2",
-          6.56
-        ],
-        [
-          "2:0",
-          6.16
+          6.04
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 15.5,
-        "dr": 25.8,
-        "aw": 58.7
+        "hw": 15.1,
+        "dr": 26.3,
+        "aw": 58.6
       },
       "uncertainty": {
-        "epistemic_index": 0.943,
+        "epistemic_index": 0.945,
         "ci_half_pp": 10.0,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          17.7,
-          24.8,
-          57.5
+          18.1,
+          24.9,
+          57.0
         ],
         "glicko2": [
           38.3,
@@ -67,9 +67,9 @@
           33.7
         ],
         "tabular": [
-          40.1,
-          34.0,
-          25.9
+          41.2,
+          34.1,
+          24.7
         ],
         "tabular_backend": "lightgbm"
       },
@@ -97,8 +97,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.684,
-        "kl_divergence": 0.0467,
+        "w_mkt": 0.685,
+        "kl_divergence": 0.0446,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -113,6 +113,8408 @@
       "pool": "jingcai",
       "salesDate": "2026-12-29",
       "kickoff": "12-29 16:45"
+    },
+    {
+      "home": "雷克斯汉姆",
+      "away": "布莱克本",
+      "league": "英冠",
+      "lamH": 1.482,
+      "lamA": 0.716,
+      "probs": [
+        52.1,
+        26.5,
+        21.4
+      ],
+      "ou25": 39.2,
+      "btts": 42.3,
+      "topScores": [
+        [
+          "1:0",
+          14.65
+        ],
+        [
+          "1:1",
+          12.09
+        ],
+        [
+          "2:0",
+          11.51
+        ],
+        [
+          "0:0",
+          11.0
+        ],
+        [
+          "2:1",
+          8.58
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 26.8,
+        "dr": 25.2,
+        "aw": 47.9
+      },
+      "uncertainty": {
+        "epistemic_index": 0.828,
+        "ci_half_pp": 9.0,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          53.7,
+          30.3,
+          16.0
+        ],
+        "glicko2": [
+          56.9,
+          25.0,
+          18.1
+        ],
+        "tabular": [
+          34.9,
+          32.8,
+          32.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.652,
+        "kl_divergence": 0.0011,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          55.6,
+          26.1,
+          18.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二002",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 02:00"
+    },
+    {
+      "home": "卡萨皮亚",
+      "away": "法马利康",
+      "league": "葡超",
+      "lamH": 1.361,
+      "lamA": 2.18,
+      "probs": [
+        33.2,
+        27.3,
+        39.6
+      ],
+      "ou25": 68.6,
+      "btts": 71.6,
+      "topScores": [
+        [
+          "1:1",
+          11.22
+        ],
+        [
+          "2:1",
+          8.76
+        ],
+        [
+          "2:2",
+          7.81
+        ],
+        [
+          "1:2",
+          7.08
+        ],
+        [
+          "0:0",
+          4.66
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 60.4,
+        "dr": 16.1,
+        "aw": 23.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.776,
+        "ci_half_pp": 8.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          21.8,
+          24.2,
+          54.0
+        ],
+        "glicko2": [
+          32.9,
+          28.0,
+          39.1
+        ],
+        "tabular": [
+          22.5,
+          21.8,
+          55.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -1.32,
+          -0.56,
+          0.83,
+          -1.25
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.637,
+        "kl_divergence": 0.0079,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          31.2,
+          28.7,
+          40.2
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二003",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 02:45"
+    },
+    {
+      "home": "赫尔城",
+      "away": "利兹联",
+      "league": "英超",
+      "lamH": 0.965,
+      "lamA": 0.879,
+      "probs": [
+        30.0,
+        27.9,
+        42.1
+      ],
+      "ou25": 32.4,
+      "btts": 38.7,
+      "topScores": [
+        [
+          "0:1",
+          17.22
+        ],
+        [
+          "0:0",
+          13.29
+        ],
+        [
+          "1:1",
+          11.65
+        ],
+        [
+          "1:0",
+          11.55
+        ],
+        [
+          "1:2",
+          9.13
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 57.9,
+        "dr": 27.8,
+        "aw": 14.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.895,
+        "ci_half_pp": 9.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          33.5,
+          37.3,
+          29.2
+        ],
+        "glicko2": [
+          38.6,
+          28.0,
+          33.4
+        ],
+        "tabular": [
+          39.4,
+          38.6,
+          22.1
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.32,
+          0.28,
+          -1.5,
+          -0.23
+        ],
+        "away_style": [
+          -0.98,
+          0.28,
+          -1.5,
+          -0.07
+        ],
+        "delta_h_pct": 1.5,
+        "delta_a_pct": -6.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-22%/守-20%)",
+        "away": "Intel+FPL(攻-20%/守-17%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.763,
+        "kl_divergence": 0.1048,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.2,
+        "market_probs": [
+          21.2,
+          26.7,
+          52.0
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二004",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:30"
+    },
+    {
+      "home": "伯恩利",
+      "away": "林肯城",
+      "league": "英冠",
+      "lamH": 1.311,
+      "lamA": 2.195,
+      "probs": [
+        37.6,
+        26.8,
+        35.5
+      ],
+      "ou25": 68.1,
+      "btts": 71.2,
+      "topScores": [
+        [
+          "1:1",
+          11.39
+        ],
+        [
+          "2:1",
+          10.18
+        ],
+        [
+          "2:2",
+          7.74
+        ],
+        [
+          "1:2",
+          5.83
+        ],
+        [
+          "3:2",
+          5.32
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 15.8,
+        "dr": 21.8,
+        "aw": 62.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.621,
+        "ci_half_pp": 7.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          20.4,
+          24.5,
+          55.2
+        ],
+        "glicko2": [
+          27.4,
+          27.4,
+          45.2
+        ],
+        "tabular": [
+          33.8,
+          20.8,
+          45.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.35,
+          -0.33,
+          -0.56,
+          -0.31
+        ],
+        "away_style": [
+          -0.65,
+          0.42,
+          -0.56,
+          -0.21
+        ],
+        "delta_h_pct": 0.6,
+        "delta_a_pct": -3.2
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.594,
+        "kl_divergence": 0.1045,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          44.3,
+          26.9,
+          28.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二005",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "米德尔斯堡",
+      "away": "博尔顿",
+      "league": "英冠",
+      "lamH": 0.993,
+      "lamA": 0.908,
+      "probs": [
+        58.0,
+        22.8,
+        19.2
+      ],
+      "ou25": 35.3,
+      "btts": 39.4,
+      "topScores": [
+        [
+          "1:0",
+          21.24
+        ],
+        [
+          "2:0",
+          12.09
+        ],
+        [
+          "2:1",
+          11.79
+        ],
+        [
+          "0:0",
+          10.26
+        ],
+        [
+          "1:1",
+          10.17
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 22.7,
+        "dr": 35.3,
+        "aw": 42.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.694,
+        "ci_half_pp": 7.9,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          34.1,
+          36.5,
+          29.4
+        ],
+        "glicko2": [
+          38.8,
+          28.0,
+          33.2
+        ],
+        "tabular": [
+          40.2,
+          35.1,
+          24.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.65,
+          0.56,
+          -0.42,
+          -0.66
+        ],
+        "away_style": [
+          0.35,
+          0.28,
+          -1.5,
+          0.31
+        ],
+        "delta_h_pct": -2.4,
+        "delta_a_pct": -0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.614,
+        "kl_divergence": 0.3228,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          74.6,
+          15.5,
+          9.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二006",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "诺维奇",
+      "away": "查尔顿",
+      "league": "英冠",
+      "lamH": 1.841,
+      "lamA": 1.679,
+      "probs": [
+        54.4,
+        23.7,
+        21.9
+      ],
+      "ou25": 70.7,
+      "btts": 72.3,
+      "topScores": [
+        [
+          "2:1",
+          11.24
+        ],
+        [
+          "1:1",
+          9.46
+        ],
+        [
+          "3:1",
+          6.94
+        ],
+        [
+          "2:2",
+          6.91
+        ],
+        [
+          "3:2",
+          6.41
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 29.0,
+        "dr": 25.5,
+        "aw": 45.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.744,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.4,
+          25.6,
+          34.0
+        ],
+        "glicko2": [
+          41.2,
+          27.8,
+          30.9
+        ],
+        "tabular": [
+          50.2,
+          24.2,
+          25.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          -0.32,
+          0.28,
+          -0.42,
+          -1.25
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.628,
+        "kl_divergence": 0.1379,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          65.7,
+          20.2,
+          14.1
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二007",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "斯旺西",
+      "away": "女王公园巡游者",
+      "league": "英冠",
+      "lamH": 1.311,
+      "lamA": 1.302,
+      "probs": [
+        43.5,
+        26.5,
+        30.0
+      ],
+      "ou25": 51.2,
+      "btts": 56.2,
+      "topScores": [
+        [
+          "1:1",
+          12.31
+        ],
+        [
+          "2:1",
+          10.2
+        ],
+        [
+          "1:0",
+          9.84
+        ],
+        [
+          "0:0",
+          7.69
+        ],
+        [
+          "1:2",
+          7.62
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 19.9,
+        "dr": 23.6,
+        "aw": 56.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          34.4,
+          30.4,
+          35.2
+        ],
+        "glicko2": [
+          39.5,
+          28.0,
+          32.6
+        ],
+        "tabular": [
+          56.4,
+          30.0,
+          13.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.02,
+          0.0,
+          0.0,
+          -0.66
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.694,
+        "kl_divergence": 0.0063,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          45.0,
+          25.7,
+          29.3
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二008",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "德比郡",
+      "away": "谢菲尔德联",
+      "league": "英冠",
+      "lamH": 1.078,
+      "lamA": 0.889,
+      "probs": [
+        35.3,
+        28.7,
+        35.9
+      ],
+      "ou25": 34.6,
+      "btts": 41.1,
+      "topScores": [
+        [
+          "0:1",
+          13.65
+        ],
+        [
+          "0:0",
+          12.8
+        ],
+        [
+          "1:1",
+          12.53
+        ],
+        [
+          "1:0",
+          12.13
+        ],
+        [
+          "1:2",
+          7.97
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 64.1,
+        "dr": 23.3,
+        "aw": 12.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.772,
+        "ci_half_pp": 8.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          37.9,
+          34.9,
+          27.2
+        ],
+        "glicko2": [
+          45.9,
+          27.3,
+          26.8
+        ],
+        "tabular": [
+          27.8,
+          33.6,
+          38.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.98,
+          0.28,
+          0.42,
+          -0.66
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.636,
+        "kl_divergence": 0.0572,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          28.2,
+          28.2,
+          43.6
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二009",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "布里斯托尔城",
+      "away": "斯托克城",
+      "league": "英冠",
+      "lamH": 1.481,
+      "lamA": 2.396,
+      "probs": [
+        32.7,
+        27.1,
+        40.2
+      ],
+      "ou25": 73.7,
+      "btts": 75.7,
+      "topScores": [
+        [
+          "1:1",
+          9.89
+        ],
+        [
+          "2:2",
+          8.32
+        ],
+        [
+          "2:1",
+          8.17
+        ],
+        [
+          "1:2",
+          5.92
+        ],
+        [
+          "3:2",
+          5.68
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 59.8,
+        "dr": 14.4,
+        "aw": 25.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.739,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          21.6,
+          21.7,
+          56.7
+        ],
+        "glicko2": [
+          36.8,
+          28.1,
+          35.1
+        ],
+        "tabular": [
+          32.1,
+          31.2,
+          36.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.35,
+          -0.5,
+          -0.56,
+          -0.03
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.627,
+        "kl_divergence": 0.0015,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          28.8,
+          28.3,
+          42.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二010",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "米尔沃尔",
+      "away": "朴次茅斯",
+      "league": "英冠",
+      "lamH": 1.279,
+      "lamA": 0.832,
+      "probs": [
+        45.8,
+        28.2,
+        26.0
+      ],
+      "ou25": 37.7,
+      "btts": 43.3,
+      "topScores": [
+        [
+          "1:0",
+          13.78
+        ],
+        [
+          "1:1",
+          12.51
+        ],
+        [
+          "0:0",
+          11.77
+        ],
+        [
+          "2:0",
+          9.77
+        ],
+        [
+          "0:1",
+          9.69
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 21.2,
+        "dr": 24.7,
+        "aw": 54.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          44.9,
+          33.2,
+          21.9
+        ],
+        "glicko2": [
+          48.3,
+          27.0,
+          24.7
+        ],
+        "tabular": [
+          42.9,
+          43.9,
+          13.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.694,
+        "kl_divergence": 0.0025,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          46.7,
+          28.4,
+          24.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二011",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "沃特福德",
+      "away": "伍尔弗汉普顿",
+      "league": "英冠",
+      "lamH": 3.029,
+      "lamA": 2.733,
+      "probs": [
+        29.2,
+        24.2,
+        46.6
+      ],
+      "ou25": 92.5,
+      "btts": 91.7,
+      "topScores": [
+        [
+          "3:3",
+          6.69
+        ],
+        [
+          "2:3",
+          6.37
+        ],
+        [
+          "2:2",
+          6.28
+        ],
+        [
+          "1:2",
+          4.54
+        ],
+        [
+          "3:4",
+          4.37
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 53.4,
+        "dr": 19.8,
+        "aw": 26.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          45.2,
+          19.4,
+          35.3
+        ],
+        "glicko2": [
+          45.8,
+          27.4,
+          26.8
+        ],
+        "tabular": [
+          64.2,
+          23.0,
+          12.8
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.694,
+        "kl_divergence": 0.3657,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          14.5,
+          20.7,
+          64.7
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二012",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:45"
+    },
+    {
+      "home": "伯明翰",
+      "away": "加的夫城",
+      "league": "英冠",
+      "lamH": 1.246,
+      "lamA": 1.034,
+      "probs": [
+        47.8,
+        24.8,
+        27.4
+      ],
+      "ou25": 44.8,
+      "btts": 49.4,
+      "topScores": [
+        [
+          "1:0",
+          12.78
+        ],
+        [
+          "1:1",
+          11.52
+        ],
+        [
+          "2:1",
+          10.64
+        ],
+        [
+          "2:0",
+          9.01
+        ],
+        [
+          "0:0",
+          8.9
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 21.1,
+        "dr": 26.7,
+        "aw": 52.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.3,
+          32.9,
+          28.8
+        ],
+        "glicko2": [
+          45.7,
+          27.4,
+          27.0
+        ],
+        "tabular": [
+          40.5,
+          42.0,
+          17.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.98,
+          0.28,
+          1.5,
+          -0.07
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.694,
+        "kl_divergence": 0.0286,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          52.5,
+          21.6,
+          25.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二013",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:00"
+    },
+    {
+      "home": "埃弗顿",
+      "away": "曼彻斯特城",
+      "league": "英超",
+      "lamH": 0.905,
+      "lamA": 2.876,
+      "probs": [
+        24.8,
+        22.9,
+        52.3
+      ],
+      "ou25": 68.8,
+      "btts": 63.7,
+      "topScores": [
+        [
+          "1:1",
+          9.82
+        ],
+        [
+          "2:1",
+          7.99
+        ],
+        [
+          "0:2",
+          6.35
+        ],
+        [
+          "2:2",
+          6.13
+        ],
+        [
+          "0:3",
+          6.11
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 47.7,
+        "dr": 13.3,
+        "aw": 39.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.922,
+        "ci_half_pp": 9.8,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          7.3,
+          15.3,
+          77.5
+        ],
+        "glicko2": [
+          16.0,
+          24.2,
+          59.8
+        ],
+        "tabular": [
+          22.5,
+          24.9,
+          52.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.02,
+          -1.11,
+          0.83,
+          -1.25
+        ],
+        "away_style": [
+          1.1,
+          0.21,
+          -0.42,
+          -0.21
+        ],
+        "delta_h_pct": 6.9,
+        "delta_a_pct": -9.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-20%/守-17%)",
+        "away": "Intel+FPL(攻-19%/守-16%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.773,
+        "kl_divergence": 0.0092,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.95,
+        "market_probs": [
+          18.2,
+          21.8,
+          60.0
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二014",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:15"
+    },
+    {
+      "home": "南安普敦",
+      "away": "西汉姆联",
+      "league": "英冠",
+      "lamH": 0.659,
+      "lamA": 1.439,
+      "probs": [
+        33.2,
+        26.5,
+        40.3
+      ],
+      "ou25": 36.6,
+      "btts": 41.0,
+      "topScores": [
+        [
+          "1:0",
+          13.95
+        ],
+        [
+          "1:1",
+          12.13
+        ],
+        [
+          "0:1",
+          11.98
+        ],
+        [
+          "0:0",
+          11.46
+        ],
+        [
+          "0:2",
+          8.8
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 59.7,
+        "dr": 20.0,
+        "aw": 20.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.741,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          15.3,
+          30.4,
+          54.3
+        ],
+        "glicko2": [
+          23.0,
+          26.6,
+          50.5
+        ],
+        "tabular": [
+          28.1,
+          34.4,
+          37.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          -0.65,
+          0.83,
+          1.11,
+          -0.62
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.627,
+        "kl_divergence": 0.0632,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          36.9,
+          24.8,
+          38.3
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二015",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:15"
+    },
+    {
+      "home": "本菲卡",
+      "away": "里斯本竞技",
+      "league": "葡超",
+      "lamH": 2.366,
+      "lamA": 1.754,
+      "probs": [
+        51.5,
+        23.5,
+        25.0
+      ],
+      "ou25": 78.8,
+      "btts": 78.5,
+      "topScores": [
+        [
+          "2:1",
+          7.95
+        ],
+        [
+          "2:2",
+          7.86
+        ],
+        [
+          "1:1",
+          7.72
+        ],
+        [
+          "3:1",
+          6.21
+        ],
+        [
+          "3:2",
+          6.07
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 31.8,
+        "dr": 19.7,
+        "aw": 48.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.855,
+        "ci_half_pp": 9.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.1,
+          22.9,
+          27.0
+        ],
+        "glicko2": [
+          41.2,
+          27.9,
+          30.9
+        ],
+        "tabular": [
+          39.5,
+          20.2,
+          40.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.02,
+          1.5,
+          0.0,
+          -0.66
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": true,
+        "home": "",
+        "away": "Intel(攻-18%/守-16%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.659,
+        "kl_divergence": 0.0481,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          59.0,
+          21.1,
+          19.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周二016",
+      "pool": "jingcai",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:45"
+    },
+    {
+      "home": "墨尔本胜利",
+      "away": "惠灵顿凤凰",
+      "league": "澳超",
+      "lamH": 1.086,
+      "lamA": 1.995,
+      "probs": [
+        41.4,
+        26.5,
+        32.1
+      ],
+      "ou25": 59.8,
+      "btts": 63.9,
+      "topScores": [
+        [
+          "2:1",
+          12.52
+        ],
+        [
+          "1:1",
+          11.99
+        ],
+        [
+          "1:0",
+          7.17
+        ],
+        [
+          "0:0",
+          6.38
+        ],
+        [
+          "2:2",
+          6.04
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.4,
+        "dr": 26.5,
+        "aw": 32.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.945,
+        "ci_half_pp": 10.0,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          18.1,
+          24.9,
+          57.0
+        ],
+        "glicko2": [
+          38.3,
+          28.0,
+          33.7
+        ],
+        "tabular": [
+          41.2,
+          34.1,
+          24.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.685,
+        "kl_divergence": 0.0446,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          44.7,
+          25.9,
+          29.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二001",
+        "salesDate": "2026-12-29"
+      },
+      "code": "1",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-29 16:35"
+    },
+    {
+      "home": "雷克瑟姆",
+      "away": "布莱克本",
+      "league": "英冠",
+      "lamH": 1.933,
+      "lamA": 0.732,
+      "probs": [
+        56.7,
+        24.6,
+        18.8
+      ],
+      "ou25": 49.9,
+      "btts": 49.0,
+      "topScores": [
+        [
+          "1:1",
+          11.96
+        ],
+        [
+          "2:0",
+          11.17
+        ],
+        [
+          "1:0",
+          10.54
+        ],
+        [
+          "2:1",
+          8.74
+        ],
+        [
+          "0:0",
+          8.04
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 34.7,
+        "dr": 22.0,
+        "aw": 43.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.905,
+        "ci_half_pp": 9.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          65.0,
+          24.1,
+          11.0
+        ],
+        "glicko2": [
+          63.9,
+          22.8,
+          13.3
+        ],
+        "tabular": [
+          39.9,
+          29.5,
+          30.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "2",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 01:50"
+    },
+    {
+      "home": "佩纳菲耶尔",
+      "away": "阿马兰蒂",
+      "league": "葡甲",
+      "lamH": 1.62,
+      "lamA": 1.429,
+      "probs": [
+        41.8,
+        27.6,
+        30.6
+      ],
+      "ou25": 60.2,
+      "btts": 64.8,
+      "topScores": [
+        [
+          "1:1",
+          12.33
+        ],
+        [
+          "2:1",
+          9.05
+        ],
+        [
+          "1:2",
+          7.45
+        ],
+        [
+          "2:2",
+          6.72
+        ],
+        [
+          "1:0",
+          6.28
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.8,
+        "dr": 27.6,
+        "aw": 30.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.1,
+          28.3,
+          31.6
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          47.5,
+          30.0,
+          22.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "3",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 01:45"
+    },
+    {
+      "home": "卡萨比亚",
+      "away": "法马利康",
+      "league": "葡超",
+      "lamH": 2.501,
+      "lamA": 2.321,
+      "probs": [
+        44.7,
+        25.6,
+        29.7
+      ],
+      "ou25": 86.6,
+      "btts": 86.3,
+      "topScores": [
+        [
+          "2:2",
+          8.56
+        ],
+        [
+          "3:2",
+          5.99
+        ],
+        [
+          "2:1",
+          5.92
+        ],
+        [
+          "3:3",
+          5.85
+        ],
+        [
+          "1:1",
+          5.84
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 44.7,
+        "dr": 25.6,
+        "aw": 29.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          43.3,
+          21.4,
+          35.4
+        ],
+        "glicko2": [
+          44.3,
+          27.5,
+          28.1
+        ],
+        "tabular": [
+          54.5,
+          28.6,
+          16.8
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "4",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 02:35"
+    },
+    {
+      "home": "赫尔城",
+      "away": "利兹联",
+      "league": "英超",
+      "lamH": 0.965,
+      "lamA": 0.879,
+      "probs": [
+        30.0,
+        27.9,
+        42.1
+      ],
+      "ou25": 32.4,
+      "btts": 38.7,
+      "topScores": [
+        [
+          "0:1",
+          17.22
+        ],
+        [
+          "0:0",
+          13.29
+        ],
+        [
+          "1:1",
+          11.65
+        ],
+        [
+          "1:0",
+          11.55
+        ],
+        [
+          "1:2",
+          9.13
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 30.0,
+        "dr": 27.9,
+        "aw": 42.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.895,
+        "ci_half_pp": 9.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          33.5,
+          37.3,
+          29.2
+        ],
+        "glicko2": [
+          38.6,
+          28.0,
+          33.4
+        ],
+        "tabular": [
+          39.4,
+          38.6,
+          22.1
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.32,
+          0.28,
+          -1.5,
+          -0.23
+        ],
+        "away_style": [
+          -0.98,
+          0.28,
+          -1.5,
+          -0.07
+        ],
+        "delta_h_pct": 1.5,
+        "delta_a_pct": -6.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-22%/守-20%)",
+        "away": "Intel+FPL(攻-20%/守-17%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.763,
+        "kl_divergence": 0.1048,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.2,
+        "market_probs": [
+          21.2,
+          26.7,
+          52.0
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二004",
+        "salesDate": "2026-12-29"
+      },
+      "code": "5",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:20"
+    },
+    {
+      "home": "布里斯托尔城",
+      "away": "斯托克城",
+      "league": "英冠",
+      "lamH": 1.481,
+      "lamA": 2.396,
+      "probs": [
+        32.7,
+        27.1,
+        40.2
+      ],
+      "ou25": 73.7,
+      "btts": 75.7,
+      "topScores": [
+        [
+          "1:1",
+          9.89
+        ],
+        [
+          "2:2",
+          8.32
+        ],
+        [
+          "2:1",
+          8.17
+        ],
+        [
+          "1:2",
+          5.92
+        ],
+        [
+          "3:2",
+          5.68
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 32.7,
+        "dr": 27.1,
+        "aw": 40.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.739,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          21.6,
+          21.7,
+          56.7
+        ],
+        "glicko2": [
+          36.8,
+          28.1,
+          35.1
+        ],
+        "tabular": [
+          32.1,
+          31.2,
+          36.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.35,
+          -0.5,
+          -0.56,
+          -0.03
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.627,
+        "kl_divergence": 0.0015,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          28.8,
+          28.3,
+          42.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二010",
+        "salesDate": "2026-12-29"
+      },
+      "code": "6",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "伯恩利",
+      "away": "林肯城",
+      "league": "英冠",
+      "lamH": 1.311,
+      "lamA": 2.195,
+      "probs": [
+        37.6,
+        26.8,
+        35.5
+      ],
+      "ou25": 68.1,
+      "btts": 71.2,
+      "topScores": [
+        [
+          "1:1",
+          11.39
+        ],
+        [
+          "2:1",
+          10.18
+        ],
+        [
+          "2:2",
+          7.74
+        ],
+        [
+          "1:2",
+          5.83
+        ],
+        [
+          "3:2",
+          5.32
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 37.6,
+        "dr": 26.8,
+        "aw": 35.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.621,
+        "ci_half_pp": 7.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          20.4,
+          24.5,
+          55.2
+        ],
+        "glicko2": [
+          27.4,
+          27.4,
+          45.2
+        ],
+        "tabular": [
+          33.8,
+          20.8,
+          45.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.35,
+          -0.33,
+          -0.56,
+          -0.31
+        ],
+        "away_style": [
+          -0.65,
+          0.42,
+          -0.56,
+          -0.21
+        ],
+        "delta_h_pct": 0.6,
+        "delta_a_pct": -3.2
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.594,
+        "kl_divergence": 0.1045,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          44.3,
+          26.9,
+          28.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二005",
+        "salesDate": "2026-12-29"
+      },
+      "code": "7",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "德比郡",
+      "away": "谢菲联",
+      "league": "英冠",
+      "lamH": 1.158,
+      "lamA": 1.036,
+      "probs": [
+        43.1,
+        29.6,
+        27.3
+      ],
+      "ou25": 39.6,
+      "btts": 46.7,
+      "topScores": [
+        [
+          "1:1",
+          13.48
+        ],
+        [
+          "1:0",
+          13.31
+        ],
+        [
+          "0:0",
+          11.55
+        ],
+        [
+          "2:1",
+          9.17
+        ],
+        [
+          "0:1",
+          8.71
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 43.1,
+        "dr": 29.6,
+        "aw": 27.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          37.1,
+          33.5,
+          29.4
+        ],
+        "glicko2": [
+          46.0,
+          27.3,
+          26.7
+        ],
+        "tabular": [
+          45.4,
+          42.3,
+          12.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.98,
+          0.28,
+          0.42,
+          -0.66
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "8",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "米德尔斯堡",
+      "away": "博尔顿",
+      "league": "英冠",
+      "lamH": 0.993,
+      "lamA": 0.908,
+      "probs": [
+        58.0,
+        22.8,
+        19.2
+      ],
+      "ou25": 35.3,
+      "btts": 39.4,
+      "topScores": [
+        [
+          "1:0",
+          21.24
+        ],
+        [
+          "2:0",
+          12.09
+        ],
+        [
+          "2:1",
+          11.79
+        ],
+        [
+          "0:0",
+          10.26
+        ],
+        [
+          "1:1",
+          10.17
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 22.7,
+        "dr": 35.3,
+        "aw": 42.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.694,
+        "ci_half_pp": 7.9,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          34.1,
+          36.5,
+          29.4
+        ],
+        "glicko2": [
+          38.8,
+          28.0,
+          33.2
+        ],
+        "tabular": [
+          40.2,
+          35.1,
+          24.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.65,
+          0.56,
+          -0.42,
+          -0.66
+        ],
+        "away_style": [
+          0.35,
+          0.28,
+          -1.5,
+          0.31
+        ],
+        "delta_h_pct": -2.4,
+        "delta_a_pct": -0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.614,
+        "kl_divergence": 0.3228,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          74.6,
+          15.5,
+          9.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二006",
+        "salesDate": "2026-12-29"
+      },
+      "code": "9",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "米尔沃尔",
+      "away": "朴茨茅斯",
+      "league": "英冠",
+      "lamH": 1.5,
+      "lamA": 0.749,
+      "probs": [
+        51.9,
+        27.4,
+        20.8
+      ],
+      "ou25": 40.8,
+      "btts": 44.3,
+      "topScores": [
+        [
+          "1:0",
+          14.09
+        ],
+        [
+          "1:1",
+          12.5
+        ],
+        [
+          "2:0",
+          10.94
+        ],
+        [
+          "0:0",
+          10.89
+        ],
+        [
+          "2:1",
+          8.88
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 51.9,
+        "dr": 27.4,
+        "aw": 20.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.798,
+        "ci_half_pp": 8.8,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          53.9,
+          30.0,
+          16.1
+        ],
+        "glicko2": [
+          58.3,
+          24.6,
+          17.1
+        ],
+        "tabular": [
+          37.2,
+          35.3,
+          27.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.68,
+          -0.56,
+          -0.42,
+          0.52
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "10",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "诺维奇",
+      "away": "查尔顿",
+      "league": "英冠",
+      "lamH": 1.841,
+      "lamA": 1.679,
+      "probs": [
+        54.4,
+        23.7,
+        21.9
+      ],
+      "ou25": 70.7,
+      "btts": 72.3,
+      "topScores": [
+        [
+          "2:1",
+          11.24
+        ],
+        [
+          "1:1",
+          9.46
+        ],
+        [
+          "3:1",
+          6.94
+        ],
+        [
+          "2:2",
+          6.91
+        ],
+        [
+          "3:2",
+          6.41
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 29.0,
+        "dr": 25.5,
+        "aw": 45.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.744,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.4,
+          25.6,
+          34.0
+        ],
+        "glicko2": [
+          41.2,
+          27.8,
+          30.9
+        ],
+        "tabular": [
+          50.2,
+          24.2,
+          25.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          -0.32,
+          0.28,
+          -0.42,
+          -1.25
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.628,
+        "kl_divergence": 0.1379,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          65.7,
+          20.2,
+          14.1
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二007",
+        "salesDate": "2026-12-29"
+      },
+      "code": "11",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "斯旺西",
+      "away": "女王公园",
+      "league": "英冠",
+      "lamH": 1.682,
+      "lamA": 1.245,
+      "probs": [
+        44.7,
+        26.9,
+        28.4
+      ],
+      "ou25": 58.2,
+      "btts": 62.4,
+      "topScores": [
+        [
+          "1:1",
+          12.53
+        ],
+        [
+          "2:1",
+          9.76
+        ],
+        [
+          "1:2",
+          7.5
+        ],
+        [
+          "1:0",
+          6.97
+        ],
+        [
+          "2:0",
+          6.62
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 44.7,
+        "dr": 26.9,
+        "aw": 28.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.833,
+        "ci_half_pp": 9.1,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          45.5,
+          27.9,
+          26.6
+        ],
+        "glicko2": [
+          46.9,
+          27.2,
+          25.9
+        ],
+        "tabular": [
+          33.2,
+          25.2,
+          41.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.02,
+          0.0,
+          0.0,
+          -0.66
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "12",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "沃特福德",
+      "away": "狼队",
+      "league": "英冠",
+      "lamH": 3.6,
+      "lamA": 3.4,
+      "probs": [
+        45.8,
+        23.9,
+        30.3
+      ],
+      "ou25": 96.9,
+      "btts": 95.6,
+      "topScores": [
+        [
+          "3:3",
+          5.96
+        ],
+        [
+          "4:4",
+          5.62
+        ],
+        [
+          "4:3",
+          4.6
+        ],
+        [
+          "2:2",
+          4.4
+        ],
+        [
+          "3:2",
+          3.86
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 69.7,
+        "dr": 11.7,
+        "aw": 18.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.844,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          44.5,
+          17.4,
+          38.1
+        ],
+        "glicko2": [
+          47.6,
+          27.1,
+          25.4
+        ],
+        "tabular": [
+          47.6,
+          23.3,
+          29.1
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "13",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "西布罗姆维奇",
+      "away": "普雷斯顿",
+      "league": "英冠",
+      "lamH": 1.41,
+      "lamA": 0.773,
+      "probs": [
+        45.8,
+        28.7,
+        25.5
+      ],
+      "ou25": 38.8,
+      "btts": 44.1,
+      "topScores": [
+        [
+          "1:1",
+          13.3
+        ],
+        [
+          "1:0",
+          13.07
+        ],
+        [
+          "0:0",
+          11.59
+        ],
+        [
+          "2:0",
+          9.54
+        ],
+        [
+          "0:1",
+          9.41
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 22.6,
+        "dr": 23.3,
+        "aw": 54.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.737,
+        "ci_half_pp": 8.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.0,
+          31.8,
+          18.2
+        ],
+        "glicko2": [
+          46.8,
+          27.2,
+          26.0
+        ],
+        "tabular": [
+          31.8,
+          32.5,
+          35.7
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -1.5,
+          0.28,
+          -1.5,
+          -0.66
+        ],
+        "away_style": [
+          0.02,
+          -0.56,
+          0.83,
+          -0.07
+        ],
+        "delta_h_pct": 10.5,
+        "delta_a_pct": -4.6
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "14",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "AFC温布尔登",
+      "away": "卢顿",
+      "league": "英甲",
+      "lamH": 1.303,
+      "lamA": 1.974,
+      "probs": [
+        33.3,
+        25.9,
+        40.8
+      ],
+      "ou25": 65.0,
+      "btts": 67.6,
+      "topScores": [
+        [
+          "1:1",
+          10.86
+        ],
+        [
+          "2:1",
+          9.22
+        ],
+        [
+          "1:2",
+          7.38
+        ],
+        [
+          "2:2",
+          7.15
+        ],
+        [
+          "0:2",
+          5.27
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 59.2,
+        "dr": 17.2,
+        "aw": 23.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          23.2,
+          25.2,
+          51.6
+        ],
+        "glicko2": [
+          32.9,
+          28.0,
+          39.1
+        ],
+        "tabular": [
+          25.1,
+          17.9,
+          57.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "15",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "巴恩斯利",
+      "away": "伯顿",
+      "league": "英甲",
+      "lamH": 1.701,
+      "lamA": 1.106,
+      "probs": [
+        43.5,
+        27.4,
+        29.1
+      ],
+      "ou25": 54.8,
+      "btts": 59.2,
+      "topScores": [
+        [
+          "1:1",
+          12.78
+        ],
+        [
+          "2:1",
+          8.54
+        ],
+        [
+          "1:2",
+          7.96
+        ],
+        [
+          "1:0",
+          7.64
+        ],
+        [
+          "2:0",
+          7.28
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 23.6,
+        "dr": 19.9,
+        "aw": 56.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          49.9,
+          27.6,
+          22.5
+        ],
+        "glicko2": [
+          40.9,
+          27.9,
+          31.2
+        ],
+        "tabular": [
+          32.9,
+          29.9,
+          37.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "16",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "布莱克浦",
+      "away": "布拉德福德",
+      "league": "英甲",
+      "lamH": 1.715,
+      "lamA": 1.222,
+      "probs": [
+        42.8,
+        27.4,
+        29.8
+      ],
+      "ou25": 57.0,
+      "btts": 60.7,
+      "topScores": [
+        [
+          "1:1",
+          12.3
+        ],
+        [
+          "2:1",
+          8.65
+        ],
+        [
+          "1:2",
+          7.76
+        ],
+        [
+          "1:0",
+          7.13
+        ],
+        [
+          "0:0",
+          6.87
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.8,
+        "dr": 27.4,
+        "aw": 29.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          47.3,
+          27.3,
+          25.4
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          35.8,
+          31.2,
+          33.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "17",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "布罗姆利",
+      "away": "牛津联",
+      "league": "英甲",
+      "lamH": 1.593,
+      "lamA": 1.399,
+      "probs": [
+        43.1,
+        26.5,
+        30.4
+      ],
+      "ou25": 59.8,
+      "btts": 63.6,
+      "topScores": [
+        [
+          "1:1",
+          11.76
+        ],
+        [
+          "2:1",
+          9.66
+        ],
+        [
+          "1:2",
+          7.7
+        ],
+        [
+          "1:0",
+          6.72
+        ],
+        [
+          "2:2",
+          6.55
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 69.6,
+        "dr": 16.7,
+        "aw": 13.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.907,
+        "ci_half_pp": 9.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.1,
+          28.0,
+          32.0
+        ],
+        "glicko2": [
+          41.8,
+          27.8,
+          30.4
+        ],
+        "tabular": [
+          56.0,
+          17.6,
+          26.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "18",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "剑桥联",
+      "away": "唐卡斯特",
+      "league": "英甲",
+      "lamH": 0.99,
+      "lamA": 1.472,
+      "probs": [
+        30.4,
+        27.1,
+        42.5
+      ],
+      "ou25": 46.8,
+      "btts": 52.1,
+      "topScores": [
+        [
+          "1:1",
+          12.69
+        ],
+        [
+          "0:1",
+          10.06
+        ],
+        [
+          "0:0",
+          8.82
+        ],
+        [
+          "1:2",
+          8.54
+        ],
+        [
+          "1:0",
+          8.5
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 30.4,
+        "dr": 27.1,
+        "aw": 42.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.898,
+        "ci_half_pp": 9.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          23.1,
+          30.6,
+          46.2
+        ],
+        "glicko2": [
+          26.8,
+          27.3,
+          45.8
+        ],
+        "tabular": [
+          24.6,
+          18.0,
+          57.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "19",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "莱顿东方",
+      "away": "莱斯特城",
+      "league": "英甲",
+      "lamH": 1.715,
+      "lamA": 1.222,
+      "probs": [
+        42.7,
+        27.4,
+        29.9
+      ],
+      "ou25": 57.7,
+      "btts": 62.3,
+      "topScores": [
+        [
+          "1:1",
+          12.53
+        ],
+        [
+          "2:1",
+          8.67
+        ],
+        [
+          "1:2",
+          8.19
+        ],
+        [
+          "1:0",
+          6.83
+        ],
+        [
+          "0:0",
+          6.55
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.7,
+        "dr": 27.4,
+        "aw": 29.9
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          47.2,
+          27.2,
+          25.5
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          35.8,
+          31.2,
+          33.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "20",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "普利茅斯",
+      "away": "米尔顿凯恩斯",
+      "league": "英甲",
+      "lamH": 2.096,
+      "lamA": 0.866,
+      "probs": [
+        52.3,
+        25.8,
+        21.9
+      ],
+      "ou25": 55.5,
+      "btts": 56.3,
+      "topScores": [
+        [
+          "1:1",
+          12.24
+        ],
+        [
+          "2:0",
+          8.82
+        ],
+        [
+          "2:1",
+          8.32
+        ],
+        [
+          "1:0",
+          7.94
+        ],
+        [
+          "0:0",
+          7.21
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 52.3,
+        "dr": 25.8,
+        "aw": 21.9
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          64.4,
+          23.0,
+          12.6
+        ],
+        "glicko2": [
+          49.0,
+          26.8,
+          24.2
+        ],
+        "tabular": [
+          61.2,
+          29.4,
+          9.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "21",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "谢周三",
+      "away": "曼斯菲尔德",
+      "league": "英甲",
+      "lamH": 1.701,
+      "lamA": 1.106,
+      "probs": [
+        44.1,
+        28.5,
+        27.3
+      ],
+      "ou25": 54.2,
+      "btts": 59.3,
+      "topScores": [
+        [
+          "1:1",
+          13.45
+        ],
+        [
+          "2:1",
+          9.12
+        ],
+        [
+          "1:0",
+          8.09
+        ],
+        [
+          "1:2",
+          7.53
+        ],
+        [
+          "0:0",
+          7.38
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 44.1,
+        "dr": 28.5,
+        "aw": 27.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          49.6,
+          27.6,
+          22.8
+        ],
+        "glicko2": [
+          40.9,
+          27.9,
+          31.2
+        ],
+        "tabular": [
+          41.7,
+          44.9,
+          13.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "22",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "斯托克港",
+      "away": "哈德斯菲尔德",
+      "league": "英甲",
+      "lamH": 1.715,
+      "lamA": 1.222,
+      "probs": [
+        42.7,
+        27.6,
+        29.7
+      ],
+      "ou25": 57.4,
+      "btts": 61.7,
+      "topScores": [
+        [
+          "1:1",
+          12.58
+        ],
+        [
+          "2:1",
+          8.63
+        ],
+        [
+          "1:2",
+          7.81
+        ],
+        [
+          "1:0",
+          6.85
+        ],
+        [
+          "2:2",
+          6.63
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.7,
+        "dr": 27.6,
+        "aw": 29.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          47.0,
+          28.0,
+          25.0
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          35.8,
+          31.2,
+          33.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "23",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "维冈竞技",
+      "away": "诺茨郡",
+      "league": "英甲",
+      "lamH": 0.99,
+      "lamA": 1.472,
+      "probs": [
+        30.6,
+        27.1,
+        42.3
+      ],
+      "ou25": 47.4,
+      "btts": 52.4,
+      "topScores": [
+        [
+          "1:1",
+          12.89
+        ],
+        [
+          "0:1",
+          10.09
+        ],
+        [
+          "1:0",
+          8.69
+        ],
+        [
+          "0:0",
+          8.44
+        ],
+        [
+          "1:2",
+          8.3
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 30.6,
+        "dr": 27.1,
+        "aw": 42.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.898,
+        "ci_half_pp": 9.6,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          23.6,
+          30.7,
+          45.7
+        ],
+        "glicko2": [
+          26.8,
+          27.3,
+          45.8
+        ],
+        "tabular": [
+          24.6,
+          18.0,
+          57.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "24",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "韦康比流浪者",
+      "away": "斯蒂夫尼奇",
+      "league": "英甲",
+      "lamH": 1.715,
+      "lamA": 1.222,
+      "probs": [
+        42.8,
+        27.5,
+        29.6
+      ],
+      "ou25": 58.2,
+      "btts": 62.7,
+      "topScores": [
+        [
+          "1:1",
+          12.67
+        ],
+        [
+          "2:1",
+          8.87
+        ],
+        [
+          "1:2",
+          8.31
+        ],
+        [
+          "1:0",
+          6.95
+        ],
+        [
+          "2:0",
+          6.5
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.8,
+        "dr": 27.5,
+        "aw": 29.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          47.6,
+          27.8,
+          24.7
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          35.8,
+          31.2,
+          33.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "25",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "阿克灵顿",
+      "away": "罗瑟汉姆",
+      "league": "英乙",
+      "lamH": 2.193,
+      "lamA": 1.7,
+      "probs": [
+        46.4,
+        25.7,
+        27.9
+      ],
+      "ou25": 75.9,
+      "btts": 77.2,
+      "topScores": [
+        [
+          "1:1",
+          9.12
+        ],
+        [
+          "2:2",
+          8.17
+        ],
+        [
+          "2:1",
+          8.06
+        ],
+        [
+          "1:2",
+          6.2
+        ],
+        [
+          "3:1",
+          5.39
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 46.4,
+        "dr": 25.7,
+        "aw": 27.9
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          48.1,
+          23.7,
+          28.3
+        ],
+        "glicko2": [
+          48.6,
+          26.9,
+          24.5
+        ],
+        "tabular": [
+          40.7,
+          25.3,
+          34.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "26",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "科尔切斯特联",
+      "away": "克劳利",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.2,
+        27.5,
+        31.3
+      ],
+      "ou25": 63.6,
+      "btts": 67.9,
+      "topScores": [
+        [
+          "1:1",
+          11.88
+        ],
+        [
+          "2:1",
+          9.35
+        ],
+        [
+          "1:2",
+          7.49
+        ],
+        [
+          "2:2",
+          7.45
+        ],
+        [
+          "1:0",
+          5.56
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.2,
+        "dr": 27.5,
+        "aw": 31.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.2,
+          27.5,
+          34.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "27",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "克鲁",
+      "away": "特兰米尔流浪",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.2,
+        27.4,
+        31.3
+      ],
+      "ou25": 63.3,
+      "btts": 67.1,
+      "topScores": [
+        [
+          "1:1",
+          11.54
+        ],
+        [
+          "2:1",
+          9.58
+        ],
+        [
+          "2:2",
+          7.52
+        ],
+        [
+          "1:2",
+          7.11
+        ],
+        [
+          "1:0",
+          5.77
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.2,
+        "dr": 27.4,
+        "aw": 31.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.3,
+          27.4,
+          34.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "28",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "吉林汉姆",
+      "away": "巴尼特",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.3,
+        27.4,
+        31.3
+      ],
+      "ou25": 63.4,
+      "btts": 67.7,
+      "topScores": [
+        [
+          "1:1",
+          11.83
+        ],
+        [
+          "2:1",
+          9.58
+        ],
+        [
+          "1:2",
+          7.34
+        ],
+        [
+          "2:2",
+          7.02
+        ],
+        [
+          "1:0",
+          5.46
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.3,
+        "dr": 27.4,
+        "aw": 31.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.6,
+          27.1,
+          34.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "29",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "格林斯比",
+      "away": "奥尔德姆",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.4,
+        27.4,
+        31.2
+      ],
+      "ou25": 62.4,
+      "btts": 67.3,
+      "topScores": [
+        [
+          "1:1",
+          12.43
+        ],
+        [
+          "2:1",
+          9.21
+        ],
+        [
+          "1:2",
+          7.53
+        ],
+        [
+          "2:2",
+          7.07
+        ],
+        [
+          "2:0",
+          5.76
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 21.0,
+        "dr": 20.4,
+        "aw": 58.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          39.1,
+          27.2,
+          33.7
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "30",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "纽波特郡",
+      "away": "什鲁斯伯里",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.2,
+        27.5,
+        31.3
+      ],
+      "ou25": 62.8,
+      "btts": 66.9,
+      "topScores": [
+        [
+          "1:1",
+          11.94
+        ],
+        [
+          "2:1",
+          9.48
+        ],
+        [
+          "2:2",
+          7.42
+        ],
+        [
+          "1:2",
+          7.32
+        ],
+        [
+          "1:0",
+          5.78
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.2,
+        "dr": 27.5,
+        "aw": 31.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.1,
+          27.6,
+          34.2
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "31",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "北安普顿",
+      "away": "切尔滕汉姆",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.5,
+        27.4,
+        31.1
+      ],
+      "ou25": 62.7,
+      "btts": 67.1,
+      "topScores": [
+        [
+          "1:1",
+          12.18
+        ],
+        [
+          "2:1",
+          9.01
+        ],
+        [
+          "1:2",
+          7.59
+        ],
+        [
+          "2:2",
+          7.22
+        ],
+        [
+          "1:0",
+          6.07
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.5,
+        "dr": 27.4,
+        "aw": 31.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          39.4,
+          27.2,
+          33.4
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "32",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "维尔港",
+      "away": "布里斯托流浪",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.3,
+        27.6,
+        31.1
+      ],
+      "ou25": 63.3,
+      "btts": 67.7,
+      "topScores": [
+        [
+          "1:1",
+          11.89
+        ],
+        [
+          "2:1",
+          9.42
+        ],
+        [
+          "2:2",
+          7.49
+        ],
+        [
+          "1:2",
+          7.41
+        ],
+        [
+          "1:0",
+          5.87
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 20.4,
+        "dr": 21.0,
+        "aw": 58.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.7,
+          28.0,
+          33.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "33",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "罗奇代尔",
+      "away": "索尔福德市",
+      "league": "英乙",
+      "lamH": 2.193,
+      "lamA": 1.7,
+      "probs": [
+        48.5,
+        25.3,
+        26.2
+      ],
+      "ou25": 75.8,
+      "btts": 76.9,
+      "topScores": [
+        [
+          "1:1",
+          8.77
+        ],
+        [
+          "2:1",
+          8.73
+        ],
+        [
+          "2:2",
+          8.22
+        ],
+        [
+          "3:1",
+          5.84
+        ],
+        [
+          "3:2",
+          5.63
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 48.5,
+        "dr": 25.3,
+        "aw": 26.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          47.4,
+          24.0,
+          28.6
+        ],
+        "glicko2": [
+          48.6,
+          26.9,
+          24.5
+        ],
+        "tabular": [
+          69.8,
+          19.4,
+          10.8
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "34",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "斯文登",
+      "away": "埃克塞特城",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.3,
+        27.6,
+        31.1
+      ],
+      "ou25": 62.8,
+      "btts": 67.0,
+      "topScores": [
+        [
+          "1:1",
+          12.16
+        ],
+        [
+          "2:1",
+          9.21
+        ],
+        [
+          "2:2",
+          7.34
+        ],
+        [
+          "1:2",
+          7.33
+        ],
+        [
+          "1:0",
+          5.91
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.3,
+        "dr": 27.6,
+        "aw": 31.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.6,
+          28.1,
+          33.4
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "35",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "沃尔索尔",
+      "away": "切斯特菲尔德",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.3,
+        27.5,
+        31.2
+      ],
+      "ou25": 62.2,
+      "btts": 66.8,
+      "topScores": [
+        [
+          "1:1",
+          12.27
+        ],
+        [
+          "2:1",
+          9.44
+        ],
+        [
+          "1:2",
+          7.27
+        ],
+        [
+          "2:2",
+          7.06
+        ],
+        [
+          "1:0",
+          5.74
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.3,
+        "dr": 27.5,
+        "aw": 31.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          38.8,
+          27.5,
+          33.8
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "36",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "约克城",
+      "away": "弗利特伍德",
+      "league": "英乙",
+      "lamH": 1.643,
+      "lamA": 1.528,
+      "probs": [
+        41.5,
+        27.4,
+        31.1
+      ],
+      "ou25": 62.6,
+      "btts": 67.2,
+      "topScores": [
+        [
+          "1:1",
+          12.1
+        ],
+        [
+          "2:1",
+          9.29
+        ],
+        [
+          "2:2",
+          7.37
+        ],
+        [
+          "1:2",
+          7.27
+        ],
+        [
+          "1:0",
+          6.18
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.5,
+        "dr": 27.4,
+        "aw": 31.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          39.5,
+          27.2,
+          33.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          45.6,
+          31.1,
+          23.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "37",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:35"
+    },
+    {
+      "home": "伯明翰",
+      "away": "卡迪夫城",
+      "league": "英冠",
+      "lamH": 1.224,
+      "lamA": 1.201,
+      "probs": [
+        42.4,
+        28.6,
+        29.0
+      ],
+      "ou25": 46.1,
+      "btts": 52.7,
+      "topScores": [
+        [
+          "1:1",
+          13.43
+        ],
+        [
+          "1:0",
+          11.0
+        ],
+        [
+          "2:1",
+          9.63
+        ],
+        [
+          "0:0",
+          9.31
+        ],
+        [
+          "2:0",
+          7.69
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.4,
+        "dr": 28.6,
+        "aw": 29.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.726,
+        "ci_half_pp": 8.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          34.9,
+          32.4,
+          32.7
+        ],
+        "glicko2": [
+          47.4,
+          27.1,
+          25.5
+        ],
+        "tabular": [
+          40.0,
+          29.5,
+          30.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.98,
+          0.28,
+          1.5,
+          -0.07
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "38",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:50"
+    },
+    {
+      "home": "雷丁",
+      "away": "彼得堡联",
+      "league": "英甲",
+      "lamH": 1.715,
+      "lamA": 1.222,
+      "probs": [
+        42.6,
+        27.6,
+        29.8
+      ],
+      "ou25": 57.2,
+      "btts": 61.9,
+      "topScores": [
+        [
+          "1:1",
+          12.7
+        ],
+        [
+          "2:1",
+          8.84
+        ],
+        [
+          "1:2",
+          7.99
+        ],
+        [
+          "0:0",
+          6.66
+        ],
+        [
+          "1:0",
+          6.54
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 22.9,
+        "dr": 19.7,
+        "aw": 57.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          46.6,
+          28.1,
+          25.3
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          35.8,
+          31.2,
+          33.0
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "39",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 03:50"
+    },
+    {
+      "home": "埃弗顿",
+      "away": "曼城",
+      "league": "英超",
+      "lamH": 0.905,
+      "lamA": 2.876,
+      "probs": [
+        24.8,
+        22.9,
+        52.3
+      ],
+      "ou25": 68.8,
+      "btts": 63.7,
+      "topScores": [
+        [
+          "1:1",
+          9.82
+        ],
+        [
+          "2:1",
+          7.99
+        ],
+        [
+          "0:2",
+          6.35
+        ],
+        [
+          "2:2",
+          6.13
+        ],
+        [
+          "0:3",
+          6.11
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 47.7,
+        "dr": 13.3,
+        "aw": 39.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.922,
+        "ci_half_pp": 9.8,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          7.3,
+          15.3,
+          77.5
+        ],
+        "glicko2": [
+          16.0,
+          24.2,
+          59.8
+        ],
+        "tabular": [
+          22.5,
+          24.9,
+          52.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.02,
+          -1.11,
+          0.83,
+          -1.25
+        ],
+        "away_style": [
+          1.1,
+          0.21,
+          -0.42,
+          -0.21
+        ],
+        "delta_h_pct": 6.9,
+        "delta_a_pct": -9.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-20%/守-17%)",
+        "away": "Intel+FPL(攻-19%/守-16%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.773,
+        "kl_divergence": 0.0092,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.95,
+        "market_probs": [
+          18.2,
+          21.8,
+          60.0
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二014",
+        "salesDate": "2026-12-29"
+      },
+      "code": "40",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:05"
+    },
+    {
+      "home": "南安普顿",
+      "away": "西汉姆联",
+      "league": "英冠",
+      "lamH": 0.815,
+      "lamA": 1.385,
+      "probs": [
+        31.7,
+        28.0,
+        40.3
+      ],
+      "ou25": 40.2,
+      "btts": 45.8,
+      "topScores": [
+        [
+          "1:1",
+          12.66
+        ],
+        [
+          "0:1",
+          11.33
+        ],
+        [
+          "1:0",
+          11.23
+        ],
+        [
+          "0:0",
+          11.14
+        ],
+        [
+          "2:1",
+          8.2
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 31.7,
+        "dr": 28.0,
+        "aw": 40.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.971,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          19.9,
+          31.7,
+          48.4
+        ],
+        "glicko2": [
+          29.3,
+          27.7,
+          43.0
+        ],
+        "tabular": [
+          33.3,
+          25.3,
+          41.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          -0.65,
+          0.83,
+          1.11,
+          -0.62
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "41",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:05"
+    },
+    {
+      "home": "本菲卡",
+      "away": "葡萄牙体育",
+      "league": "葡超",
+      "lamH": 2.366,
+      "lamA": 1.754,
+      "probs": [
+        51.5,
+        23.5,
+        25.0
+      ],
+      "ou25": 78.8,
+      "btts": 78.5,
+      "topScores": [
+        [
+          "2:1",
+          7.95
+        ],
+        [
+          "2:2",
+          7.86
+        ],
+        [
+          "1:1",
+          7.72
+        ],
+        [
+          "3:1",
+          6.21
+        ],
+        [
+          "3:2",
+          6.07
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 31.8,
+        "dr": 19.7,
+        "aw": 48.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.855,
+        "ci_half_pp": 9.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.1,
+          22.9,
+          27.0
+        ],
+        "glicko2": [
+          41.2,
+          27.9,
+          30.9
+        ],
+        "tabular": [
+          39.5,
+          20.2,
+          40.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.02,
+          1.5,
+          0.0,
+          -0.66
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": true,
+        "home": "",
+        "away": "Intel(攻-18%/守-16%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.659,
+        "kl_divergence": 0.0481,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          59.0,
+          21.1,
+          19.9
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周二016",
+        "salesDate": "2026-12-29"
+      },
+      "code": "42",
+      "pool": "beidan",
+      "salesDate": "2026-12-29",
+      "kickoff": "12-30 04:35"
+    },
+    {
+      "home": "布里斯班狮吼",
+      "away": "珀斯光荣",
+      "league": "澳超",
+      "lamH": 1.218,
+      "lamA": 0.575,
+      "probs": [
+        51.0,
+        25.6,
+        23.4
+      ],
+      "ou25": 29.7,
+      "btts": 32.3,
+      "topScores": [
+        [
+          "1:0",
+          18.79
+        ],
+        [
+          "0:0",
+          13.55
+        ],
+        [
+          "0:1",
+          12.08
+        ],
+        [
+          "2:0",
+          12.0
+        ],
+        [
+          "1:1",
+          10.09
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 51.0,
+        "dr": 25.6,
+        "aw": 23.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.934,
+        "ci_half_pp": 9.9,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.4,
+          34.3,
+          15.3
+        ],
+        "glicko2": [
+          61.6,
+          23.6,
+          14.8
+        ],
+        "tabular": [
+          33.7,
+          34.4,
+          31.9
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.681,
+        "kl_divergence": 0.0125,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          53.5,
+          23.9,
+          22.6
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三001",
+        "salesDate": "2026-12-30"
+      },
+      "code": "43",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-30 16:30"
+    },
+    {
+      "home": "本菲卡B队",
+      "away": "里斯本竞技B队",
+      "league": "葡甲",
+      "lamH": 1.62,
+      "lamA": 1.429,
+      "probs": [
+        41.9,
+        27.5,
+        30.7
+      ],
+      "ou25": 60.4,
+      "btts": 65.0,
+      "topScores": [
+        [
+          "1:1",
+          12.38
+        ],
+        [
+          "2:1",
+          9.32
+        ],
+        [
+          "1:2",
+          7.58
+        ],
+        [
+          "2:2",
+          6.72
+        ],
+        [
+          "1:0",
+          6.31
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.9,
+        "dr": 27.5,
+        "aw": 30.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.2,
+          27.9,
+          31.8
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          47.5,
+          30.0,
+          22.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "44",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 01:50"
+    },
+    {
+      "home": "费伦斯",
+      "away": "通德拉",
+      "league": "葡甲",
+      "lamH": 1.62,
+      "lamA": 1.429,
+      "probs": [
+        42.0,
+        27.4,
+        30.5
+      ],
+      "ou25": 60.4,
+      "btts": 64.7,
+      "topScores": [
+        [
+          "1:1",
+          12.03
+        ],
+        [
+          "2:1",
+          9.3
+        ],
+        [
+          "1:2",
+          7.74
+        ],
+        [
+          "2:2",
+          6.66
+        ],
+        [
+          "1:0",
+          6.45
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 42.0,
+        "dr": 27.4,
+        "aw": 30.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          40.8,
+          27.8,
+          31.4
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          47.5,
+          30.0,
+          22.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "45",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 01:50"
+    },
+    {
+      "home": "考文垂",
+      "away": "布伦特福德",
+      "league": "英超",
+      "lamH": 1.483,
+      "lamA": 1.514,
+      "probs": [
+        28.9,
+        24.8,
+        46.3
+      ],
+      "ou25": 60.2,
+      "btts": 63.8,
+      "topScores": [
+        [
+          "1:1",
+          11.33
+        ],
+        [
+          "1:2",
+          11.03
+        ],
+        [
+          "0:1",
+          7.19
+        ],
+        [
+          "0:2",
+          6.94
+        ],
+        [
+          "2:1",
+          6.76
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 53.7,
+        "dr": 24.0,
+        "aw": 22.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.844,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          35.2,
+          28.3,
+          36.4
+        ],
+        "glicko2": [
+          24.5,
+          26.9,
+          48.6
+        ],
+        "tabular": [
+          47.7,
+          30.2,
+          22.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.35,
+          -1.5,
+          1.5,
+          1.32
+        ],
+        "away_style": [
+          -0.32,
+          -0.28,
+          1.5,
+          1.11
+        ],
+        "delta_h_pct": 5.6,
+        "delta_a_pct": 4.1
+      },
+      "availability": {
+        "applied": true,
+        "home": "",
+        "away": "Intel+FPL(攻-19%/守-20%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.656,
+        "kl_divergence": 0.0563,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          20.2,
+          22.4,
+          57.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三003",
+        "salesDate": "2026-12-30"
+      },
+      "code": "46",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:20"
+    },
+    {
+      "home": "水晶宫",
+      "away": "伯恩茅斯",
+      "league": "英超",
+      "lamH": 2.653,
+      "lamA": 0.764,
+      "probs": [
+        40.1,
+        26.2,
+        33.7
+      ],
+      "ou25": 60.9,
+      "btts": 60.3,
+      "topScores": [
+        [
+          "1:2",
+          12.53
+        ],
+        [
+          "1:1",
+          12.0
+        ],
+        [
+          "0:1",
+          7.17
+        ],
+        [
+          "0:0",
+          6.6
+        ],
+        [
+          "2:2",
+          5.95
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 40.1,
+        "dr": 26.2,
+        "aw": 33.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.85,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          77.6,
+          15.7,
+          6.7
+        ],
+        "glicko2": [
+          69.0,
+          20.7,
+          10.2
+        ],
+        "tabular": [
+          49.3,
+          32.2,
+          18.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.15,
+          0.33,
+          -0.56,
+          -0.31
+        ],
+        "away_style": [
+          1.15,
+          -1.17,
+          -1.25,
+          0.45
+        ],
+        "delta_h_pct": 4.6,
+        "delta_a_pct": -3.6
+      },
+      "availability": {
+        "applied": true,
+        "home": "FPL(攻-14%/守-14%)",
+        "away": "Intel+FPL(攻-19%/守-18%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.733,
+        "kl_divergence": 0.4682,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 4.15,
+        "market_probs": [
+          26.9,
+          25.0,
+          48.0
+        ],
+        "signal": "市场来源分歧（国际盘与竞彩偏离 4.2pp）"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三004",
+        "salesDate": "2026-12-30"
+      },
+      "code": "47",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:20"
+    },
+    {
+      "home": "富勒姆",
+      "away": "阿森纳",
+      "league": "英超",
+      "lamH": 0.721,
+      "lamA": 3.4,
+      "probs": [
+        21.7,
+        21.9,
+        56.3
+      ],
+      "ou25": 70.8,
+      "btts": 61.0,
+      "topScores": [
+        [
+          "1:1",
+          9.74
+        ],
+        [
+          "2:1",
+          7.57
+        ],
+        [
+          "0:3",
+          6.38
+        ],
+        [
+          "0:2",
+          5.97
+        ],
+        [
+          "2:2",
+          5.82
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 43.7,
+        "dr": 10.9,
+        "aw": 45.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.871,
+        "ci_half_pp": 9.4,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          3.5,
+          10.4,
+          86.0
+        ],
+        "glicko2": [
+          21.1,
+          26.1,
+          52.8
+        ],
+        "tabular": [
+          25.9,
+          25.9,
+          48.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.35,
+          -1.5,
+          0.0,
+          -0.23
+        ],
+        "away_style": [
+          1.5,
+          0.42,
+          -0.56,
+          0.28
+        ],
+        "delta_h_pct": -6.9,
+        "delta_a_pct": 0.2
+      },
+      "availability": {
+        "applied": true,
+        "home": "FPL(攻-6%/守-11%)",
+        "away": "Intel+FPL(攻-3%/守-2%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.748,
+        "kl_divergence": 0.0019,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 2.58,
+        "market_probs": [
+          13.1,
+          20.5,
+          66.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三006",
+        "salesDate": "2026-12-30"
+      },
+      "code": "48",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:20"
+    },
+    {
+      "home": "曼联",
+      "away": "桑德兰",
+      "league": "英超",
+      "lamH": 1.939,
+      "lamA": 0.99,
+      "probs": [
+        55.5,
+        23.6,
+        20.8
+      ],
+      "ou25": 58.0,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:1",
+          11.01
+        ],
+        [
+          "2:1",
+          9.67
+        ],
+        [
+          "1:0",
+          8.9
+        ],
+        [
+          "2:0",
+          8.59
+        ],
+        [
+          "1:2",
+          6.5
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 32.9,
+        "dr": 22.7,
+        "aw": 44.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.791,
+        "ci_half_pp": 8.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          57.3,
+          25.9,
+          16.8
+        ],
+        "glicko2": [
+          46.3,
+          27.3,
+          26.4
+        ],
+        "tabular": [
+          41.3,
+          36.5,
+          22.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.15,
+          0.33,
+          -1.5,
+          0.21
+        ],
+        "away_style": [
+          0.15,
+          -0.33,
+          -0.56,
+          0.02
+        ],
+        "delta_h_pct": 1.0,
+        "delta_a_pct": -4.7
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-13%/守-14%)",
+        "away": "Intel+FPL(攻-22%/守-19%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.719,
+        "kl_divergence": 0.0341,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 3.68,
+        "market_probs": [
+          62.6,
+          21.0,
+          16.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三002",
+        "salesDate": "2026-12-30"
+      },
+      "code": "49",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:20"
+    },
+    {
+      "home": "纽卡斯尔联",
+      "away": "诺丁汉森林",
+      "league": "英超",
+      "lamH": 2.789,
+      "lamA": 1.278,
+      "probs": [
+        47.2,
+        26.0,
+        26.8
+      ],
+      "ou25": 75.6,
+      "btts": 74.8,
+      "topScores": [
+        [
+          "1:1",
+          9.52
+        ],
+        [
+          "2:2",
+          8.42
+        ],
+        [
+          "1:2",
+          7.27
+        ],
+        [
+          "2:1",
+          6.0
+        ],
+        [
+          "3:1",
+          5.49
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 47.2,
+        "dr": 26.0,
+        "aw": 26.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.902,
+        "ci_half_pp": 9.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          68.1,
+          18.4,
+          13.5
+        ],
+        "glicko2": [
+          52.9,
+          26.0,
+          21.1
+        ],
+        "tabular": [
+          40.4,
+          29.3,
+          30.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.02,
+          1.39,
+          1.5,
+          -0.23
+        ],
+        "away_style": [
+          0.35,
+          -0.28,
+          -1.5,
+          -0.66
+        ],
+        "delta_h_pct": 10.5,
+        "delta_a_pct": -5.3
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-18%/守-18%)",
+        "away": "FPL(攻-5%/守-6%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.762,
+        "kl_divergence": 0.0292,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.81,
+        "market_probs": [
+          45.7,
+          26.6,
+          27.7
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三005",
+        "salesDate": "2026-12-30"
+      },
+      "code": "50",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:20"
+    },
+    {
+      "home": "阿伯丁",
+      "away": "马瑟韦尔",
+      "league": "苏超",
+      "lamH": 1.388,
+      "lamA": 0.841,
+      "probs": [
+        46.1,
+        27.5,
+        26.4
+      ],
+      "ou25": 41.7,
+      "btts": 46.3,
+      "topScores": [
+        [
+          "1:1",
+          12.46
+        ],
+        [
+          "1:0",
+          12.44
+        ],
+        [
+          "0:0",
+          10.66
+        ],
+        [
+          "2:0",
+          9.4
+        ],
+        [
+          "2:1",
+          9.23
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 46.1,
+        "dr": 27.5,
+        "aw": 26.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.875,
+        "ci_half_pp": 9.4,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          48.3,
+          31.7,
+          20.0
+        ],
+        "glicko2": [
+          46.6,
+          27.2,
+          26.1
+        ],
+        "tabular": [
+          43.3,
+          19.5,
+          37.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "51",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "邓迪联",
+      "away": "凯尔特人",
+      "league": "苏超",
+      "lamH": 0.974,
+      "lamA": 0.761,
+      "probs": [
+        43.0,
+        29.6,
+        27.4
+      ],
+      "ou25": 28.8,
+      "btts": 35.5,
+      "topScores": [
+        [
+          "1:0",
+          17.94
+        ],
+        [
+          "0:0",
+          14.93
+        ],
+        [
+          "1:1",
+          12.06
+        ],
+        [
+          "0:1",
+          11.98
+        ],
+        [
+          "2:0",
+          8.98
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 72.6,
+        "dr": 18.7,
+        "aw": 8.7
+      },
+      "uncertainty": {
+        "epistemic_index": 0.843,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          36.8,
+          37.7,
+          25.4
+        ],
+        "glicko2": [
+          48.2,
+          27.0,
+          24.8
+        ],
+        "tabular": [
+          36.2,
+          26.4,
+          37.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -1.32,
+          0.0,
+          1.25,
+          -0.07
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "52",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "希伯尼安",
+      "away": "圣米伦",
+      "league": "苏超",
+      "lamH": 1.386,
+      "lamA": 1.742,
+      "probs": [
+        36.2,
+        27.4,
+        36.5
+      ],
+      "ou25": 62.3,
+      "btts": 66.3,
+      "topScores": [
+        [
+          "1:1",
+          11.77
+        ],
+        [
+          "2:1",
+          9.34
+        ],
+        [
+          "1:2",
+          7.83
+        ],
+        [
+          "2:2",
+          7.02
+        ],
+        [
+          "0:0",
+          5.67
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 16.0,
+        "dr": 20.2,
+        "aw": 63.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.85,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          28.4,
+          27.1,
+          44.6
+        ],
+        "glicko2": [
+          34.1,
+          28.0,
+          37.9
+        ],
+        "tabular": [
+          46.9,
+          29.9,
+          23.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          1.02,
+          0.28,
+          0.42,
+          0.31
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "53",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "基尔马诺克",
+      "away": "福尔柯克",
+      "league": "苏超",
+      "lamH": 0.975,
+      "lamA": 1.489,
+      "probs": [
+        31.9,
+        29.1,
+        38.9
+      ],
+      "ou25": 46.0,
+      "btts": 52.7,
+      "topScores": [
+        [
+          "1:1",
+          13.98
+        ],
+        [
+          "0:1",
+          9.24
+        ],
+        [
+          "0:0",
+          9.2
+        ],
+        [
+          "1:0",
+          8.72
+        ],
+        [
+          "2:1",
+          8.67
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 31.9,
+        "dr": 29.1,
+        "aw": 38.9
+      },
+      "uncertainty": {
+        "epistemic_index": 0.783,
+        "ci_half_pp": 8.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          22.1,
+          31.0,
+          46.9
+        ],
+        "glicko2": [
+          31.0,
+          27.9,
+          41.1
+        ],
+        "tabular": [
+          35.9,
+          37.7,
+          26.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          -0.98,
+          -0.28,
+          0.42,
+          -0.23
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "54",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "流浪者",
+      "away": "邓迪FC",
+      "league": "苏超",
+      "lamH": 2.559,
+      "lamA": 1.954,
+      "probs": [
+        43.8,
+        25.6,
+        30.6
+      ],
+      "ou25": 83.1,
+      "btts": 83.5,
+      "topScores": [
+        [
+          "2:2",
+          8.17
+        ],
+        [
+          "1:1",
+          7.19
+        ],
+        [
+          "2:1",
+          6.22
+        ],
+        [
+          "3:2",
+          5.51
+        ],
+        [
+          "1:2",
+          5.5
+        ]
+      ],
+      "rq": {
+        "line": -2.0,
+        "hw": 14.4,
+        "dr": 12.6,
+        "aw": 73.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.873,
+        "ci_half_pp": 9.4,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.3,
+          21.9,
+          27.9
+        ],
+        "glicko2": [
+          39.0,
+          28.0,
+          33.0
+        ],
+        "tabular": [
+          44.7,
+          25.4,
+          29.8
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "55",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "圣约翰斯通",
+      "away": "哈茨",
+      "league": "苏超",
+      "lamH": 0.846,
+      "lamA": 1.681,
+      "probs": [
+        31.3,
+        27.1,
+        41.7
+      ],
+      "ou25": 46.3,
+      "btts": 50.6,
+      "topScores": [
+        [
+          "1:1",
+          13.05
+        ],
+        [
+          "1:0",
+          9.95
+        ],
+        [
+          "0:0",
+          8.99
+        ],
+        [
+          "0:1",
+          8.7
+        ],
+        [
+          "2:1",
+          8.57
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 58.3,
+        "dr": 18.5,
+        "aw": 23.2
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          17.0,
+          27.4,
+          55.5
+        ],
+        "glicko2": [
+          29.3,
+          27.7,
+          43.0
+        ],
+        "tabular": [
+          35.7,
+          27.1,
+          37.1
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "56",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:35"
+    },
+    {
+      "home": "阿斯顿维拉",
+      "away": "利物浦",
+      "league": "英超",
+      "lamH": 2.703,
+      "lamA": 0.698,
+      "probs": [
+        43.8,
+        24.7,
+        31.5
+      ],
+      "ou25": 60.2,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:2",
+          11.76
+        ],
+        [
+          "1:1",
+          11.65
+        ],
+        [
+          "0:0",
+          6.82
+        ],
+        [
+          "0:1",
+          6.44
+        ],
+        [
+          "2:0",
+          6.33
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 43.8,
+        "dr": 24.7,
+        "aw": 31.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.912,
+        "ci_half_pp": 9.8,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          79.0,
+          15.3,
+          5.7
+        ],
+        "glicko2": [
+          57.9,
+          24.7,
+          17.3
+        ],
+        "tabular": [
+          42.8,
+          31.0,
+          26.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.35,
+          1.5,
+          1.5,
+          -0.71
+        ],
+        "away_style": [
+          0.15,
+          0.33,
+          -0.42,
+          -0.31
+        ],
+        "delta_h_pct": 7.6,
+        "delta_a_pct": -5.4
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-20%/守-18%)",
+        "away": "Intel+FPL(攻-21%/守-20%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.761,
+        "kl_divergence": 0.1921,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 2.33,
+        "market_probs": [
+          36.8,
+          23.7,
+          39.5
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三007",
+        "salesDate": "2026-12-30"
+      },
+      "code": "57",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:05"
+    },
+    {
+      "home": "伊普斯维奇",
+      "away": "切尔西",
+      "league": "英超",
+      "lamH": 0.834,
+      "lamA": 2.337,
+      "probs": [
+        24.3,
+        22.6,
+        53.1
+      ],
+      "ou25": 60.5,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:1",
+          10.51
+        ],
+        [
+          "0:2",
+          8.33
+        ],
+        [
+          "2:1",
+          7.86
+        ],
+        [
+          "1:2",
+          7.54
+        ],
+        [
+          "0:1",
+          6.6
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 46.9,
+        "dr": 17.6,
+        "aw": 35.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.836,
+        "ci_half_pp": 9.1,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          10.0,
+          20.3,
+          69.7
+        ],
+        "glicko2": [
+          23.8,
+          26.8,
+          49.4
+        ],
+        "tabular": [
+          23.5,
+          23.3,
+          53.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.32,
+          -1.5,
+          -1.5,
+          0.87
+        ],
+        "away_style": [
+          1.35,
+          0.42,
+          1.5,
+          -0.21
+        ],
+        "delta_h_pct": -0.3,
+        "delta_a_pct": 10.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-5%/守-6%)",
+        "away": "Intel+FPL(攻-19%/守-19%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.748,
+        "kl_divergence": 0.0053,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.03,
+        "market_probs": [
+          17.3,
+          20.5,
+          62.2
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "sharedForecast": {
+        "pool": "jingcai",
+        "code": "周三008",
+        "salesDate": "2026-12-30"
+      },
+      "code": "58",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:05"
+    },
+    {
+      "home": "埃斯托里尔",
+      "away": "艾华卡",
+      "league": "葡超",
+      "lamH": 1.941,
+      "lamA": 2.03,
+      "probs": [
+        38.5,
+        26.1,
+        35.4
+      ],
+      "ou25": 76.8,
+      "btts": 78.6,
+      "topScores": [
+        [
+          "1:1",
+          8.81
+        ],
+        [
+          "2:2",
+          8.71
+        ],
+        [
+          "2:1",
+          7.61
+        ],
+        [
+          "1:2",
+          6.62
+        ],
+        [
+          "3:2",
+          5.12
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 38.5,
+        "dr": 26.1,
+        "aw": 35.4
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          35.6,
+          24.1,
+          40.3
+        ],
+        "glicko2": [
+          34.9,
+          28.0,
+          37.0
+        ],
+        "tabular": [
+          42.1,
+          24.3,
+          33.6
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "59",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:05"
+    },
+    {
+      "home": "路西塔尼亚",
+      "away": "莱里亚",
+      "league": "葡甲",
+      "lamH": 1.62,
+      "lamA": 1.429,
+      "probs": [
+        41.7,
+        27.5,
+        30.8
+      ],
+      "ou25": 60.5,
+      "btts": 65.1,
+      "topScores": [
+        [
+          "1:1",
+          12.18
+        ],
+        [
+          "2:1",
+          9.38
+        ],
+        [
+          "1:2",
+          7.59
+        ],
+        [
+          "2:2",
+          7.09
+        ],
+        [
+          "1:0",
+          6.19
+        ]
+      ],
+      "rq": {
+        "line": 0.0,
+        "hw": 41.7,
+        "dr": 27.5,
+        "aw": 30.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.98,
+        "ci_half_pp": 10.3,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          39.6,
+          27.9,
+          32.4
+        ],
+        "glicko2": [
+          39.9,
+          27.9,
+          32.1
+        ],
+        "tabular": [
+          47.5,
+          30.0,
+          22.5
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": false,
+        "w_mkt": 0.0,
+        "signal": "纯模型推理（无盘口）"
+      },
+      "kelly": null,
+      "code": "60",
+      "pool": "beidan",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:05"
+    },
+    {
+      "home": "布里斯班狮吼",
+      "away": "珀斯光荣",
+      "league": "澳超",
+      "lamH": 1.218,
+      "lamA": 0.575,
+      "probs": [
+        51.0,
+        25.6,
+        23.4
+      ],
+      "ou25": 29.7,
+      "btts": 32.3,
+      "topScores": [
+        [
+          "1:0",
+          18.79
+        ],
+        [
+          "0:0",
+          13.55
+        ],
+        [
+          "0:1",
+          12.08
+        ],
+        [
+          "2:0",
+          12.0
+        ],
+        [
+          "1:1",
+          10.09
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 23.4,
+        "dr": 27.6,
+        "aw": 49.0
+      },
+      "uncertainty": {
+        "epistemic_index": 0.934,
+        "ci_half_pp": 9.9,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          50.4,
+          34.3,
+          15.3
+        ],
+        "glicko2": [
+          61.6,
+          23.6,
+          14.8
+        ],
+        "tabular": [
+          33.7,
+          34.4,
+          31.9
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "away_style": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "delta_h_pct": 0.0,
+        "delta_a_pct": 0.0
+      },
+      "availability": {
+        "applied": false,
+        "home": "",
+        "away": ""
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.681,
+        "kl_divergence": 0.0125,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          53.5,
+          23.9,
+          22.6
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三001",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-30 16:40"
+    },
+    {
+      "home": "曼彻斯特联",
+      "away": "桑德兰",
+      "league": "英超",
+      "lamH": 1.939,
+      "lamA": 0.99,
+      "probs": [
+        55.5,
+        23.6,
+        20.8
+      ],
+      "ou25": 58.0,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:1",
+          11.01
+        ],
+        [
+          "2:1",
+          9.67
+        ],
+        [
+          "1:0",
+          8.9
+        ],
+        [
+          "2:0",
+          8.59
+        ],
+        [
+          "1:2",
+          6.5
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 32.9,
+        "dr": 22.7,
+        "aw": 44.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.791,
+        "ci_half_pp": 8.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          57.3,
+          25.9,
+          16.8
+        ],
+        "glicko2": [
+          46.3,
+          27.3,
+          26.4
+        ],
+        "tabular": [
+          41.3,
+          36.5,
+          22.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.15,
+          0.33,
+          -1.5,
+          0.21
+        ],
+        "away_style": [
+          0.15,
+          -0.33,
+          -0.56,
+          0.02
+        ],
+        "delta_h_pct": 1.0,
+        "delta_a_pct": -4.7
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-13%/守-14%)",
+        "away": "Intel+FPL(攻-22%/守-19%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.719,
+        "kl_divergence": 0.0341,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 3.68,
+        "market_probs": [
+          62.6,
+          21.0,
+          16.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三002",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:30"
+    },
+    {
+      "home": "考文垂",
+      "away": "布伦特福德",
+      "league": "英超",
+      "lamH": 1.483,
+      "lamA": 1.514,
+      "probs": [
+        28.9,
+        24.8,
+        46.3
+      ],
+      "ou25": 60.2,
+      "btts": 63.8,
+      "topScores": [
+        [
+          "1:1",
+          11.33
+        ],
+        [
+          "1:2",
+          11.03
+        ],
+        [
+          "0:1",
+          7.19
+        ],
+        [
+          "0:2",
+          6.94
+        ],
+        [
+          "2:1",
+          6.76
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 53.7,
+        "dr": 24.0,
+        "aw": 22.3
+      },
+      "uncertainty": {
+        "epistemic_index": 0.844,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          35.2,
+          28.3,
+          36.4
+        ],
+        "glicko2": [
+          24.5,
+          26.9,
+          48.6
+        ],
+        "tabular": [
+          47.7,
+          30.2,
+          22.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.35,
+          -1.5,
+          1.5,
+          1.32
+        ],
+        "away_style": [
+          -0.32,
+          -0.28,
+          1.5,
+          1.11
+        ],
+        "delta_h_pct": 5.6,
+        "delta_a_pct": 4.1
+      },
+      "availability": {
+        "applied": true,
+        "home": "",
+        "away": "Intel+FPL(攻-19%/守-20%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "jc",
+        "w_mkt": 0.656,
+        "kl_divergence": 0.0563,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 0.0,
+        "market_probs": [
+          20.2,
+          22.4,
+          57.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三003",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:30"
+    },
+    {
+      "home": "水晶宫",
+      "away": "伯恩茅斯",
+      "league": "英超",
+      "lamH": 2.653,
+      "lamA": 0.764,
+      "probs": [
+        40.1,
+        26.2,
+        33.7
+      ],
+      "ou25": 60.9,
+      "btts": 60.3,
+      "topScores": [
+        [
+          "1:2",
+          12.53
+        ],
+        [
+          "1:1",
+          12.0
+        ],
+        [
+          "0:1",
+          7.17
+        ],
+        [
+          "0:0",
+          6.6
+        ],
+        [
+          "2:2",
+          5.95
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 66.3,
+        "dr": 25.1,
+        "aw": 8.6
+      },
+      "uncertainty": {
+        "epistemic_index": 0.85,
+        "ci_half_pp": 9.2,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          77.6,
+          15.7,
+          6.7
+        ],
+        "glicko2": [
+          69.0,
+          20.7,
+          10.2
+        ],
+        "tabular": [
+          49.3,
+          32.2,
+          18.4
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.15,
+          0.33,
+          -0.56,
+          -0.31
+        ],
+        "away_style": [
+          1.15,
+          -1.17,
+          -1.25,
+          0.45
+        ],
+        "delta_h_pct": 4.6,
+        "delta_a_pct": -3.6
+      },
+      "availability": {
+        "applied": true,
+        "home": "FPL(攻-14%/守-14%)",
+        "away": "Intel+FPL(攻-19%/守-18%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.733,
+        "kl_divergence": 0.4682,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 4.15,
+        "market_probs": [
+          26.9,
+          25.0,
+          48.0
+        ],
+        "signal": "市场来源分歧（国际盘与竞彩偏离 4.2pp）"
+      },
+      "kelly": {
+        "pick": "主胜",
+        "stake_pct": 0.6
+      },
+      "code": "周三004",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:30"
+    },
+    {
+      "home": "纽卡斯尔联",
+      "away": "诺丁汉森林",
+      "league": "英超",
+      "lamH": 2.789,
+      "lamA": 1.278,
+      "probs": [
+        47.2,
+        26.0,
+        26.8
+      ],
+      "ou25": 75.6,
+      "btts": 74.8,
+      "topScores": [
+        [
+          "1:1",
+          9.52
+        ],
+        [
+          "2:2",
+          8.42
+        ],
+        [
+          "1:2",
+          7.27
+        ],
+        [
+          "2:1",
+          6.0
+        ],
+        [
+          "3:1",
+          5.49
+        ]
+      ],
+      "rq": {
+        "line": -1.0,
+        "hw": 32.8,
+        "dr": 14.4,
+        "aw": 52.8
+      },
+      "uncertainty": {
+        "epistemic_index": 0.902,
+        "ci_half_pp": 9.7,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          68.1,
+          18.4,
+          13.5
+        ],
+        "glicko2": [
+          52.9,
+          26.0,
+          21.1
+        ],
+        "tabular": [
+          40.4,
+          29.3,
+          30.3
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          1.02,
+          1.39,
+          1.5,
+          -0.23
+        ],
+        "away_style": [
+          0.35,
+          -0.28,
+          -1.5,
+          -0.66
+        ],
+        "delta_h_pct": 10.5,
+        "delta_a_pct": -5.3
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-18%/守-18%)",
+        "away": "FPL(攻-5%/守-6%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.762,
+        "kl_divergence": 0.0292,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.81,
+        "market_probs": [
+          45.7,
+          26.6,
+          27.7
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三005",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:30"
+    },
+    {
+      "home": "富勒姆",
+      "away": "阿森纳",
+      "league": "英超",
+      "lamH": 0.721,
+      "lamA": 3.4,
+      "probs": [
+        21.7,
+        21.9,
+        56.3
+      ],
+      "ou25": 70.8,
+      "btts": 61.0,
+      "topScores": [
+        [
+          "1:1",
+          9.74
+        ],
+        [
+          "2:1",
+          7.57
+        ],
+        [
+          "0:3",
+          6.38
+        ],
+        [
+          "0:2",
+          5.97
+        ],
+        [
+          "2:2",
+          5.82
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 43.7,
+        "dr": 10.9,
+        "aw": 45.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.871,
+        "ci_half_pp": 9.4,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          3.5,
+          10.4,
+          86.0
+        ],
+        "glicko2": [
+          21.1,
+          26.1,
+          52.8
+        ],
+        "tabular": [
+          25.9,
+          25.9,
+          48.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.35,
+          -1.5,
+          0.0,
+          -0.23
+        ],
+        "away_style": [
+          1.5,
+          0.42,
+          -0.56,
+          0.28
+        ],
+        "delta_h_pct": -6.9,
+        "delta_a_pct": 0.2
+      },
+      "availability": {
+        "applied": true,
+        "home": "FPL(攻-6%/守-11%)",
+        "away": "Intel+FPL(攻-3%/守-2%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.748,
+        "kl_divergence": 0.0019,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 2.58,
+        "market_probs": [
+          13.1,
+          20.5,
+          66.4
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三006",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 03:30"
+    },
+    {
+      "home": "阿斯顿维拉",
+      "away": "利物浦",
+      "league": "英超",
+      "lamH": 2.703,
+      "lamA": 0.698,
+      "probs": [
+        43.8,
+        24.7,
+        31.5
+      ],
+      "ou25": 60.2,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:2",
+          11.76
+        ],
+        [
+          "1:1",
+          11.65
+        ],
+        [
+          "0:0",
+          6.82
+        ],
+        [
+          "0:1",
+          6.44
+        ],
+        [
+          "2:0",
+          6.33
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 68.5,
+        "dr": 22.4,
+        "aw": 9.1
+      },
+      "uncertainty": {
+        "epistemic_index": 0.912,
+        "ci_half_pp": 9.8,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          79.0,
+          15.3,
+          5.7
+        ],
+        "glicko2": [
+          57.9,
+          24.7,
+          17.3
+        ],
+        "tabular": [
+          42.8,
+          31.0,
+          26.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          0.35,
+          1.5,
+          1.5,
+          -0.71
+        ],
+        "away_style": [
+          0.15,
+          0.33,
+          -0.42,
+          -0.31
+        ],
+        "delta_h_pct": 7.6,
+        "delta_a_pct": -5.4
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-20%/守-18%)",
+        "away": "Intel+FPL(攻-21%/守-20%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.761,
+        "kl_divergence": 0.1921,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 2.33,
+        "market_probs": [
+          36.8,
+          23.7,
+          39.5
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三007",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:15"
+    },
+    {
+      "home": "伊普斯维奇",
+      "away": "切尔西",
+      "league": "英超",
+      "lamH": 0.834,
+      "lamA": 2.337,
+      "probs": [
+        24.3,
+        22.6,
+        53.1
+      ],
+      "ou25": 60.5,
+      "btts": 57.6,
+      "topScores": [
+        [
+          "1:1",
+          10.51
+        ],
+        [
+          "0:2",
+          8.33
+        ],
+        [
+          "2:1",
+          7.86
+        ],
+        [
+          "1:2",
+          7.54
+        ],
+        [
+          "0:1",
+          6.6
+        ]
+      ],
+      "rq": {
+        "line": 1.0,
+        "hw": 46.9,
+        "dr": 17.6,
+        "aw": 35.5
+      },
+      "uncertainty": {
+        "epistemic_index": 0.836,
+        "ci_half_pp": 9.1,
+        "confidence_label": "高不确定/谨慎"
+      },
+      "submodels": {
+        "dc_hawkes": [
+          10.0,
+          20.3,
+          69.7
+        ],
+        "glicko2": [
+          23.8,
+          26.8,
+          49.4
+        ],
+        "tabular": [
+          23.5,
+          23.3,
+          53.2
+        ],
+        "tabular_backend": "lightgbm"
+      },
+      "tactics": {
+        "home_style": [
+          -0.32,
+          -1.5,
+          -1.5,
+          0.87
+        ],
+        "away_style": [
+          1.35,
+          0.42,
+          1.5,
+          -0.21
+        ],
+        "delta_h_pct": -0.3,
+        "delta_a_pct": 10.5
+      },
+      "availability": {
+        "applied": true,
+        "home": "Intel+FPL(攻-5%/守-6%)",
+        "away": "Intel+FPL(攻-19%/守-19%)"
+      },
+      "market_gate": {
+        "used_market": true,
+        "market_source": "intl+jc",
+        "w_mkt": 0.748,
+        "kl_divergence": 0.0053,
+        "max_steam_pp": 0.0,
+        "soft_skew_pp": 1.03,
+        "market_probs": [
+          17.3,
+          20.5,
+          62.2
+        ],
+        "signal": "模型与市场共识吻合"
+      },
+      "kelly": null,
+      "code": "周三008",
+      "pool": "jingcai",
+      "salesDate": "2026-12-30",
+      "kickoff": "12-31 04:15"
     }
   ]
 }
