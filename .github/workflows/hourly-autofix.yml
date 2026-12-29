@@ -71,4 +71,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue create --title "🚨 每小时全站自检存在未自愈异常" --body-file autofix_report.md
+          title="🚨 每小时全站自检存在未自愈异常"
+          numbers=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | .[]")
+          existing=$(printf '%s\n' "$numbers" | head -n 1)
+          for n in $(printf '%s\n' "$numbers" | tail -n +2); do
+            gh issue comment "$n" --body "与 #$existing 为同一告警的重复 issue，自动关闭，后续更新见 #$existing。"
+            gh issue close "$n"
+            echo "Closed duplicate issue #$n"
+          done
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file autofix_report.md
+            echo "Updated existing issue #$existing"
+          else
+            gh issue create --title "$title" --body-file autofix_report.md
+            echo "Created new alert issue"
+          fi
+
+      - name: Close alert issue when self-repair recovered
+        if: steps.autofix.outputs.exit_code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="🚨 每小时全站自检存在未自愈异常"
+          numbers=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | .[]")
+          if [ -n "$numbers" ]; then
+            for n in $numbers; do
+              gh issue comment "$n" --body "✅ 每小时全站自检已恢复正常，自动关闭本提醒。"
+              gh issue close "$n"
+              echo "Closed issue #$n"
+            done
+          else
+            echo "Recovered, no open alert issue."
+          fi
