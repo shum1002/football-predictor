@@ -74,4 +74,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue create --title "🚨 每日 00:01 赛程覆盖率低于 90%" --body-file coverage_report.md
+          title="🚨 每日 00:01 赛程覆盖率低于 90%"
+          numbers=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | .[]")
+          existing=$(printf '%s\n' "$numbers" | head -n 1)
+          for n in $(printf '%s\n' "$numbers" | tail -n +2); do
+            gh issue comment "$n" --body "与 #$existing 为同一告警的重复 issue，自动关闭，后续更新见 #$existing。"
+            gh issue close "$n"
+            echo "Closed duplicate issue #$n"
+          done
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file coverage_report.md
+            echo "Updated existing issue #$existing"
+          else
+            gh issue create --title "$title" --body-file coverage_report.md
+            echo "Created new alert issue"
+          fi
+
+      - name: Close alert issue when coverage recovered
+        if: steps.cov.outputs.exit_code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="🚨 每日 00:01 赛程覆盖率低于 90%"
+          numbers=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$title\") | .number] | .[]")
+          if [ -n "$numbers" ]; then
+            for n in $numbers; do
+              gh issue comment "$n" --body "✅ 赛程覆盖率已恢复到 90% 以上，自动关闭本提醒。"
+              gh issue close "$n"
+              echo "Closed issue #$n"
+            done
+          else
+            echo "Recovered, no open alert issue."
+          fi
