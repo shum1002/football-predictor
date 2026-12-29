@@ -1,0 +1,12 @@
+# Cloudflare Pages 本地开发环境变量模板
+# 复制为 functions/.dev.vars 后填真实值；.dev.vars 已被 .gitignore 忽略，不会提交。
+# 生成方式：node scripts/gen_vapid.mjs --write
+
+# Web Push 应用服务器公钥（base64url，65 字节，可公开）
+VAPID_PUBLIC_KEY=
+# Web Push 应用服务器私钥 JWK（整段 JSON，机密，切勿提交）
+VAPID_PRIVATE_JWK=
+# 联系方式（邮箱或网址）
+VAPID_SUBJECT=mailto:you@example.com
+# 保护 /api/push/tick 的随机字符串（node scripts/gen_vapid.mjs 会一并生成）
+CRON_SECRET=change-me-to-a-long-random-string

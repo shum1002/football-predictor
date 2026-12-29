@@ -135,8 +135,10 @@ function espnXgCardHtml(j, h, a) {
 /* 适配层：按优先级取标准化射门数据；全部失败返回 null（调用方不渲染卡片） */
 async function shotLoadData(eventId, slug, ctx) {
   const candidates = [];
-  // ① 仅当显式配置了射门代理 window.FP_API_BASE 时才请求，避免默认产生 404
-  const apiBase = (typeof window !== 'undefined' && window.FP_API_BASE) ? String(window.FP_API_BASE).replace(/\/$/, '') : '';
+  // ① 仅当显式配置了射门代理（window.FP_API_BASE 或 localStorage.fp3_api_base）时才请求，避免默认产生 404
+  let lsBase = '';
+  try { lsBase = localStorage.getItem('fp3_api_base') || ''; } catch (e) {}
+  const apiBase = String((typeof window !== 'undefined' && window.FP_API_BASE) || lsBase || '').replace(/\/$/, '');
   if (apiBase) {
     candidates.push(apiBase + '/api/football/shots?event=' + encodeURIComponent(eventId) + '&slug=' + encodeURIComponent(slug || '') +
       '&home=' + encodeURIComponent((ctx && ctx.homeName) || '') + '&away=' + encodeURIComponent((ctx && ctx.awayName) || '') +
