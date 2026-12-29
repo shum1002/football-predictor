@@ -1,7 +1,7 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2026-12-29T12:01:55.087962+08:00",
-  "elapsed_sec": 1.26,
+  "evaluated_at": "2026-12-29T20:25:16.074444+08:00",
+  "elapsed_sec": 0.89,
   "alias_pairs_loaded": 2576,
   "tabular_backend": "lightgbm",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
