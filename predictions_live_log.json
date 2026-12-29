@@ -24870,8 +24870,50 @@
    "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
    "ts": 1798505642641,
    "scored": false
+  },
+  {
+   "kickoffISO": "2026-12-31T16:00:00+08:00",
+   "date": "2026-12-31",
+   "league": "澳超",
+   "leagueSlug": "aus.1",
+   "home": "Central Coast Mariners FC",
+   "away": "Melbourne City FC",
+   "homeEn": "Central Coast Mariners FC",
+   "awayEn": "Melbourne City FC",
+   "espnHomeId": 5325,
+   "espnAwayId": 11143,
+   "espnEventId": 401892110,
+   "pH": 39.3,
+   "pD": 28.4,
+   "pA": 32.4,
+   "pick": "H",
+   "tier": "胶着/谨慎",
+   "rawProbs": [
+    39.9,
+    28.1,
+    32.1
+   ],
+   "rq": 0,
+   "rqModel": true,
+   "rqPH": 39.3,
+   "rqPD": 28.4,
+   "rqPA": 32.4,
+   "rqPick": "H",
+   "ou25": 41.1,
+   "btts": 41.8,
+   "topScores": [
+    "0:0",
+    "1:0",
+    "1:1"
+   ],
+   "lamH": 0.91,
+   "lamA": 0.74,
+   "modelVer": "20261229-215",
+   "note": "系统自动预测（scripts/gen_live_predictions.py，ESPN 近10场，取样排除本场）；伤停调整 0；未含本机学习修正",
+   "ts": 1798531224586,
+   "scored": false
   }
  ],
- "generatedAt": "2026-12-29 08:54",
- "modelVer": "20261228-214"
+ "generatedAt": "2026-12-29 16:00",
+ "modelVer": "20261229-215"
 }
