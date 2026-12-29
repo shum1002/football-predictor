@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-29 00:06",
+  "updatedAt": "2026-12-29 08:54",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -411,10 +411,10 @@
       "lastUpdate": "2026-12-27"
     },
     "FC Porto": {
-      "attBias": 1.1211,
+      "attBias": 1.1331,
       "defBias": 1.18,
-      "n": 3,
-      "lastUpdate": "2026-12-22"
+      "n": 4,
+      "lastUpdate": "2026-12-29"
     },
     "PSV埃因霍温": {
       "attBias": 0.9422,
@@ -1143,10 +1143,10 @@
       "lastUpdate": "2026-12-23"
     },
     "Arouca": {
-      "attBias": 1.0713,
-      "defBias": 1.0691,
-      "n": 2,
-      "lastUpdate": "2026-12-20"
+      "attBias": 0.999,
+      "defBias": 1.0373,
+      "n": 3,
+      "lastUpdate": "2026-12-29"
     },
     "Auckland FC": {
       "attBias": 1.0273,
@@ -1533,10 +1533,10 @@
       "lastUpdate": "2026-12-20"
     },
     "吉维森特": {
-      "attBias": 0.9,
-      "defBias": 1.18,
-      "n": 1,
-      "lastUpdate": "2026-12-13"
+      "attBias": 0.8847,
+      "defBias": 1.0902,
+      "n": 2,
+      "lastUpdate": "2026-12-29"
     },
     "里斯本竞技": {
       "attBias": 1.1463,
@@ -2139,10 +2139,10 @@
       "lastUpdate": "2026-12-20"
     },
     "Maritimo": {
-      "attBias": 0.9758,
-      "defBias": 0.9665,
-      "n": 2,
-      "lastUpdate": "2026-12-21"
+      "attBias": 0.8782,
+      "defBias": 0.9954,
+      "n": 3,
+      "lastUpdate": "2026-12-29"
     },
     "里奥阿维": {
       "attBias": 1.18,
@@ -2290,9 +2290,9 @@
     },
     "吉尔维森特": {
       "attBias": 0.85,
-      "defBias": 0.9963,
-      "n": 3,
-      "lastUpdate": "2026-12-25"
+      "defBias": 0.9291,
+      "n": 4,
+      "lastUpdate": "2026-12-29"
     },
     "葡萄牙体育": {
       "attBias": 1.18,
@@ -2939,8 +2939,8 @@
     "波尔图": {
       "attBias": 1.18,
       "defBias": 1.18,
-      "n": 9,
-      "lastUpdate": "2026-12-25"
+      "n": 10,
+      "lastUpdate": "2026-12-29"
     },
     "阿马多拉之星": {
       "attBias": 0.85,
@@ -2955,10 +2955,10 @@
       "lastUpdate": "2026-12-20"
     },
     "葡萄牙国民": {
-      "attBias": 0.9781,
-      "defBias": 0.9,
-      "n": 1,
-      "lastUpdate": "2026-12-14"
+      "attBias": 1.0263,
+      "defBias": 0.9022,
+      "n": 2,
+      "lastUpdate": "2026-12-29"
     },
     "拜仁慕尼黑": {
       "attBias": 0.85,
@@ -2997,10 +2997,10 @@
       "lastUpdate": "2026-12-20"
     },
     "C.D. Nacional": {
-      "attBias": 1.0299,
-      "defBias": 0.85,
-      "n": 2,
-      "lastUpdate": "2026-12-21"
+      "attBias": 1.0784,
+      "defBias": 0.8591,
+      "n": 3,
+      "lastUpdate": "2026-12-29"
     },
     "摩雷伦斯": {
       "attBias": 0.9279,
@@ -3268,9 +3268,9 @@
     },
     "布拉加": {
       "attBias": 1.18,
-      "defBias": 1.18,
-      "n": 6,
-      "lastUpdate": "2026-12-25"
+      "defBias": 0.9558,
+      "n": 8,
+      "lastUpdate": "2026-12-29"
     },
     "蒙扎": {
       "attBias": 1.18,
@@ -3346,9 +3346,9 @@
     },
     "Braga": {
       "attBias": 1.18,
-      "defBias": 1.1672,
-      "n": 2,
-      "lastUpdate": "2026-12-23"
+      "defBias": 1.0505,
+      "n": 3,
+      "lastUpdate": "2026-12-29"
     },
     "亚特兰大": {
       "attBias": 1.1571,
@@ -3772,9 +3772,9 @@
     },
     "马里迪莫": {
       "attBias": 0.85,
-      "defBias": 1.033,
-      "n": 2,
-      "lastUpdate": "2026-12-25"
+      "defBias": 1.0974,
+      "n": 4,
+      "lastUpdate": "2026-12-29"
     },
     "阿维河": {
       "attBias": 1.18,
@@ -4189,6 +4189,12 @@
       "defBias": 0.9714,
       "n": 1,
       "lastUpdate": "2026-12-28"
+    },
+    "阿罗卡": {
+      "attBias": 0.9239,
+      "defBias": 0.983,
+      "n": 1,
+      "lastUpdate": "2026-12-29"
     }
   },
   "scoredKeys": [
@@ -4695,6 +4701,7 @@
     "pl:2026-12-25|BD75",
     "pl:2026-12-25|BD78",
     "pl:2026-12-25|BD8",
+    "pl:2026-12-25|BD81",
     "pl:2026-12-25|BD9",
     "pl:2026-12-26|BD12",
     "pl:2026-12-26|BD13",
@@ -4720,6 +4727,9 @@
     "pl:2026-12-27|周日004",
     "pl:2026-12-27|周日005",
     "pl:2026-12-27|周日006",
+    "pl:2026-12-28|周一002",
+    "pl:2026-12-28|周一003",
+    "pl:2026-12-28|周一004",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5260,14 +5270,17 @@
     "pll:2026-12-28T02:15:00+08:00|KV Mechelen|Zulte-Waregem",
     "pll:2026-12-28T02:30:00+08:00|Sampdoria|维罗纳",
     "pll:2026-12-28T03:00:00+08:00|水晶宫|阿森纳",
-    "pll:2026-12-28T16:00:00+08:00|Sydney FC|麦克阿瑟FC"
+    "pll:2026-12-28T16:00:00+08:00|Sydney FC|麦克阿瑟FC",
+    "pll:2026-12-29T02:00:00+08:00|Maritimo|Braga",
+    "pll:2026-12-29T02:45:00+08:00|吉尔维森特|Arouca",
+    "pll:2026-12-29T04:45:00+08:00|FC Porto|C.D. Nacional"
   ],
   "stats": {
-    "totalScored": 1043,
-    "wdlHits": 499,
-    "wdlHitRate": 47.84,
-    "avgBrier": 0.6565,
-    "teamsLearned": 697
+    "totalScored": 1050,
+    "wdlHits": 504,
+    "wdlHitRate": 48.0,
+    "avgBrier": 0.6558,
+    "teamsLearned": 698
   },
   "publicModelsRef": [
     "Hicruben/world-cup-2026-prediction-model",
