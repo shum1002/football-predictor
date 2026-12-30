@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 19:43",
+  "updatedAt": "2026-12-31 03:20",
   "repositories": [
     {
       "repo": "Hicruben/world-cup-2026-prediction-model",
@@ -19,7 +19,7 @@
     },
     {
       "repo": "berndAllmendinger/quantitative-sports-betting",
-      "stars": 3,
+      "stars": 4,
       "language": "Jupyter Notebook",
       "updated": "2026-08-25",
       "url": "https://github.com/berndAllmendinger/quantitative-sports-betting",
@@ -42,6 +42,14 @@
       "summary": "Quantitative score-prediction engine for football pools — Dixon-Coles modelling, Shin de-vigging, Monte-Carlo contest optimisation. Pure std"
     },
     {
+      "repo": "wuyuetian22/football-predict",
+      "stars": 2,
+      "language": "Python",
+      "updated": "2026-11-29",
+      "url": "https://github.com/wuyuetian22/football-predict",
+      "summary": "Football prediction using a joint Poisson–Dixon–Coles model with team attack and defense strengths, home advantage, low-score correction, an"
+    },
+    {
       "repo": "Xindaan/poisson-dor",
       "stars": 1,
       "language": "Python",
@@ -56,14 +64,6 @@
       "updated": "2026-12-29",
       "url": "https://github.com/alex-man123/Football-analytics-platform",
       "summary": "Modular football analytics & match prediction platform (Poisson, Elo, Dixon-Coles) with chronological bac"
-    },
-    {
-      "repo": "dennis20413/football-prediction-engine",
-      "stars": 1,
-      "language": "Python",
-      "updated": "2026-10-28",
-      "url": "https://github.com/dennis20413/football-prediction-engine",
-      "summary": "Backtested football match & tournament predictor — weighted Poisson + Dixon-Coles model with Monte Carlo title odds, plus StatsBomb event-da"
     },
     {
       "repo": "samy-maker213/worldcup-2026-predictor",
@@ -93,7 +93,7 @@
       "repo": "jabolos10/European_Football_Match_and_BTTS_Predictions",
       "stars": 0,
       "language": "Jupyter Notebook",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "url": "https://github.com/jabolos10/European_Football_Match_and_BTTS_Predictions",
       "summary": "Predicting Champions League, Premier League and La Liga matches: win/draw/loss and both-teams-to-score probabilities. Elo + form features, c"
     }
