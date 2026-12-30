@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-30 11:24",
+  "updatedAt": "2026-12-30 19:43",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -129,10 +129,10 @@
       "lastUpdate": "2026-12-29"
     },
     "珀斯光荣": {
-      "attBias": 0.85,
+      "attBias": 1.18,
       "defBias": 1.18,
-      "n": 1,
-      "lastUpdate": "2026-12-12"
+      "n": 3,
+      "lastUpdate": "2026-12-30"
     },
     "墨尔本城": {
       "attBias": 1.0388,
@@ -789,10 +789,10 @@
       "lastUpdate": "2026-12-12"
     },
     "Perth Glory FC": {
-      "attBias": 1.0483,
-      "defBias": 1.1669,
-      "n": 2,
-      "lastUpdate": "2026-12-19"
+      "attBias": 1.18,
+      "defBias": 1.18,
+      "n": 3,
+      "lastUpdate": "2026-12-30"
     },
     "Melbourne City FC": {
       "attBias": 0.9205,
@@ -1191,10 +1191,10 @@
       "lastUpdate": "2026-12-28"
     },
     "Brisbane Roar FC": {
-      "attBias": 0.85,
+      "attBias": 0.9492,
       "defBias": 1.18,
-      "n": 3,
-      "lastUpdate": "2026-12-19"
+      "n": 4,
+      "lastUpdate": "2026-12-30"
     },
     "大阪钢巴": {
       "attBias": 1.18,
@@ -1467,10 +1467,10 @@
       "lastUpdate": "2026-12-28"
     },
     "布里斯班狮吼": {
-      "attBias": 0.85,
+      "attBias": 0.9822,
       "defBias": 1.18,
-      "n": 4,
-      "lastUpdate": "2026-12-25"
+      "n": 6,
+      "lastUpdate": "2026-12-30"
     },
     "墨尔本胜利": {
       "attBias": 1.18,
@@ -4763,6 +4763,7 @@
     "pl:2026-12-29|BD39",
     "pl:2026-12-29|BD40",
     "pl:2026-12-29|BD42",
+    "pl:2026-12-29|BD43",
     "pl:2026-12-29|BD5",
     "pl:2026-12-29|BD6",
     "pl:2026-12-29|BD7",
@@ -4781,6 +4782,7 @@
     "pl:2026-12-29|周二014",
     "pl:2026-12-29|周二015",
     "pl:2026-12-29|周二016",
+    "pl:2026-12-30|周三001",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5354,13 +5356,14 @@
     "pll:2026-12-30T04:00:00+08:00|伯明翰|卡迪夫城",
     "pll:2026-12-30T04:15:00+08:00|南安普顿|西汉姆联",
     "pll:2026-12-30T04:15:00+08:00|埃弗顿|曼城",
-    "pll:2026-12-30T04:45:00+08:00|本菲卡|葡萄牙体育"
+    "pll:2026-12-30T04:45:00+08:00|本菲卡|葡萄牙体育",
+    "pll:2026-12-30T16:40:00+08:00|Brisbane Roar FC|Perth Glory FC"
   ],
   "stats": {
-    "totalScored": 1113,
+    "totalScored": 1116,
     "wdlHits": 533,
-    "wdlHitRate": 47.89,
-    "avgBrier": 0.6557,
+    "wdlHitRate": 47.76,
+    "avgBrier": 0.6558,
     "teamsLearned": 701
   },
   "publicModelsRef": [
