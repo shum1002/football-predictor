@@ -1,8 +1,8 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2026-12-31T11:03:39.465457+08:00",
-  "elapsed_sec": 1.84,
-  "alias_pairs_loaded": 2665,
+  "evaluated_at": "2026-12-31T18:41:38.838351+08:00",
+  "elapsed_sec": 1.52,
+  "alias_pairs_loaded": 2697,
   "tabular_backend": "lightgbm",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
   "arena": {
@@ -62,8 +62,8 @@
       "n": 245,
       "hit_rate_pct": 37.55,
       "rps": 0.2362,
-      "brier": 0.6799,
-      "logloss": 1.1231,
+      "brier": 0.68,
+      "logloss": 1.1232,
       "ece_pct": 8.53,
       "hi60_n": 17,
       "hi60_hit_pct": 47.1,
@@ -161,7 +161,7 @@
       "rps": 0.2279,
       "brier": 0.6622,
       "logloss": 1.093,
-      "ece_pct": 2.64,
+      "ece_pct": 2.63,
       "hi60_n": 1,
       "hi60_hit_pct": 0.0,
       "pred_dist_pct": [
@@ -182,7 +182,7 @@
           "n": 176,
           "mean_pred": 42.8,
           "actual_hit": 40.9,
-          "gap_pp": -1.9
+          "gap_pp": -1.8
         },
         {
           "range": "[0.50,0.60)",
