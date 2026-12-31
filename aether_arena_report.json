@@ -1,32 +1,32 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2026-12-31T18:41:38.838351+08:00",
-  "elapsed_sec": 1.52,
-  "alias_pairs_loaded": 2697,
+  "evaluated_at": "2027-01-01T02:15:10.719785+08:00",
+  "elapsed_sec": 2.0,
+  "alias_pairs_loaded": 2788,
   "tabular_backend": "lightgbm",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
   "arena": {
     "1_legacy_current": {
-      "n": 245,
-      "hit_rate_pct": 45.31,
-      "rps": 0.2409,
-      "brier": 0.6922,
-      "logloss": 1.1628,
-      "ece_pct": 10.25,
+      "n": 246,
+      "hit_rate_pct": 45.12,
+      "rps": 0.2411,
+      "brier": 0.6919,
+      "logloss": 1.1623,
+      "ece_pct": 10.05,
       "hi60_n": 66,
       "hi60_hit_pct": 42.4,
       "pred_dist_pct": [
-        73.1,
+        73.2,
         1.2,
-        25.7
+        25.6
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 31,
+          "n": 32,
           "mean_pred": 38.3,
-          "actual_hit": 45.2,
-          "gap_pp": 6.8
+          "actual_hit": 43.8,
+          "gap_pp": 5.4
         },
         {
           "range": "[0.40,0.50)",
@@ -59,18 +59,18 @@
       ]
     },
     "2_aether_dc_mle": {
-      "n": 245,
-      "hit_rate_pct": 37.55,
-      "rps": 0.2362,
-      "brier": 0.68,
-      "logloss": 1.1232,
-      "ece_pct": 8.53,
-      "hi60_n": 17,
-      "hi60_hit_pct": 47.1,
+      "n": 246,
+      "hit_rate_pct": 37.8,
+      "rps": 0.2354,
+      "brier": 0.6775,
+      "logloss": 1.1197,
+      "ece_pct": 8.4,
+      "hi60_n": 18,
+      "hi60_hit_pct": 50.0,
       "pred_dist_pct": [
-        71.4,
+        71.1,
         2.0,
-        26.5
+        26.8
       ],
       "calibration_bins": [
         {
@@ -103,26 +103,26 @@
         },
         {
           "range": "[0.70,1.00)",
-          "n": 7,
-          "mean_pred": 77.5,
-          "actual_hit": 42.9,
-          "gap_pp": -34.6
+          "n": 8,
+          "mean_pred": 77.3,
+          "actual_hit": 50.0,
+          "gap_pp": -27.3
         }
       ]
     },
     "3_aether_glicko2": {
-      "n": 245,
-      "hit_rate_pct": 39.59,
-      "rps": 0.2305,
-      "brier": 0.6667,
-      "logloss": 1.1006,
-      "ece_pct": 3.38,
+      "n": 246,
+      "hit_rate_pct": 39.84,
+      "rps": 0.2302,
+      "brier": 0.6655,
+      "logloss": 1.0989,
+      "ece_pct": 3.57,
       "hi60_n": 5,
       "hi60_hit_pct": 0.0,
       "pred_dist_pct": [
-        79.2,
+        78.9,
         0.0,
-        20.8
+        21.1
       ],
       "calibration_bins": [
         {
@@ -141,10 +141,10 @@
         },
         {
           "range": "[0.50,0.60)",
-          "n": 20,
-          "mean_pred": 54.1,
-          "actual_hit": 55.0,
-          "gap_pp": 0.9
+          "n": 21,
+          "mean_pred": 53.9,
+          "actual_hit": 57.1,
+          "gap_pp": 3.3
         },
         {
           "range": "[0.60,0.70)",
@@ -156,18 +156,18 @@
       ]
     },
     "4_aether_foot_full": {
-      "n": 245,
-      "hit_rate_pct": 40.41,
-      "rps": 0.2279,
-      "brier": 0.6622,
-      "logloss": 1.093,
-      "ece_pct": 2.63,
+      "n": 246,
+      "hit_rate_pct": 40.65,
+      "rps": 0.2275,
+      "brier": 0.6609,
+      "logloss": 1.0912,
+      "ece_pct": 2.43,
       "hi60_n": 1,
       "hi60_hit_pct": 0.0,
       "pred_dist_pct": [
-        80.4,
+        80.1,
         0.0,
-        19.6
+        19.9
       ],
       "calibration_bins": [
         {
@@ -182,14 +182,14 @@
           "n": 176,
           "mean_pred": 42.8,
           "actual_hit": 40.9,
-          "gap_pp": -1.8
+          "gap_pp": -1.9
         },
         {
           "range": "[0.50,0.60)",
-          "n": 23,
-          "mean_pred": 53.6,
-          "actual_hit": 47.8,
-          "gap_pp": -5.7
+          "n": 24,
+          "mean_pred": 53.5,
+          "actual_hit": 50.0,
+          "gap_pp": -3.5
         },
         {
           "range": "[0.60,0.70)",
@@ -203,10 +203,10 @@
   },
   "meta_weight_optimization": {
     "updated": false,
-    "samples": 245,
+    "samples": 246,
     "reason": "完整三模型的拟合或独立验收场次不足 100；保留原权重",
     "train_n": 0,
-    "validation_n": 99,
-    "validation_start": "2026-12-21"
+    "validation_n": 100,
+    "validation_start": "2026-12-22"
   }
 }
