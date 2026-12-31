@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2026-12-31 15:50",
+  "updatedAt": "2027-01-01 00:13",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -135,10 +135,10 @@
       "lastUpdate": "2026-12-30"
     },
     "墨尔本城": {
-      "attBias": 1.0388,
-      "defBias": 0.85,
-      "n": 6,
-      "lastUpdate": "2026-12-28"
+      "attBias": 1.18,
+      "defBias": 1.18,
+      "n": 8,
+      "lastUpdate": "2027-01-01"
     },
     "马格德堡": {
       "attBias": 1.18,
@@ -795,10 +795,10 @@
       "lastUpdate": "2026-12-30"
     },
     "Melbourne City FC": {
-      "attBias": 0.9205,
-      "defBias": 0.85,
-      "n": 3,
-      "lastUpdate": "2026-12-28"
+      "attBias": 1.18,
+      "defBias": 1.1554,
+      "n": 4,
+      "lastUpdate": "2027-01-01"
     },
     "Al Qadsiah": {
       "attBias": 1.1089,
@@ -1185,10 +1185,10 @@
       "lastUpdate": "2026-12-12"
     },
     "Central Coast Mariners FC": {
-      "attBias": 1.062,
-      "defBias": 1.1,
-      "n": 3,
-      "lastUpdate": "2026-12-28"
+      "attBias": 1.18,
+      "defBias": 1.18,
+      "n": 4,
+      "lastUpdate": "2027-01-01"
     },
     "Brisbane Roar FC": {
       "attBias": 0.9492,
@@ -1461,10 +1461,10 @@
       "lastUpdate": "2026-12-30"
     },
     "中央海岸水手": {
-      "attBias": 0.9558,
+      "attBias": 1.18,
       "defBias": 1.18,
-      "n": 8,
-      "lastUpdate": "2026-12-28"
+      "n": 10,
+      "lastUpdate": "2027-01-01"
     },
     "布里斯班狮吼": {
       "attBias": 0.9822,
@@ -1779,10 +1779,10 @@
       "lastUpdate": "2026-12-13"
     },
     "Al Ettifaq": {
-      "attBias": 1.1179,
-      "defBias": 0.9371,
-      "n": 3,
-      "lastUpdate": "2026-12-16"
+      "attBias": 1.1361,
+      "defBias": 0.9563,
+      "n": 4,
+      "lastUpdate": "2027-01-01"
     },
     "Al Hazem": {
       "attBias": 1.0483,
@@ -3387,10 +3387,10 @@
       "lastUpdate": "2026-12-17"
     },
     "费哈": {
-      "attBias": 0.9182,
+      "attBias": 0.937,
       "defBias": 1.18,
-      "n": 1,
-      "lastUpdate": "2026-12-17"
+      "n": 2,
+      "lastUpdate": "2027-01-01"
     },
     "利雅得新月": {
       "attBias": 0.9373,
@@ -4800,6 +4800,7 @@
     "pl:2026-12-30|周三007",
     "pl:2026-12-30|周三008",
     "pl:2026-12-30|周三009",
+    "pl:2026-12-31|BD1",
     "pl:2026-12-31|BD46",
     "pl:2026-12-31|BD47",
     "pl:2026-12-31|BD48",
@@ -4810,6 +4811,7 @@
     "pl:2026-12-31|BD54",
     "pl:2026-12-31|BD57",
     "pl:2026-12-31|BD58",
+    "pl:2026-12-31|周四001",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5398,13 +5400,15 @@
     "pll:2026-12-31T03:45:00+08:00|阿伯丁|马瑟韦尔",
     "pll:2026-12-31T04:15:00+08:00|Estoril|阿尔维卡",
     "pll:2026-12-31T04:15:00+08:00|伊普斯维奇|切尔西",
-    "pll:2026-12-31T04:15:00+08:00|阿斯顿维拉|利物浦"
+    "pll:2026-12-31T04:15:00+08:00|阿斯顿维拉|利物浦",
+    "pll:2026-12-31T16:00:00+08:00|Central Coast Mariners FC|Melbourne City FC",
+    "pll:2026-12-31T21:10:00+08:00|Al Ettifaq|费哈"
   ],
   "stats": {
-    "totalScored": 1157,
-    "wdlHits": 556,
-    "wdlHitRate": 48.06,
-    "avgBrier": 0.6529,
+    "totalScored": 1161,
+    "wdlHits": 557,
+    "wdlHitRate": 47.98,
+    "avgBrier": 0.6527,
     "teamsLearned": 701
   },
   "publicModelsRef": [
