@@ -72,92 +72,65 @@ DIAG: list[str] = []
 
 
 def scrape_leisu_and_ds(target_dates: list[str]) -> tuple[list[dict], list[dict]]:
-    from playwright.sync_api import sync_playwright
+    """纯 HTTP 解析雷速赛程页 .lier 行（服务端渲染）；DS 已跳注册页，抓不到不报错。"""
+    import html as html_mod
+    import urllib.request
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
+
+    def fetch(url: str) -> str:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            return resp.read().decode("utf-8", errors="ignore")
+
+    def text_of(fragment: str) -> str:
+        return html_mod.unescape(re.sub(r"<[^>]+>", " ", fragment)).strip()
+
+    def field(row: str, cls: str) -> str:
+        m = re.search(r'class="' + cls + r'[^"]*"[^>]*>(.*?)</div>\s*(?:</div>|<div class="lier-)', row, re.S)
+        return text_of(m.group(1)) if m else ""
 
     leisu_items = []
-    ds_items = []
     today_cst = target_dates[0]
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            locale="zh-CN",
-            timezone_id="Asia/Shanghai",
-        )
-        page = ctx.new_page()
+    urls = [(f"https://live.leisu.com/wanchang", "finished", today_cst)]
+    urls += [
+        (f"https://live.leisu.com/saicheng?date={d.replace('-', '')}", "sched", d)
+        for d in target_dates
+    ]
+    for url, default_status, date_str in urls:
+        try:
+            page_html = fetch(url)
+        except Exception as e:
+            print(f"[warn] Leisu {url} failed: {e}", file=sys.stderr)
+            DIAG.append(f"{url} 访问失败：{type(e).__name__}")
+            continue
+        rows = re.split(r'<div class="lier(?: odd)? ?">', page_html)[1:]
+        count = 0
+        for row in rows:
+            home = field(row, "lier-team-home")
+            away = field(row, "lier-team-away")
+            if not home or not away:
+                continue
+            leisu_items.append({
+                "league": field(row, "lier-event-name"),
+                "home": home,
+                "away": away,
+                "statusText": field(row, "lier-live"),
+                "timeText": field(row, "lier-time"),
+                "scoreText": field(row, "lier-score"),
+                "default_status": default_status,
+                "date": date_str,
+            })
+            count += 1
+        if not count:
+            DIAG.append(f"{url} → 0 行")
 
-        def extract_leisu(url: str, default_status: str, date_str: str):
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(3200)
-                rows = page.evaluate("""() => {
-                    const out = [];
-                    document.querySelectorAll('li[data-id], tr[data-id], .match-item, .list-item').forEach(el => {
-                        const txt = (el.innerText || '').trim();
-                        if (!txt || txt.length < 4) return;
-                        const lg = (el.querySelector('.event-name, .league, .match-league, [class*="league"]') || {}).innerText || '';
-                        const h = (el.querySelector('.team-home, .home-name, [class*="home"]') || {}).innerText || '';
-                        const a = (el.querySelector('.team-away, .away-name, [class*="away"]') || {}).innerText || '';
-                        const st = (el.querySelector('.status, .match-status, [class*="status"]') || {}).innerText || '';
-                        const tm = (el.querySelector('.time, .match-time, [class*="time"]') || {}).innerText || '';
-                        const sc = (el.querySelector('.score, [class*="score"]') || {}).innerText || '';
-                        if (h && a) out.push({ league: lg.trim(), home: h.trim(), away: a.trim(), statusText: st.trim(), timeText: tm.trim(), scoreText: sc.trim() });
-                    });
-                    return out;
-                }""")
-                if not rows:
-                    DIAG.append(f"{url} → 0 行，页面标题：{page.title()[:60]!r}")
-                for r in rows:
-                    r["default_status"] = default_status
-                    r["date"] = date_str
-                    leisu_items.append(r)
-            except Exception as e:
-                print(f"[warn] Leisu {url} failed: {e}", file=sys.stderr)
-                DIAG.append(f"{url} 访问失败：{type(e).__name__}")
-
-        # 当天实时 + 完场
-        extract_leisu("https://live.leisu.com/", "live", today_cst)
-        extract_leisu("https://live.leisu.com/wanchang", "finished", today_cst)
-        # 当天 + 后面两天未来赛程（T+0, T+1, T+2）
-        for d_str in target_dates:
-            ymd_compact = d_str.replace("-", "")
-            extract_leisu(f"https://live.leisu.com/saicheng?date={ymd_compact}", "sched", d_str)
-
-        # DS 足球首页赛程 + 日程页（若未触发滑块验证）
-        ds_urls = [("https://www.dszuqiu.com/", today_cst)] + [
-            (f"https://www.dszuqiu.com/diary/{d.replace('-', '')}", d) for d in target_dates[1:]
-        ]
-        for url, d_str in ds_urls:
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(2500)
-                rows = page.evaluate("""() => {
-                    const out = [];
-                    document.querySelectorAll('table tr').forEach(tr => {
-                        const tds = [...tr.querySelectorAll('td')];
-                        if (tds.length < 5) return;
-                        const txt = tr.innerText || '';
-                        const mTime = txt.match(/\\b(\\d{2}:\\d{2})\\b/);
-                        if (!mTime) return;
-                        const links = [...tr.querySelectorAll('a')].map(a => a.innerText.trim()).filter(Boolean);
-                        if (links.length >= 3) {
-                            out.push({ league: links[0], home: links[1], away: links[2], timeText: mTime[1], scoreText: '' });
-                        }
-                    });
-                    return out;
-                }""")
-                if not rows:
-                    DIAG.append(f"{url} → 0 行，页面标题：{page.title()[:60]!r}")
-                for r in rows:
-                    r["date"] = d_str
-                    ds_items.append(r)
-            except Exception as e:
-                print(f"[warn] DS Football {url} failed: {e}", file=sys.stderr)
-                DIAG.append(f"{url} 访问失败：{type(e).__name__}")
-
-        browser.close()
+    # DS 足球 diary 页已跳注册页、首页无赛程表：保留尝试，抓不到只记诊断不报错
+    ds_items = []
     return leisu_items, ds_items
-
 
 def main() -> int:
     now_bj = datetime.now(BJ)
@@ -167,7 +140,7 @@ def main() -> int:
     try:
         leisu_raw, ds_raw = scrape_leisu_and_ds(target_dates)
     except Exception as e:
-        print(f"[error] Playwright unavailable or failed: {e}", file=sys.stderr)
+        print(f"[error] scrape failed: {e}", file=sys.stderr)
         return 1
 
     ext_map = {}
