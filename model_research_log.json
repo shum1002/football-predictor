@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31 03:20",
+  "updatedAt": "2026-12-31 08:58",
   "repositories": [
     {
       "repo": "Hicruben/world-cup-2026-prediction-model",
@@ -19,7 +19,7 @@
     },
     {
       "repo": "berndAllmendinger/quantitative-sports-betting",
-      "stars": 4,
+      "stars": 5,
       "language": "Jupyter Notebook",
       "updated": "2026-08-25",
       "url": "https://github.com/berndAllmendinger/quantitative-sports-betting",
@@ -61,7 +61,7 @@
       "repo": "alex-man123/Football-analytics-platform",
       "stars": 1,
       "language": "Python",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "url": "https://github.com/alex-man123/Football-analytics-platform",
       "summary": "Modular football analytics & match prediction platform (Poisson, Elo, Dixon-Coles) with chronological bac"
     },
