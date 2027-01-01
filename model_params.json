@@ -1,6 +1,6 @@
 {
   "version": "20261212-181",
-  "updatedAt": "2027-01-01 11:41",
+  "updatedAt": "2027-01-01 20:28",
   "calS": 0.6,
   "weights": {
     "dc": 0.45,
@@ -123,10 +123,10 @@
       "lastUpdate": "2026-12-28"
     },
     "麦克阿瑟FC": {
-      "attBias": 0.9601,
-      "defBias": 1.1312,
-      "n": 8,
-      "lastUpdate": "2026-12-29"
+      "attBias": 0.8797,
+      "defBias": 1.18,
+      "n": 10,
+      "lastUpdate": "2027-01-01"
     },
     "珀斯光荣": {
       "attBias": 1.18,
@@ -777,10 +777,10 @@
       "lastUpdate": "2026-12-12"
     },
     "Adelaide United FC": {
-      "attBias": 1.0437,
+      "attBias": 1.18,
       "defBias": 0.85,
-      "n": 4,
-      "lastUpdate": "2026-12-28"
+      "n": 5,
+      "lastUpdate": "2027-01-01"
     },
     "Macarthur FC": {
       "attBias": 0.9364,
@@ -1149,10 +1149,10 @@
       "lastUpdate": "2026-12-29"
     },
     "Auckland FC": {
-      "attBias": 1.0273,
-      "defBias": 0.9992,
-      "n": 3,
-      "lastUpdate": "2026-12-28"
+      "attBias": 0.8857,
+      "defBias": 1.18,
+      "n": 4,
+      "lastUpdate": "2027-01-01"
     },
     "Sydney FC": {
       "attBias": 1.1186,
@@ -2487,10 +2487,10 @@
       "lastUpdate": "2026-12-31"
     },
     "西悉尼漫步者": {
-      "attBias": 1.176,
-      "defBias": 1.1771,
-      "n": 2,
-      "lastUpdate": "2026-12-27"
+      "attBias": 1.18,
+      "defBias": 1.1097,
+      "n": 3,
+      "lastUpdate": "2027-01-01"
     },
     "惠灵顿凤凰": {
       "attBias": 1.18,
@@ -2596,9 +2596,9 @@
     },
     "Western Sydney Wanderers FC": {
       "attBias": 1.18,
-      "defBias": 0.89,
-      "n": 3,
-      "lastUpdate": "2026-12-27"
+      "defBias": 0.865,
+      "n": 4,
+      "lastUpdate": "2027-01-01"
     },
     "Kocaelispor": {
       "attBias": 1.18,
@@ -4812,6 +4812,7 @@
     "pl:2026-12-31|BD57",
     "pl:2026-12-31|BD58",
     "pl:2026-12-31|周四001",
+    "pl:2027-01-01|周五001",
     "pll:2026-12-09T19:30:00+08:00|Odisha FC|FC GOA",
     "pll:2026-12-09T22:00:00+08:00|Mohun Bagan Super Giant|Bengaluru FC",
     "pll:2026-12-10T01:45:00+08:00|布拉迪斯拉发斯洛万体育|顿涅茨克矿工",
@@ -5404,12 +5405,14 @@
     "pll:2026-12-31T16:00:00+08:00|Central Coast Mariners FC|Melbourne City FC",
     "pll:2026-12-31T21:10:00+08:00|Al Ettifaq|费哈",
     "pll:2026-12-31T23:10:00+08:00|霍洛德|Al Hazem",
-    "pll:2027-01-01T01:00:00+08:00|Al Ittihad|Al Taawoun"
+    "pll:2027-01-01T01:00:00+08:00|Al Ittihad|Al Taawoun",
+    "pll:2027-01-01T12:00:00+08:00|Auckland FC|Adelaide United FC",
+    "pll:2027-01-01T16:00:00+08:00|Western Sydney Wanderers FC|麦克阿瑟FC"
   ],
   "stats": {
-    "totalScored": 1163,
-    "wdlHits": 557,
-    "wdlHitRate": 47.89,
+    "totalScored": 1166,
+    "wdlHits": 559,
+    "wdlHitRate": 47.94,
     "avgBrier": 0.6529,
     "teamsLearned": 701
   },
