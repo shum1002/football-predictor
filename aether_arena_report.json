@@ -1,32 +1,32 @@
 {
   "model": "AETHER-Foot · historical core",
-  "evaluated_at": "2027-01-01T14:42:47.282286+08:00",
-  "elapsed_sec": 1.31,
-  "alias_pairs_loaded": 2771,
+  "evaluated_at": "2027-01-01T23:47:11.675634+08:00",
+  "elapsed_sec": 2.03,
+  "alias_pairs_loaded": 2765,
   "tabular_backend": "lightgbm",
   "protocol": "北京时间日初冻结；仅使用已入库结果；固定先验、无实时外部特征；原记录与回放信息集不同。",
   "arena": {
     "1_legacy_current": {
-      "n": 246,
-      "hit_rate_pct": 45.12,
+      "n": 247,
+      "hit_rate_pct": 45.34,
       "rps": 0.2411,
-      "brier": 0.6919,
-      "logloss": 1.1623,
-      "ece_pct": 10.05,
+      "brier": 0.6914,
+      "logloss": 1.1614,
+      "ece_pct": 10.26,
       "hi60_n": 66,
       "hi60_hit_pct": 42.4,
       "pred_dist_pct": [
-        73.2,
+        73.3,
         1.2,
-        25.6
+        25.5
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 32,
+          "n": 33,
           "mean_pred": 38.3,
-          "actual_hit": 43.8,
-          "gap_pp": 5.4
+          "actual_hit": 45.5,
+          "gap_pp": 7.1
         },
         {
           "range": "[0.40,0.50)",
@@ -59,26 +59,26 @@
       ]
     },
     "2_aether_dc_mle": {
-      "n": 246,
-      "hit_rate_pct": 37.8,
-      "rps": 0.2354,
-      "brier": 0.6776,
-      "logloss": 1.1197,
-      "ece_pct": 8.4,
+      "n": 247,
+      "hit_rate_pct": 37.65,
+      "rps": 0.2355,
+      "brier": 0.6772,
+      "logloss": 1.119,
+      "ece_pct": 8.53,
       "hi60_n": 18,
       "hi60_hit_pct": 50.0,
       "pred_dist_pct": [
-        71.1,
+        70.9,
         2.0,
-        26.8
+        27.1
       ],
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 60,
-          "mean_pred": 37.6,
-          "actual_hit": 35.0,
-          "gap_pp": -2.6
+          "n": 61,
+          "mean_pred": 37.7,
+          "actual_hit": 34.4,
+          "gap_pp": -3.2
         },
         {
           "range": "[0.40,0.50)",
@@ -111,12 +111,12 @@
       ]
     },
     "3_aether_glicko2": {
-      "n": 246,
-      "hit_rate_pct": 39.84,
+      "n": 247,
+      "hit_rate_pct": 40.08,
       "rps": 0.2302,
-      "brier": 0.6655,
-      "logloss": 1.0989,
-      "ece_pct": 3.57,
+      "brier": 0.6651,
+      "logloss": 1.0982,
+      "ece_pct": 3.8,
       "hi60_n": 5,
       "hi60_hit_pct": 0.0,
       "pred_dist_pct": [
@@ -127,10 +127,10 @@
       "calibration_bins": [
         {
           "range": "[0.33,0.40)",
-          "n": 136,
+          "n": 137,
           "mean_pred": 39.6,
-          "actual_hit": 39.7,
-          "gap_pp": 0.1
+          "actual_hit": 40.1,
+          "gap_pp": 0.6
         },
         {
           "range": "[0.40,0.50)",
@@ -156,18 +156,18 @@
       ]
     },
     "4_aether_foot_full": {
-      "n": 246,
-      "hit_rate_pct": 40.65,
+      "n": 247,
+      "hit_rate_pct": 40.89,
       "rps": 0.2275,
-      "brier": 0.6609,
-      "logloss": 1.0912,
-      "ece_pct": 2.43,
+      "brier": 0.6602,
+      "logloss": 1.0901,
+      "ece_pct": 2.19,
       "hi60_n": 1,
       "hi60_hit_pct": 0.0,
       "pred_dist_pct": [
-        80.1,
+        80.2,
         0.0,
-        19.9
+        19.8
       ],
       "calibration_bins": [
         {
@@ -179,10 +179,10 @@
         },
         {
           "range": "[0.40,0.50)",
-          "n": 176,
+          "n": 177,
           "mean_pred": 42.8,
-          "actual_hit": 40.9,
-          "gap_pp": -1.8
+          "actual_hit": 41.2,
+          "gap_pp": -1.5
         },
         {
           "range": "[0.50,0.60)",
@@ -203,10 +203,10 @@
   },
   "meta_weight_optimization": {
     "updated": false,
-    "samples": 246,
+    "samples": 247,
     "reason": "完整三模型的拟合或独立验收场次不足 100；保留原权重",
     "train_n": 0,
-    "validation_n": 100,
+    "validation_n": 101,
     "validation_start": "2026-12-22"
   }
 }
