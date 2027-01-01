@@ -1,5 +1,5 @@
 {
- "generatedAt": "2027-01-01 00:13",
+ "generatedAt": "2027-01-01 11:40",
  "source": "系统预测日志：2026-12-09 十场为 v54·VM整合模型（ESPN 近10场复刻网站核心 + v52 归一化 + v54 温度校准），见 goals/github-500/files/校准层_v54重预测_20261209.md；后续销售日由 scripts/gen_predictions.py 每日生成（同口径，伤停调整 0）",
  "modelVer": "20261229-215",
  "entries": [
@@ -55400,6 +55400,1598 @@
    "modelVer": "20261229-215",
    "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
    "ts": 1798703386469,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六001",
+   "type": "jingcai",
+   "league": "澳超",
+   "home": "悉尼FC",
+   "away": "布里斯班狮吼",
+   "kickoff": "01-02 16:40",
+   "hr": 4,
+   "ar": 6,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    41.4,
+    24.3,
+    34.4
+   ],
+   "rawProbs": [
+    44.6,
+    18.6,
+    36.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     26.4,
+     14.9,
+     58.6
+    ]
+   },
+   "blendProbs": [
+    51.9,
+    24.8,
+    23.3
+   ],
+   "topScores": [
+    "1:1",
+    "2:2",
+    "2:1"
+   ],
+   "ou25": 72.2,
+   "btts": 68.5,
+   "lamH": 1.86,
+   "lamA": 1.6,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774846603,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六002",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "热那亚",
+   "kickoff": "01-02 19:30",
+   "hr": 13,
+   "ar": 14,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    36.0,
+    34.2,
+    29.8
+   ],
+   "rawProbs": [
+    31.2,
+    43.5,
+    25.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     11.6,
+     24.4,
+     64.0
+    ]
+   },
+   "blendProbs": [
+    36.1,
+    31.9,
+    32.0
+   ],
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 15.6,
+   "btts": 18.1,
+   "lamH": 0.36,
+   "lamA": 0.28,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774847007,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六003",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "巴列卡诺",
+   "away": "马德里竞技",
+   "kickoff": "01-02 21:00",
+   "hr": 11,
+   "ar": 3,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    28.1,
+    23.6,
+    48.3
+   ],
+   "rawProbs": [
+    14.1,
+    14.4,
+    71.5
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     51.7,
+     11.3,
+     37.0
+    ]
+   },
+   "blendProbs": [
+    20.1,
+    22.8,
+    57.1
+   ],
+   "topScores": [
+    "1:1",
+    "2:1",
+    "0:0"
+   ],
+   "ou25": 68.9,
+   "btts": 61.4,
+   "lamH": 0.81,
+   "lamA": 2.79,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774847292,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六004",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "佛罗伦萨",
+   "away": "拉齐奥",
+   "kickoff": "01-02 22:00",
+   "hr": 17,
+   "ar": 1,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    29.0,
+    21.3,
+    49.7
+   ],
+   "rawProbs": [
+    14.8,
+    10.8,
+    74.4
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     50.3,
+     8.8,
+     40.9
+    ]
+   },
+   "blendProbs": [
+    29.1,
+    24.0,
+    46.9
+   ],
+   "topScores": [
+    "2:2",
+    "1:1",
+    "3:3"
+   ],
+   "ou25": 86.1,
+   "btts": 77.8,
+   "lamH": 1.42,
+   "lamA": 4.2,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774847609,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六005",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "威尼斯",
+   "kickoff": "01-02 22:00",
+   "hr": 11,
+   "ar": 19,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    52.7,
+    27.9,
+    19.4
+   ],
+   "rawProbs": [
+    69.9,
+    22.6,
+    7.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     34.1,
+     18.6,
+     47.3
+    ]
+   },
+   "blendProbs": [
+    46.6,
+    27.9,
+    25.5
+   ],
+   "topScores": [
+    "0:0",
+    "1:0",
+    "2:0"
+   ],
+   "ou25": 33.2,
+   "btts": 24.2,
+   "lamH": 1.5,
+   "lamA": 0.15,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774847906,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六011",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "巴伦西亚",
+   "kickoff": "01-02 23:15",
+   "hr": 18,
+   "ar": 15,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    32.3,
+    24.6,
+    43.1
+   ],
+   "rawProbs": [
+    22.3,
+    17.9,
+    59.9
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     15.9,
+     16.3,
+     67.7
+    ]
+   },
+   "blendProbs": [
+    36.0,
+    28.3,
+    35.7
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:1"
+   ],
+   "ou25": 66.8,
+   "btts": 62.5,
+   "lamH": 1.01,
+   "lamA": 2.19,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774848158,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六012",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "马赛",
+   "kickoff": "01-03 00:00",
+   "hr": 9,
+   "ar": 2,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    33.7,
+    27.0,
+    39.3
+   ],
+   "rawProbs": [
+    26.2,
+    23.8,
+    50.1
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     60.7,
+     16.0,
+     23.3
+    ]
+   },
+   "blendProbs": [
+    33.7,
+    26.7,
+    39.7
+   ],
+   "topScores": [
+    "0:0",
+    "1:1",
+    "1:0"
+   ],
+   "ou25": 50.4,
+   "btts": 49.3,
+   "lamH": 0.77,
+   "lamA": 1.36,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774848653,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六013",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "弗洛西诺内",
+   "kickoff": "01-03 01:00",
+   "hr": 4,
+   "ar": 7,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    52.7,
+    20.8,
+    26.5
+   ],
+   "rawProbs": [
+    72.0,
+    11.2,
+    16.8
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     43.0,
+     9.7,
+     47.3
+    ]
+   },
+   "blendProbs": [
+    63.0,
+    18.1,
+    18.9
+   ],
+   "topScores": [
+    "2:2",
+    "3:3",
+    "1:1"
+   ],
+   "ou25": 87.8,
+   "btts": 79.6,
+   "lamH": 4.2,
+   "lamA": 1.59,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774849378,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六015",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "奥萨苏纳",
+   "kickoff": "01-03 01:30",
+   "hr": 8,
+   "ar": 14,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    55.7,
+    21.9,
+    22.4
+   ],
+   "rawProbs": [
+    77.7,
+    11.9,
+    10.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     44.8,
+     10.9,
+     44.3
+    ]
+   },
+   "blendProbs": [
+    58.6,
+    21.9,
+    19.5
+   ],
+   "topScores": [
+    "1:1",
+    "2:2",
+    "0:0"
+   ],
+   "ou25": 72.0,
+   "btts": 60.5,
+   "lamH": 3.27,
+   "lamA": 0.72,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774849671,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六016",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "AC米兰",
+   "kickoff": "01-03 03:45",
+   "hr": 12,
+   "ar": 3,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    39.1,
+    28.5,
+    32.4
+   ],
+   "rawProbs": [
+    39.4,
+    28.5,
+    32.1
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     67.6,
+     18.0,
+     14.4
+    ]
+   },
+   "blendProbs": [
+    24.1,
+    24.4,
+    51.5
+   ],
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 40.1,
+   "btts": 41.0,
+   "lamH": 0.88,
+   "lamA": 0.72,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774849921,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六017",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "巴塞罗那",
+   "kickoff": "01-03 04:00",
+   "hr": 10,
+   "ar": 1,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    25.9,
+    30.7,
+    43.4
+   ],
+   "rawProbs": [
+    12.3,
+    29.6,
+    58.1
+   ],
+   "rqPick": {
+    "v": 2,
+    "pick": "H",
+    "probs": [
+     76.1,
+     12.6,
+     11.3
+    ]
+   },
+   "blendProbs": null,
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 26.5,
+   "btts": 24.3,
+   "lamH": 0.2,
+   "lamA": 1.04,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774850309,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六018",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "昂热",
+   "kickoff": "01-03 04:00",
+   "hr": 12,
+   "ar": 17,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    59.7,
+    20.9,
+    19.5
+   ],
+   "rawProbs": [
+    83.7,
+    9.6,
+    6.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     50.1,
+     9.6,
+     40.3
+    ]
+   },
+   "blendProbs": [
+    66.3,
+    19.4,
+    14.2
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "3:0"
+   ],
+   "ou25": 71.7,
+   "btts": 55.9,
+   "lamH": 3.7,
+   "lamA": 0.55,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774850853,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六019",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "雷恩",
+   "kickoff": "01-03 04:00",
+   "hr": 14,
+   "ar": 6,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    51.8,
+    20.9,
+    27.3
+   ],
+   "rawProbs": [
+    70.0,
+    11.5,
+    18.5
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     72.7,
+     11.8,
+     15.6
+    ]
+   },
+   "blendProbs": [
+    31.4,
+    23.4,
+    45.1
+   ],
+   "topScores": [
+    "2:2",
+    "3:3",
+    "1:1"
+   ],
+   "ou25": 88.9,
+   "btts": 81.3,
+   "lamH": 4.2,
+   "lamA": 1.74,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774851183,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六020",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "欧塞尔",
+   "kickoff": "01-03 04:00",
+   "hr": 8,
+   "ar": 16,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    51.2,
+    24.8,
+    24.1
+   ],
+   "rawProbs": [
+    68.7,
+    17.8,
+    13.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     36.5,
+     14.7,
+     48.8
+    ]
+   },
+   "blendProbs": [
+    54.4,
+    26.2,
+    19.4
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:0"
+   ],
+   "ou25": 56.2,
+   "btts": 49.0,
+   "lamH": 2.12,
+   "lamA": 0.54,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774851916,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六021",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "摩纳哥",
+   "away": "尼斯",
+   "kickoff": "01-03 04:00",
+   "hr": 5,
+   "ar": 11,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    42.0,
+    26.2,
+    31.9
+   ],
+   "rawProbs": [
+    46.7,
+    22.7,
+    30.6
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     24.9,
+     17.1,
+     58.0
+    ]
+   },
+   "blendProbs": [
+    49.2,
+    25.0,
+    25.8
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "1:0"
+   ],
+   "ou25": 56.1,
+   "btts": 54.4,
+   "lamH": 1.41,
+   "lamA": 0.99,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774852490,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-02",
+   "code": "周六022",
+   "type": "jingcai",
+   "league": "葡超",
+   "home": "里斯本竞技",
+   "away": "圣克拉拉",
+   "kickoff": "01-03 04:30",
+   "hr": 3,
+   "ar": 4,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    36.7,
+    26.9,
+    36.4
+   ],
+   "rawProbs": [
+    33.3,
+    24.2,
+    42.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     18.4,
+     18.3,
+     63.3
+    ]
+   },
+   "blendProbs": [
+    66.4,
+    18.9,
+    14.7
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "1:0"
+   ],
+   "ou25": 51.9,
+   "btts": 51.3,
+   "lamH": 0.97,
+   "lamA": 1.19,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774853163,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日001",
+   "type": "jingcai",
+   "league": "澳超",
+   "home": "墨尔本胜利",
+   "away": "珀斯光荣",
+   "kickoff": "01-03 14:00",
+   "hr": 9,
+   "ar": 8,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    41.6,
+    25.1,
+    33.3
+   ],
+   "rawProbs": [
+    45.6,
+    20.5,
+    33.9
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     25.7,
+     15.9,
+     58.4
+    ]
+   },
+   "blendProbs": [
+    51.1,
+    24.8,
+    24.1
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:2"
+   ],
+   "ou25": 64.8,
+   "btts": 62.0,
+   "lamH": 1.62,
+   "lamA": 1.29,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774853670,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日002",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "萨索洛",
+   "kickoff": "01-03 19:30",
+   "hr": 2,
+   "ar": 15,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    58.9,
+    20.9,
+    20.1
+   ],
+   "rawProbs": [
+    82.8,
+    9.9,
+    7.3
+   ],
+   "rqPick": {
+    "v": -2,
+    "pick": "A",
+    "probs": [
+     38.1,
+     11.2,
+     50.7
+    ]
+   },
+   "blendProbs": null,
+   "topScores": [
+    "1:1",
+    "3:0",
+    "0:0"
+   ],
+   "ou25": 72.9,
+   "btts": 58.1,
+   "lamH": 3.7,
+   "lamA": 0.61,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774854115,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日003",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "比利亚雷亚尔",
+   "away": "塞维利亚",
+   "kickoff": "01-03 21:00",
+   "hr": 7,
+   "ar": 5,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    56.2,
+    23.1,
+    20.7
+   ],
+   "rawProbs": [
+    78.2,
+    13.4,
+    8.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     43.8,
+     12.4,
+     43.8
+    ]
+   },
+   "blendProbs": [
+    51.4,
+    24.4,
+    24.2
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:0"
+   ],
+   "ou25": 60.4,
+   "btts": 47.8,
+   "lamH": 2.73,
+   "lamA": 0.43,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774854369,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日005",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "乌迪内斯",
+   "away": "亚特兰大",
+   "kickoff": "01-03 22:00",
+   "hr": 18,
+   "ar": 9,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    33.4,
+    23.3,
+    43.3
+   ],
+   "rawProbs": [
+    24.2,
+    15.6,
+    60.3
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     56.7,
+     11.6,
+     31.7
+    ]
+   },
+   "blendProbs": [
+    29.3,
+    24.4,
+    46.2
+   ],
+   "topScores": [
+    "1:1",
+    "2:2",
+    "2:1"
+   ],
+   "ou25": 77.5,
+   "btts": 72.2,
+   "lamH": 1.4,
+   "lamA": 2.7,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774854630,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日006",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "莱切",
+   "kickoff": "01-03 22:00",
+   "hr": 5,
+   "ar": 16,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    61.6,
+    22.9,
+    15.4
+   ],
+   "rawProbs": [
+    85.1,
+    11.4,
+    3.5
+   ],
+   "rqPick": {
+    "v": -2,
+    "pick": "A",
+    "probs": [
+     36.0,
+     13.5,
+     50.5
+    ]
+   },
+   "blendProbs": [
+    74.5,
+    15.6,
+    10.0
+   ],
+   "topScores": [
+    "0:0",
+    "2:0",
+    "3:0"
+   ],
+   "ou25": 51.1,
+   "btts": 29.5,
+   "lamH": 2.77,
+   "lamA": 0.15,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774854944,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日007",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "里昂",
+   "kickoff": "01-03 22:00",
+   "hr": 13,
+   "ar": 4,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    41.9,
+    26.2,
+    31.9
+   ],
+   "rawProbs": [
+    46.4,
+    22.8,
+    30.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     68.1,
+     15.9,
+     16.0
+    ]
+   },
+   "blendProbs": [
+    26.6,
+    26.2,
+    47.2
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "1:0"
+   ],
+   "ou25": 55.7,
+   "btts": 54.1,
+   "lamH": 1.39,
+   "lamA": 0.98,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774855226,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日008",
+   "type": "jingcai",
+   "league": "葡超",
+   "home": "摩雷伦斯",
+   "away": "维塞乌",
+   "kickoff": "01-03 23:30",
+   "hr": 12,
+   "ar": 8,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    40.9,
+    25.1,
+    34.0
+   ],
+   "rawProbs": [
+    43.8,
+    20.3,
+    35.9
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     25.0,
+     15.9,
+     59.1
+    ]
+   },
+   "blendProbs": [
+    38.7,
+    28.4,
+    32.8
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:2"
+   ],
+   "ou25": 65.7,
+   "btts": 63.0,
+   "lamH": 1.6,
+   "lamA": 1.37,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · Club Elo + Pi-Rating + 联赛基准 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774855226,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日009",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "勒阿弗尔",
+   "kickoff": "01-04 00:15",
+   "hr": 3,
+   "ar": 18,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    56.2,
+    21.2,
+    22.6
+   ],
+   "rawProbs": [
+    78.6,
+    10.8,
+    10.5
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "H",
+    "probs": [
+     46.3,
+     9.9,
+     43.8
+    ]
+   },
+   "blendProbs": [
+    69.7,
+    17.5,
+    12.8
+   ],
+   "topScores": [
+    "1:1",
+    "2:2",
+    "1:2"
+   ],
+   "ou25": 77.6,
+   "btts": 66.0,
+   "lamH": 3.7,
+   "lamA": 0.87,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774855624,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日010",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "里尔",
+   "away": "斯特拉斯堡",
+   "kickoff": "01-04 00:15",
+   "hr": 7,
+   "ar": 15,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    43.8,
+    28.5,
+    27.8
+   ],
+   "rawProbs": [
+    51.1,
+    27.6,
+    21.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     24.1,
+     19.7,
+     56.2
+    ]
+   },
+   "blendProbs": [
+    50.8,
+    26.3,
+    22.9
+   ],
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 38.0,
+   "btts": 37.2,
+   "lamH": 1.1,
+   "lamA": 0.47,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774855921,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日012",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "那不勒斯",
+   "kickoff": "01-04 01:00",
+   "hr": 20,
+   "ar": 10,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    30.1,
+    27.1,
+    42.8
+   ],
+   "rawProbs": [
+    18.6,
+    22.6,
+    58.7
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     57.2,
+     15.8,
+     27.0
+    ]
+   },
+   "blendProbs": [
+    16.7,
+    21.9,
+    61.4
+   ],
+   "topScores": [
+    "0:0",
+    "1:1",
+    "1:0"
+   ],
+   "ou25": 47.4,
+   "btts": 44.9,
+   "lamH": 0.55,
+   "lamA": 1.54,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774856261,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日013",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "毕尔巴鄂竞技",
+   "kickoff": "01-04 01:30",
+   "hr": 12,
+   "ar": 6,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    34.8,
+    23.1,
+    42.2
+   ],
+   "rawProbs": [
+    27.1,
+    15.4,
+    57.5
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     57.8,
+     11.4,
+     30.8
+    ]
+   },
+   "blendProbs": [
+    23.7,
+    22.0,
+    54.4
+   ],
+   "topScores": [
+    "2:2",
+    "1:1",
+    "2:1"
+   ],
+   "ou25": 80.5,
+   "btts": 75.3,
+   "lamH": 1.63,
+   "lamA": 2.77,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774856616,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日014",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "埃尔切",
+   "kickoff": "01-04 01:30",
+   "hr": 20,
+   "ar": 19,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    37.2,
+    26.1,
+    36.7
+   ],
+   "rawProbs": [
+    34.3,
+    22.4,
+    43.3
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     19.7,
+     17.5,
+     62.8
+    ]
+   },
+   "blendProbs": [
+    38.6,
+    26.8,
+    34.5
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "1:0"
+   ],
+   "ou25": 57.8,
+   "btts": 56.4,
+   "lamH": 1.12,
+   "lamA": 1.36,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774856905,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日015",
+   "type": "jingcai",
+   "league": "意甲",
+   "home": "博洛尼亚",
+   "away": "尤文图斯",
+   "kickoff": "01-04 03:45",
+   "hr": 8,
+   "ar": 6,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    39.5,
+    26.2,
+    34.3
+   ],
+   "rawProbs": [
+    40.3,
+    22.9,
+    36.8
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     65.7,
+     15.8,
+     18.5
+    ]
+   },
+   "blendProbs": [
+    28.0,
+    27.2,
+    44.8
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "1:0"
+   ],
+   "ou25": 56.7,
+   "btts": 55.4,
+   "lamH": 1.25,
+   "lamA": 1.16,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774857174,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日016",
+   "type": "jingcai",
+   "league": "法甲",
+   "home": "朗斯",
+   "away": "巴黎圣日尔曼",
+   "kickoff": "01-04 03:45",
+   "hr": 10,
+   "ar": 1,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    30.3,
+    24.7,
+    45.0
+   ],
+   "rawProbs": [
+    18.3,
+    17.4,
+    64.3
+   ],
+   "rqPick": {
+    "v": 1,
+    "pick": "H",
+    "probs": [
+     55.0,
+     12.9,
+     32.1
+    ]
+   },
+   "blendProbs": [
+    20.0,
+    20.9,
+    59.1
+   ],
+   "topScores": [
+    "1:1",
+    "0:0",
+    "2:1"
+   ],
+   "ou25": 63.9,
+   "btts": 58.8,
+   "lamH": 0.83,
+   "lamA": 2.24,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774857679,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日017",
+   "type": "jingcai",
+   "league": "西甲",
+   "home": "维戈塞尔塔",
+   "away": "拉科鲁尼亚",
+   "kickoff": "01-04 04:00",
+   "hr": 17,
+   "ar": 13,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    35.1,
+    29.9,
+    35.0
+   ],
+   "rawProbs": [
+    29.8,
+    31.5,
+    38.7
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     14.0,
+     21.1,
+     64.9
+    ]
+   },
+   "blendProbs": [
+    47.8,
+    27.4,
+    24.8
+   ],
+   "topScores": [
+    "0:0",
+    "1:0",
+    "0:1"
+   ],
+   "ou25": 32.8,
+   "btts": 34.5,
+   "lamH": 0.57,
+   "lamA": 0.74,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774858088,
+   "scored": false
+  },
+  {
+   "salesDate": "2027-01-03",
+   "code": "周日018",
+   "type": "jingcai",
+   "league": "葡超",
+   "home": "吉马良斯",
+   "away": "里奥阿维",
+   "kickoff": "01-04 04:30",
+   "hr": 13,
+   "ar": 16,
+   "hrLg": null,
+   "arLg": null,
+   "probs": [
+    44.5,
+    27.2,
+    28.3
+   ],
+   "rawProbs": [
+    53.1,
+    24.5,
+    22.4
+   ],
+   "rqPick": {
+    "v": -1,
+    "pick": "A",
+    "probs": [
+     26.4,
+     18.1,
+     55.5
+    ]
+   },
+   "blendProbs": [
+    57.4,
+    23.5,
+    19.2
+   ],
+   "topScores": [
+    "0:0",
+    "1:1",
+    "1:0"
+   ],
+   "ou25": 46.2,
+   "btts": 44.5,
+   "lamH": 1.33,
+   "lamA": 0.61,
+   "modelVer": "20261229-215",
+   "note": "系统预测（jingcai · ESPN 免Key 近10场 · calS=0.6）；已接入服务器累积偏置学习",
+   "ts": 1798774858573,
    "scored": false
   }
  ],
