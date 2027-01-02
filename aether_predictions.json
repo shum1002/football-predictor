@@ -1,9 +1,9 @@
 {
   "model": "AETHER-Foot v1.1",
-  "updatedAt": "2027-01-02 06:13:57 CST",
+  "updatedAt": "2027-01-02 10:55:39 CST",
   "historyMatchesTrained": 401,
-  "aliasPairsLoaded": 2765,
-  "dcRho": -0.2017,
+  "aliasPairsLoaded": 2750,
+  "dcRho": -0.2016,
   "tabularBackend": "lightgbm",
   "count": 115,
   "eloMatched": 71,
@@ -17,49 +17,49 @@
       "lamA": 1.181,
       "probs": [
         48.1,
-        27.0,
+        27.1,
         24.8
       ],
-      "ou25": 46.1,
-      "btts": 51.8,
+      "ou25": 45.6,
+      "btts": 51.6,
       "topScores": [
         [
-          "1:0",
-          12.85
+          "1:1",
+          13.07
         ],
         [
-          "1:1",
-          12.69
+          "1:0",
+          12.77
         ],
         [
           "2:1",
-          11.68
+          10.96
         ],
         [
           "0:0",
-          9.0
+          8.89
         ],
         [
           "2:0",
-          8.26
+          8.59
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 20.1,
-        "dr": 28.0,
+        "hw": 20.8,
+        "dr": 27.3,
         "aw": 51.9
       },
       "uncertainty": {
-        "epistemic_index": 0.945,
+        "epistemic_index": 0.946,
         "ci_half_pp": 10.0,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          35.2,
-          31.7,
-          33.1
+          34.8,
+          32.0,
+          33.2
         ],
         "glicko2": [
           38.0,
@@ -98,7 +98,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.685,
-        "kl_divergence": 0.092,
+        "kl_divergence": 0.0929,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -118,53 +118,53 @@
       "home": "卡利亚里",
       "away": "热那亚",
       "league": "意甲",
-      "lamH": 0.862,
-      "lamA": 0.618,
+      "lamH": 0.863,
+      "lamA": 0.619,
       "probs": [
-        39.5,
-        30.0,
-        30.5
+        39.3,
+        30.2,
+        30.4
       ],
-      "ou25": 21.2,
-      "btts": 27.5,
+      "ou25": 21.8,
+      "btts": 28.0,
       "topScores": [
         [
           "1:0",
-          19.44
+          18.76
         ],
         [
           "0:0",
-          18.0
+          18.11
         ],
         [
           "0:1",
-          16.76
+          16.55
         ],
         [
           "1:1",
-          10.46
+          10.53
         ],
         [
           "2:0",
-          8.68
+          8.45
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 13.8,
-        "dr": 25.7,
-        "aw": 60.5
+        "hw": 13.9,
+        "dr": 25.4,
+        "aw": 60.7
       },
       "uncertainty": {
-        "epistemic_index": 0.828,
-        "ci_half_pp": 9.0,
+        "epistemic_index": 0.834,
+        "ci_half_pp": 9.1,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          37.6,
-          39.9,
-          22.6
+          37.1,
+          41.1,
+          21.8
         ],
         "glicko2": [
           49.5,
@@ -202,13 +202,13 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.744,
-        "kl_divergence": 0.0258,
-        "max_steam_pp": 0.0,
-        "soft_skew_pp": 1.22,
+        "w_mkt": 0.756,
+        "kl_divergence": 0.0264,
+        "max_steam_pp": 0.75,
+        "soft_skew_pp": 1.1,
         "market_probs": [
-          35.5,
-          31.4,
+          35.4,
+          31.6,
           33.0
         ],
         "signal": "模型与市场共识吻合"
@@ -224,41 +224,41 @@
       "away": "马德里竞技",
       "league": "西甲",
       "lamH": 2.157,
-      "lamA": 1.806,
+      "lamA": 1.805,
       "probs": [
         29.5,
         25.1,
         45.4
       ],
-      "ou25": 76.4,
-      "btts": 77.7,
+      "ou25": 76.7,
+      "btts": 77.9,
       "topScores": [
         [
           "1:2",
-          9.06
+          9.6
         ],
         [
           "1:1",
-          8.71
+          8.55
         ],
         [
           "2:2",
-          7.83
+          8.3
         ],
         [
           "2:3",
-          6.53
+          6.6
         ],
         [
           "1:3",
-          5.43
+          5.14
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 54.6,
-        "dr": 22.4,
-        "aw": 23.0
+        "dr": 23.3,
+        "aw": 22.2
       },
       "uncertainty": {
         "epistemic_index": 0.832,
@@ -267,9 +267,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          45.2,
-          23.7,
-          31.1
+          45.0,
+          23.5,
+          31.6
         ],
         "glicko2": [
           44.3,
@@ -308,7 +308,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.723,
-        "kl_divergence": 0.2101,
+        "kl_divergence": 0.2083,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 4.95,
         "market_probs": [
@@ -340,11 +340,11 @@
       "topScores": [
         [
           "1:1",
-          10.69
+          10.67
         ],
         [
           "2:1",
-          8.53
+          8.58
         ],
         [
           "2:2",
@@ -352,17 +352,17 @@
         ],
         [
           "1:2",
-          5.84
+          5.81
         ],
         [
           "1:3",
-          5.59
+          5.61
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 51.6,
-        "dr": 13.2,
+        "dr": 13.1,
         "aw": 35.3
       },
       "uncertainty": {
@@ -413,7 +413,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.749,
-        "kl_divergence": 0.1161,
+        "kl_divergence": 0.1159,
         "max_steam_pp": 0.86,
         "soft_skew_pp": 1.84,
         "market_probs": [
@@ -433,7 +433,7 @@
       "home": "都灵",
       "away": "威尼斯",
       "league": "意甲",
-      "lamH": 1.69,
+      "lamH": 1.689,
       "lamA": 1.287,
       "probs": [
         46.4,
@@ -445,33 +445,33 @@
       "topScores": [
         [
           "1:1",
-          12.18
+          12.16
         ],
         [
           "2:1",
-          9.77
+          9.74
         ],
         [
           "1:0",
-          7.18
-        ],
-        [
-          "1:2",
-          6.91
+          7.2
         ],
         [
           "2:0",
-          6.91
+          6.94
+        ],
+        [
+          "1:2",
+          6.89
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 24.3,
-        "dr": 22.1,
+        "hw": 24.4,
+        "dr": 22.0,
         "aw": 53.6
       },
       "uncertainty": {
-        "epistemic_index": 0.824,
+        "epistemic_index": 0.823,
         "ci_half_pp": 9.0,
         "confidence_label": "高不确定/谨慎"
       },
@@ -487,9 +487,9 @@
           22.7
         ],
         "tabular": [
-          55.4,
-          10.7,
-          33.9
+          54.9,
+          10.8,
+          34.3
         ],
         "tabular_backend": "lightgbm"
       },
@@ -518,7 +518,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.651,
-        "kl_divergence": 0.0017,
+        "kl_divergence": 0.0016,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -539,7 +539,7 @@
       "away": "巴伦西亚",
       "league": "西甲",
       "lamH": 1.616,
-      "lamA": 2.403,
+      "lamA": 2.401,
       "probs": [
         36.9,
         27.4,
@@ -550,41 +550,41 @@
       "topScores": [
         [
           "1:1",
-          9.71
+          9.56
         ],
         [
           "2:2",
-          8.68
+          8.91
         ],
         [
           "2:1",
-          7.9
+          8.51
         ],
         [
           "3:2",
-          6.13
+          5.58
         ],
         [
           "1:2",
-          5.42
+          5.47
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 16.7,
-        "dr": 20.2,
+        "hw": 17.2,
+        "dr": 19.8,
         "aw": 63.1
       },
       "uncertainty": {
-        "epistemic_index": 0.86,
+        "epistemic_index": 0.862,
         "ci_half_pp": 9.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          23.8,
-          22.3,
-          53.9
+          24.1,
+          21.8,
+          54.1
         ],
         "glicko2": [
           31.4,
@@ -623,7 +623,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.661,
-        "kl_divergence": 0.0312,
+        "kl_divergence": 0.0314,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -647,49 +647,49 @@
       "lamA": 1.605,
       "probs": [
         33.7,
-        26.2,
-        40.1
+        26.1,
+        40.2
       ],
-      "ou25": 53.5,
-      "btts": 57.9,
+      "ou25": 53.6,
+      "btts": 58.3,
       "topScores": [
         [
           "1:1",
-          12.27
+          12.41
         ],
         [
           "2:1",
-          9.14
+          9.18
         ],
         [
           "1:2",
-          8.15
-        ],
-        [
-          "0:1",
-          7.81
+          8.31
         ],
         [
           "1:0",
-          7.76
+          7.88
+        ],
+        [
+          "0:1",
+          7.68
         ]
       ],
       "rq": {
         "line": 1.0,
-        "hw": 59.9,
+        "hw": 59.8,
         "dr": 19.5,
         "aw": 20.7
       },
       "uncertainty": {
-        "epistemic_index": 0.798,
+        "epistemic_index": 0.796,
         "ci_half_pp": 8.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          24.1,
-          28.8,
-          47.1
+          24.7,
+          28.0,
+          47.3
         ],
         "glicko2": [
           14.1,
@@ -727,8 +727,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.733,
-        "kl_divergence": 0.0615,
+        "w_mkt": 0.732,
+        "kl_divergence": 0.0609,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 1.79,
         "market_probs": [
@@ -749,41 +749,41 @@
       "away": "弗洛西诺内",
       "league": "意甲",
       "lamH": 1.517,
-      "lamA": 2.339,
+      "lamA": 2.338,
       "probs": [
-        51.6,
-        21.7,
-        26.7
+        53.1,
+        21.1,
+        25.8
       ],
       "ou25": 74.9,
-      "btts": 75.4,
+      "btts": 75.3,
       "topScores": [
         [
           "2:1",
-          12.88
-        ],
-        [
-          "1:1",
-          8.12
+          12.77
         ],
         [
           "3:2",
-          7.53
+          8.31
+        ],
+        [
+          "1:1",
+          8.11
         ],
         [
           "2:2",
-          6.75
+          6.55
         ],
         [
           "3:1",
-          5.9
+          5.84
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 22.5,
-        "dr": 29.0,
-        "aw": 48.4
+        "hw": 23.4,
+        "dr": 29.7,
+        "aw": 46.9
       },
       "uncertainty": {
         "epistemic_index": 0.801,
@@ -792,9 +792,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          22.2,
-          22.7,
-          55.0
+          21.8,
+          23.5,
+          54.7
         ],
         "glicko2": [
           25.5,
@@ -832,14 +832,14 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.644,
-        "kl_divergence": 0.4236,
-        "max_steam_pp": 0.0,
+        "w_mkt": 0.664,
+        "kl_divergence": 0.456,
+        "max_steam_pp": 1.61,
         "soft_skew_pp": 0.0,
         "market_probs": [
-          68.8,
-          15.8,
-          15.4
+          70.4,
+          14.8,
+          14.7
         ],
         "signal": "模型与市场共识吻合"
       },
@@ -857,49 +857,49 @@
       "lamA": 1.14,
       "probs": [
         55.6,
-        22.8,
-        21.7
+        22.7,
+        21.6
       ],
-      "ou25": 68.1,
-      "btts": 66.0,
+      "ou25": 68.4,
+      "btts": 66.8,
       "topScores": [
         [
           "1:1",
-          9.7
+          9.87
         ],
         [
           "2:1",
-          8.85
+          8.64
         ],
         [
           "2:0",
-          6.71
+          7.11
+        ],
+        [
+          "3:1",
+          6.9
         ],
         [
           "1:2",
-          6.26
-        ],
-        [
-          "2:2",
-          6.24
+          6.46
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 35.9,
-        "dr": 19.6,
+        "hw": 36.2,
+        "dr": 19.4,
         "aw": 44.4
       },
       "uncertainty": {
-        "epistemic_index": 0.874,
+        "epistemic_index": 0.875,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          62.5,
-          21.8,
-          15.7
+          63.0,
+          21.5,
+          15.6
         ],
         "glicko2": [
           54.0,
@@ -938,7 +938,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.665,
-        "kl_divergence": 0.0093,
+        "kl_divergence": 0.0089,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -958,53 +958,53 @@
       "home": "蒙扎",
       "away": "AC米兰",
       "league": "意甲",
-      "lamH": 1.282,
-      "lamA": 1.64,
+      "lamH": 1.488,
+      "lamA": 1.345,
       "probs": [
-        30.7,
-        25.0,
-        44.2
+        31.7,
+        25.3,
+        43.0
       ],
-      "ou25": 58.2,
-      "btts": 61.9,
+      "ou25": 56.3,
+      "btts": 61.1,
       "topScores": [
         [
           "1:1",
-          11.61
+          12.02
         ],
         [
           "1:2",
-          9.5
-        ],
-        [
-          "2:1",
-          8.13
+          10.61
         ],
         [
           "0:1",
-          7.49
+          8.47
+        ],
+        [
+          "2:1",
+          7.04
         ],
         [
           "0:2",
-          6.88
+          6.26
         ]
       ],
       "rq": {
         "line": 1.0,
-        "hw": 55.8,
-        "dr": 21.2,
-        "aw": 23.0
+        "hw": 57.0,
+        "dr": 23.7,
+        "aw": 19.3
       },
       "uncertainty": {
-        "epistemic_index": 0.82,
-        "ci_half_pp": 9.0,
+        "epistemic_index": 0.852,
+        "ci_half_pp": 9.2,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          27.7,
-          28.0,
-          44.3
+          38.9,
+          28.3,
+          32.7
         ],
         "glicko2": [
           49.7,
@@ -1012,9 +1012,9 @@
           23.6
         ],
         "tabular": [
-          60.4,
-          18.1,
-          21.5
+          58.6,
+          17.9,
+          23.4
         ],
         "tabular_backend": "lightgbm"
       },
@@ -1035,15 +1035,15 @@
         "delta_a_pct": 0.0
       },
       "availability": {
-        "applied": false,
+        "applied": true,
         "home": "",
-        "away": ""
+        "away": "Intel(攻-18%/守-16%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.649,
-        "kl_divergence": 0.1917,
+        "w_mkt": 0.658,
+        "kl_divergence": 0.2541,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -1063,53 +1063,53 @@
       "home": "西班牙人",
       "away": "巴塞罗那",
       "league": "西甲",
-      "lamH": 1.086,
-      "lamA": 1.706,
+      "lamH": 1.26,
+      "lamA": 1.399,
       "probs": [
-        17.3,
-        17.0,
-        65.7
+        17.8,
+        17.5,
+        64.7
       ],
-      "ou25": 58.3,
-      "btts": 55.7,
+      "ou25": 55.6,
+      "btts": 55.3,
       "topScores": [
         [
           "1:2",
-          13.04
+          15.03
         ],
         [
           "0:1",
-          11.75
+          13.92
         ],
         [
           "0:2",
-          10.99
+          10.58
         ],
         [
           "1:1",
-          8.07
+          8.34
         ],
         [
           "1:3",
-          7.05
+          6.43
         ]
       ],
       "rq": {
         "line": 2.0,
-        "hw": 64.7,
-        "dr": 20.4,
-        "aw": 14.9
+        "hw": 70.2,
+        "dr": 19.2,
+        "aw": 10.5
       },
       "uncertainty": {
-        "epistemic_index": 0.78,
-        "ci_half_pp": 8.6,
+        "epistemic_index": 0.802,
+        "ci_half_pp": 8.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          22.6,
-          27.3,
-          50.1
+          32.2,
+          29.7,
+          38.1
         ],
         "glicko2": [
           33.3,
@@ -1117,9 +1117,9 @@
           38.7
         ],
         "tabular": [
-          37.0,
-          15.0,
-          48.0
+          32.4,
+          25.6,
+          42.0
         ],
         "tabular_backend": "lightgbm"
       },
@@ -1140,15 +1140,15 @@
         "delta_a_pct": 0.0
       },
       "availability": {
-        "applied": false,
+        "applied": true,
         "home": "",
-        "away": ""
+        "away": "Intel(攻-18%/守-16%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.739,
-        "kl_divergence": 0.4612,
+        "w_mkt": 0.744,
+        "kl_divergence": 0.5697,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -1169,52 +1169,52 @@
       "away": "昂热",
       "league": "法甲",
       "lamH": 1.609,
-      "lamA": 1.563,
+      "lamA": 1.562,
       "probs": [
-        53.7,
+        53.6,
         23.8,
         22.6
       ],
-      "ou25": 63.8,
-      "btts": 66.6,
+      "ou25": 64.1,
+      "btts": 66.9,
       "topScores": [
         [
           "2:1",
-          12.4
+          12.06
         ],
         [
           "1:1",
-          10.53
+          10.44
         ],
         [
           "1:0",
-          7.9
+          7.81
         ],
         [
           "2:0",
-          7.12
+          6.75
         ],
         [
-          "2:2",
-          6.24
+          "3:1",
+          6.45
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 26.0,
-        "dr": 27.6,
-        "aw": 46.3
+        "hw": 26.4,
+        "dr": 27.3,
+        "aw": 46.4
       },
       "uncertainty": {
-        "epistemic_index": 0.825,
+        "epistemic_index": 0.824,
         "ci_half_pp": 9.0,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          37.4,
+          37.1,
           27.5,
-          35.2
+          35.4
         ],
         "glicko2": [
           25.3,
@@ -1253,7 +1253,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.712,
-        "kl_divergence": 0.3477,
+        "kl_divergence": 0.3492,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 6.44,
         "market_probs": [
@@ -1280,35 +1280,35 @@
         25.0,
         42.0
       ],
-      "ou25": 74.7,
-      "btts": 76.7,
+      "ou25": 74.9,
+      "btts": 76.6,
       "topScores": [
         [
           "1:1",
-          9.17
+          9.0
         ],
         [
           "1:2",
-          8.1
+          8.22
         ],
         [
           "2:2",
-          7.82
+          8.05
         ],
         [
           "2:1",
-          6.87
+          7.07
         ],
         [
           "2:3",
-          5.47
+          5.49
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 58.0,
-        "dr": 19.1,
-        "aw": 23.0
+        "dr": 19.3,
+        "aw": 22.8
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -1317,9 +1317,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          34.4,
-          24.3,
-          41.3
+          34.2,
+          24.6,
+          41.2
         ],
         "glicko2": [
           31.7,
@@ -1358,7 +1358,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.694,
-        "kl_divergence": 0.03,
+        "kl_divergence": 0.0301,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -1378,40 +1378,40 @@
       "home": "洛里昂",
       "away": "欧塞尔",
       "league": "法甲",
-      "lamH": 2.404,
+      "lamH": 2.403,
       "lamA": 0.659,
       "probs": [
         55.1,
         24.7,
         20.2
       ],
-      "ou25": 55.9,
-      "btts": 51.7,
+      "ou25": 55.6,
+      "btts": 51.0,
       "topScores": [
         [
           "1:1",
-          11.66
+          11.39
         ],
         [
           "2:0",
-          9.36
-        ],
-        [
-          "1:0",
-          7.9
-        ],
-        [
-          "3:0",
-          7.43
+          9.45
         ],
         [
           "0:0",
-          7.27
+          7.76
+        ],
+        [
+          "1:0",
+          7.67
+        ],
+        [
+          "3:0",
+          7.55
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 38.2,
+        "hw": 38.1,
         "dr": 17.0,
         "aw": 44.9
       },
@@ -1422,9 +1422,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          75.3,
+          75.1,
           17.9,
-          6.8
+          7.0
         ],
         "glicko2": [
           59.7,
@@ -1463,7 +1463,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.777,
-        "kl_divergence": 0.0022,
+        "kl_divergence": 0.0021,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 2.84,
         "market_probs": [
@@ -1484,7 +1484,7 @@
       "away": "尼斯",
       "league": "法甲",
       "lamH": 2.56,
-      "lamA": 1.429,
+      "lamA": 1.428,
       "probs": [
         49.6,
         24.7,
@@ -1507,7 +1507,7 @@
         ],
         [
           "1:2",
-          6.67
+          6.68
         ],
         [
           "3:1",
@@ -1588,52 +1588,52 @@
       "home": "里斯本竞技",
       "away": "圣克拉拉",
       "league": "葡超",
-      "lamH": 0.828,
-      "lamA": 2.472,
+      "lamH": 0.829,
+      "lamA": 2.473,
       "probs": [
         59.1,
         21.6,
         19.2
       ],
-      "ou25": 59.7,
-      "btts": 62.7,
+      "ou25": 59.9,
+      "btts": 63.0,
       "topScores": [
         [
           "2:1",
-          19.54
+          19.53
         ],
         [
           "1:0",
-          12.4
+          13.17
         ],
         [
           "1:1",
-          9.82
-        ],
-        [
-          "2:0",
-          7.72
+          10.01
         ],
         [
           "3:2",
-          7.38
+          7.02
+        ],
+        [
+          "2:0",
+          6.66
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 18.4,
-        "dr": 40.7,
+        "hw": 17.4,
+        "dr": 41.7,
         "aw": 40.9
       },
       "uncertainty": {
-        "epistemic_index": 0.962,
+        "epistemic_index": 0.963,
         "ci_half_pp": 10.2,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          8.9,
-          18.8,
+          8.8,
+          18.7,
           72.4
         ],
         "glicko2": [
@@ -1672,8 +1672,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.689,
-        "kl_divergence": 0.7354,
+        "w_mkt": 0.69,
+        "kl_divergence": 0.7361,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -1793,49 +1793,49 @@
       "lamA": 1.181,
       "probs": [
         48.1,
-        27.0,
+        27.1,
         24.8
       ],
-      "ou25": 46.1,
-      "btts": 51.8,
+      "ou25": 45.6,
+      "btts": 51.6,
       "topScores": [
         [
-          "1:0",
-          12.85
+          "1:1",
+          13.07
         ],
         [
-          "1:1",
-          12.69
+          "1:0",
+          12.77
         ],
         [
           "2:1",
-          11.68
+          10.96
         ],
         [
           "0:0",
-          9.0
+          8.89
         ],
         [
           "2:0",
-          8.26
+          8.59
         ]
       ],
       "rq": {
         "line": 0.0,
         "hw": 48.1,
-        "dr": 27.0,
+        "dr": 27.1,
         "aw": 24.8
       },
       "uncertainty": {
-        "epistemic_index": 0.945,
+        "epistemic_index": 0.946,
         "ci_half_pp": 10.0,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          35.2,
-          31.7,
-          33.1
+          34.8,
+          32.0,
+          33.2
         ],
         "glicko2": [
           38.0,
@@ -1874,7 +1874,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.685,
-        "kl_divergence": 0.092,
+        "kl_divergence": 0.0929,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -1899,53 +1899,53 @@
       "home": "卡利亚里",
       "away": "热那亚",
       "league": "意甲",
-      "lamH": 0.862,
-      "lamA": 0.618,
+      "lamH": 0.863,
+      "lamA": 0.619,
       "probs": [
-        39.5,
-        30.0,
-        30.5
+        39.3,
+        30.2,
+        30.4
       ],
-      "ou25": 21.2,
-      "btts": 27.5,
+      "ou25": 21.8,
+      "btts": 28.0,
       "topScores": [
         [
           "1:0",
-          19.44
+          18.76
         ],
         [
           "0:0",
-          18.0
+          18.11
         ],
         [
           "0:1",
-          16.76
+          16.55
         ],
         [
           "1:1",
-          10.46
+          10.53
         ],
         [
           "2:0",
-          8.68
+          8.45
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 39.5,
-        "dr": 30.0,
-        "aw": 30.5
+        "hw": 39.3,
+        "dr": 30.2,
+        "aw": 30.4
       },
       "uncertainty": {
-        "epistemic_index": 0.828,
-        "ci_half_pp": 9.0,
+        "epistemic_index": 0.834,
+        "ci_half_pp": 9.1,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          37.6,
-          39.9,
-          22.6
+          37.1,
+          41.1,
+          21.8
         ],
         "glicko2": [
           49.5,
@@ -1983,13 +1983,13 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.744,
-        "kl_divergence": 0.0258,
-        "max_steam_pp": 0.0,
-        "soft_skew_pp": 1.22,
+        "w_mkt": 0.756,
+        "kl_divergence": 0.0264,
+        "max_steam_pp": 0.75,
+        "soft_skew_pp": 1.1,
         "market_probs": [
-          35.5,
-          31.4,
+          35.4,
+          31.6,
           33.0
         ],
         "signal": "模型与市场共识吻合"
@@ -2010,52 +2010,52 @@
       "away": "邓迪联",
       "league": "苏超",
       "lamH": 1.703,
-      "lamA": 1.048,
+      "lamA": 1.049,
       "probs": [
-        48.8,
-        26.1,
-        25.1
+        48.7,
+        26.3,
+        25.0
       ],
-      "ou25": 53.2,
-      "btts": 56.0,
+      "ou25": 52.9,
+      "btts": 56.6,
       "topScores": [
         [
           "1:1",
-          11.94
+          12.71
         ],
         [
           "2:1",
-          9.77
+          9.48
         ],
         [
           "1:0",
-          9.21
+          9.44
         ],
         [
           "2:0",
-          8.14
+          7.9
         ],
         [
           "0:0",
-          7.39
+          6.86
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 48.8,
-        "dr": 26.1,
-        "aw": 25.1
+        "hw": 48.7,
+        "dr": 26.3,
+        "aw": 25.0
       },
       "uncertainty": {
-        "epistemic_index": 0.788,
+        "epistemic_index": 0.79,
         "ci_half_pp": 8.7,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          51.2,
-          27.2,
-          21.6
+          51.0,
+          28.0,
+          21.0
         ],
         "glicko2": [
           51.1,
@@ -2106,41 +2106,41 @@
       "away": "马竞",
       "league": "西甲",
       "lamH": 2.157,
-      "lamA": 1.806,
+      "lamA": 1.805,
       "probs": [
         29.5,
         25.1,
         45.4
       ],
-      "ou25": 76.4,
-      "btts": 77.7,
+      "ou25": 76.7,
+      "btts": 77.9,
       "topScores": [
         [
           "1:2",
-          9.06
+          9.6
         ],
         [
           "1:1",
-          8.71
+          8.55
         ],
         [
           "2:2",
-          7.83
+          8.3
         ],
         [
           "2:3",
-          6.53
+          6.6
         ],
         [
           "1:3",
-          5.43
+          5.14
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 54.6,
-        "dr": 22.4,
-        "aw": 23.0
+        "dr": 23.3,
+        "aw": 22.2
       },
       "uncertainty": {
         "epistemic_index": 0.832,
@@ -2149,9 +2149,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          45.2,
-          23.7,
-          31.1
+          45.0,
+          23.5,
+          31.6
         ],
         "glicko2": [
           44.3,
@@ -2190,7 +2190,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.723,
-        "kl_divergence": 0.2101,
+        "kl_divergence": 0.2083,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 4.95,
         "market_probs": [
@@ -2235,7 +2235,7 @@
         ],
         [
           "1:0",
-          7.09
+          7.1
         ],
         [
           "2:2",
@@ -2261,7 +2261,7 @@
         "dc_hawkes": [
           37.7,
           28.5,
-          33.8
+          33.9
         ],
         "glicko2": [
           53.8,
@@ -2323,11 +2323,11 @@
       "topScores": [
         [
           "1:1",
-          10.69
+          10.67
         ],
         [
           "2:1",
-          8.53
+          8.58
         ],
         [
           "2:2",
@@ -2335,17 +2335,17 @@
         ],
         [
           "1:2",
-          5.84
+          5.81
         ],
         [
           "1:3",
-          5.59
+          5.61
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 51.6,
-        "dr": 13.2,
+        "dr": 13.1,
         "aw": 35.3
       },
       "uncertainty": {
@@ -2396,7 +2396,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.749,
-        "kl_divergence": 0.1161,
+        "kl_divergence": 0.1159,
         "max_steam_pp": 0.86,
         "soft_skew_pp": 1.84,
         "market_probs": [
@@ -2421,7 +2421,7 @@
       "home": "都灵",
       "away": "威尼斯",
       "league": "意甲",
-      "lamH": 1.69,
+      "lamH": 1.689,
       "lamA": 1.287,
       "probs": [
         46.4,
@@ -2433,23 +2433,23 @@
       "topScores": [
         [
           "1:1",
-          12.18
+          12.16
         ],
         [
           "2:1",
-          9.77
+          9.74
         ],
         [
           "1:0",
-          7.18
-        ],
-        [
-          "1:2",
-          6.91
+          7.2
         ],
         [
           "2:0",
-          6.91
+          6.94
+        ],
+        [
+          "1:2",
+          6.89
         ]
       ],
       "rq": {
@@ -2459,7 +2459,7 @@
         "aw": 27.1
       },
       "uncertainty": {
-        "epistemic_index": 0.824,
+        "epistemic_index": 0.823,
         "ci_half_pp": 9.0,
         "confidence_label": "高不确定/谨慎"
       },
@@ -2475,9 +2475,9 @@
           22.7
         ],
         "tabular": [
-          55.4,
-          10.7,
-          33.9
+          54.9,
+          10.8,
+          34.3
         ],
         "tabular_backend": "lightgbm"
       },
@@ -2506,7 +2506,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.651,
-        "kl_divergence": 0.0017,
+        "kl_divergence": 0.0016,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -2531,53 +2531,53 @@
       "home": "阿森纳",
       "away": "伊普斯维奇",
       "league": "英超",
-      "lamH": 2.302,
-      "lamA": 0.848,
+      "lamH": 2.341,
+      "lamA": 0.828,
       "probs": [
         69.9,
-        16.8,
+        16.7,
         13.3
       ],
-      "ou25": 63.7,
-      "btts": 55.0,
+      "ou25": 63.8,
+      "btts": 54.4,
       "topScores": [
         [
           "2:0",
-          10.64
+          10.92
         ],
         [
           "2:1",
-          10.16
+          9.83
         ],
         [
           "1:0",
-          8.59
+          8.67
         ],
         [
           "3:0",
-          8.19
+          8.35
         ],
         [
-          "1:1",
-          8.01
+          "3:1",
+          7.73
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 25.5,
-        "dr": 21.0,
-        "aw": 53.5
+        "hw": 26.1,
+        "dr": 21.1,
+        "aw": 52.9
       },
       "uncertainty": {
-        "epistemic_index": 0.941,
-        "ci_half_pp": 10.0,
+        "epistemic_index": 0.947,
+        "ci_half_pp": 10.1,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          68.9,
-          20.9,
-          10.2
+          70.7,
+          19.4,
+          9.9
         ],
         "glicko2": [
           60.3,
@@ -2610,13 +2610,13 @@
       "availability": {
         "applied": true,
         "home": "Intel+FPL(攻-19%/守-16%)",
-        "away": "Intel+FPL(攻-17%/守-16%)"
+        "away": "Intel+FPL(攻-19%/守-18%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.784,
-        "kl_divergence": 0.1806,
+        "w_mkt": 0.785,
+        "kl_divergence": 0.1731,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -2656,7 +2656,7 @@
         ],
         [
           "1:1",
-          11.17
+          11.16
         ],
         [
           "2:0",
@@ -2741,53 +2741,53 @@
       "home": "利物浦",
       "away": "考文垂",
       "league": "英超",
-      "lamH": 2.827,
+      "lamH": 2.826,
       "lamA": 1.297,
       "probs": [
-        61.4,
-        20.5,
-        18.1
+        61.2,
+        20.6,
+        18.2
       ],
-      "ou25": 78.0,
-      "btts": 73.2,
+      "ou25": 77.8,
+      "btts": 72.3,
       "topScores": [
         [
           "2:1",
-          7.57
+          7.29
         ],
         [
           "1:1",
-          7.52
+          7.13
         ],
         [
           "3:1",
-          7.14
+          7.01
         ],
         [
           "2:2",
-          6.43
+          6.76
         ],
         [
-          "3:2",
-          5.32
+          "2:0",
+          5.55
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 25.5,
-        "dr": 17.4,
+        "hw": 25.7,
+        "dr": 17.2,
         "aw": 57.1
       },
       "uncertainty": {
-        "epistemic_index": 0.761,
+        "epistemic_index": 0.759,
         "ci_half_pp": 8.5,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          68.8,
-          17.5,
-          13.7
+          67.9,
+          18.1,
+          14.0
         ],
         "glicko2": [
           68.9,
@@ -2838,34 +2838,34 @@
       "away": "富勒姆",
       "league": "英超",
       "lamH": 1.73,
-      "lamA": 1.182,
+      "lamA": 1.183,
       "probs": [
         49.2,
         26.3,
         24.5
       ],
       "ou25": 57.8,
-      "btts": 61.2,
+      "btts": 61.3,
       "topScores": [
         [
           "1:1",
-          12.17
+          12.14
         ],
         [
           "2:1",
-          10.33
+          10.22
         ],
         [
           "1:0",
-          8.0
+          8.04
         ],
         [
           "2:0",
-          7.67
+          7.69
         ],
         [
           "1:2",
-          6.73
+          6.82
         ]
       ],
       "rq": {
@@ -2875,7 +2875,7 @@
         "aw": 24.5
       },
       "uncertainty": {
-        "epistemic_index": 0.854,
+        "epistemic_index": 0.856,
         "ci_half_pp": 9.3,
         "confidence_label": "高不确定/谨慎"
       },
@@ -2891,9 +2891,9 @@
           19.0
         ],
         "tabular": [
-          30.6,
-          26.0,
-          43.4
+          30.2,
+          26.2,
+          43.7
         ],
         "tabular_backend": "lightgbm"
       },
@@ -2921,7 +2921,7 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.759,
+        "w_mkt": 0.76,
         "kl_divergence": 0.0005,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
@@ -2949,28 +2949,28 @@
         27.9,
         27.3
       ],
-      "ou25": 54.5,
-      "btts": 60.0,
+      "ou25": 54.4,
+      "btts": 60.1,
       "topScores": [
         [
           "1:1",
-          12.57
+          12.97
         ],
         [
           "2:1",
-          12.25
+          12.18
         ],
         [
           "1:0",
-          9.45
+          9.01
         ],
         [
           "0:0",
-          7.39
+          7.25
         ],
         [
           "2:0",
-          6.81
+          6.96
         ]
       ],
       "rq": {
@@ -2980,15 +2980,15 @@
         "aw": 27.3
       },
       "uncertainty": {
-        "epistemic_index": 0.838,
+        "epistemic_index": 0.839,
         "ci_half_pp": 9.1,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          25.1,
-          28.4,
-          46.5
+          25.0,
+          28.3,
+          46.8
         ],
         "glicko2": [
           42.7,
@@ -3027,7 +3027,7 @@
         "used_market": true,
         "market_source": "intl",
         "w_mkt": 0.755,
-        "kl_divergence": 0.0368,
+        "kl_divergence": 0.0373,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -3146,49 +3146,49 @@
       "lamH": 1.485,
       "lamA": 1.538,
       "probs": [
-        40.2,
-        27.3,
+        40.4,
+        27.2,
         32.5
       ],
       "ou25": 60.3,
-      "btts": 65.6,
+      "btts": 65.1,
       "topScores": [
         [
           "1:1",
-          12.32
+          12.47
         ],
         [
           "2:1",
-          9.79
+          9.87
         ],
         [
           "1:2",
-          7.61
+          7.57
         ],
         [
           "2:2",
-          7.17
+          6.62
         ],
         [
           "1:0",
-          6.63
+          6.38
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 40.2,
-        "dr": 27.3,
+        "hw": 40.4,
+        "dr": 27.2,
         "aw": 32.5
       },
       "uncertainty": {
-        "epistemic_index": 0.861,
+        "epistemic_index": 0.859,
         "ci_half_pp": 9.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          34.7,
-          28.1,
+          35.3,
+          27.5,
           37.2
         ],
         "glicko2": [
@@ -3239,42 +3239,42 @@
       "home": "斯托克港",
       "away": "伯顿",
       "league": "英甲",
-      "lamH": 2.348,
+      "lamH": 2.347,
       "lamA": 1.068,
       "probs": [
-        49.4,
-        25.3,
+        49.2,
+        25.4,
         25.3
       ],
-      "ou25": 65.5,
-      "btts": 65.2,
+      "ou25": 65.3,
+      "btts": 65.4,
       "topScores": [
         [
           "1:1",
-          11.16
+          11.12
         ],
         [
           "2:1",
-          7.86
+          8.13
         ],
         [
           "1:2",
-          7.34
+          7.86
         ],
         [
           "2:2",
-          6.56
+          6.93
         ],
         [
           "2:0",
-          6.17
+          6.31
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 17.1,
-        "dr": 14.3,
-        "aw": 68.5
+        "hw": 17.2,
+        "dr": 14.5,
+        "aw": 68.4
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -3283,9 +3283,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          65.0,
-          20.6,
-          14.4
+          64.4,
+          21.1,
+          14.5
         ],
         "glicko2": [
           46.9,
@@ -3475,7 +3475,7 @@
       },
       "submodels": {
         "dc_hawkes": [
-          36.5,
+          36.6,
           26.8,
           36.6
         ],
@@ -3527,27 +3527,27 @@
       "home": "福尔柯克",
       "away": "希伯尼安",
       "league": "苏超",
-      "lamH": 0.58,
+      "lamH": 0.581,
       "lamA": 1.104,
       "probs": [
         27.9,
-        28.7,
-        43.4
+        28.8,
+        43.3
       ],
-      "ou25": 26.0,
-      "btts": 31.0,
+      "ou25": 26.2,
+      "btts": 31.7,
       "topScores": [
         [
           "0:1",
-          17.49
+          17.37
         ],
         [
           "0:0",
-          15.66
+          15.77
         ],
         [
           "1:0",
-          15.0
+          14.72
         ],
         [
           "1:1",
@@ -3555,25 +3555,25 @@
         ],
         [
           "0:2",
-          10.09
+          10.17
         ]
       ],
       "rq": {
         "line": 0.0,
         "hw": 27.9,
-        "dr": 28.7,
-        "aw": 43.4
+        "dr": 28.8,
+        "aw": 43.3
       },
       "uncertainty": {
-        "epistemic_index": 0.738,
+        "epistemic_index": 0.739,
         "ci_half_pp": 8.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          17.1,
-          36.0,
-          46.9
+          17.0,
+          36.2,
+          46.8
         ],
         "glicko2": [
           27.1,
@@ -3623,53 +3623,53 @@
       "home": "哈茨",
       "away": "基尔马诺克",
       "league": "苏超",
-      "lamH": 2.882,
+      "lamH": 2.88,
       "lamA": 0.675,
       "probs": [
-        60.8,
-        21.3,
+        60.7,
+        21.5,
         17.9
       ],
-      "ou25": 65.2,
-      "btts": 54.9,
+      "ou25": 65.6,
+      "btts": 55.4,
       "topScores": [
         [
           "1:1",
-          9.71
+          9.74
         ],
         [
           "2:0",
-          8.15
+          8.04
         ],
         [
           "3:0",
-          7.94
+          7.55
         ],
         [
           "1:2",
-          6.84
+          6.87
         ],
         [
           "2:1",
-          6.23
+          6.28
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 46.3,
-        "dr": 14.4,
-        "aw": 39.2
+        "hw": 45.9,
+        "dr": 14.8,
+        "aw": 39.3
       },
       "uncertainty": {
-        "epistemic_index": 0.867,
+        "epistemic_index": 0.865,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          81.9,
-          13.1,
-          5.0
+          81.6,
+          13.7,
+          4.8
         ],
         "glicko2": [
           61.3,
@@ -4010,50 +4010,50 @@
       "lamH": 1.586,
       "lamA": 1.895,
       "probs": [
-        35.9,
-        26.8,
+        36.0,
+        26.9,
         37.2
       ],
-      "ou25": 68.8,
-      "btts": 72.1,
+      "ou25": 68.6,
+      "btts": 72.0,
       "topScores": [
         [
           "1:1",
-          11.12
+          11.27
         ],
         [
           "2:1",
-          8.23
+          8.17
         ],
         [
           "2:2",
-          7.79
+          7.75
         ],
         [
           "1:2",
-          7.6
+          7.48
         ],
         [
           "3:2",
-          4.71
+          4.76
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 62.8,
-        "dr": 17.2,
-        "aw": 20.0
+        "dr": 17.1,
+        "aw": 20.1
       },
       "uncertainty": {
-        "epistemic_index": 0.974,
+        "epistemic_index": 0.973,
         "ci_half_pp": 10.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
           30.8,
-          25.9,
-          43.3
+          26.0,
+          43.1
         ],
         "glicko2": [
           33.4,
@@ -4202,39 +4202,39 @@
       "lamH": 1.586,
       "lamA": 1.895,
       "probs": [
-        37.0,
-        27.1,
+        37.1,
+        27.2,
         35.8
       ],
-      "ou25": 68.9,
-      "btts": 73.0,
+      "ou25": 69.0,
+      "btts": 72.3,
       "topScores": [
         [
           "1:1",
-          11.23
+          10.74
         ],
         [
           "2:1",
-          8.61
+          8.93
         ],
         [
           "2:2",
-          8.06
+          8.15
         ],
         [
           "1:2",
-          7.44
+          7.14
         ],
         [
           "3:2",
-          4.87
+          4.72
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 64.2,
-        "dr": 16.7,
-        "aw": 19.1
+        "dr": 16.3,
+        "aw": 19.5
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -4243,9 +4243,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          30.6,
-          25.8,
-          43.6
+          30.8,
+          25.9,
+          43.3
         ],
         "glicko2": [
           33.4,
@@ -4295,53 +4295,53 @@
       "home": "莱万特",
       "away": "瓦伦西亚",
       "league": "西甲",
-      "lamH": 1.862,
-      "lamA": 1.782,
+      "lamH": 2.16,
+      "lamA": 1.461,
       "probs": [
-        38.7,
-        27.7,
-        33.6
+        39.6,
+        27.8,
+        32.6
       ],
-      "ou25": 71.6,
-      "btts": 74.7,
+      "ou25": 69.9,
+      "btts": 73.3,
       "topScores": [
         [
           "1:1",
-          10.27
+          11.24
         ],
         [
           "2:2",
-          8.64
-        ],
-        [
-          "2:1",
-          7.91
+          8.27
         ],
         [
           "1:2",
-          7.14
+          8.18
         ],
         [
-          "3:1",
-          5.0
+          "2:1",
+          6.99
+        ],
+        [
+          "2:3",
+          4.8
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 38.7,
-        "dr": 27.7,
-        "aw": 33.6
+        "hw": 39.6,
+        "dr": 27.8,
+        "aw": 32.6
       },
       "uncertainty": {
-        "epistemic_index": 0.774,
-        "ci_half_pp": 8.6,
+        "epistemic_index": 0.916,
+        "ci_half_pp": 9.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          38.8,
-          25.3,
-          35.9
+          52.1,
+          23.4,
+          24.5
         ],
         "glicko2": [
           39.8,
@@ -4349,9 +4349,9 @@
           32.2
         ],
         "tabular": [
-          43.1,
-          17.8,
-          39.1
+          32.8,
+          32.6,
+          34.5
         ],
         "tabular_backend": "lightgbm"
       },
@@ -4372,15 +4372,15 @@
         "delta_a_pct": 0.0
       },
       "availability": {
-        "applied": false,
+        "applied": true,
         "home": "",
-        "away": ""
+        "away": "Intel(攻-18%/守-16%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.737,
-        "kl_divergence": 0.0036,
+        "w_mkt": 0.777,
+        "kl_divergence": 0.0119,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -4500,49 +4500,49 @@
       "lamA": 1.605,
       "probs": [
         33.7,
-        26.2,
-        40.1
+        26.1,
+        40.2
       ],
-      "ou25": 53.5,
-      "btts": 57.9,
+      "ou25": 53.6,
+      "btts": 58.3,
       "topScores": [
         [
           "1:1",
-          12.27
+          12.41
         ],
         [
           "2:1",
-          9.14
+          9.18
         ],
         [
           "1:2",
-          8.15
-        ],
-        [
-          "0:1",
-          7.81
+          8.31
         ],
         [
           "1:0",
-          7.76
+          7.88
+        ],
+        [
+          "0:1",
+          7.68
         ]
       ],
       "rq": {
         "line": 0.0,
         "hw": 33.7,
-        "dr": 26.2,
-        "aw": 40.1
+        "dr": 26.1,
+        "aw": 40.2
       },
       "uncertainty": {
-        "epistemic_index": 0.798,
+        "epistemic_index": 0.796,
         "ci_half_pp": 8.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          24.1,
-          28.8,
-          47.1
+          24.7,
+          28.0,
+          47.3
         ],
         "glicko2": [
           14.1,
@@ -4580,8 +4580,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.733,
-        "kl_divergence": 0.0615,
+        "w_mkt": 0.732,
+        "kl_divergence": 0.0609,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 1.79,
         "market_probs": [
@@ -4618,29 +4618,29 @@
       "topScores": [
         [
           "1:1",
-          12.39
+          12.8
         ],
         [
           "0:1",
-          10.03
+          10.27
         ],
         [
           "1:0",
-          9.33
+          9.17
         ],
         [
           "0:0",
-          9.1
+          9.01
         ],
         [
-          "1:2",
-          8.33
+          "2:1",
+          8.27
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 10.5,
-        "dr": 19.7,
+        "hw": 10.2,
+        "dr": 20.0,
         "aw": 69.8
       },
       "uncertainty": {
@@ -4650,9 +4650,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          20.1,
-          29.6,
-          50.3
+          20.2,
+          29.8,
+          50.0
         ],
         "glicko2": [
           26.1,
@@ -4811,49 +4811,49 @@
       "lamA": 1.14,
       "probs": [
         55.6,
-        22.8,
-        21.7
+        22.7,
+        21.6
       ],
-      "ou25": 68.1,
-      "btts": 66.0,
+      "ou25": 68.4,
+      "btts": 66.8,
       "topScores": [
         [
           "1:1",
-          9.7
+          9.87
         ],
         [
           "2:1",
-          8.85
+          8.64
         ],
         [
           "2:0",
-          6.71
+          7.11
+        ],
+        [
+          "3:1",
+          6.9
         ],
         [
           "1:2",
-          6.26
-        ],
-        [
-          "2:2",
-          6.24
+          6.46
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 35.9,
-        "dr": 19.6,
+        "hw": 36.2,
+        "dr": 19.4,
         "aw": 44.4
       },
       "uncertainty": {
-        "epistemic_index": 0.874,
+        "epistemic_index": 0.875,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          62.5,
-          21.8,
-          15.7
+          63.0,
+          21.5,
+          15.6
         ],
         "glicko2": [
           54.0,
@@ -4892,7 +4892,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.665,
-        "kl_divergence": 0.0093,
+        "kl_divergence": 0.0089,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -5304,28 +5304,28 @@
       "lamH": 1.512,
       "lamA": 1.534,
       "probs": [
-        38.4,
+        38.3,
         28.3,
-        33.3
+        33.4
       ],
-      "ou25": 60.2,
-      "btts": 65.5,
+      "ou25": 60.0,
+      "btts": 65.3,
       "topScores": [
         [
           "1:1",
-          12.8
+          12.93
         ],
         [
           "2:1",
-          8.94
+          9.03
         ],
         [
           "1:2",
-          7.89
+          7.56
         ],
         [
           "2:2",
-          7.18
+          7.04
         ],
         [
           "1:0",
@@ -5334,9 +5334,9 @@
       ],
       "rq": {
         "line": 0.0,
-        "hw": 38.4,
+        "hw": 38.3,
         "dr": 28.3,
-        "aw": 33.3
+        "aw": 33.4
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -5346,8 +5346,8 @@
       "submodels": {
         "dc_hawkes": [
           35.4,
-          27.9,
-          36.7
+          27.8,
+          36.9
         ],
         "glicko2": [
           35.7,
@@ -5402,37 +5402,37 @@
       "probs": [
         41.3,
         28.7,
-        30.1
+        30.0
       ],
-      "ou25": 38.5,
-      "btts": 45.7,
+      "ou25": 38.9,
+      "btts": 45.6,
       "topScores": [
         [
           "1:0",
-          13.31
+          13.45
         ],
         [
           "1:1",
-          13.3
+          12.82
         ],
         [
           "0:0",
-          11.39
+          11.55
         ],
         [
           "0:1",
-          9.85
+          9.59
         ],
         [
           "2:1",
-          8.95
+          9.08
         ]
       ],
       "rq": {
         "line": 0.0,
         "hw": 41.3,
         "dr": 28.7,
-        "aw": 30.1
+        "aw": 30.0
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -5441,9 +5441,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          35.2,
-          34.1,
-          30.7
+          35.4,
+          34.2,
+          30.4
         ],
         "glicko2": [
           40.9,
@@ -5589,53 +5589,53 @@
       "home": "蒙扎",
       "away": "AC米兰",
       "league": "意甲",
-      "lamH": 1.282,
-      "lamA": 1.64,
+      "lamH": 1.488,
+      "lamA": 1.345,
       "probs": [
-        30.7,
-        25.0,
-        44.2
+        31.7,
+        25.3,
+        43.0
       ],
-      "ou25": 58.2,
-      "btts": 61.9,
+      "ou25": 56.3,
+      "btts": 61.1,
       "topScores": [
         [
           "1:1",
-          11.61
+          12.02
         ],
         [
           "1:2",
-          9.5
-        ],
-        [
-          "2:1",
-          8.13
+          10.61
         ],
         [
           "0:1",
-          7.49
+          8.47
+        ],
+        [
+          "2:1",
+          7.04
         ],
         [
           "0:2",
-          6.88
+          6.26
         ]
       ],
       "rq": {
         "line": 1.0,
-        "hw": 55.8,
-        "dr": 21.2,
-        "aw": 23.0
+        "hw": 57.0,
+        "dr": 23.7,
+        "aw": 19.3
       },
       "uncertainty": {
-        "epistemic_index": 0.82,
-        "ci_half_pp": 9.0,
+        "epistemic_index": 0.852,
+        "ci_half_pp": 9.2,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          27.7,
-          28.0,
-          44.3
+          38.9,
+          28.3,
+          32.7
         ],
         "glicko2": [
           49.7,
@@ -5643,9 +5643,9 @@
           23.6
         ],
         "tabular": [
-          60.4,
-          18.1,
-          21.5
+          58.6,
+          17.9,
+          23.4
         ],
         "tabular_backend": "lightgbm"
       },
@@ -5666,15 +5666,15 @@
         "delta_a_pct": 0.0
       },
       "availability": {
-        "applied": false,
+        "applied": true,
         "home": "",
-        "away": ""
+        "away": "Intel(攻-18%/守-16%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.649,
-        "kl_divergence": 0.1917,
+        "w_mkt": 0.658,
+        "kl_divergence": 0.2541,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -5699,53 +5699,53 @@
       "home": "西班牙人",
       "away": "巴萨",
       "league": "西甲",
-      "lamH": 1.086,
-      "lamA": 1.706,
+      "lamH": 1.26,
+      "lamA": 1.399,
       "probs": [
-        17.3,
-        17.0,
-        65.7
+        17.8,
+        17.5,
+        64.7
       ],
-      "ou25": 58.3,
-      "btts": 55.7,
+      "ou25": 55.6,
+      "btts": 55.3,
       "topScores": [
         [
           "1:2",
-          13.04
+          15.03
         ],
         [
           "0:1",
-          11.75
+          13.92
         ],
         [
           "0:2",
-          10.99
+          10.58
         ],
         [
           "1:1",
-          8.07
+          8.34
         ],
         [
           "1:3",
-          7.05
+          6.43
         ]
       ],
       "rq": {
         "line": 2.0,
-        "hw": 64.7,
-        "dr": 20.4,
-        "aw": 14.9
+        "hw": 70.2,
+        "dr": 19.2,
+        "aw": 10.5
       },
       "uncertainty": {
-        "epistemic_index": 0.78,
-        "ci_half_pp": 8.6,
+        "epistemic_index": 0.802,
+        "ci_half_pp": 8.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          22.6,
-          27.3,
-          50.1
+          32.2,
+          29.7,
+          38.1
         ],
         "glicko2": [
           33.3,
@@ -5753,9 +5753,9 @@
           38.7
         ],
         "tabular": [
-          37.0,
-          15.0,
-          48.0
+          32.4,
+          25.6,
+          42.0
         ],
         "tabular_backend": "lightgbm"
       },
@@ -5776,15 +5776,15 @@
         "delta_a_pct": 0.0
       },
       "availability": {
-        "applied": false,
+        "applied": true,
         "home": "",
-        "away": ""
+        "away": "Intel(攻-18%/守-16%)"
       },
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.739,
-        "kl_divergence": 0.4612,
+        "w_mkt": 0.744,
+        "kl_divergence": 0.5697,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -5809,40 +5809,40 @@
       "home": "洛里昂",
       "away": "欧塞尔",
       "league": "法甲",
-      "lamH": 2.404,
+      "lamH": 2.403,
       "lamA": 0.659,
       "probs": [
         55.1,
         24.7,
         20.2
       ],
-      "ou25": 55.9,
-      "btts": 51.7,
+      "ou25": 55.6,
+      "btts": 51.0,
       "topScores": [
         [
           "1:1",
-          11.66
+          11.39
         ],
         [
           "2:0",
-          9.36
-        ],
-        [
-          "1:0",
-          7.9
-        ],
-        [
-          "3:0",
-          7.43
+          9.45
         ],
         [
           "0:0",
-          7.27
+          7.76
+        ],
+        [
+          "1:0",
+          7.67
+        ],
+        [
+          "3:0",
+          7.55
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 38.2,
+        "hw": 38.1,
         "dr": 17.0,
         "aw": 44.9
       },
@@ -5853,9 +5853,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          75.3,
+          75.1,
           17.9,
-          6.8
+          7.0
         ],
         "glicko2": [
           59.7,
@@ -5894,7 +5894,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.777,
-        "kl_divergence": 0.0022,
+        "kl_divergence": 0.0021,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 2.84,
         "market_probs": [
@@ -5920,7 +5920,7 @@
       "away": "尼斯",
       "league": "法甲",
       "lamH": 2.56,
-      "lamA": 1.429,
+      "lamA": 1.428,
       "probs": [
         49.6,
         24.7,
@@ -5943,7 +5943,7 @@
         ],
         [
           "1:2",
-          6.67
+          6.68
         ],
         [
           "3:1",
@@ -6030,52 +6030,52 @@
       "away": "昂热",
       "league": "法甲",
       "lamH": 1.609,
-      "lamA": 1.563,
+      "lamA": 1.562,
       "probs": [
-        53.7,
+        53.6,
         23.8,
         22.6
       ],
-      "ou25": 63.8,
-      "btts": 66.6,
+      "ou25": 64.1,
+      "btts": 66.9,
       "topScores": [
         [
           "2:1",
-          12.4
+          12.06
         ],
         [
           "1:1",
-          10.53
+          10.44
         ],
         [
           "1:0",
-          7.9
+          7.81
         ],
         [
           "2:0",
-          7.12
+          6.75
         ],
         [
-          "2:2",
-          6.24
+          "3:1",
+          6.45
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 26.0,
-        "dr": 27.6,
-        "aw": 46.3
+        "hw": 26.4,
+        "dr": 27.3,
+        "aw": 46.4
       },
       "uncertainty": {
-        "epistemic_index": 0.825,
+        "epistemic_index": 0.824,
         "ci_half_pp": 9.0,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          37.4,
+          37.1,
           27.5,
-          35.2
+          35.4
         ],
         "glicko2": [
           25.3,
@@ -6114,7 +6114,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.712,
-        "kl_divergence": 0.3477,
+        "kl_divergence": 0.3492,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 6.44,
         "market_probs": [
@@ -6146,28 +6146,28 @@
         25.0,
         42.0
       ],
-      "ou25": 74.7,
-      "btts": 76.7,
+      "ou25": 74.9,
+      "btts": 76.6,
       "topScores": [
         [
           "1:1",
-          9.17
+          9.0
         ],
         [
           "1:2",
-          8.1
+          8.22
         ],
         [
           "2:2",
-          7.82
+          8.05
         ],
         [
           "2:1",
-          6.87
+          7.07
         ],
         [
           "2:3",
-          5.47
+          5.49
         ]
       ],
       "rq": {
@@ -6183,9 +6183,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          34.4,
-          24.3,
-          41.3
+          34.2,
+          24.6,
+          41.2
         ],
         "glicko2": [
           31.7,
@@ -6224,7 +6224,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.694,
-        "kl_divergence": 0.03,
+        "kl_divergence": 0.0301,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -6345,52 +6345,52 @@
       "home": "葡萄牙体育",
       "away": "圣克拉拉",
       "league": "葡超",
-      "lamH": 0.828,
-      "lamA": 2.472,
+      "lamH": 0.829,
+      "lamA": 2.473,
       "probs": [
         59.1,
         21.6,
         19.2
       ],
-      "ou25": 59.7,
-      "btts": 62.7,
+      "ou25": 59.9,
+      "btts": 63.0,
       "topScores": [
         [
           "2:1",
-          19.54
+          19.53
         ],
         [
           "1:0",
-          12.4
+          13.17
         ],
         [
           "1:1",
-          9.82
-        ],
-        [
-          "2:0",
-          7.72
+          10.01
         ],
         [
           "3:2",
-          7.38
+          7.02
+        ],
+        [
+          "2:0",
+          6.66
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 3.4,
-        "dr": 14.9,
-        "aw": 81.6
+        "hw": 3.9,
+        "dr": 13.5,
+        "aw": 82.6
       },
       "uncertainty": {
-        "epistemic_index": 0.962,
+        "epistemic_index": 0.963,
         "ci_half_pp": 10.2,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          8.9,
-          18.8,
+          8.8,
+          18.7,
           72.4
         ],
         "glicko2": [
@@ -6429,8 +6429,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.689,
-        "kl_divergence": 0.7354,
+        "w_mkt": 0.69,
+        "kl_divergence": 0.7361,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -6467,28 +6467,28 @@
       "topScores": [
         [
           "1:0",
-          12.74
+          12.72
         ],
         [
           "1:1",
-          12.55
+          12.51
         ],
         [
           "2:1",
-          11.86
+          11.84
         ],
         [
           "0:0",
-          8.41
+          8.45
         ],
         [
           "2:0",
-          8.13
+          8.14
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 18.9,
+        "hw": 19.0,
         "dr": 28.0,
         "aw": 53.0
       },
@@ -6540,7 +6540,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.625,
-        "kl_divergence": 0.0962,
+        "kl_divergence": 0.0963,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -6566,41 +6566,41 @@
       "away": "萨索洛",
       "league": "意甲",
       "lamH": 1.438,
-      "lamA": 3.393,
+      "lamA": 3.391,
       "probs": [
         62.1,
         19.3,
-        18.6
+        18.5
       ],
-      "ou25": 84.8,
-      "btts": 84.4,
+      "ou25": 84.5,
+      "btts": 83.2,
       "topScores": [
         [
           "2:1",
-          14.65
+          14.79
         ],
         [
           "3:2",
-          13.0
+          12.55
         ],
         [
           "2:2",
-          6.92
+          6.68
         ],
         [
           "3:1",
-          6.24
+          6.02
         ],
         [
-          "1:1",
-          5.52
+          "4:3",
+          5.43
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 7.8,
-        "dr": 15.9,
-        "aw": 76.3
+        "hw": 8.0,
+        "dr": 15.6,
+        "aw": 76.4
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -6610,8 +6610,8 @@
       "submodels": {
         "dc_hawkes": [
           11.2,
-          14.5,
-          74.3
+          14.7,
+          74.1
         ],
         "glicko2": [
           30.0,
@@ -6650,7 +6650,7 @@
         "used_market": true,
         "market_source": "intl",
         "w_mkt": 0.794,
-        "kl_divergence": 0.8075,
+        "kl_divergence": 0.8071,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -6675,53 +6675,53 @@
       "home": "流浪者",
       "away": "凯尔特人",
       "league": "苏超",
-      "lamH": 2.542,
+      "lamH": 2.541,
       "lamA": 1.506,
       "probs": [
-        47.0,
+        47.1,
         25.2,
         27.8
       ],
-      "ou25": 77.0,
+      "ou25": 76.7,
       "btts": 76.4,
       "topScores": [
         [
           "1:1",
-          8.74
+          8.68
         ],
         [
           "2:2",
-          8.15
+          8.29
         ],
         [
           "1:2",
-          7.06
+          6.86
         ],
         [
           "2:1",
-          6.77
+          6.7
         ],
         [
           "3:1",
-          5.6
+          5.52
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 47.0,
+        "hw": 47.1,
         "dr": 25.2,
         "aw": 27.8
       },
       "uncertainty": {
-        "epistemic_index": 0.869,
+        "epistemic_index": 0.87,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          59.3,
-          21.3,
-          19.5
+          59.5,
+          21.0,
+          19.4
         ],
         "glicko2": [
           40.8,
@@ -6774,50 +6774,50 @@
       "lamH": 1.303,
       "lamA": 1.624,
       "probs": [
-        46.7,
+        46.8,
         25.2,
         28.0
       ],
-      "ou25": 58.8,
-      "btts": 62.5,
+      "ou25": 58.7,
+      "btts": 62.4,
       "topScores": [
         [
           "2:1",
-          12.03
+          11.9
         ],
         [
           "1:1",
-          11.39
+          11.32
         ],
         [
           "1:0",
-          8.62
-        ],
-        [
-          "0:0",
-          6.27
+          8.9
         ],
         [
           "2:0",
-          6.25
+          6.32
+        ],
+        [
+          "0:0",
+          6.07
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 46.7,
+        "hw": 46.8,
         "dr": 25.2,
         "aw": 28.0
       },
       "uncertainty": {
-        "epistemic_index": 0.893,
+        "epistemic_index": 0.892,
         "ci_half_pp": 9.6,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          29.1,
-          28.4,
-          42.6
+          29.3,
+          27.8,
+          42.9
         ],
         "glicko2": [
           41.3,
@@ -6978,34 +6978,34 @@
       "away": "纽卡斯尔联",
       "league": "英超",
       "lamH": 1.953,
-      "lamA": 2.605,
+      "lamA": 2.604,
       "probs": [
         49.1,
         24.4,
         26.6
       ],
-      "ou25": 82.9,
-      "btts": 83.6,
+      "ou25": 83.4,
+      "btts": 83.8,
       "topScores": [
         [
           "2:1",
-          8.36
+          8.47
         ],
         [
           "3:2",
-          8.25
+          8.43
         ],
         [
           "2:2",
-          7.82
+          8.12
         ],
         [
           "1:1",
-          6.86
+          6.75
         ],
         [
           "3:1",
-          5.81
+          5.64
         ]
       ],
       "rq": {
@@ -7015,15 +7015,15 @@
         "aw": 26.6
       },
       "uncertainty": {
-        "epistemic_index": 0.912,
+        "epistemic_index": 0.913,
         "ci_half_pp": 9.8,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          27.5,
-          21.1,
-          51.4
+          27.2,
+          21.3,
+          51.5
         ],
         "glicko2": [
           43.3,
@@ -7061,8 +7061,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl",
-        "w_mkt": 0.775,
-        "kl_divergence": 0.0603,
+        "w_mkt": 0.776,
+        "kl_divergence": 0.0608,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -7089,35 +7089,35 @@
         18.7,
         15.6
       ],
-      "ou25": 65.7,
-      "btts": 60.0,
+      "ou25": 65.4,
+      "btts": 60.1,
       "topScores": [
         [
           "2:1",
-          10.13
+          10.85
         ],
         [
           "2:0",
-          9.34
+          9.49
         ],
         [
           "1:1",
-          8.41
+          8.59
         ],
         [
           "1:0",
-          7.87
+          7.69
         ],
         [
           "3:1",
-          7.42
+          7.45
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 22.3,
+        "hw": 21.9,
         "dr": 19.8,
-        "aw": 57.9
+        "aw": 58.3
       },
       "uncertainty": {
         "epistemic_index": 0.917,
@@ -7126,9 +7126,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          63.1,
-          22.2,
-          14.7
+          63.5,
+          21.5,
+          15.0
         ],
         "glicko2": [
           59.9,
@@ -7167,7 +7167,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.746,
-        "kl_divergence": 0.1078,
+        "kl_divergence": 0.1071,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 5.03,
         "market_probs": [
@@ -7192,35 +7192,35 @@
       "home": "乌迪内斯",
       "away": "亚特兰大",
       "league": "意甲",
-      "lamH": 1.05,
-      "lamA": 2.576,
+      "lamH": 1.051,
+      "lamA": 2.575,
       "probs": [
         31.4,
         24.3,
         44.3
       ],
-      "ou25": 68.0,
-      "btts": 66.9,
+      "ou25": 68.3,
+      "btts": 67.4,
       "topScores": [
         [
           "1:1",
-          10.26
+          10.27
         ],
         [
           "2:1",
-          9.5
+          9.46
         ],
         [
           "2:2",
-          6.47
+          6.98
         ],
         [
           "1:2",
-          6.33
+          6.2
         ],
         [
           "0:2",
-          5.32
+          5.2
         ]
       ],
       "rq": {
@@ -7230,15 +7230,15 @@
         "aw": 44.3
       },
       "uncertainty": {
-        "epistemic_index": 0.882,
+        "epistemic_index": 0.88,
         "ci_half_pp": 9.5,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          11.5,
-          18.8,
-          69.8
+          11.3,
+          19.5,
+          69.2
         ],
         "glicko2": [
           29.0,
@@ -7276,8 +7276,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.667,
-        "kl_divergence": 0.0035,
+        "w_mkt": 0.666,
+        "kl_divergence": 0.0034,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -7314,7 +7314,7 @@
       "topScores": [
         [
           "1:1",
-          11.43
+          11.44
         ],
         [
           "1:2",
@@ -7605,39 +7605,39 @@
       "away": "维塞乌",
       "league": "葡超",
       "lamH": 2.155,
-      "lamA": 2.112,
+      "lamA": 2.111,
       "probs": [
-        43.2,
+        43.1,
         27.0,
         29.9
       ],
-      "ou25": 80.0,
+      "ou25": 79.8,
       "btts": 81.4,
       "topScores": [
         [
           "2:2",
-          9.0
+          8.92
         ],
         [
           "1:1",
-          8.36
+          8.45
         ],
         [
           "2:1",
-          7.06
+          6.94
         ],
         [
           "3:2",
-          6.03
+          6.02
         ],
         [
           "3:3",
-          5.21
+          5.22
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 43.2,
+        "hw": 43.1,
         "dr": 27.0,
         "aw": 29.9
       },
@@ -7648,9 +7648,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          39.3,
-          23.0,
-          37.7
+          39.1,
+          23.1,
+          37.8
         ],
         "glicko2": [
           46.9,
@@ -7899,28 +7899,28 @@
         25.7,
         22.3
       ],
-      "ou25": 30.9,
-      "btts": 32.0,
+      "ou25": 30.7,
+      "btts": 31.7,
       "topScores": [
         [
           "1:0",
-          17.88
+          17.7
         ],
         [
           "0:0",
-          13.66
+          13.79
         ],
         [
           "2:0",
-          12.96
+          12.83
         ],
         [
           "0:1",
-          11.38
+          11.77
         ],
         [
           "1:1",
-          10.12
+          10.06
         ]
       ],
       "rq": {
@@ -7936,9 +7936,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          58.4,
-          30.2,
-          11.4
+          58.1,
+          30.3,
+          11.6
         ],
         "glicko2": [
           63.6,
@@ -7977,7 +7977,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.72,
-        "kl_divergence": 0.0228,
+        "kl_divergence": 0.0224,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 3.73,
         "market_probs": [
@@ -8003,52 +8003,52 @@
       "away": "勒阿弗尔",
       "league": "法甲",
       "lamH": 0.717,
-      "lamA": 2.199,
+      "lamA": 2.198,
       "probs": [
         53.3,
         23.2,
         23.5
       ],
-      "ou25": 52.2,
-      "btts": 55.2,
+      "ou25": 52.1,
+      "btts": 55.5,
       "topScores": [
         [
           "2:1",
-          17.43
+          16.92
         ],
         [
           "1:0",
-          15.03
+          14.7
         ],
         [
           "1:1",
-          10.65
-        ],
-        [
-          "0:0",
-          7.27
+          10.79
         ],
         [
           "2:0",
-          6.93
+          7.3
+        ],
+        [
+          "0:0",
+          7.06
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 3.1,
-        "dr": 12.7,
-        "aw": 84.2
+        "hw": 2.5,
+        "dr": 12.6,
+        "aw": 84.9
       },
       "uncertainty": {
-        "epistemic_index": 0.742,
+        "epistemic_index": 0.743,
         "ci_half_pp": 8.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
           9.0,
-          20.3,
-          70.7
+          20.2,
+          70.8
         ],
         "glicko2": [
           12.9,
@@ -8087,7 +8087,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.701,
-        "kl_divergence": 1.0914,
+        "kl_divergence": 1.0924,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 4.49,
         "market_probs": [
@@ -8119,45 +8119,45 @@
         24.1,
         22.5
       ],
-      "ou25": 40.1,
+      "ou25": 40.0,
       "btts": 42.8,
       "topScores": [
         [
           "1:0",
-          16.41
-        ],
-        [
-          "1:1",
-          11.16
+          16.48
         ],
         [
           "2:0",
-          10.77
+          11.08
+        ],
+        [
+          "1:1",
+          10.89
         ],
         [
           "2:1",
-          9.69
+          9.91
         ],
         [
           "0:0",
-          9.61
+          9.7
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 25.3,
-        "dr": 28.2,
+        "hw": 24.9,
+        "dr": 28.6,
         "aw": 46.6
       },
       "uncertainty": {
-        "epistemic_index": 0.818,
-        "ci_half_pp": 9.0,
+        "epistemic_index": 0.817,
+        "ci_half_pp": 8.9,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          47.1,
-          32.7,
+          47.4,
+          32.3,
           20.2
         ],
         "glicko2": [
@@ -8197,7 +8197,7 @@
         "used_market": true,
         "market_source": "intl",
         "w_mkt": 0.749,
-        "kl_divergence": 0.0088,
+        "kl_divergence": 0.0084,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -8224,35 +8224,35 @@
         22.1,
         56.4
       ],
-      "ou25": 61.6,
-      "btts": 59.0,
+      "ou25": 61.9,
+      "btts": 59.8,
       "topScores": [
         [
           "1:1",
-          10.07
+          10.48
         ],
         [
           "1:2",
-          8.81
+          8.96
         ],
         [
           "0:2",
-          8.62
+          8.36
         ],
         [
           "0:1",
-          7.38
+          7.51
         ],
         [
           "2:1",
-          6.36
+          7.12
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 43.6,
-        "dr": 20.4,
-        "aw": 35.9
+        "dr": 20.8,
+        "aw": 35.5
       },
       "uncertainty": {
         "epistemic_index": 0.802,
@@ -8261,9 +8261,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          13.6,
-          22.0,
-          64.4
+          13.8,
+          21.8,
+          64.3
         ],
         "glicko2": [
           32.3,
@@ -8302,7 +8302,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.741,
-        "kl_divergence": 0.0917,
+        "kl_divergence": 0.0923,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.61,
         "market_probs": [
@@ -8334,28 +8334,28 @@
         26.8,
         32.2
       ],
-      "ou25": 51.4,
-      "btts": 56.4,
+      "ou25": 51.5,
+      "btts": 56.7,
       "topScores": [
         [
           "1:1",
-          12.71
+          12.88
         ],
         [
           "2:1",
-          9.36
-        ],
-        [
-          "1:0",
-          8.79
+          9.13
         ],
         [
           "1:2",
-          8.3
+          8.69
         ],
         [
-          "0:1",
-          7.69
+          "1:0",
+          8.67
+        ],
+        [
+          "0:0",
+          7.35
         ]
       ],
       "rq": {
@@ -8365,14 +8365,14 @@
         "aw": 32.2
       },
       "uncertainty": {
-        "epistemic_index": 0.816,
+        "epistemic_index": 0.818,
         "ci_half_pp": 8.9,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          40.4,
-          30.0,
+          40.1,
+          30.3,
           29.6
         ],
         "glicko2": [
@@ -8438,52 +8438,52 @@
       "away": "毕尔巴鄂",
       "league": "西甲",
       "lamH": 1.374,
-      "lamA": 2.297,
+      "lamA": 2.296,
       "probs": [
         27.8,
         23.1,
         49.1
       ],
-      "ou25": 72.0,
-      "btts": 71.4,
+      "ou25": 71.3,
+      "btts": 71.5,
       "topScores": [
         [
           "1:1",
-          9.1
+          9.68
         ],
         [
           "1:2",
-          7.88
+          7.78
         ],
         [
           "2:1",
-          7.32
+          7.04
         ],
         [
           "2:2",
-          6.86
+          6.51
         ],
         [
           "1:3",
-          6.07
+          5.88
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 50.9,
-        "dr": 18.4,
-        "aw": 30.7
+        "dr": 18.8,
+        "aw": 30.3
       },
       "uncertainty": {
-        "epistemic_index": 0.908,
+        "epistemic_index": 0.911,
         "ci_half_pp": 9.7,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          20.6,
-          22.9,
-          56.6
+          20.3,
+          22.5,
+          57.2
         ],
         "glicko2": [
           27.2,
@@ -8521,8 +8521,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.674,
-        "kl_divergence": 0.0207,
+        "w_mkt": 0.675,
+        "kl_divergence": 0.0197,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -8548,41 +8548,41 @@
       "away": "特内里费",
       "league": "西乙",
       "lamH": 1.218,
-      "lamA": 1.129,
+      "lamA": 1.13,
       "probs": [
-        40.4,
-        29.6,
-        30.0
+        40.5,
+        29.2,
+        30.2
       ],
-      "ou25": 43.9,
-      "btts": 51.3,
+      "ou25": 44.0,
+      "btts": 51.0,
       "topScores": [
         [
           "1:1",
-          13.79
+          13.97
         ],
         [
           "1:0",
-          11.02
+          10.72
         ],
         [
           "0:0",
-          9.98
+          9.74
         ],
         [
           "2:1",
-          8.82
+          9.01
         ],
         [
           "0:1",
-          8.62
+          8.78
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 40.4,
-        "dr": 29.6,
-        "aw": 30.0
+        "hw": 40.5,
+        "dr": 29.2,
+        "aw": 30.2
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -8591,9 +8591,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          36.1,
-          33.1,
-          30.8
+          36.7,
+          31.7,
+          31.7
         ],
         "glicko2": [
           40.9,
@@ -8644,13 +8644,13 @@
       "away": "卡斯特利翁",
       "league": "西乙",
       "lamH": 1.218,
-      "lamA": 1.129,
+      "lamA": 1.13,
       "probs": [
         41.7,
         28.1,
         30.1
       ],
-      "ou25": 45.0,
+      "ou25": 45.1,
       "btts": 51.7,
       "topScores": [
         [
@@ -8739,41 +8739,41 @@
       "home": "吉尔维森特",
       "away": "布拉加",
       "league": "葡萄牙杯",
-      "lamH": 1.347,
+      "lamH": 1.348,
       "lamA": 1.766,
       "probs": [
-        30.6,
-        26.8,
+        30.7,
+        26.7,
         42.6
       ],
-      "ou25": 62.1,
+      "ou25": 61.7,
       "btts": 65.9,
       "topScores": [
         [
           "1:1",
-          11.97
+          12.28
         ],
         [
           "1:2",
-          8.6
+          8.58
         ],
         [
           "2:1",
-          8.03
+          8.11
         ],
         [
           "2:2",
-          6.67
+          6.3
         ],
         [
           "0:2",
-          5.93
+          6.22
         ]
       ],
       "rq": {
         "line": 0.0,
-        "hw": 30.6,
-        "dr": 26.8,
+        "hw": 30.7,
+        "dr": 26.7,
         "aw": 42.6
       },
       "uncertainty": {
@@ -8783,9 +8783,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          27.2,
-          27.4,
-          45.4
+          27.5,
+          26.9,
+          45.7
         ],
         "glicko2": [
           25.6,
@@ -8836,34 +8836,34 @@
       "away": "尤文",
       "league": "意甲",
       "lamH": 1.583,
-      "lamA": 2.556,
+      "lamA": 2.554,
       "probs": [
         31.7,
         26.5,
         41.8
       ],
-      "ou25": 77.7,
-      "btts": 78.1,
+      "ou25": 77.5,
+      "btts": 78.5,
       "topScores": [
         [
           "1:1",
-          8.84
+          9.14
         ],
         [
           "2:2",
-          8.45
+          8.4
         ],
         [
           "2:1",
-          7.11
+          7.42
         ],
         [
           "1:2",
-          5.78
+          5.73
         ],
         [
           "3:2",
-          5.25
+          5.55
         ]
       ],
       "rq": {
@@ -8873,15 +8873,15 @@
         "aw": 41.8
       },
       "uncertainty": {
-        "epistemic_index": 0.869,
+        "epistemic_index": 0.868,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
+          21.2,
           21.0,
-          20.9,
-          58.1
+          57.8
         ],
         "glicko2": [
           47.6,
@@ -8919,8 +8919,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.758,
-        "kl_divergence": 0.0487,
+        "w_mkt": 0.757,
+        "kl_divergence": 0.0491,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.96,
         "market_probs": [
@@ -8945,7 +8945,7 @@
       "home": "朗斯",
       "away": "巴黎圣日耳曼",
       "league": "法甲",
-      "lamH": 1.647,
+      "lamH": 1.648,
       "lamA": 0.769,
       "probs": [
         29.9,
@@ -8969,7 +8969,7 @@
         ],
         [
           "0:0",
-          8.54
+          8.53
         ],
         [
           "0:2",
@@ -9057,28 +9057,28 @@
         28.5,
         30.5
       ],
-      "ou25": 56.0,
+      "ou25": 55.6,
       "btts": 61.4,
       "topScores": [
         [
           "1:1",
-          12.76
+          13.03
         ],
         [
           "2:1",
-          9.73
+          9.64
         ],
         [
           "1:0",
-          7.69
+          7.8
         ],
         [
           "1:2",
-          7.37
+          7.36
         ],
         [
           "0:0",
-          7.16
+          7.11
         ]
       ],
       "rq": {
@@ -9094,8 +9094,8 @@
       },
       "submodels": {
         "dc_hawkes": [
-          38.5,
-          28.7,
+          38.7,
+          28.4,
           32.8
         ],
         "glicko2": [
@@ -9158,7 +9158,7 @@
       "topScores": [
         [
           "1:1",
-          12.34
+          12.33
         ],
         [
           "2:1",
@@ -9250,33 +9250,33 @@
         21.8
       ],
       "ou25": 83.6,
-      "btts": 82.6,
+      "btts": 82.5,
       "topScores": [
         [
           "2:2",
-          7.78
+          7.79
         ],
         [
           "2:1",
-          6.85
+          6.81
         ],
         [
           "1:1",
-          6.63
+          6.66
         ],
         [
           "3:2",
-          6.58
+          6.55
         ],
         [
           "3:1",
-          5.62
+          5.66
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 34.5,
-        "dr": 19.8,
+        "hw": 34.6,
+        "dr": 19.7,
         "aw": 45.7
       },
       "uncertainty": {
@@ -9288,7 +9288,7 @@
         "dc_hawkes": [
           52.8,
           20.6,
-          26.5
+          26.6
         ],
         "glicko2": [
           47.8,
@@ -9327,7 +9327,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.694,
-        "kl_divergence": 0.053,
+        "kl_divergence": 0.0531,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -9832,41 +9832,41 @@
       "home": "贝蒂斯",
       "away": "阿拉维斯",
       "league": "西甲",
-      "lamH": 2.488,
+      "lamH": 2.487,
       "lamA": 2.075,
       "probs": [
         42.2,
-        26.7,
-        31.1
+        26.8,
+        31.0
       ],
-      "ou25": 83.1,
+      "ou25": 82.7,
       "btts": 84.0,
       "topScores": [
         [
           "2:2",
-          8.66
+          8.84
         ],
         [
           "1:1",
-          7.4
+          7.69
         ],
         [
           "2:1",
-          5.82
+          5.62
         ],
         [
           "3:3",
-          5.74
+          5.39
         ],
         [
-          "3:2",
-          5.45
+          "1:2",
+          5.22
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 25.4,
-        "dr": 16.8,
+        "hw": 25.8,
+        "dr": 16.4,
         "aw": 57.8
       },
       "uncertainty": {
@@ -9876,9 +9876,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          46.5,
-          21.7,
-          31.8
+          46.6,
+          22.0,
+          31.4
         ],
         "glicko2": [
           39.2,
@@ -10031,28 +10031,28 @@
         28.2,
         31.3
       ],
-      "ou25": 55.5,
-      "btts": 61.4,
+      "ou25": 55.6,
+      "btts": 61.5,
       "topScores": [
         [
           "1:1",
-          12.85
+          13.2
         ],
         [
           "2:1",
-          10.4
+          10.04
         ],
         [
           "1:0",
-          7.72
-        ],
-        [
-          "0:0",
-          7.16
+          7.74
         ],
         [
           "1:2",
-          6.94
+          7.42
+        ],
+        [
+          "0:0",
+          7.01
         ]
       ],
       "rq": {
@@ -10062,15 +10062,15 @@
         "aw": 31.3
       },
       "uncertainty": {
-        "epistemic_index": 0.954,
+        "epistemic_index": 0.955,
         "ci_half_pp": 10.1,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          32.5,
-          29.1,
-          38.4
+          32.4,
+          28.9,
+          38.7
         ],
         "glicko2": [
           43.5,
@@ -10132,28 +10132,28 @@
       "topScores": [
         [
           "1:0",
-          12.74
+          12.72
         ],
         [
           "1:1",
-          12.55
+          12.51
         ],
         [
           "2:1",
-          11.86
+          11.84
         ],
         [
           "0:0",
-          8.41
+          8.45
         ],
         [
           "2:0",
-          8.13
+          8.14
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 18.9,
+        "hw": 19.0,
         "dr": 28.0,
         "aw": 53.0
       },
@@ -10205,7 +10205,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.625,
-        "kl_divergence": 0.0962,
+        "kl_divergence": 0.0963,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -10226,41 +10226,41 @@
       "away": "萨索洛",
       "league": "意甲",
       "lamH": 1.438,
-      "lamA": 3.393,
+      "lamA": 3.391,
       "probs": [
         62.1,
         19.3,
-        18.6
+        18.5
       ],
-      "ou25": 84.8,
-      "btts": 84.4,
+      "ou25": 84.5,
+      "btts": 83.2,
       "topScores": [
         [
           "2:1",
-          14.65
+          14.79
         ],
         [
           "3:2",
-          13.0
+          12.55
         ],
         [
           "2:2",
-          6.92
+          6.68
         ],
         [
           "3:1",
-          6.24
+          6.02
         ],
         [
-          "1:1",
-          5.52
+          "4:3",
+          5.43
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 7.8,
-        "dr": 15.9,
-        "aw": 76.3
+        "hw": 8.0,
+        "dr": 15.6,
+        "aw": 76.4
       },
       "uncertainty": {
         "epistemic_index": 0.98,
@@ -10270,8 +10270,8 @@
       "submodels": {
         "dc_hawkes": [
           11.2,
-          14.5,
-          74.3
+          14.7,
+          74.1
         ],
         "glicko2": [
           30.0,
@@ -10310,7 +10310,7 @@
         "used_market": true,
         "market_source": "intl",
         "w_mkt": 0.794,
-        "kl_divergence": 0.8075,
+        "kl_divergence": 0.8071,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -10333,50 +10333,50 @@
       "lamH": 1.303,
       "lamA": 1.624,
       "probs": [
-        46.7,
+        46.8,
         25.2,
         28.0
       ],
-      "ou25": 58.8,
-      "btts": 62.5,
+      "ou25": 58.7,
+      "btts": 62.4,
       "topScores": [
         [
           "2:1",
-          12.03
+          11.9
         ],
         [
           "1:1",
-          11.39
+          11.32
         ],
         [
           "1:0",
-          8.62
-        ],
-        [
-          "0:0",
-          6.27
+          8.9
         ],
         [
           "2:0",
-          6.25
+          6.32
+        ],
+        [
+          "0:0",
+          6.07
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 20.0,
-        "dr": 26.7,
-        "aw": 53.3
+        "hw": 19.9,
+        "dr": 26.8,
+        "aw": 53.2
       },
       "uncertainty": {
-        "epistemic_index": 0.893,
+        "epistemic_index": 0.892,
         "ci_half_pp": 9.6,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          29.1,
-          28.4,
-          42.6
+          29.3,
+          27.8,
+          42.9
         ],
         "glicko2": [
           41.3,
@@ -10435,53 +10435,53 @@
       "home": "乌迪内斯",
       "away": "亚特兰大",
       "league": "意甲",
-      "lamH": 1.05,
-      "lamA": 2.576,
+      "lamH": 1.051,
+      "lamA": 2.575,
       "probs": [
         31.4,
         24.3,
         44.3
       ],
-      "ou25": 68.0,
-      "btts": 66.9,
+      "ou25": 68.3,
+      "btts": 67.4,
       "topScores": [
         [
           "1:1",
-          10.26
+          10.27
         ],
         [
           "2:1",
-          9.5
+          9.46
         ],
         [
           "2:2",
-          6.47
+          6.98
         ],
         [
           "1:2",
-          6.33
+          6.2
         ],
         [
           "0:2",
-          5.32
+          5.2
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 55.7,
-        "dr": 13.9,
-        "aw": 30.4
+        "dr": 13.7,
+        "aw": 30.6
       },
       "uncertainty": {
-        "epistemic_index": 0.882,
+        "epistemic_index": 0.88,
         "ci_half_pp": 9.5,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          11.5,
-          18.8,
-          69.8
+          11.3,
+          19.5,
+          69.2
         ],
         "glicko2": [
           29.0,
@@ -10519,8 +10519,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.667,
-        "kl_divergence": 0.0035,
+        "w_mkt": 0.666,
+        "kl_divergence": 0.0034,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -10547,35 +10547,35 @@
         18.7,
         15.6
       ],
-      "ou25": 65.7,
-      "btts": 60.0,
+      "ou25": 65.4,
+      "btts": 60.1,
       "topScores": [
         [
           "2:1",
-          10.13
+          10.85
         ],
         [
           "2:0",
-          9.34
+          9.49
         ],
         [
           "1:1",
-          8.41
+          8.59
         ],
         [
           "1:0",
-          7.87
+          7.69
         ],
         [
           "3:1",
-          7.42
+          7.45
         ]
       ],
       "rq": {
         "line": -2.0,
-        "hw": 22.3,
+        "hw": 21.9,
         "dr": 19.8,
-        "aw": 57.9
+        "aw": 58.3
       },
       "uncertainty": {
         "epistemic_index": 0.917,
@@ -10584,9 +10584,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          63.1,
-          22.2,
-          14.7
+          63.5,
+          21.5,
+          15.0
         ],
         "glicko2": [
           59.9,
@@ -10625,7 +10625,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.746,
-        "kl_divergence": 0.1078,
+        "kl_divergence": 0.1071,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 5.03,
         "market_probs": [
@@ -10657,7 +10657,7 @@
       "topScores": [
         [
           "1:1",
-          11.43
+          11.44
         ],
         [
           "1:2",
@@ -10750,53 +10750,53 @@
       "home": "摩雷伦斯",
       "away": "维塞乌",
       "league": "葡超",
-      "lamH": 2.003,
+      "lamH": 2.002,
       "lamA": 1.965,
       "probs": [
         41.2,
-        27.4,
-        31.4
+        27.5,
+        31.3
       ],
-      "ou25": 76.0,
-      "btts": 78.1,
+      "ou25": 76.6,
+      "btts": 78.9,
       "topScores": [
         [
           "2:2",
-          9.22
+          9.31
         ],
         [
           "1:1",
-          9.08
+          9.22
         ],
         [
           "2:1",
-          7.58
+          8.08
         ],
         [
           "1:2",
-          6.02
+          6.03
         ],
         [
           "3:2",
-          5.5
+          5.7
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 22.6,
-        "dr": 18.6,
+        "hw": 21.9,
+        "dr": 19.3,
         "aw": 58.8
       },
       "uncertainty": {
-        "epistemic_index": 0.933,
+        "epistemic_index": 0.929,
         "ci_half_pp": 9.9,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          39.1,
-          23.4,
-          37.4
+          38.9,
+          24.6,
+          36.5
         ],
         "glicko2": [
           48.1,
@@ -10834,8 +10834,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.681,
-        "kl_divergence": 0.0039,
+        "w_mkt": 0.68,
+        "kl_divergence": 0.0036,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -10856,52 +10856,52 @@
       "away": "勒阿弗尔",
       "league": "法甲",
       "lamH": 0.717,
-      "lamA": 2.199,
+      "lamA": 2.198,
       "probs": [
         53.3,
         23.2,
         23.5
       ],
-      "ou25": 52.2,
-      "btts": 55.2,
+      "ou25": 52.1,
+      "btts": 55.5,
       "topScores": [
         [
           "2:1",
-          17.43
+          16.92
         ],
         [
           "1:0",
-          15.03
+          14.7
         ],
         [
           "1:1",
-          10.65
-        ],
-        [
-          "0:0",
-          7.27
+          10.79
         ],
         [
           "2:0",
-          6.93
+          7.3
+        ],
+        [
+          "0:0",
+          7.06
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 15.8,
-        "dr": 37.5,
+        "hw": 15.1,
+        "dr": 38.2,
         "aw": 46.7
       },
       "uncertainty": {
-        "epistemic_index": 0.742,
+        "epistemic_index": 0.743,
         "ci_half_pp": 8.3,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
           9.0,
-          20.3,
-          70.7
+          20.2,
+          70.8
         ],
         "glicko2": [
           12.9,
@@ -10940,7 +10940,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.701,
-        "kl_divergence": 1.0914,
+        "kl_divergence": 1.0924,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 4.49,
         "market_probs": [
@@ -10970,34 +10970,34 @@
         25.7,
         22.3
       ],
-      "ou25": 30.9,
-      "btts": 32.0,
+      "ou25": 30.7,
+      "btts": 31.7,
       "topScores": [
         [
           "1:0",
-          17.88
+          17.7
         ],
         [
           "0:0",
-          13.66
+          13.79
         ],
         [
           "2:0",
-          12.96
+          12.83
         ],
         [
           "0:1",
-          11.38
+          11.77
         ],
         [
           "1:1",
-          10.12
+          10.06
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 26.3,
-        "dr": 25.6,
+        "hw": 26.5,
+        "dr": 25.5,
         "aw": 48.0
       },
       "uncertainty": {
@@ -11007,9 +11007,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          58.4,
-          30.2,
-          11.4
+          58.1,
+          30.3,
+          11.6
         ],
         "glicko2": [
           63.6,
@@ -11048,7 +11048,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.72,
-        "kl_divergence": 0.0228,
+        "kl_divergence": 0.0224,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 3.73,
         "market_probs": [
@@ -11075,35 +11075,35 @@
         22.1,
         56.4
       ],
-      "ou25": 61.6,
-      "btts": 59.0,
+      "ou25": 61.9,
+      "btts": 59.8,
       "topScores": [
         [
           "1:1",
-          10.07
+          10.48
         ],
         [
           "1:2",
-          8.81
+          8.96
         ],
         [
           "0:2",
-          8.62
+          8.36
         ],
         [
           "0:1",
-          7.38
+          7.51
         ],
         [
           "2:1",
-          6.36
+          7.12
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 43.6,
-        "dr": 20.4,
-        "aw": 35.9
+        "dr": 20.8,
+        "aw": 35.5
       },
       "uncertainty": {
         "epistemic_index": 0.802,
@@ -11112,9 +11112,9 @@
       },
       "submodels": {
         "dc_hawkes": [
-          13.6,
-          22.0,
-          64.4
+          13.8,
+          21.8,
+          64.3
         ],
         "glicko2": [
           32.3,
@@ -11153,7 +11153,7 @@
         "used_market": true,
         "market_source": "intl+jc",
         "w_mkt": 0.741,
-        "kl_divergence": 0.0917,
+        "kl_divergence": 0.0923,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.61,
         "market_probs": [
@@ -11174,52 +11174,52 @@
       "away": "毕尔巴鄂竞技",
       "league": "西甲",
       "lamH": 1.374,
-      "lamA": 2.297,
+      "lamA": 2.296,
       "probs": [
         27.8,
         23.1,
         49.1
       ],
-      "ou25": 72.0,
-      "btts": 71.4,
+      "ou25": 71.3,
+      "btts": 71.5,
       "topScores": [
         [
           "1:1",
-          9.1
+          9.68
         ],
         [
           "1:2",
-          7.88
+          7.78
         ],
         [
           "2:1",
-          7.32
+          7.04
         ],
         [
           "2:2",
-          6.86
+          6.51
         ],
         [
           "1:3",
-          6.07
+          5.88
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 50.9,
-        "dr": 18.4,
-        "aw": 30.7
+        "dr": 18.8,
+        "aw": 30.3
       },
       "uncertainty": {
-        "epistemic_index": 0.908,
+        "epistemic_index": 0.911,
         "ci_half_pp": 9.7,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          20.6,
-          22.9,
-          56.6
+          20.3,
+          22.5,
+          57.2
         ],
         "glicko2": [
           27.2,
@@ -11257,8 +11257,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "jc",
-        "w_mkt": 0.674,
-        "kl_divergence": 0.0207,
+        "w_mkt": 0.675,
+        "kl_divergence": 0.0197,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -11285,45 +11285,45 @@
         26.8,
         32.2
       ],
-      "ou25": 51.4,
-      "btts": 56.4,
+      "ou25": 51.5,
+      "btts": 56.7,
       "topScores": [
         [
           "1:1",
-          12.71
+          12.88
         ],
         [
           "2:1",
-          9.36
-        ],
-        [
-          "1:0",
-          8.79
+          9.13
         ],
         [
           "1:2",
-          8.3
+          8.69
         ],
         [
-          "0:1",
-          7.69
+          "1:0",
+          8.67
+        ],
+        [
+          "0:0",
+          7.35
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 19.7,
-        "dr": 21.3,
+        "hw": 19.8,
+        "dr": 21.2,
         "aw": 59.0
       },
       "uncertainty": {
-        "epistemic_index": 0.816,
+        "epistemic_index": 0.818,
         "ci_half_pp": 8.9,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          40.4,
-          30.0,
+          40.1,
+          30.3,
           29.6
         ],
         "glicko2": [
@@ -11384,52 +11384,52 @@
       "away": "尤文图斯",
       "league": "意甲",
       "lamH": 1.583,
-      "lamA": 2.556,
+      "lamA": 2.554,
       "probs": [
         31.7,
         26.5,
         41.8
       ],
-      "ou25": 77.7,
-      "btts": 78.1,
+      "ou25": 77.5,
+      "btts": 78.5,
       "topScores": [
         [
           "1:1",
-          8.84
+          9.14
         ],
         [
           "2:2",
-          8.45
+          8.4
         ],
         [
           "2:1",
-          7.11
+          7.42
         ],
         [
           "1:2",
-          5.78
+          5.73
         ],
         [
           "3:2",
-          5.25
+          5.55
         ]
       ],
       "rq": {
         "line": 1.0,
         "hw": 58.2,
-        "dr": 14.5,
-        "aw": 27.3
+        "dr": 14.8,
+        "aw": 27.1
       },
       "uncertainty": {
-        "epistemic_index": 0.869,
+        "epistemic_index": 0.868,
         "ci_half_pp": 9.4,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
+          21.2,
           21.0,
-          20.9,
-          58.1
+          57.8
         ],
         "glicko2": [
           47.6,
@@ -11467,8 +11467,8 @@
       "market_gate": {
         "used_market": true,
         "market_source": "intl+jc",
-        "w_mkt": 0.758,
-        "kl_divergence": 0.0487,
+        "w_mkt": 0.757,
+        "kl_divergence": 0.0491,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.96,
         "market_probs": [
@@ -11495,28 +11495,28 @@
         23.5,
         47.4
       ],
-      "ou25": 44.2,
-      "btts": 48.2,
+      "ou25": 44.8,
+      "btts": 48.6,
       "topScores": [
         [
           "0:1",
-          15.22
+          14.85
         ],
         [
           "1:2",
-          12.86
+          13.45
         ],
         [
           "1:1",
-          11.03
+          10.89
         ],
         [
           "0:0",
-          8.5
+          8.54
         ],
         [
           "0:2",
-          7.89
+          7.76
         ]
       ],
       "rq": {
@@ -11526,15 +11526,15 @@
         "aw": 15.7
       },
       "uncertainty": {
-        "epistemic_index": 0.791,
+        "epistemic_index": 0.793,
         "ci_half_pp": 8.7,
         "confidence_label": "高不确定/谨慎"
       },
       "submodels": {
         "dc_hawkes": [
-          53.8,
-          28.6,
-          17.7
+          53.9,
+          28.7,
+          17.4
         ],
         "glicko2": [
           36.8,
@@ -11573,7 +11573,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.642,
-        "kl_divergence": 0.3142,
+        "kl_divergence": 0.3156,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
@@ -11585,7 +11585,7 @@
       },
       "kelly": {
         "pick": "主胜",
-        "stake_pct": 0.61
+        "stake_pct": 0.6
       },
       "code": "周日016",
       "pool": "jingcai",
@@ -11604,7 +11604,7 @@
         26.9
       ],
       "ou25": 47.4,
-      "btts": 53.5,
+      "btts": 53.6,
       "topScores": [
         [
           "1:1",
@@ -11709,33 +11709,33 @@
         21.8
       ],
       "ou25": 83.6,
-      "btts": 82.6,
+      "btts": 82.5,
       "topScores": [
         [
           "2:2",
-          7.78
+          7.79
         ],
         [
           "2:1",
-          6.85
+          6.81
         ],
         [
           "1:1",
-          6.63
+          6.66
         ],
         [
           "3:2",
-          6.58
+          6.55
         ],
         [
           "3:1",
-          5.62
+          5.66
         ]
       ],
       "rq": {
         "line": -1.0,
-        "hw": 34.5,
-        "dr": 19.8,
+        "hw": 34.6,
+        "dr": 19.7,
         "aw": 45.7
       },
       "uncertainty": {
@@ -11747,7 +11747,7 @@
         "dc_hawkes": [
           52.8,
           20.6,
-          26.5
+          26.6
         ],
         "glicko2": [
           47.8,
@@ -11786,7 +11786,7 @@
         "used_market": true,
         "market_source": "jc",
         "w_mkt": 0.694,
-        "kl_divergence": 0.053,
+        "kl_divergence": 0.0531,
         "max_steam_pp": 0.0,
         "soft_skew_pp": 0.0,
         "market_probs": [
